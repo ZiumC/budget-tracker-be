@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 
 namespace BudgetTracker.Infrastructure
 {
@@ -17,15 +18,23 @@ namespace BudgetTracker.Infrastructure
             Exception exception, 
             CancellationToken cancellationToken)
         {
-            _logger.LogError(exception, "Exception: {Message}", exception.Message);
+            string traceId = httpContext.TraceIdentifier;
+            string timestamp = DateTime.UtcNow.ToString();
+            _logger.LogError(exception,
+                "TraceId={TraceId}, Timestamp={timestamp}, Exception message={Message}", 
+                traceId,
+                timestamp,
+                exception.Message);
 
             var problemDetails = new ProblemDetails
             {
                 Status = StatusCodes.Status500InternalServerError,
                 Title = "Server Error",
-                Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1",
-                Detail = httpContext.TraceIdentifier,
+                Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1"
             };
+
+            httpContext.Response.Headers.Append("Identifier", traceId);
+            httpContext.Response.Headers.Append("Timestamp", timestamp);
 
             httpContext.Response.StatusCode = StatusCodes.Status500InternalServerError;
             await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
