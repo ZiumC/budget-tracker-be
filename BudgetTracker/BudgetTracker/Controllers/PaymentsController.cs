@@ -10,6 +10,7 @@ namespace BudgetTracker.Controllers
         [HttpGet]
         public async Task<IActionResult> GetPayments()
         {
+            throw new Exception("ERRR");
             return Ok();
         }
     }
