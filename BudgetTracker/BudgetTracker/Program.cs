@@ -1,5 +1,5 @@
 using BudgetTracker.DbContexts;
-using BudgetTracker.Infrastructure;
+using BudgetTracker.Infrastructure.Handlers;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
