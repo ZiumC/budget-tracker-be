@@ -1,12 +1,11 @@
 ﻿using BudgetTracker.Models.ErrorModels;
 using System.Net;
 
-namespace BudgetTracker.Infrastructure
+namespace BudgetTracker.Infrastructure.Handlers
 {
     public class ResponseErrorHandler<T>
     {
         private readonly ILogger<T> _logger;
-        private readonly string _traceHeaderName = "X-Trace-Id";
 
         public ResponseErrorHandler(ILogger<T> logger)
         {
@@ -38,7 +37,7 @@ namespace BudgetTracker.Infrastructure
 
         private void CreateResponseHeaders(HttpContext context, string traceId)
         {
-            context.Response.Headers.Append(_traceHeaderName, traceId);
+            context.Response.Headers.Append(HeaderNames.TraceId, traceId);
         }
 
         private void LogError(

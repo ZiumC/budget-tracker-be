@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using BudgetTracker.Infrastructure;
 using System.Net;
+using BudgetTracker.Infrastructure.Handlers;
 
 namespace BudgetTracker.Controllers
 {
