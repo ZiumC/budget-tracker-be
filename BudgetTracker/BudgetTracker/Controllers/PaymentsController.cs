@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using BudgetTracker.Infrastructure;
+using System.Net;
 
 namespace BudgetTracker.Controllers
 {
@@ -7,10 +8,27 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class PaymentsController : ControllerBase
     {
+        private readonly ILogger<PaymentsController> _logger;
+        private readonly ResponseErrorHandler<PaymentsController> _errorHandler;
+        public PaymentsController(ILogger<PaymentsController> logger)
+        {
+            _logger = logger;
+            _errorHandler = new ResponseErrorHandler<PaymentsController>(logger);
+        }
+
         [HttpGet]
         public async Task<IActionResult> GetPayments()
         {
-            throw new Exception("ERRR");
+            //this is only for example ofc...
+            bool succeess = false;
+            if (!succeess)
+            {
+                var errorModel = _errorHandler.HandleError(
+                    HttpContext,
+                    HttpStatusCode.UnprocessableEntity);
+
+                return UnprocessableEntity(errorModel);
+            }
             return Ok();
         }
     }
