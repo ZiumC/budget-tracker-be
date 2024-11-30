@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System.Net;
 using BudgetTracker.Infrastructure.Handlers;
+using BudgetTracker.Services.DatabaseServices;
+using AutoMapper;
+using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Controllers
 {
@@ -9,27 +11,37 @@ namespace BudgetTracker.Controllers
     public class PaymentsController : ControllerBase
     {
         private readonly ILogger<PaymentsController> _logger;
+        private readonly IMapper _mapper;
         private readonly ResponseErrorHandler<PaymentsController> _errorHandler;
-        public PaymentsController(ILogger<PaymentsController> logger)
+        private readonly IPaymentDbService _paymentDbService;
+
+        public PaymentsController(
+            ILogger<PaymentsController> logger,
+            IPaymentDbService paymentDbService,
+            IMapper mapper)
         {
             _logger = logger;
+            _mapper = mapper;
             _errorHandler = new ResponseErrorHandler<PaymentsController>(logger);
+            _paymentDbService = paymentDbService;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetPayments()
+        [HttpGet("{guid}")]
+        public async Task<IActionResult> GetPayment(string guid)
         {
-            //this is only for example ofc...
-            bool succeess = false;
-            if (!succeess)
-            {
-                var errorModel = _errorHandler.HandleError(
-                    HttpContext,
-                    HttpStatusCode.UnprocessableEntity);
+            Guid parsedGuid;
+            Guid.TryParse(guid, out parsedGuid);
 
-                return UnprocessableEntity(errorModel);
+            using (var getPayments = _paymentDbService.GetPaymentAsync(parsedGuid))
+            {
+                var paymentsEntity = await getPayments;
+                if (paymentsEntity == null)
+                {
+                    return NotFound();
+                }
+
+                return Ok(_mapper.Map<PaymentDto>(paymentsEntity));
             }
-            return Ok();
         }
     }
 }
