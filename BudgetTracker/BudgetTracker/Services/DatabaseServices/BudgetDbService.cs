@@ -13,10 +13,13 @@ namespace BudgetTracker.Services.DatabaseServices
             _mainDbContext = mainDbContext;
         }
 
-        public async Task<IEnumerable<Payment>?> GetBudgetPaymentsAsync(Guid guid)
+        public async Task<IEnumerable<Payment>?> GetBudgetPaymentsAsync(Guid guid, int page, int pageSize)
         {
             var getBudgetPaymentsQuery = _mainDbContext.Payment
                 .Where(p => p.IdBudget == guid)
+                .OrderBy(p => p.DateUpdated)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
 
             return await getBudgetPaymentsQuery;

@@ -29,7 +29,7 @@ namespace BudgetTracker.Controllers
         }
 
         [HttpGet("{guid}/payments")]
-        public async Task<IActionResult> GetBudgetPayments(string guid)
+        public async Task<IActionResult> GetBudgetPayments(string guid, int page = 1, int pageSize = 15)
         {
             Guid parsedGuid;
             bool isGuidCorrect = Guid.TryParse(guid, out parsedGuid);
@@ -42,7 +42,15 @@ namespace BudgetTracker.Controllers
                     _config["Application:ErrorMessages:Guid"]));
             }
 
-            var paymentsEntities = await _budgetDbService.GetBudgetPaymentsAsync(parsedGuid);
+            if (page <= 0 || pageSize <= 0)
+            {
+                return UnprocessableEntity(_errorHandler.HandleError(
+                    HttpContext,
+                    HttpStatusCode.UnprocessableEntity,
+                    _config["Application:ErrorMessages:Query"]));
+            }
+
+            var paymentsEntities = await _budgetDbService.GetBudgetPaymentsAsync(parsedGuid, page, pageSize);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {
                 return NotFound(_errorHandler.HandleError(
