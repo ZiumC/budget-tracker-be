@@ -31,9 +31,7 @@ namespace BudgetTracker.Controllers
         [HttpGet("{guid}/payments")]
         public async Task<IActionResult> GetBudgetPayments(string guid, int page = 1, int pageSize = 15)
         {
-            Guid parsedGuid;
-            bool isGuidCorrect = Guid.TryParse(guid, out parsedGuid);
-
+            bool isGuidCorrect = Guid.TryParse(guid, out Guid parsedGuid);
             if (!isGuidCorrect)
             {
                 return UnprocessableEntity(_errorHandler.HandleError(

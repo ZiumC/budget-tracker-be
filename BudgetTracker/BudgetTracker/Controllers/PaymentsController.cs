@@ -23,7 +23,7 @@ namespace BudgetTracker.Controllers
             IConfiguration config)
         {
             _mapper = mapper;
-            _config = config;   
+            _config = config;
             _errorHandler = new ResponseErrorHandler<PaymentsController>(logger);
             _paymentDbService = paymentDbService;
         }
@@ -31,8 +31,7 @@ namespace BudgetTracker.Controllers
         [HttpGet("{guid}")]
         public async Task<IActionResult> GetPayment(string guid)
         {
-            Guid parsedGuid;
-            bool isGuidCorrect = Guid.TryParse(guid, out parsedGuid);
+            bool isGuidCorrect = Guid.TryParse(guid, out Guid parsedGuid);
 
             if (!isGuidCorrect)
             {
