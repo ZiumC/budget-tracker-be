@@ -9,6 +9,7 @@ namespace BudgetTracker.Infrastructure.Mappers
         public PaymentMapperProfile()
         {
             CreateMap<Payment, PaymentDto>();
+            CreateMap<Payment[], PaymentDto[]>();
         }
     }
 }
