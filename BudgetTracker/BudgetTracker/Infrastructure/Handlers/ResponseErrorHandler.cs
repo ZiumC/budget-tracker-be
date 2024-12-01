@@ -12,7 +12,7 @@ namespace BudgetTracker.Infrastructure.Handlers
             _logger = logger;
         }
 
-        public ResponseErrorModel HandleError(HttpContext context, HttpStatusCode httpStatusCode)
+        public ResponseErrorModel HandleError(HttpContext context, HttpStatusCode httpStatusCode, string? message = "")
         {
             string traceId = context.TraceIdentifier;
             string requestMethod = context.Request.Method;
@@ -31,7 +31,8 @@ namespace BudgetTracker.Infrastructure.Handlers
             {
                 Title = httpStatusCode.ToString(),
                 StatusCode = (int)httpStatusCode,
-                Path = requestPath.HasValue ? requestPath.Value : ""
+                Path = requestPath.HasValue ? requestPath.Value : "",
+                Message = message
             };
         }
 

@@ -3,6 +3,7 @@ using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Services.DatabaseServices;
 using AutoMapper;
 using BudgetTracker.Models.Dtos;
+using System.Net;
 
 namespace BudgetTracker.Controllers
 {
@@ -10,18 +11,19 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class PaymentsController : ControllerBase
     {
-        private readonly ILogger<PaymentsController> _logger;
         private readonly IMapper _mapper;
         private readonly ResponseErrorHandler<PaymentsController> _errorHandler;
+        private readonly IConfiguration _config;
         private readonly IPaymentDbService _paymentDbService;
 
         public PaymentsController(
             ILogger<PaymentsController> logger,
             IPaymentDbService paymentDbService,
-            IMapper mapper)
+            IMapper mapper,
+            IConfiguration config)
         {
-            _logger = logger;
             _mapper = mapper;
+            _config = config;   
             _errorHandler = new ResponseErrorHandler<PaymentsController>(logger);
             _paymentDbService = paymentDbService;
         }
@@ -30,18 +32,25 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> GetPayment(string guid)
         {
             Guid parsedGuid;
-            Guid.TryParse(guid, out parsedGuid);
+            bool isGuidCorrect = Guid.TryParse(guid, out parsedGuid);
 
-            using (var getPayments = _paymentDbService.GetPaymentAsync(parsedGuid))
+            if (!isGuidCorrect)
             {
-                var paymentsEntity = await getPayments;
-                if (paymentsEntity == null)
-                {
-                    return NotFound();
-                }
-
-                return Ok(_mapper.Map<PaymentDto>(paymentsEntity));
+                return UnprocessableEntity(_errorHandler.HandleError(
+                    HttpContext,
+                    HttpStatusCode.UnprocessableEntity,
+                    _config["Application:ErrorMessages:Guid"]));
             }
+
+            var paymentEntity = await _paymentDbService.GetPaymentAsync(parsedGuid);
+            if (paymentEntity == null)
+            {
+                return NotFound(_errorHandler.HandleError(
+                HttpContext,
+                HttpStatusCode.NotFound));
+            }
+
+            return Ok(_mapper.Map<PaymentDto>(paymentEntity));
         }
     }
 }
