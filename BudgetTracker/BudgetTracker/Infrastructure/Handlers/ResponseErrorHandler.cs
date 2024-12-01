@@ -32,7 +32,7 @@ namespace BudgetTracker.Infrastructure.Handlers
                 Title = httpStatusCode.ToString(),
                 StatusCode = (int)httpStatusCode,
                 Path = requestPath.HasValue ? requestPath.Value : "",
-                Message = message
+                Message = message == null ? "" : message
             };
         }
 
