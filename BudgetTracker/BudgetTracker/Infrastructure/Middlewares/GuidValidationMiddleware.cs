@@ -1,4 +1,5 @@
-﻿using BudgetTracker.Models.ErrorModels;
+﻿using BudgetTracker.Infrastructure.Handlers;
+using BudgetTracker.Models.ErrorModels;
 using Newtonsoft.Json;
 using System.Net;
 
@@ -7,12 +8,14 @@ namespace BudgetTracker.Infrastructure.Middlewares
     public class GuidValidationMiddleware
     {
         private readonly RequestDelegate _next;
+        private readonly IConfiguration _config;
         private readonly string _parameterName;
 
 
-        public GuidValidationMiddleware(RequestDelegate next)
+        public GuidValidationMiddleware(RequestDelegate next, IConfiguration config)
         {
             _next = next;
+            _config = config;
             _parameterName = "guid";
         }
 
@@ -25,33 +28,15 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 if (string.IsNullOrEmpty(guid) || !Guid.TryParse(guid, out _))
                 {
                     context.Response.ContentType = "application/json";
-                    var obj = new ResponseErrorModel
-                    {
-                        Title = "dupa",
-                        StatusCode = 422,
-                        Path = "",
-                        Message = ""
-                    };
-                    string json = JsonConvert.SerializeObject(obj);
                     context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
-                    await context.Response.WriteAsync(json);
+                    var errorModel = new ErrorResponse().Create422ErrorModel(
+                        context.Request.Path,
+                        _config["Application:ErrorMessages:Guid"]
+                        );
+                    await context.Response.WriteAsync(JsonConvert.SerializeObject(errorModel));
                     return;
                 }
-
             }
-
-            //var currentParh = context.Request.Path;
-
-            //if (currentParh.HasValue && currentParh.Value.Contains("guid"))
-            //{
-            //    string? guid = context.Request.RouteValues["id"]?.ToString();
-
-            //    if (string.IsNullOrEmpty(guid) || !Guid.TryParse(guid, out _))
-            //    {
-            //        context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
-            //        return;
-            //    }
-            //}
 
             await _next(context);
         }

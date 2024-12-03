@@ -37,6 +37,7 @@ app.UseAuthorization();
 app.UseExceptionHandler();
 
 app.UseMiddleware<GuidValidationMiddleware>();
+app.UseMiddleware<PaginateValidationMiddleware>();
 
 app.MapControllers();
 

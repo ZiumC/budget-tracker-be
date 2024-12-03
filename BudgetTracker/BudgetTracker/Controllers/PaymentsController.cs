@@ -12,7 +12,7 @@ namespace BudgetTracker.Controllers
     public class PaymentsController : ControllerBase
     {
         private readonly IMapper _mapper;
-        private readonly ResponseErrorHandler<PaymentsController> _errorHandler;
+        private readonly ErrorResponse _errorResponse;
         private readonly IConfiguration _config;
         private readonly IPaymentDbService _paymentDbService;
 
@@ -24,29 +24,17 @@ namespace BudgetTracker.Controllers
         {
             _mapper = mapper;
             _config = config;
-            _errorHandler = new ResponseErrorHandler<PaymentsController>(logger);
+            _errorResponse = new ErrorResponse();
             _paymentDbService = paymentDbService;
         }
 
         [HttpGet("{guid}")]
-        public async Task<IActionResult> GetPayment(string guid)
+        public async Task<IActionResult> GetPayment(Guid guid)
         {
-            bool isGuidCorrect = Guid.TryParse(guid, out Guid parsedGuid);
-
-            //if (!isGuidCorrect)
-            //{
-            //    return UnprocessableEntity(_errorHandler.HandleError(
-            //        HttpContext,
-            //        HttpStatusCode.UnprocessableEntity,
-            //        _config["Application:ErrorMessages:Guid"]));
-            //}
-
-            var paymentEntity = await _paymentDbService.GetPaymentAsync(parsedGuid);
+            var paymentEntity = await _paymentDbService.GetPaymentAsync(guid);
             if (paymentEntity == null)
             {
-                return NotFound(_errorHandler.HandleError(
-                HttpContext,
-                HttpStatusCode.NotFound));
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
             return Ok(_mapper.Map<PaymentDto>(paymentEntity));

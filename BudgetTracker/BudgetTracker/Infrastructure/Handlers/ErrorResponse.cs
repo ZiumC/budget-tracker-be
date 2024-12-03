@@ -1,0 +1,45 @@
+﻿using BudgetTracker.Models.ErrorModels;
+using System.Net;
+using System.Net.Mail;
+
+namespace BudgetTracker.Infrastructure.Handlers
+{
+    public class ErrorResponse
+    {
+        public ResponseErrorModel Create422ErrorModel(PathString path, string? message = "")
+        {
+            return new ResponseErrorModel
+            {
+                Title = "Unprocessable Entity",
+                Type = "https://datatracker.ietf.org/doc/html/rfc4918#section-11.2",
+                StatusCode = StatusCodes.Status422UnprocessableEntity,
+                Path = path.HasValue ? path.Value : "",
+                Message = message == null ? "" : message
+            };
+        }
+
+        public ResponseErrorModel Create404ErrorModel(PathString path, string? message = "")
+        {
+            return new ResponseErrorModel
+            {
+                Title = "Not Found",
+                Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.4",
+                StatusCode = StatusCodes.Status404NotFound,
+                Path = path.HasValue ? path.Value : "",
+                Message = message == null ? "" : message
+            };
+        }
+
+        public ResponseErrorModel Create400ErrorModel(PathString path, string? message = "")
+        {
+            return new ResponseErrorModel
+            {
+                Title = "Bad Request",
+                Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.1",
+                StatusCode = StatusCodes.Status400BadRequest,
+                Path = path.HasValue ? path.Value : "",
+                Message = message == null ? "" : message
+            };
+        }
+    }
+}
