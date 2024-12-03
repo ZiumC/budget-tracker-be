@@ -1,6 +1,4 @@
 ﻿using BudgetTracker.Models.ErrorModels;
-using System.Net;
-using System.Net.Mail;
 
 namespace BudgetTracker.Infrastructure.Handlers
 {
@@ -37,6 +35,18 @@ namespace BudgetTracker.Infrastructure.Handlers
                 Title = "Bad Request",
                 Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.1",
                 StatusCode = StatusCodes.Status400BadRequest,
+                Path = path.HasValue ? path.Value : "",
+                Message = message == null ? "" : message
+            };
+        }
+
+        public ResponseErrorModel Create500ErrorModel(PathString path, string? message = "")
+        {
+            return new ResponseErrorModel
+            {
+                Title = "Internal ServerError",
+                Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1",
+                StatusCode = StatusCodes.Status500InternalServerError,
                 Path = path.HasValue ? path.Value : "",
                 Message = message == null ? "" : message
             };

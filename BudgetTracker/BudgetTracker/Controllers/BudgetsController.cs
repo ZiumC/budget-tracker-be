@@ -31,14 +31,6 @@ namespace BudgetTracker.Controllers
         [HttpGet("{guid}/payments")]
         public async Task<IActionResult> GetBudgetPayments(Guid guid, int page = 1, int pageSize = 15)
         {
-            //if (page <= 0 || pageSize <= 0)
-            //{
-            //    return BadRequest(_errorResponse.Create400ErrorModel(
-            //        HttpContext.Request.Path,
-            //        _config["Application:ErrorMessages:Query"]
-            //        ));
-            //}
-
             var paymentsEntities = await _budgetDbService.GetBudgetPaymentsAsync(guid, page, pageSize);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {

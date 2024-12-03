@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Infrastructure.Handlers;
 using Newtonsoft.Json;
-using System.IO;
 
 namespace BudgetTracker.Infrastructure.Middlewares
 {
@@ -26,7 +25,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
             int? page = GetValue(context, _parameterName_1);
             int? pageSize = GetValue(context, _parameterName_2);
 
-            if (page == null || pageSize == null || page <= 0 || pageSize <= 0)
+            if ((page != null && pageSize != null) && (page <= 0 || pageSize <= 0))
             {
                 context.Response.ContentType = "application/json";
                 context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
