@@ -33,13 +33,13 @@ namespace BudgetTracker.Controllers
         {
             bool isGuidCorrect = Guid.TryParse(guid, out Guid parsedGuid);
 
-            if (!isGuidCorrect)
-            {
-                return UnprocessableEntity(_errorHandler.HandleError(
-                    HttpContext,
-                    HttpStatusCode.UnprocessableEntity,
-                    _config["Application:ErrorMessages:Guid"]));
-            }
+            //if (!isGuidCorrect)
+            //{
+            //    return UnprocessableEntity(_errorHandler.HandleError(
+            //        HttpContext,
+            //        HttpStatusCode.UnprocessableEntity,
+            //        _config["Application:ErrorMessages:Guid"]));
+            //}
 
             var paymentEntity = await _paymentDbService.GetPaymentAsync(parsedGuid);
             if (paymentEntity == null)
