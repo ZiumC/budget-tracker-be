@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
-using BudgetTracker.Infrastructure.Utils;
+using BudgetTracker.Infrastructure.Requests.Routes;
+using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +14,7 @@ namespace BudgetTracker.Controllers
         private readonly IMapper _mapper;
         private readonly IConfiguration _config;
         private readonly IBudgetDbService _budgetDbService;
-        private readonly ErrorResponseUtils _errorResponse;
+        private readonly ErrorModelCreator _errorResponse;
 
         public BudgetsController(
             IMapper mapper,
@@ -23,10 +24,10 @@ namespace BudgetTracker.Controllers
             _mapper = mapper;
             _config = config;
             _budgetDbService = budgetDbService;
-            _errorResponse = new ErrorResponseUtils();
+            _errorResponse = new ErrorModelCreator();
         }
 
-        [HttpGet("{guid}/payments")]
+        [HttpGet(ApiRoutes.BudgetPaymentsPath)]
         public async Task<IActionResult> GetBudgetPayments(Guid guid, int page = 1, int pageSize = 15)
         {
             var paymentsEntities = await _budgetDbService.GetBudgetPaymentsAsync(guid, page, pageSize);
