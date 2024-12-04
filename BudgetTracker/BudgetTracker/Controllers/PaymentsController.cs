@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Services.DatabaseServices;
 using AutoMapper;
 using BudgetTracker.Models.Dtos;
 using System.Net;
+using BudgetTracker.Infrastructure.Utils;
 
 namespace BudgetTracker.Controllers
 {
@@ -12,41 +12,28 @@ namespace BudgetTracker.Controllers
     public class PaymentsController : ControllerBase
     {
         private readonly IMapper _mapper;
-        private readonly ResponseErrorHandler<PaymentsController> _errorHandler;
         private readonly IConfiguration _config;
         private readonly IPaymentDbService _paymentDbService;
+        private readonly ErrorResponseUtils _errorResponse;
 
         public PaymentsController(
-            ILogger<PaymentsController> logger,
             IPaymentDbService paymentDbService,
             IMapper mapper,
             IConfiguration config)
         {
             _mapper = mapper;
             _config = config;
-            _errorHandler = new ResponseErrorHandler<PaymentsController>(logger);
+            _errorResponse = new ErrorResponseUtils();
             _paymentDbService = paymentDbService;
         }
 
         [HttpGet("{guid}")]
-        public async Task<IActionResult> GetPayment(string guid)
+        public async Task<IActionResult> GetPayment(Guid guid)
         {
-            bool isGuidCorrect = Guid.TryParse(guid, out Guid parsedGuid);
-
-            if (!isGuidCorrect)
-            {
-                return UnprocessableEntity(_errorHandler.HandleError(
-                    HttpContext,
-                    HttpStatusCode.UnprocessableEntity,
-                    _config["Application:ErrorMessages:Guid"]));
-            }
-
-            var paymentEntity = await _paymentDbService.GetPaymentAsync(parsedGuid);
+            var paymentEntity = await _paymentDbService.GetPaymentAsync(guid);
             if (paymentEntity == null)
             {
-                return NotFound(_errorHandler.HandleError(
-                HttpContext,
-                HttpStatusCode.NotFound));
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
             return Ok(_mapper.Map<PaymentDto>(paymentEntity));

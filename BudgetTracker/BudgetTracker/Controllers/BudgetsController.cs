@@ -1,9 +1,8 @@
 ﻿using AutoMapper;
-using BudgetTracker.Infrastructure.Handlers;
+using BudgetTracker.Infrastructure.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices;
 using Microsoft.AspNetCore.Mvc;
-using System.Net;
 
 namespace BudgetTracker.Controllers
 {
@@ -12,48 +11,28 @@ namespace BudgetTracker.Controllers
     public class BudgetsController : ControllerBase
     {
         private readonly IMapper _mapper;
-        private readonly ResponseErrorHandler<BudgetsController> _errorHandler;
         private readonly IConfiguration _config;
         private readonly IBudgetDbService _budgetDbService;
+        private readonly ErrorResponseUtils _errorResponse;
 
         public BudgetsController(
             IMapper mapper,
-            ILogger<BudgetsController> logger,
             IConfiguration config,
             IBudgetDbService budgetDbService)
         {
             _mapper = mapper;
             _config = config;
-            _errorHandler = new ResponseErrorHandler<BudgetsController>(logger);
             _budgetDbService = budgetDbService;
+            _errorResponse = new ErrorResponseUtils();
         }
 
         [HttpGet("{guid}/payments")]
-        public async Task<IActionResult> GetBudgetPayments(string guid, int page = 1, int pageSize = 15)
+        public async Task<IActionResult> GetBudgetPayments(Guid guid, int page = 1, int pageSize = 15)
         {
-            bool isGuidCorrect = Guid.TryParse(guid, out Guid parsedGuid);
-            if (!isGuidCorrect)
-            {
-                return UnprocessableEntity(_errorHandler.HandleError(
-                    HttpContext,
-                    HttpStatusCode.UnprocessableEntity,
-                    _config["Application:ErrorMessages:Guid"]));
-            }
-
-            if (page <= 0 || pageSize <= 0)
-            {
-                return UnprocessableEntity(_errorHandler.HandleError(
-                    HttpContext,
-                    HttpStatusCode.UnprocessableEntity,
-                    _config["Application:ErrorMessages:Query"]));
-            }
-
-            var paymentsEntities = await _budgetDbService.GetBudgetPaymentsAsync(parsedGuid, page, pageSize);
+            var paymentsEntities = await _budgetDbService.GetBudgetPaymentsAsync(guid, page, pageSize);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {
-                return NotFound(_errorHandler.HandleError(
-                    HttpContext,
-                    HttpStatusCode.NotFound));
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
             return Ok(_mapper.Map<PaymentDto[]>(paymentsEntities));

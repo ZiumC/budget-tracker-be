@@ -1,5 +1,6 @@
 using BudgetTracker.DbContexts;
 using BudgetTracker.Infrastructure.Handlers;
+using BudgetTracker.Infrastructure.Middlewares;
 using BudgetTracker.Services.DatabaseServices;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,6 +35,9 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.UseExceptionHandler();
+
+app.UseMiddleware<GuidValidationMiddleware>();
+app.UseMiddleware<PaginateValidationMiddleware>();
 
 app.MapControllers();
 

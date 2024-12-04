@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
-using System.Net;
+﻿using BudgetTracker.Infrastructure.Enums;
+using BudgetTracker.Infrastructure.Utils;
+using Microsoft.AspNetCore.Diagnostics;
 
 namespace BudgetTracker.Infrastructure.Handlers
 {
@@ -20,25 +20,22 @@ namespace BudgetTracker.Infrastructure.Handlers
         {
             string traceId = httpContext.TraceIdentifier;
             string timestamp = DateTime.UtcNow.ToString();
-            var httpStatusCode = HttpStatusCode.InternalServerError;
+            var httpStatusCode = StatusCodes.Status500InternalServerError;
 
             _logger.LogError(exception,
                 "TraceId={TraceId}, StatusCode={status}, Timestamp={timestamp}, Exception message={Message}",
                 traceId,
-                (int)httpStatusCode,
+                httpStatusCode,
                 timestamp,
                 exception.Message);
 
-            var problemDetails = new ProblemDetails
-            {
-                Status = (int)httpStatusCode,
-                Title = httpStatusCode.ToString(),
-            };
+            var errorModel = new ErrorResponseUtils().Create500ErrorModel(httpContext.Request.Path);
 
-            httpContext.Response.Headers.Append(HeaderNames.TraceId, traceId);
+            httpContext.Response.Headers.Append(HeaderEnum.TraceId, traceId);
+            httpContext.Response.ContentType = "application/json";
+            httpContext.Response.StatusCode = httpStatusCode;
 
-            httpContext.Response.StatusCode = (int)httpStatusCode;
-            await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
+            await httpContext.Response.WriteAsJsonAsync(errorModel, cancellationToken);
 
             return true;
         }
