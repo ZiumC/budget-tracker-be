@@ -2,8 +2,10 @@
 using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
+using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.DatabaseServices;
 using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace BudgetTracker.Controllers
 {
@@ -27,6 +29,17 @@ namespace BudgetTracker.Controllers
             _errorResponse = new ErrorModelCreator();
         }
 
+        /// <summary>
+        /// Returns budget payments by budget guid
+        /// </summary>
+        /// <param name="guid">Budget unique identifier.</param>
+        /// <param name="page">Page number (optional).</param>
+        /// <param name="pageSize">Page size (optional).</param>
+        /// <returns>A budget payment object list.</returns>
+        [SwaggerResponse(200, "Ok", typeof(PaymentDto[]))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.BudgetPaymentsPath)]
         public async Task<IActionResult> GetBudgetPayments(Guid guid, int page = 1, int pageSize = 15)
         {

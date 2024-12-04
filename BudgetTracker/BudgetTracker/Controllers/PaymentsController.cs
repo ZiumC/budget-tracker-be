@@ -4,6 +4,8 @@ using AutoMapper;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Models.ErrorModels;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace BudgetTracker.Controllers
 {
@@ -27,6 +29,15 @@ namespace BudgetTracker.Controllers
             _paymentDbService = paymentDbService;
         }
 
+        /// <summary>
+        /// Returns payment by guid
+        /// </summary>
+        /// <param name="guid">Budget unique identifier.</param>
+        /// <returns>A payment object.</returns>
+        [SwaggerResponse(200, "Ok", typeof(PaymentDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetPayment(Guid guid)
         {
