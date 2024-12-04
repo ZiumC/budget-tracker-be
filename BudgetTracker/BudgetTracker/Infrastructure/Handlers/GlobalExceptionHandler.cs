@@ -1,5 +1,5 @@
-﻿using BudgetTracker.Infrastructure.Enums;
-using BudgetTracker.Infrastructure.Utils;
+﻿using BudgetTracker.Infrastructure.Requests.Headers;
+using BudgetTracker.Infrastructure.Requests.Utils;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace BudgetTracker.Infrastructure.Handlers
@@ -29,9 +29,9 @@ namespace BudgetTracker.Infrastructure.Handlers
                 timestamp,
                 exception.Message);
 
-            var errorModel = new ErrorResponseUtils().Create500ErrorModel(httpContext.Request.Path);
+            var errorModel = new ErrorModelCreator().Create500ErrorModel(httpContext.Request.Path);
 
-            httpContext.Response.Headers.Append(HeaderEnum.TraceId, traceId);
+            httpContext.Response.Headers.Append(Headers.TraceId, traceId);
             httpContext.Response.ContentType = "application/json";
             httpContext.Response.StatusCode = httpStatusCode;
 

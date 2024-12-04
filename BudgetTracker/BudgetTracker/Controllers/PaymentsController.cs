@@ -2,8 +2,8 @@
 using BudgetTracker.Services.DatabaseServices;
 using AutoMapper;
 using BudgetTracker.Models.Dtos;
-using System.Net;
-using BudgetTracker.Infrastructure.Utils;
+using BudgetTracker.Infrastructure.Requests.Routes;
+using BudgetTracker.Infrastructure.Requests.Utils;
 
 namespace BudgetTracker.Controllers
 {
@@ -14,7 +14,7 @@ namespace BudgetTracker.Controllers
         private readonly IMapper _mapper;
         private readonly IConfiguration _config;
         private readonly IPaymentDbService _paymentDbService;
-        private readonly ErrorResponseUtils _errorResponse;
+        private readonly ErrorModelCreator _errorResponse;
 
         public PaymentsController(
             IPaymentDbService paymentDbService,
@@ -23,11 +23,11 @@ namespace BudgetTracker.Controllers
         {
             _mapper = mapper;
             _config = config;
-            _errorResponse = new ErrorResponseUtils();
+            _errorResponse = new ErrorModelCreator();
             _paymentDbService = paymentDbService;
         }
 
-        [HttpGet("{guid}")]
+        [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetPayment(Guid guid)
         {
             var paymentEntity = await _paymentDbService.GetPaymentAsync(guid);

@@ -1,8 +1,8 @@
 ﻿using BudgetTracker.Models.ErrorModels;
 
-namespace BudgetTracker.Infrastructure.Utils
+namespace BudgetTracker.Infrastructure.Requests.Utils
 {
-    public class ErrorResponseUtils
+    public class ErrorModelCreator
     {
         public ResponseErrorModel Create422ErrorModel(PathString path, string? message = "")
         {

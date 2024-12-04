@@ -1,5 +1,5 @@
-﻿using BudgetTracker.Infrastructure.Enums;
-using BudgetTracker.Infrastructure.Utils;
+﻿using BudgetTracker.Infrastructure.Requests.Routes;
+using BudgetTracker.Infrastructure.Requests.Utils;
 using Newtonsoft.Json;
 
 namespace BudgetTracker.Infrastructure.Middlewares
@@ -8,8 +8,8 @@ namespace BudgetTracker.Infrastructure.Middlewares
     {
         private readonly RequestDelegate _next;
         private readonly IConfiguration _config;
-        private readonly string _size = RequestParamsEnum.Size;
-        private readonly string _pageSize = RequestParamsEnum.PageSize;
+        private readonly string _page = ApiRoutes.PageParamName;
+        private readonly string _pageSize = ApiRoutes.PageSizeParamName;
 
         public PaginateValidationMiddleware(
             RequestDelegate next,
@@ -21,7 +21,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
 
         public async Task InvokeAsync(HttpContext context)
         {
-            int? page = GetValue(context, _size);
+            int? page = GetValue(context, _page);
             int? pageSize = GetValue(context, _pageSize);
 
             if ((page != null && pageSize != null) && (page <= 0 || pageSize <= 0))
@@ -29,7 +29,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 context.Response.ContentType = "application/json";
                 context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
 
-                var errorModel = new ErrorResponseUtils()
+                var errorModel = new ErrorModelCreator()
                     .Create422ErrorModel(
                         context.Request.Path,
                         _config["Application:ErrorMessages:Query"]);
