@@ -1,7 +1,6 @@
-﻿using BudgetTracker.Infrastructure.Handlers;
-using BudgetTracker.Models.ErrorModels;
+﻿using BudgetTracker.Infrastructure.Enums;
+using BudgetTracker.Infrastructure.Utils;
 using Newtonsoft.Json;
-using System.Net;
 
 namespace BudgetTracker.Infrastructure.Middlewares
 {
@@ -9,19 +8,17 @@ namespace BudgetTracker.Infrastructure.Middlewares
     {
         private readonly RequestDelegate _next;
         private readonly IConfiguration _config;
-        private readonly string _parameterName;
-
+        private readonly string _guid = RequestParamsEnum.GUID;
 
         public GuidValidationMiddleware(RequestDelegate next, IConfiguration config)
         {
             _next = next;
             _config = config;
-            _parameterName = "guid";
         }
 
         public async Task InvokeAsync(HttpContext context)
         {
-            if (context.Request.RouteValues.TryGetValue(_parameterName, out var routeValue))
+            if (context.Request.RouteValues.TryGetValue(_guid, out var routeValue))
             {
                 string? guid = routeValue?.ToString();
 
@@ -29,7 +26,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 {
                     context.Response.ContentType = "application/json";
                     context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
-                    var errorModel = new ErrorResponse().Create422ErrorModel(
+                    var errorModel = new ErrorResponseUtils().Create422ErrorModel(
                         context.Request.Path,
                         _config["Application:ErrorMessages:Guid"]
                         );

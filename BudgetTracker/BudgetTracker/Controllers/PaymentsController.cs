@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Services.DatabaseServices;
 using AutoMapper;
 using BudgetTracker.Models.Dtos;
 using System.Net;
+using BudgetTracker.Infrastructure.Utils;
 
 namespace BudgetTracker.Controllers
 {
@@ -12,19 +12,18 @@ namespace BudgetTracker.Controllers
     public class PaymentsController : ControllerBase
     {
         private readonly IMapper _mapper;
-        private readonly ErrorResponse _errorResponse;
         private readonly IConfiguration _config;
         private readonly IPaymentDbService _paymentDbService;
+        private readonly ErrorResponseUtils _errorResponse;
 
         public PaymentsController(
-            ILogger<PaymentsController> logger,
             IPaymentDbService paymentDbService,
             IMapper mapper,
             IConfiguration config)
         {
             _mapper = mapper;
             _config = config;
-            _errorResponse = new ErrorResponse();
+            _errorResponse = new ErrorResponseUtils();
             _paymentDbService = paymentDbService;
         }
 
