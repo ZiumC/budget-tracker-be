@@ -50,6 +50,7 @@ app.UseAuthorization();
 
 app.UseExceptionHandler();
 
+app.UseMiddleware<RequestLoggerMiddleware>();
 app.UseMiddleware<GuidValidationMiddleware>();
 app.UseMiddleware<PaginateValidationMiddleware>();
 
