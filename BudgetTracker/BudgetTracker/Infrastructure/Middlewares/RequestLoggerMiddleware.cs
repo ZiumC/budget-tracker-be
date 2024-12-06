@@ -1,0 +1,122 @@
+﻿using BudgetTracker.Infrastructure.Requests.Headers;
+using System.Text;
+
+namespace BudgetTracker.Infrastructure.Middlewares
+{
+    public class RequestLoggerMiddleware
+    {
+        private readonly RequestDelegate _next;
+        private readonly ILogger<RequestLoggerMiddleware> _logger;
+        private readonly string _newLine = Environment.NewLine;
+        private readonly string _requestLogTemplate;
+        private readonly string _responseLogTemplate;
+
+        public RequestLoggerMiddleware(
+            RequestDelegate next,
+            ILogger<RequestLoggerMiddleware> logger)
+        {
+            _next = next;
+            _logger = logger;
+
+            _requestLogTemplate = "Logging Request:>TraceId={ti}>" +
+                "Method={m}>ServiceOperatoin={so}>Request={r}>" +
+                "Query={q}>ClientIp={ci}>RequestBody={b}>";
+
+            _responseLogTemplate = "Logging Response:>TraceId={ti}>" +
+                "StatusCode={sc}>ResponseBody={b}>";
+        }
+
+        public async Task InvokeAsync(HttpContext context)
+        {
+            var request = context.Request;
+            string traceId = context.TraceIdentifier;
+            bool isPost = context.Request.Method
+                .Where(x => x.Equals("POST") || x.Equals("PUT"))
+                .FirstOrDefault()
+                .Equals(true);
+
+            var endpoint = context.GetEndpoint();
+            var serviceOperation = endpoint?.Metadata
+                .Select(x => x.ToString())
+                .Where(x => !string.IsNullOrEmpty(x) && x.Contains("Route"))
+                .LastOrDefault()
+                ?.Replace("Route: ", "");
+
+            if (isPost)
+            {
+                string requestBody = "";
+                try
+                {
+                    request.EnableBuffering();
+                    request.Body.Seek(0, SeekOrigin.Begin);
+                    requestBody = await new StreamReader(request.Body, Encoding.UTF8)
+                        .ReadToEndAsync();
+                    request.Body.Seek(0, SeekOrigin.Begin);
+                }
+                catch
+                {
+                    throw;
+                }
+                LogRequest(request, traceId, serviceOperation, requestBody);
+            }
+            else
+            {
+                LogRequest(request, traceId, serviceOperation);
+            }
+
+            var response = context.Response;
+            var originalResponseStream = response.Body;
+            using var responseBodyStream = new MemoryStream();
+            response.Body = responseBodyStream;
+
+            try
+            {
+                await _next(context);
+                LogResponse(response, traceId);
+            }
+            finally
+            {
+                await responseBodyStream.CopyToAsync(originalResponseStream);
+                response.Body = originalResponseStream;
+            }
+        }
+
+        private void LogRequest(
+            HttpRequest request,
+            string traceId,
+            string? operation,
+            string? requestBody = null)
+        {
+            _logger.LogInformation(
+                _requestLogTemplate.Replace(">", _newLine),
+                traceId,
+                request.Method,
+                operation,
+                request.Path.HasValue ? request.Path.Value : null,
+                request.QueryString.HasValue ? request.QueryString.Value : null,
+                GetRequestHeader(request.Headers, Headers.ClientIp),
+                requestBody);
+        }
+
+        private async void LogResponse(HttpResponse response, string traceId)
+        {
+            response.Body.Seek(0, SeekOrigin.Begin);
+            var responseBody = await new StreamReader(response.Body).ReadToEndAsync();
+            response.Body.Seek(0, SeekOrigin.Begin);
+
+            _logger.LogInformation(
+                 _responseLogTemplate.Replace(">", _newLine),
+                traceId,
+                response.StatusCode,
+                responseBody);
+        }
+
+
+        private string? GetRequestHeader(IHeaderDictionary headers, string headerName)
+        {
+            headers.TryGetValue(headerName, out var headerValue);
+            return headerValue;
+        }
+
+    }
+}
