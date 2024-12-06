@@ -1,5 +1,7 @@
-﻿using BudgetTracker.Infrastructure.Requests.Headers;
-using Microsoft.AspNetCore.Mvc;
+﻿using Azure.Core;
+using BudgetTracker.Infrastructure.Requests.Headers;
+using Microsoft.AspNetCore.Http;
+using System.Text;
 
 namespace BudgetTracker.Infrastructure.Middlewares
 {
@@ -28,8 +30,40 @@ namespace BudgetTracker.Infrastructure.Middlewares
 
         public async Task InvokeAsync(HttpContext context)
         {
+            var request = context.Request;
             string traceId = context.TraceIdentifier;
-            LogRequest(context, traceId);
+            bool isPost = context.Request.Method
+                .Where(x => x.Equals("POST"))
+                .FirstOrDefault()
+                .Equals(true);
+
+            var endpoint = context.GetEndpoint();
+            var serviceOperation = endpoint?.Metadata
+                .Select(x => x.ToString())
+                .Where(x => !string.IsNullOrEmpty(x) && x.Contains("Route"))
+                .LastOrDefault()
+                ?.Replace("Route: ", "");
+
+            if (isPost)
+            {
+                string requestBody = "";
+                try
+                {
+                    request.EnableBuffering();
+                    requestBody = await new StreamReader(request.Body, Encoding.UTF8)
+                        .ReadToEndAsync();
+                    request.Body.Position = 0;
+                }
+                catch
+                {
+                    throw;
+                }
+                LogRequest(request, traceId, serviceOperation, requestBody);
+            }
+            else
+            {
+                LogRequest(request, traceId, serviceOperation);
+            }
 
             var response = context.Response;
             var originalResponseStream = response.Body;
@@ -48,29 +82,21 @@ namespace BudgetTracker.Infrastructure.Middlewares
             }
         }
 
-        private void LogRequest(HttpContext context, string traceId)
+        private void LogRequest(
+            HttpRequest request,
+            string traceId, 
+            string? operation, 
+            string? requestBody = null)
         {
-            var request = context.Request;
-
-            var endpoint = context.GetEndpoint();
-            var routeEndpoint = endpoint?.Metadata
-                .Select(x => x.ToString())
-                .Where(x => !string.IsNullOrEmpty(x) && x.Contains("Route"));
-
-            bool isPost = request.Method
-                .Where(x => x.Equals("POST"))
-                .FirstOrDefault()
-                .Equals(true);
-
             _logger.LogInformation(
                 _requestLogTemplate.Replace(">", _newLine),
                 traceId,
                 request.Method,
-                routeEndpoint,
+                operation,
                 request.Path.HasValue ? request.Path.Value : null,
                 request.QueryString.HasValue ? request.QueryString.Value : null,
                 GetRequestHeader(request.Headers, Headers.ClientIp),
-                isPost ? request.Body : null);
+                requestBody);
         }
 
         private async void LogResponse(HttpResponse response, string traceId)
