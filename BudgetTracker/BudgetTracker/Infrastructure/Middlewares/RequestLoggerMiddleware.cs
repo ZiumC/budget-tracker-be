@@ -1,6 +1,4 @@
-﻿using Azure.Core;
-using BudgetTracker.Infrastructure.Requests.Headers;
-using Microsoft.AspNetCore.Http;
+﻿using BudgetTracker.Infrastructure.Requests.Headers;
 using System.Text;
 
 namespace BudgetTracker.Infrastructure.Middlewares
@@ -33,7 +31,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
             var request = context.Request;
             string traceId = context.TraceIdentifier;
             bool isPost = context.Request.Method
-                .Where(x => x.Equals("POST"))
+                .Where(x => x.Equals("POST") || x.Equals("PUT"))
                 .FirstOrDefault()
                 .Equals(true);
 
@@ -50,9 +48,10 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 try
                 {
                     request.EnableBuffering();
+                    request.Body.Seek(0, SeekOrigin.Begin);
                     requestBody = await new StreamReader(request.Body, Encoding.UTF8)
                         .ReadToEndAsync();
-                    request.Body.Position = 0;
+                    request.Body.Seek(0, SeekOrigin.Begin);
                 }
                 catch
                 {
@@ -73,7 +72,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
             try
             {
                 await _next(context);
-                LogResponse(context.Response, traceId);
+                LogResponse(response, traceId);
             }
             finally
             {
@@ -84,8 +83,8 @@ namespace BudgetTracker.Infrastructure.Middlewares
 
         private void LogRequest(
             HttpRequest request,
-            string traceId, 
-            string? operation, 
+            string traceId,
+            string? operation,
             string? requestBody = null)
         {
             _logger.LogInformation(
