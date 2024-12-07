@@ -1,10 +1,8 @@
-﻿
-
-using BudgetTracker.Services.DatabaseServices;
+﻿using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
-namespace BudgetTracker.Tests.DatabaseServices
+namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
     public class BudgetDbServiceTests
     {

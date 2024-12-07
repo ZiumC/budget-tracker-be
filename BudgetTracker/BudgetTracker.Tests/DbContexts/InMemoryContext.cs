@@ -9,7 +9,7 @@ namespace BudgetTracker.Tests.DbContexts
         public async Task<MainDbContext> GetDatabaseContextAsync()
         {
             var options = new DbContextOptionsBuilder<MainDbContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+                .UseInMemoryDatabase(databaseName: Dictionaries.DatabaseGuid.ToString())
                 .Options;
 
             var databaseContext = new MainDbContext(options);

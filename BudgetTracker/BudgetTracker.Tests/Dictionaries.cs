@@ -5,6 +5,8 @@
     public enum Incomes { SURPLUS, PAYCHECK, SAVINGS }
     public static class Dictionaries
     {
+        public static readonly Guid DatabaseGuid = Guid.NewGuid();
+
         public static readonly Dictionary<Budgets, Guid> BudgetsGuid =
             new Dictionary<Budgets, Guid>
             {
