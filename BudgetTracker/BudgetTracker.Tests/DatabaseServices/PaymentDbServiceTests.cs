@@ -7,7 +7,7 @@ namespace BudgetTracker.Tests.DatabaseServices
     public class PaymentDbServiceTests
     {
         [Fact]
-        public async Task PaymentDbService_GetPayment_ReturnsPayment()
+        public async Task PaymentDbService_GetPaymentAsync_ReturnsPayment()
         {
             //Arrange
             var dbContext = new InMemoryContext().GetDatabaseContextAsync();
@@ -25,6 +25,21 @@ namespace BudgetTracker.Tests.DatabaseServices
             paymentResult?.DateUpdated.Should().NotBe(null);
             paymentResult?.IsPaid.Should().BeFalse();
             paymentResult?.IdBudget.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public async Task PaymentDbService_GetPaymentAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext().GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid paymentGuid = Guid.NewGuid();
+
+            //Act
+            var paymentResult = await paymentDbService.GetPaymentAsync(paymentGuid);
+
+            //Assert
+            paymentResult.Should().BeNull();
         }
     }
 }
