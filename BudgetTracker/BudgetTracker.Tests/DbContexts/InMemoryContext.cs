@@ -4,41 +4,39 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.Tests.DbContexts
 {
-    public class TestContext
+    public class InMemoryContext
     {
-        private async Task<MainDbContext> GetDatabaseContext()
+        public async Task<MainDbContext> GetDatabaseContextAsync()
         {
             var options = new DbContextOptionsBuilder<MainDbContext>()
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
 
             var databaseContext = new MainDbContext(options);
-            databaseContext.Database.EnsureCreated();
+            await databaseContext.Database.EnsureDeletedAsync();
 
-            Guid janBudgetGuid = Guid.NewGuid();
-            Guid febBudgetGuid = Guid.NewGuid();
             if (await databaseContext.Payment.CountAsync() <= 0)
             {
                 databaseContext.Payment.Add(new Payment
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Dictionaries.PaymentsGuid.GetValueOrDefault(Payments.FIRST),
                     Name = "Nelka",
                     Price = 180.00m,
                     Refund = 95.00m,
                     DateUpdated = DateTime.Parse("12/01/2024"),
                     IsPaid = false,
-                    IdBudget = janBudgetGuid
+                    IdBudget = Dictionaries.BudgetsGuid.GetValueOrDefault(Budgets.JAN)
                 });
 
                 databaseContext.Payment.Add(new Payment
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Dictionaries.PaymentsGuid.GetValueOrDefault(Payments.SECOND),
                     Name = "Jedzenie",
                     Price = 210.00m,
                     Refund = 0.00m,
                     DateUpdated = DateTime.Parse("13/01/2024"),
                     IsPaid = true,
-                    IdBudget = janBudgetGuid
+                    IdBudget = Dictionaries.BudgetsGuid.GetValueOrDefault(Budgets.JAN)
                 });
                 await databaseContext.SaveChangesAsync();
             }
@@ -47,32 +45,32 @@ namespace BudgetTracker.Tests.DbContexts
             {
                 databaseContext.Income.Add(new Income
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Dictionaries.IncomesGuid.GetValueOrDefault(Incomes.SURPLUS),
                     Name = "Nadwyżka",
                     Wage = 121.22m,
                     DateUpdated = DateTime.Parse("29/12/2023"),
                     IsSurplus = true,
-                    IdBudget = janBudgetGuid
+                    IdBudget = Dictionaries.BudgetsGuid.GetValueOrDefault(Budgets.JAN)
                 });
 
                 databaseContext.Income.Add(new Income
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Dictionaries.IncomesGuid.GetValueOrDefault(Incomes.PAYCHECK),
                     Name = "Wypłata",
                     Wage = 2355,
                     DateUpdated = DateTime.Parse("10/01/2024"),
                     IsSurplus = false,
-                    IdBudget = janBudgetGuid
+                    IdBudget = Dictionaries.BudgetsGuid.GetValueOrDefault(Budgets.JAN)
                 });
 
                 databaseContext.Income.Add(new Income
                 {
-                    Id = Guid.NewGuid(),
+                    Id = Dictionaries.IncomesGuid.GetValueOrDefault(Incomes.SAVINGS),
                     Name = "Oszczednosci",
                     Wage = 2055,
                     DateUpdated = DateTime.Parse("10/01/2024"),
                     IsSurplus = false,
-                    IdBudget = janBudgetGuid
+                    IdBudget = Dictionaries.BudgetsGuid.GetValueOrDefault(Budgets.JAN)
                 });
 
                 await databaseContext.SaveChangesAsync();
@@ -82,7 +80,7 @@ namespace BudgetTracker.Tests.DbContexts
             {
                 databaseContext.Budget.Add(new Budget
                 {
-                    Id = janBudgetGuid,
+                    Id = Dictionaries.BudgetsGuid.GetValueOrDefault(Budgets.JAN),
                     Name = "Styczeń",
                     DateStart = DateTime.Parse("01/01/2024"),
                     DateEnd = DateTime.Parse("31/01/2024")
@@ -90,7 +88,7 @@ namespace BudgetTracker.Tests.DbContexts
 
                 databaseContext.Budget.Add(new Budget
                 {
-                    Id = febBudgetGuid,
+                    Id = Dictionaries.BudgetsGuid.GetValueOrDefault(Budgets.FEB),
                     Name = "Luty",
                     DateStart = DateTime.Parse("01/02/2024"),
                     DateEnd = DateTime.Parse("29/02/2024")

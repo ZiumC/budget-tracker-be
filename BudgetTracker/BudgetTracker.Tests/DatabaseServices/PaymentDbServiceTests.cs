@@ -1,17 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Tests.DbContexts;
+using FluentAssertions;
 
 namespace BudgetTracker.Tests.DatabaseServices
 {
     public class PaymentDbServiceTests
     {
         [Fact]
-        public void PaymentDbService_GetPayment_ReturnsPayment()
+        public async Task PaymentDbService_GetPayment_ReturnsPayment()
         {
+            //Arrange
+            var dbContext = new InMemoryContext().GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid paymentGuid = Dictionaries.PaymentsGuid.GetValueOrDefault(Payments.FIRST);
 
+            //Act
+            var paymentResult = await paymentDbService.GetPaymentAsync(paymentGuid);
+
+            //Assert
+            paymentResult.Should().NotBeNull();
+            paymentResult?.Name.Should().NotBeNullOrEmpty();
+            paymentResult?.Price.Should().Be(180.00m);
+            paymentResult?.Refund.Should().Be(95.00m);
+            paymentResult?.DateUpdated.Should().NotBe(null);
+            paymentResult?.IsPaid.Should().BeFalse();
+            paymentResult?.IdBudget.Should().NotBeEmpty();
         }
     }
 }
