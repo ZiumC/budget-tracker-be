@@ -1,8 +1,9 @@
 ﻿using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
+using BudgetTracker.Tests.Utils;
 using FluentAssertions;
 
-namespace BudgetTracker.Tests.DatabaseServices
+namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
     public class PaymentDbServiceTests
     {
@@ -11,7 +12,7 @@ namespace BudgetTracker.Tests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetDatabaseContextAsync(false);
             var paymentDbService = new PaymentDbService(await dbContext);
             Guid paymentGuid = Dictionaries.PaymentsGuid
                 .GetValueOrDefault(Payments.FIRST);
@@ -35,7 +36,7 @@ namespace BudgetTracker.Tests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetDatabaseContextAsync(false);
             var paymentDbService = new PaymentDbService(await dbContext);
             Guid paymentGuid = Guid.NewGuid();
 

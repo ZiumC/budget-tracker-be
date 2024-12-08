@@ -1,10 +1,14 @@
-﻿namespace BudgetTracker.Tests
+﻿namespace BudgetTracker.Tests.Utils
 {
     public enum Budgets { JAN, FEB }
     public enum Payments { FIRST, SECOND }
     public enum Incomes { SURPLUS, PAYCHECK, SAVINGS }
     public static class Dictionaries
     {
+        public static readonly Guid DatabaseGuid = Guid.NewGuid();
+
+        public static string Host = "https://localhost:7139";
+
         public static readonly Dictionary<Budgets, Guid> BudgetsGuid =
             new Dictionary<Budgets, Guid>
             {

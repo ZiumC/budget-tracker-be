@@ -1,10 +1,9 @@
-﻿
-
-using BudgetTracker.Services.DatabaseServices;
+﻿using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
+using BudgetTracker.Tests.Utils;
 using FluentAssertions;
 
-namespace BudgetTracker.Tests.DatabaseServices
+namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
     public class BudgetDbServiceTests
     {
@@ -13,7 +12,7 @@ namespace BudgetTracker.Tests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetDatabaseContextAsync(false);
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.JAN);
@@ -43,7 +42,7 @@ namespace BudgetTracker.Tests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetDatabaseContextAsync(false);
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.JAN);
@@ -67,7 +66,7 @@ namespace BudgetTracker.Tests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetDatabaseContextAsync(false);
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.JAN);
@@ -90,7 +89,7 @@ namespace BudgetTracker.Tests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetDatabaseContextAsync(false);
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.FEB);

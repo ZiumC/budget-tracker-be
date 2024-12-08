@@ -1,0 +1,82 @@
+﻿using BudgetTracker.Models.Dtos;
+using BudgetTracker.Models.ErrorModels;
+using Newtonsoft.Json;
+
+namespace BudgetTracker.Tests.Utils.Extensions
+{
+    internal static class HttpResponseMessageExtensions
+    {
+        internal static async Task<ResponseErrorModel?> GetProblemDetailsAsync(
+            this HttpResponseMessage response)
+        {
+            if (response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException("Should be error instead of success");
+            }
+
+            var responseBody = await new StreamReader(response.Content.ReadAsStream())
+                .ReadToEndAsync();
+
+            if (string.IsNullOrEmpty(responseBody))
+            {
+                return null;
+            }
+
+            return JsonConvert.DeserializeObject<ResponseErrorModel>(responseBody);
+        }
+
+        internal static string? GetHeaderValue(
+            this HttpResponseMessage response, string headerName)
+        {
+            if (response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException("Should be error instead of success");
+            }
+
+            if (response.Headers.TryGetValues(headerName, out var values))
+            {
+                return values.FirstOrDefault();
+            }
+
+            return null;
+        }
+
+        internal static async Task<PaymentDto?> GetPaymentDtoAsync(
+            this HttpResponseMessage response)
+        {
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException("Should be success instead of error");
+            }
+
+            var responseBody = await new StreamReader(response.Content.ReadAsStream())
+                .ReadToEndAsync();
+
+            if (string.IsNullOrEmpty(responseBody))
+            {
+                return null;
+            }
+
+            return JsonConvert.DeserializeObject<PaymentDto>(responseBody);
+        }
+
+        internal static async Task<PaymentDto[]?> GetPaymentsDtoAsync(
+            this HttpResponseMessage response)
+        {
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException("Should be success instead of error");
+            }
+
+            var responseBody = await new StreamReader(response.Content.ReadAsStream())
+                .ReadToEndAsync();
+
+            if (string.IsNullOrEmpty(responseBody))
+            {
+                return null;
+            }
+
+            return JsonConvert.DeserializeObject<PaymentDto[]>(responseBody);
+        }
+    }
+}
