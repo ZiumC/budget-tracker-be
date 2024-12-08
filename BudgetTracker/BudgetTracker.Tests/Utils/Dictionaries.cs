@@ -7,6 +7,8 @@
     {
         public static readonly Guid DatabaseGuid = Guid.NewGuid();
 
+        public static string Host = "https://localhost:7139";
+
         public static readonly Dictionary<Budgets, Guid> BudgetsGuid =
             new Dictionary<Budgets, Guid>
             {
