@@ -1,15 +1,17 @@
 ﻿using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Tests.Utils;
 using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.Tests.DbContexts
 {
     public class InMemoryContext
     {
-        public async Task<MainDbContext> GetDatabaseContextAsync()
+        public async Task<MainDbContext> GetDatabaseContextAsync(bool isFuncitonal)
         {
+            var dbName = !isFuncitonal ? Guid.NewGuid().ToString() : Dictionaries.DatabaseGuid.ToString();
             var options = new DbContextOptionsBuilder<MainDbContext>()
-                .UseInMemoryDatabase(databaseName: Dictionaries.DatabaseGuid.ToString())
+                .UseInMemoryDatabase(databaseName: dbName)
                 .Options;
 
             var databaseContext = new MainDbContext(options);

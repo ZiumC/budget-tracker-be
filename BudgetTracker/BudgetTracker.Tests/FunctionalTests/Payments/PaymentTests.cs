@@ -1,7 +1,7 @@
 ﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
+using BudgetTracker.Tests.Utils;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using System;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Payments
@@ -24,6 +24,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
             //Assert
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Invalid guid");
         }
     }
 }

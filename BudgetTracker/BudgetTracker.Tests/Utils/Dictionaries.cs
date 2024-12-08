@@ -1,4 +1,4 @@
-﻿namespace BudgetTracker.Tests
+﻿namespace BudgetTracker.Tests.Utils
 {
     public enum Budgets { JAN, FEB }
     public enum Payments { FIRST, SECOND }
