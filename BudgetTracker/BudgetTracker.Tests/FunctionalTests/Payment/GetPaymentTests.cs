@@ -159,7 +159,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_PageOrPageSizeAreWrong()
+        public async Task Should_ReturnUnprocessableEntity_WhenPageOrPageSizeAreWrong()
         {
             //Arrange
             string host = Dictionaries.Host;
@@ -180,6 +180,31 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
             responseProblem?.Title.Should().Be("Unprocessable Entity");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
             responseProblem?.Message.Should().Be("Invalid query");
+        }
+
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenBudgetGuidIsValidAndHasPayments()
+        {
+            //Arrange
+            string host = Dictionaries.Host;
+            string budgetGuid = Dictionaries.BudgetsGuid
+                .GetValueOrDefault(Budgets.JAN)
+                .ToString();
+            int page = 1;
+            int pageSize = 15;
+            string requestUri = $"{host}/api/Budgets/{budgetGuid}/payments?page={page}&pageSize={pageSize}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var paymentsResponse = await response.GetPaymentsDtoAsync();
+            paymentsResponse.Should().NotBeNull();
+            paymentsResponse?.Count().Should().Be(2);
         }
     }
 }
