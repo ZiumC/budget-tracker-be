@@ -107,5 +107,105 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result.Should().BeNullOrEmpty();
         }
 
+        [Fact]
+        public async Task GetBudgetIncomesAsync_ReturnsOneJanIncome()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync(false);
+            var budgetDbService = new BudgetDbService(await dbContext);
+            Guid paymentGuid = Dictionaries.BudgetsGuid.
+                GetValueOrDefault(Budgets.JAN);
+            int page = 1;
+            int pageSize = 1;
+
+            //Act
+            var result = await budgetDbService
+                .GetBudgetIncomesAsync(
+                    paymentGuid,
+                    page,
+                    pageSize);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result.Should().HaveCount(1);
+            result?.FirstOrDefault()?.Id.Should().NotBeEmpty();
+            result?.FirstOrDefault()?.Name.Should().NotBeNullOrEmpty();
+            result?.FirstOrDefault()?.Wage.Should().Be(121.22m);
+            result?.FirstOrDefault()?.IsSurplus.Should().BeTrue();
+            result?.FirstOrDefault()?.IdBudget.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesAsync_ReturnsAllJanIncome()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync(false);
+            var budgetDbService = new BudgetDbService(await dbContext);
+            Guid paymentGuid = Dictionaries.BudgetsGuid.
+                GetValueOrDefault(Budgets.JAN);
+            int page = 1;
+            int pageSize = 10;
+
+            //Act
+            var result = await budgetDbService
+                .GetBudgetIncomesAsync(
+                    paymentGuid,
+                    page,
+                    pageSize);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result.Should().HaveCount(3);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesAsync_ReturnsEmptyJanIncome()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync(false);
+            var budgetDbService = new BudgetDbService(await dbContext);
+            Guid paymentGuid = Dictionaries.BudgetsGuid.
+                GetValueOrDefault(Budgets.JAN);
+            int page = 4;
+            int pageSize = 1;
+
+            //Act
+            var result = await budgetDbService
+                .GetBudgetIncomesAsync(
+                    paymentGuid,
+                    page,
+                    pageSize);
+
+            //Assert
+            result.Should().BeNullOrEmpty();
+            result.Should().HaveCount(0);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesAsync_ReturnsFebIncome()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync(false);
+            var budgetDbService = new BudgetDbService(await dbContext);
+            Guid paymentGuid = Dictionaries.BudgetsGuid.
+                GetValueOrDefault(Budgets.FEB);
+            int page = 1;
+            int pageSize = 10;
+
+            //Act
+            var result = await budgetDbService
+                .GetBudgetIncomesAsync(
+                    paymentGuid,
+                    page,
+                    pageSize);
+
+            //Assert
+            result.Should().BeNullOrEmpty();
+            result.Should().HaveCount(0);
+        }
     }
 }
