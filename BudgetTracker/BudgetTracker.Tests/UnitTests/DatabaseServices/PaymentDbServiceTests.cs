@@ -12,7 +12,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync(false);
+                .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             Guid paymentGuid = Dictionaries.PaymentsGuid
                 .GetValueOrDefault(Payments.FIRST);
@@ -36,7 +36,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync(false);
+                .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             Guid paymentGuid = Guid.NewGuid();
 

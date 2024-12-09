@@ -7,11 +7,10 @@ namespace BudgetTracker.Tests.DbContexts
 {
     public class InMemoryContext
     {
-        public async Task<MainDbContext> GetDatabaseContextAsync(bool isFuncitonal)
+        public async Task<MainDbContext> GetDatabaseContextAsync(bool isFunctional = false)
         {
-            var dbName = !isFuncitonal ? Guid.NewGuid().ToString() : Dictionaries.DatabaseGuid.ToString();
             var options = new DbContextOptionsBuilder<MainDbContext>()
-                .UseInMemoryDatabase(databaseName: dbName)
+                .UseInMemoryDatabase(databaseName: isFunctional ? Dictionaries.DbGuid : Guid.NewGuid().ToString())
                 .Options;
 
             var databaseContext = new MainDbContext(options);
@@ -45,6 +44,7 @@ namespace BudgetTracker.Tests.DbContexts
 
             if (await databaseContext.Income.CountAsync() <= 0)
             {
+
                 databaseContext.Income.Add(new Income
                 {
                     Id = Dictionaries.IncomesGuid.GetValueOrDefault(Incomes.SURPLUS),

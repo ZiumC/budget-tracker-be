@@ -5,9 +5,9 @@
     public enum Incomes { SURPLUS, PAYCHECK, SAVINGS }
     public static class Dictionaries
     {
-        public static readonly Guid DatabaseGuid = Guid.NewGuid();
-
         public static string Host = "https://localhost:7139";
+
+        public static string DbGuid = Guid.NewGuid().ToString();
 
         public static readonly Dictionary<Budgets, Guid> BudgetsGuid =
             new Dictionary<Budgets, Guid>

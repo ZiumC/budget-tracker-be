@@ -12,7 +12,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync(false);
+                .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.JAN);
@@ -42,7 +42,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync(false);
+                .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.JAN);
@@ -66,7 +66,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync(false);
+                .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.JAN);
@@ -89,7 +89,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync(false);
+                .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.FEB);
@@ -112,7 +112,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync(false);
+                .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.JAN);
@@ -141,7 +141,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync(false);
+                .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.JAN);
@@ -165,7 +165,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync(false);
+                .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.JAN);
@@ -189,7 +189,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync(false);
+                .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
             Guid paymentGuid = Dictionaries.BudgetsGuid.
                 GetValueOrDefault(Budgets.FEB);

@@ -1,9 +1,10 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
+﻿using BudgetTracker.DbContexts;
+using BudgetTracker.Tests.DbContexts;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using System.Drawing.Printing;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Payments
