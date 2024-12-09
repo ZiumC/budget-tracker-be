@@ -4,9 +4,6 @@ using BudgetTracker.Tests.Utils;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using System.Net;
-using BudgetTracker.Tests.DbContexts;
-using Microsoft.EntityFrameworkCore;
-using BudgetTracker.DbContexts;
 using BudgetTracker.Tests.Utils.Seed;
 
 namespace BudgetTracker.Tests.FunctionalTests.Income
