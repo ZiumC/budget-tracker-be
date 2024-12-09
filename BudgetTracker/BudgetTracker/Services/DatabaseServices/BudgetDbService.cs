@@ -24,5 +24,16 @@ namespace BudgetTracker.Services.DatabaseServices
 
             return await getBudgetPaymentsQuery;
         }
+        public async Task<IEnumerable<Income>?> GetBudgetIncomesAsync(Guid guid, int page, int pageSize)
+        {
+            var getBudgetIncomesQuery = _mainDbContext.Income
+                .Where(i => i.IdBudget == guid)
+                .OrderBy(i => i.DateUpdated)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return await getBudgetIncomesQuery;
+        }
     }
 }

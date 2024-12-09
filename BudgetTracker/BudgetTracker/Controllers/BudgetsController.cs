@@ -51,5 +51,17 @@ namespace BudgetTracker.Controllers
 
             return Ok(_mapper.Map<PaymentDto[]>(paymentsEntities));
         }
+
+        [HttpGet(ApiRoutes.BudgetIncomesPath)]
+        public async Task<IActionResult> GetBudgetIncomes(Guid guid, int page = 1, int pageSize = 10)
+        {
+            var paymentsEntities = await _budgetDbService.GetBudgetIncomesAsync(guid, page, pageSize);
+            if (paymentsEntities == null || paymentsEntities.Count() == 0)
+            {
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(_mapper.Map<IncomeDto[]>(paymentsEntities));
+        }
     }
 }
