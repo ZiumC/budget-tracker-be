@@ -7,6 +7,7 @@ using System.Net;
 using BudgetTracker.Tests.DbContexts;
 using Microsoft.EntityFrameworkCore;
 using BudgetTracker.DbContexts;
+using BudgetTracker.Tests.Utils.Seed;
 
 namespace BudgetTracker.Tests.FunctionalTests.Income
 {
@@ -21,7 +22,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnUnprocessableEntity_WhenBudgetGuidIsInvalid()
         {
             //Arrange
-            string host = Dictionaries.Host;
+            string host = SeedStaticValues.Host;
             string invalidGuid = "AAAAAAAaaaaa11111";
             int page = 1;
             int pageSize = 10;
@@ -45,9 +46,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnNotfound_WhenBudgetGuidInvalid()
         {
             //Arrange
-            string host = Dictionaries.Host;
-            string februaryGuid = Dictionaries.BudgetsGuid
-                .GetValueOrDefault(Budgets.FEB)
+            string host = SeedStaticValues.Host;
+            string februaryGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.FEB)
                 .ToString();
             int page = 1;
             int pageSize = 10;
@@ -71,9 +72,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnIncomesDto_WhenBudgetGuidIsValid()
         {
             //Arrange
-            string host = Dictionaries.Host;
-            string budgetGuid = Dictionaries.BudgetsGuid
-                .GetValueOrDefault(Budgets.JAN)
+            string host = SeedStaticValues.Host;
+            string budgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
             int page = 1;
             int pageSize = 10;
@@ -96,9 +97,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnUnprocessableEntity_WhenPageOrPageSizeAreWrong()
         {
             //Arrange
-            string host = Dictionaries.Host;
-            string budgetGuid = Dictionaries.BudgetsGuid
-                .GetValueOrDefault(Budgets.JAN)
+            string host = SeedStaticValues.Host;
+            string budgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
             int page = 0;
             int pageSize = -1;

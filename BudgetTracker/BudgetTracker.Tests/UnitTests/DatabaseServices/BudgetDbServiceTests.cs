@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Seed;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
@@ -14,8 +15,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = Dictionaries.BudgetsGuid.
-                GetValueOrDefault(Budgets.JAN);
+            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 1;
 
@@ -44,8 +45,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = Dictionaries.BudgetsGuid.
-                GetValueOrDefault(Budgets.JAN);
+            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 15;
 
@@ -68,8 +69,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = Dictionaries.BudgetsGuid.
-                GetValueOrDefault(Budgets.JAN);
+            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 3;
             int pageSize = 1;
 
@@ -91,8 +92,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = Dictionaries.BudgetsGuid.
-                GetValueOrDefault(Budgets.FEB);
+            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.FEB);
             int page = 1;
             int pageSize = 15;
 
@@ -114,8 +115,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = Dictionaries.BudgetsGuid.
-                GetValueOrDefault(Budgets.JAN);
+            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 1;
 
@@ -143,8 +144,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = Dictionaries.BudgetsGuid.
-                GetValueOrDefault(Budgets.JAN);
+            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 10;
 
@@ -167,8 +168,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = Dictionaries.BudgetsGuid.
-                GetValueOrDefault(Budgets.JAN);
+            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 4;
             int pageSize = 1;
 
@@ -191,8 +192,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = Dictionaries.BudgetsGuid.
-                GetValueOrDefault(Budgets.FEB);
+            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.FEB);
             int page = 1;
             int pageSize = 10;
 

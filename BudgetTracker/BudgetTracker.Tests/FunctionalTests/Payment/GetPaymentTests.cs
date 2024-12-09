@@ -1,8 +1,8 @@
-﻿using BudgetTracker.DbContexts;
-using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Tests.FunctionalTests.Abstractions;
+﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
+using BudgetTracker.Tests.Utils.Seed;
+using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using System.Net;
@@ -19,7 +19,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         public async Task Should_ReturnUnprocessableEntity_WhenPaymentGuidIsInvalid()
         {
             //Arrange
-            string host = Dictionaries.Host;
+            string host = SeedStaticValues.Host;
             string invalidGuid = "AAAAAAAaaaaa11111";
             string requestUri = $"{host}/api/Payments/{invalidGuid}";
 
@@ -41,7 +41,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         public async Task Should_ReturnNotFound_WhenPaymentGuidIsValid()
         {
             //Arrange
-            string host = Dictionaries.Host;
+            string host = SeedStaticValues.Host;
             string randomGuid = Guid.NewGuid().ToString();
             string requestUri = $"{host}/api/Payments/{randomGuid}";
 
@@ -63,9 +63,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         public async Task Should_ReturnPaymentDto_WhenPaymentGuidIsValid()
         {
             //Arrange
-            string host = Dictionaries.Host;
-            string paymentGuid = Dictionaries.PaymentsGuid
-                .GetValueOrDefault(Utils.Payments.FIRST)
+            string host = SeedStaticValues.Host;
+            string paymentGuid = SeedStaticValues.PaymentsGuid
+                .GetValueOrDefault(PaymentSeed.Row.FIRST)
                 .ToString();
             string requestUri = $"{host}/api/Payments/{paymentGuid}";
 
@@ -89,7 +89,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         public async Task Should_ReturnUnprocessableEntity_WhenBudgetGuidIsInvalid()
         {
             //Arrange
-            string host = Dictionaries.Host;
+            string host = SeedStaticValues.Host;
             string invalidGuid = "AAAAAAAaaaaa11111";
             int page = 1;
             int pageSize = 10;
@@ -113,7 +113,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         public async Task Should_ReturnNotFound_WhenBudgetGuidIsValid()
         {
             //Arrange
-            string host = Dictionaries.Host;
+            string host = SeedStaticValues.Host;
             string randomGuid = Guid.NewGuid().ToString();
             int page = 1;
             int pageSize = 10;
@@ -137,9 +137,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         public async Task Should_ReturnNotFound_WhenBudgetGuidIsValidAndPageNotExist()
         {
             //Arrange
-            string host = Dictionaries.Host;
-            string januaryGuid = Dictionaries.BudgetsGuid
-                .GetValueOrDefault(Budgets.JAN)
+            string host = SeedStaticValues.Host;
+            string januaryGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
             int page = 3;
             int pageSize = 1;
@@ -163,7 +163,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         public async Task Should_ReturnUnprocessableEntity_WhenPageOrPageSizeAreWrong()
         {
             //Arrange
-            string host = Dictionaries.Host;
+            string host = SeedStaticValues.Host;
             string randomGuid = Guid.NewGuid().ToString();
             int page = -1;
             int pageSize = -1;
@@ -188,9 +188,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         public async Task Should_ReturnOk_WhenBudgetGuidIsValidAndHasPayments()
         {
             //Arrange
-            string host = Dictionaries.Host;
-            string budgetGuid = Dictionaries.BudgetsGuid
-                .GetValueOrDefault(Budgets.JAN)
+            string host = SeedStaticValues.Host;
+            string budgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
             int page = 1;
             int pageSize = 15;
