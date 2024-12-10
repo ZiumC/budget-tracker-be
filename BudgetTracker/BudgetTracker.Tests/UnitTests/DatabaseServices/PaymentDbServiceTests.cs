@@ -1,6 +1,8 @@
-﻿using BudgetTracker.Services.DatabaseServices.PaymentService;
+﻿using BudgetTracker.Services.DatabaseServices.BudgetService;
+using BudgetTracker.Services.DatabaseServices.PaymentService;
 using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Seed;
 using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using FluentAssertions;
 
@@ -8,6 +10,106 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
     public class PaymentDbServiceTests
     {
+        [Fact]
+        public async Task GetBudgetPaymentsAsync_ReturnsOneJanPayment()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.JAN);
+            int page = 1;
+            int pageSize = 1;
+
+            //Act
+            var result = await paymentDbService
+                .GetBudgetPaymentsAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result.Should().HaveCount(1);
+            result?.FirstOrDefault()?.Name.Should().NotBeNullOrEmpty();
+            result?.FirstOrDefault()?.Price.Should().Be(180.00m);
+            result?.FirstOrDefault()?.Refund.Should().Be(95.00m);
+            result?.FirstOrDefault()?.DateUpdated.Should().NotBe(null);
+            result?.FirstOrDefault()?.IsPaid.Should().BeFalse();
+            result?.FirstOrDefault()?.IdBudget.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public async Task GetBudgetPaymentsAsync_ReturnsAllJanPayments()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.JAN);
+            int page = 1;
+            int pageSize = 15;
+
+            //Act
+            var result = await paymentDbService
+                .GetBudgetPaymentsAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result.Should().HaveCount(2);
+        }
+
+        [Fact]
+        public async Task GetBudgetPaymentsAsync_ReturnsEmptyJanPayments()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.JAN);
+            int page = 3;
+            int pageSize = 1;
+
+            //Act
+            var result = await paymentDbService
+                .GetBudgetPaymentsAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize);
+
+            //Assert
+            result.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task GetBudgetPaymentsAsync_ReturnsEmptyFebPayments()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid febBudgetGuid = SeedStaticValues.BudgetsGuid.
+                GetValueOrDefault(BudgetSeed.Month.FEB);
+            int page = 1;
+            int pageSize = 15;
+
+            //Act
+            var result = await paymentDbService
+                .GetBudgetPaymentsAsync(
+                    febBudgetGuid,
+                    page,
+                    pageSize);
+
+            //Assert
+            result.Should().BeNullOrEmpty();
+        }
+
         [Fact]
         public async Task GetPaymentAsync_ReturnsPayment()
         {
