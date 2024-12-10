@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Services.DatabaseServices;
+﻿using BudgetTracker.Services.DatabaseServices.PaymentService;
 using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
@@ -39,11 +39,11 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
-            Guid paymentGuid = Guid.NewGuid();
+            Guid randomGuid = Guid.NewGuid();
 
             //Act
             var result = await paymentDbService
-                .GetPaymentAsync(paymentGuid);
+                .GetPaymentAsync(randomGuid);
 
             //Assert
             result.Should().BeNull();

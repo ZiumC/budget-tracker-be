@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Services.DatabaseServices;
+﻿using BudgetTracker.Services.DatabaseServices.BudgetService;
 using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed;
