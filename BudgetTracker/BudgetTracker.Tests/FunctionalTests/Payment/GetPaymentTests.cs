@@ -138,12 +138,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string januaryGuid = SeedStaticValues.BudgetsGuid
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
                 .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
             int page = 3;
             int pageSize = 1;
-            string requestUri = $"{host}/api/Budgets/{januaryGuid}/payments?page={page}&pageSize={pageSize}";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?page={page}&pageSize={pageSize}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -189,12 +189,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string budgetGuid = SeedStaticValues.BudgetsGuid
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
                 .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
             int page = 1;
             int pageSize = 15;
-            string requestUri = $"{host}/api/Budgets/{budgetGuid}/payments?page={page}&pageSize={pageSize}";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?page={page}&pageSize={pageSize}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);

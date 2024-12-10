@@ -15,7 +15,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
                 GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 1;
@@ -23,7 +23,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await budgetDbService
                 .GetBudgetPaymentsAsync(
-                    paymentGuid,
+                    janBudgetGuid,
                     page,
                     pageSize);
 
@@ -45,7 +45,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
                 GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 15;
@@ -53,7 +53,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await budgetDbService
                 .GetBudgetPaymentsAsync(
-                    paymentGuid,
+                    janBudgetGuid,
                     page,
                     pageSize);
 
@@ -69,7 +69,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
                 GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 3;
             int pageSize = 1;
@@ -77,7 +77,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await budgetDbService
                 .GetBudgetPaymentsAsync(
-                    paymentGuid,
+                    janBudgetGuid,
                     page,
                     pageSize);
 
@@ -92,7 +92,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+            Guid febBudgetGuid = SeedStaticValues.BudgetsGuid.
                 GetValueOrDefault(BudgetSeed.Month.FEB);
             int page = 1;
             int pageSize = 15;
@@ -100,7 +100,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await budgetDbService
                 .GetBudgetPaymentsAsync(
-                    paymentGuid,
+                    febBudgetGuid,
                     page,
                     pageSize);
 
@@ -115,7 +115,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
                 GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 1;
@@ -123,7 +123,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await budgetDbService
                 .GetBudgetIncomesAsync(
-                    paymentGuid,
+                    janBudgetGuid,
                     page,
                     pageSize);
 
@@ -144,7 +144,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
                 GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 10;
@@ -152,7 +152,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await budgetDbService
                 .GetBudgetIncomesAsync(
-                    paymentGuid,
+                    janBudgetGuid,
                     page,
                     pageSize);
 
@@ -168,7 +168,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
                 GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 4;
             int pageSize = 1;
@@ -176,7 +176,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await budgetDbService
                 .GetBudgetIncomesAsync(
-                    paymentGuid,
+                    janBudgetGuid,
                     page,
                     pageSize);
 
@@ -192,7 +192,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid paymentGuid = SeedStaticValues.BudgetsGuid.
+            Guid febBudgetGuid = SeedStaticValues.BudgetsGuid.
                 GetValueOrDefault(BudgetSeed.Month.FEB);
             int page = 1;
             int pageSize = 10;
@@ -200,7 +200,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await budgetDbService
                 .GetBudgetIncomesAsync(
-                    paymentGuid,
+                    febBudgetGuid,
                     page,
                     pageSize);
 
