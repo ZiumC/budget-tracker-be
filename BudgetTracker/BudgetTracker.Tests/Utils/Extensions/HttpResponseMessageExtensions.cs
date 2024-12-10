@@ -116,5 +116,24 @@ namespace BudgetTracker.Tests.Utils.Extensions
 
             return JsonConvert.DeserializeObject<BudgetDto>(responseBody);
         }
+
+        internal static async Task<BudgetDto[]?> GetBudgetsDtoAsync(
+          this HttpResponseMessage response)
+        {
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException("Should be success instead of error");
+            }
+
+            var responseBody = await new StreamReader(response.Content.ReadAsStream())
+                .ReadToEndAsync();
+
+            if (string.IsNullOrEmpty(responseBody))
+            {
+                return null;
+            }
+
+            return JsonConvert.DeserializeObject<BudgetDto[]>(responseBody);
+        }
     }
 }

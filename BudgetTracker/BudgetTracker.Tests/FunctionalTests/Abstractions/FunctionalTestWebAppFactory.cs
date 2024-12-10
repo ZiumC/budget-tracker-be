@@ -31,7 +31,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions
                     var scopedServices = scope.ServiceProvider;
                     var db = scopedServices.GetRequiredService<MainDbContext>();
 
-                    db.Database.EnsureCreated();
+                    db.Database.EnsureDeleted();
 
                     try
                     {
