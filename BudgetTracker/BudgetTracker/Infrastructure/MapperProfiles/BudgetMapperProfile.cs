@@ -1,0 +1,15 @@
+﻿using AutoMapper;
+using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.Dtos;
+
+namespace BudgetTracker.Infrastructure.MapperProfiles
+{
+    public class BudgetMapperProfile : Profile
+    {
+        public BudgetMapperProfile() 
+        {
+            CreateMap<Budget, BudgetDto>();
+            CreateMap<Budget[], BudgetDto[]>();
+        }
+    }
+}

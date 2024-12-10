@@ -3,6 +3,7 @@ using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
+using BudgetTracker.Services.DatabaseServices.BudgetService;
 using BudgetTracker.Services.DatabaseServices.IncomeService;
 using BudgetTracker.Services.DatabaseServices.PaymentService;
 using Microsoft.AspNetCore.Mvc;
@@ -17,16 +18,19 @@ namespace BudgetTracker.Controllers
         private readonly IMapper _mapper;
         private readonly IPaymentDbService _paymentdbService;
         private readonly IIncomeDbService _incomeDbService;
+        private readonly IBudgetDbService _budgetdbService;
         private readonly ErrorModelCreator _errorResponse;
 
         public BudgetsController(
             IMapper mapper,
             IPaymentDbService paymentdbService,
-            IIncomeDbService incomeDbService)
+            IIncomeDbService incomeDbService,
+            IBudgetDbService budgetDbService)
         {
             _mapper = mapper;
             _paymentdbService = paymentdbService;
             _incomeDbService = incomeDbService;
+            _budgetdbService = budgetDbService;
             _errorResponse = new ErrorModelCreator();
         }
 
@@ -76,6 +80,18 @@ namespace BudgetTracker.Controllers
             }
 
             return Ok(_mapper.Map<IncomeDto[]>(paymentsEntities));
+        }
+
+        [HttpGet(ApiRoutes.GuidPath)]
+        public async Task<IActionResult> GetBudget(Guid guid)
+        {
+            var budgetEntity = await _budgetdbService.GetBudgetAsync(guid);
+            if (budgetEntity == null)
+            {
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(_mapper.Map<BudgetDto>(budgetEntity));
         }
     }
 }

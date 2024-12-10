@@ -12,5 +12,14 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
         {
             _mainDbContext = mainDbContext;
         }
+
+        public async Task<Budget?> GetBudgetAsync(Guid guid)
+        {
+            var getBudgetQuery = _mainDbContext.Budget
+                .Where(b => b.Id == guid)
+                .FirstOrDefaultAsync();
+
+            return await getBudgetQuery;
+        }
     }
 }
