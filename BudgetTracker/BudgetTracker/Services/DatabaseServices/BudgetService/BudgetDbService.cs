@@ -2,7 +2,7 @@
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
 
-namespace BudgetTracker.Services.DatabaseServices
+namespace BudgetTracker.Services.DatabaseServices.BudgetService
 {
     public class BudgetDbService : IBudgetDbService
     {
