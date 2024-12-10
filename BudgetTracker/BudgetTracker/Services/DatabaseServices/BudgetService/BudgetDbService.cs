@@ -21,5 +21,15 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
 
             return await getBudgetQuery;
         }
+
+        public async Task<IEnumerable<Budget>?> GetBudgetsAsync(int page, int pageSize)
+        {
+            var getBudgetsQuery = _mainDbContext.Budget
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return await getBudgetsQuery;
+        }
     }
 }

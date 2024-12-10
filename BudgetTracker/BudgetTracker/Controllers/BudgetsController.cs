@@ -102,5 +102,17 @@ namespace BudgetTracker.Controllers
 
             return Ok(_mapper.Map<BudgetDto>(budgetEntity));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetBudgets(int page=1, int pageSize=12)
+        {
+            var budgetEntities = await _budgetdbService.GetBudgetsAsync(page, pageSize);
+            if (budgetEntities == null)
+            {
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(_mapper.Map<BudgetDto[]>(budgetEntities));
+        }
     }
 }
