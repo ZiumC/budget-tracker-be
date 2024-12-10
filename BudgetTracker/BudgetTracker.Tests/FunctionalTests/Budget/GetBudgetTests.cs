@@ -84,5 +84,71 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             responseBudget?.DateEnd.Should().NotBe(null);
         }
 
+        [Fact]
+        public async Task Should_ReturnUnprocessableEntity_WhenQueryIsInvalid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 0;
+            int pageSize = -1;
+            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Invalid query");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotfound_WhenQueryIsValid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 3;
+            int pageSize = 1;
+            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenQueryIsValid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 1;
+            int pageSize = 12;
+            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var responseBudget = await response.GetBudgetsDtoAsync();
+            response.Should().NotBeNull();
+            responseBudget?.Count().Should().Be(2);
+        }
     }
 }
