@@ -3,7 +3,6 @@ using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Services.DatabaseServices.IncomeService;
 using FluentAssertions;
-using BudgetTracker.Services.DatabaseServices.BudgetService;
 using BudgetTracker.Tests.Utils.Seed;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
