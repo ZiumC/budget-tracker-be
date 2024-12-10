@@ -25,6 +25,7 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
         public async Task<IEnumerable<Budget>?> GetBudgetsAsync(int page, int pageSize)
         {
             var getBudgetsQuery = _mainDbContext.Budget
+                .OrderBy(b => b.DateStart)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();

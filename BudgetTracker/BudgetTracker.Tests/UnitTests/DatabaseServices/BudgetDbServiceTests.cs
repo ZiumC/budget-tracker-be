@@ -1,6 +1,4 @@
-﻿using BudgetTracker.Services.DatabaseServices.IncomeService;
-using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
+﻿using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed;
 using BudgetTracker.Services.DatabaseServices.BudgetService;
@@ -47,6 +45,48 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task GetBudgetsAsync_ReturnsAllBudgets()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetDbService = new BudgetDbService(await dbContext);
+            int page = 1;
+            int pageSize = 12;
+
+            //Act
+            var result = await budgetDbService
+                .GetBudgetsAsync(page, pageSize);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result?.Count().Should().Be(2);
+        }
+
+        [Fact]
+        public async Task GetBudgetsAsync_ReturnsBudgetOnSecondPage()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetDbService = new BudgetDbService(await dbContext);
+            int page = 2;
+            int pageSize = 1;
+
+            //Act
+            var result = await budgetDbService
+                .GetBudgetsAsync(page, pageSize);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result?.Count().Should().Be(1);
+            result?.FirstOrDefault()?.Id.Should().NotBeEmpty();
+            result?.FirstOrDefault()?.Name.Should().BeSameAs("Luty");
+            result?.FirstOrDefault()?.DateStart.Should().NotBe(null);
+            result?.FirstOrDefault()?.DateEnd.Should().NotBe(null);
         }
     }
 }

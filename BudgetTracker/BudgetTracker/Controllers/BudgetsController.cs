@@ -107,7 +107,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> GetBudgets(int page=1, int pageSize=12)
         {
             var budgetEntities = await _budgetdbService.GetBudgetsAsync(page, pageSize);
-            if (budgetEntities == null)
+            if (budgetEntities == null || budgetEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
