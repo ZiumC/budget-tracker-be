@@ -82,6 +82,15 @@ namespace BudgetTracker.Controllers
             return Ok(_mapper.Map<IncomeDto[]>(paymentsEntities));
         }
 
+        /// <summary>
+        /// Returns budget by guid
+        /// </summary>
+        /// <param name="guid">Budget unique identifier.</param>
+        /// <returns>A budget incomes object.</returns>
+        [SwaggerResponse(200, "Ok", typeof(BudgetDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetBudget(Guid guid)
         {
