@@ -103,6 +103,16 @@ namespace BudgetTracker.Controllers
             return Ok(_mapper.Map<BudgetDto>(budgetEntity));
         }
 
+        /// <summary>
+        /// Returns budgets
+        /// </summary>
+        /// <param name="page">Page number (optional).</param>
+        /// <param name="pageSize">PageSize number (optional).</param>
+        /// <returns>A list of budget objects.</returns>
+        [SwaggerResponse(200, "Ok", typeof(BudgetDto[]))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet]
         public async Task<IActionResult> GetBudgets(int page=1, int pageSize=12)
         {
