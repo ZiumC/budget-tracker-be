@@ -2,7 +2,7 @@
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
 
-namespace BudgetTracker.Services.DatabaseServices
+namespace BudgetTracker.Services.DatabaseServices.PaymentService
 {
     public class PaymentDbService : IPaymentDbService
     {
@@ -11,6 +11,18 @@ namespace BudgetTracker.Services.DatabaseServices
         public PaymentDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
+        }
+
+        public async Task<IEnumerable<Payment>?> GetBudgetPaymentsAsync(Guid guid, int page, int pageSize)
+        {
+            var getBudgetPaymentsQuery = _mainDbContext.Payment
+                .Where(p => p.IdBudget == guid)
+                .OrderBy(p => p.DateUpdated)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return await getBudgetPaymentsQuery;
         }
 
         public async Task<Payment?> GetPaymentAsync(Guid guid)

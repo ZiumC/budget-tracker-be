@@ -1,11 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using BudgetTracker.Services.DatabaseServices;
 using AutoMapper;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.ErrorModels;
 using Swashbuckle.AspNetCore.Annotations;
+using BudgetTracker.Services.DatabaseServices.PaymentService;
 
 namespace BudgetTracker.Controllers
 {

@@ -2,28 +2,17 @@
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
 
-namespace BudgetTracker.Services.DatabaseServices
+namespace BudgetTracker.Services.DatabaseServices.IncomeService
 {
-    public class BudgetDbService : IBudgetDbService
+    public class IncomeDbService : IIncomeDbService
     {
         private readonly MainDbContext _mainDbContext;
 
-        public BudgetDbService(MainDbContext mainDbContext)
+        public IncomeDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
         }
 
-        public async Task<IEnumerable<Payment>?> GetBudgetPaymentsAsync(Guid guid, int page, int pageSize)
-        {
-            var getBudgetPaymentsQuery = _mainDbContext.Payment
-                .Where(p => p.IdBudget == guid)
-                .OrderBy(p => p.DateUpdated)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-            return await getBudgetPaymentsQuery;
-        }
         public async Task<IEnumerable<Income>?> GetBudgetIncomesAsync(Guid guid, int page, int pageSize)
         {
             var getBudgetIncomesQuery = _mainDbContext.Income
@@ -34,6 +23,15 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
 
             return await getBudgetIncomesQuery;
+        }
+
+        public async Task<Income?> GetIncomeAsync(Guid guid)
+        {
+            var getPaymentQuery = _mainDbContext.Income
+                .Where(p => p.Id == guid)
+                .FirstOrDefaultAsync();
+
+            return await getPaymentQuery;
         }
     }
 }

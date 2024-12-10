@@ -1,0 +1,10 @@
+﻿using BudgetTracker.Models.DatabaseModel;
+
+namespace BudgetTracker.Services.DatabaseServices.IncomeService
+{
+    public interface IIncomeDbService
+    {
+        public Task<Income?> GetIncomeAsync(Guid guid);
+        public Task<IEnumerable<Income>?> GetBudgetIncomesAsync(Guid guid, int page, int pageSize);
+    }
+}

@@ -44,12 +44,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string februaryGuid = SeedStaticValues.BudgetsGuid
+            string febBudgetGuid = SeedStaticValues.BudgetsGuid
                 .GetValueOrDefault(BudgetSeed.Month.FEB)
                 .ToString();
             int page = 1;
             int pageSize = 10;
-            string requestUri = $"{host}/api/Budgets/{februaryGuid}/incomes?page={page}&pageSize={pageSize}";
+            string requestUri = $"{host}/api/Budgets/{febBudgetGuid}/incomes?page={page}&pageSize={pageSize}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -70,12 +70,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string budgetGuid = SeedStaticValues.BudgetsGuid
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
                 .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
             int page = 1;
             int pageSize = 10;
-            string requestUri = $"{host}/api/Budgets/{budgetGuid}/incomes?page={page}&pageSize={pageSize}";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/incomes?page={page}&pageSize={pageSize}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -95,12 +95,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string budgetGuid = SeedStaticValues.BudgetsGuid
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
                 .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
             int page = 0;
             int pageSize = -1;
-            string requestUri = $"{host}/api/Budgets/{budgetGuid}/incomes?page={page}&pageSize={pageSize}";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/incomes?page={page}&pageSize={pageSize}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);

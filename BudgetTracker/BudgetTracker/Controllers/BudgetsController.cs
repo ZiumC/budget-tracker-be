@@ -3,7 +3,8 @@ using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Services.DatabaseServices.IncomeService;
+using BudgetTracker.Services.DatabaseServices.PaymentService;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -14,18 +15,18 @@ namespace BudgetTracker.Controllers
     public class BudgetsController : ControllerBase
     {
         private readonly IMapper _mapper;
-        private readonly IConfiguration _config;
-        private readonly IBudgetDbService _budgetDbService;
+        private readonly IPaymentDbService _paymentdbService;
+        private readonly IIncomeDbService _incomeDbService;
         private readonly ErrorModelCreator _errorResponse;
 
         public BudgetsController(
             IMapper mapper,
-            IConfiguration config,
-            IBudgetDbService budgetDbService)
+            IPaymentDbService paymentdbService,
+            IIncomeDbService incomeDbService)
         {
             _mapper = mapper;
-            _config = config;
-            _budgetDbService = budgetDbService;
+            _paymentdbService = paymentdbService;
+            _incomeDbService = incomeDbService;
             _errorResponse = new ErrorModelCreator();
         }
 
@@ -43,7 +44,8 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutes.BudgetPaymentsPath)]
         public async Task<IActionResult> GetBudgetPayments(Guid guid, int page = 1, int pageSize = 15)
         {
-            var paymentsEntities = await _budgetDbService.GetBudgetPaymentsAsync(guid, page, pageSize);
+            var paymentsEntities = await _paymentdbService
+                .GetBudgetPaymentsAsync(guid, page, pageSize);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -66,7 +68,8 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutes.BudgetIncomesPath)]
         public async Task<IActionResult> GetBudgetIncomes(Guid guid, int page = 1, int pageSize = 10)
         {
-            var paymentsEntities = await _budgetDbService.GetBudgetIncomesAsync(guid, page, pageSize);
+            var paymentsEntities = await _incomeDbService
+                .GetBudgetIncomesAsync(guid, page, pageSize);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));

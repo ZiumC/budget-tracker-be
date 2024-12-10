@@ -1,7 +1,9 @@
 using BudgetTracker.DbContexts;
 using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Infrastructure.Middlewares;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Services.DatabaseServices.BudgetService;
+using BudgetTracker.Services.DatabaseServices.IncomeService;
+using BudgetTracker.Services.DatabaseServices.PaymentService;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
@@ -12,6 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 builder.Services.AddTransient<IBudgetDbService, BudgetDbService>();
 builder.Services.AddTransient<IPaymentDbService, PaymentDbService>();
+builder.Services.AddTransient<IIncomeDbService, IncomeDbService>();
 builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:LocalDB"));
 builder.Services.AddControllers();
 
