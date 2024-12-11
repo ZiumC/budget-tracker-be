@@ -22,15 +22,34 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
             return await getBudgetQuery;
         }
 
-        public async Task<IEnumerable<Budget>?> GetBudgetsAsync(int page, int pageSize)
+        public async Task<IEnumerable<Budget>?> GetBudgetsAsync(
+            int page,
+            int pageSize,
+            DateTime? fromDate,
+            DateTime? toDate)
         {
             var getBudgetsQuery = _mainDbContext.Budget
-                .OrderBy(b => b.DateStart)
+                .AsQueryable();
+
+            if (fromDate.HasValue)
+            {
+                getBudgetsQuery = getBudgetsQuery
+                    .Where(b => b.DateStart >= fromDate.Value);
+            }
+
+            if (toDate.HasValue)
+            {
+                getBudgetsQuery = getBudgetsQuery
+                    .Where(b => b.DateStart <= toDate.Value);
+            }
+
+            getBudgetsQuery = getBudgetsQuery
+                .OrderBy(b => b.DateStart);
+
+            return await getBudgetsQuery
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
-
-            return await getBudgetsQuery;
         }
     }
 }

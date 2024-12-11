@@ -59,7 +59,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await budgetDbService
-                .GetBudgetsAsync(page, pageSize);
+                .GetBudgetsAsync(page, pageSize, null, null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
@@ -78,7 +78,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await budgetDbService
-                .GetBudgetsAsync(page, pageSize);
+                .GetBudgetsAsync(page, pageSize, null, null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();

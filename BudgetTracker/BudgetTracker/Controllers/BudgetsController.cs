@@ -20,6 +20,7 @@ namespace BudgetTracker.Controllers
         private readonly IIncomeDbService _incomeDbService;
         private readonly IBudgetDbService _budgetdbService;
         private readonly ErrorModelCreator _errorResponse;
+        private readonly DateTime _test;
 
         public BudgetsController(
             IMapper mapper,
@@ -32,6 +33,7 @@ namespace BudgetTracker.Controllers
             _incomeDbService = incomeDbService;
             _budgetdbService = budgetDbService;
             _errorResponse = new ErrorModelCreator();
+            _test = new DateTime(DateTime.Now.Year, 1, 1);
         }
 
         /// <summary>
@@ -106,17 +108,24 @@ namespace BudgetTracker.Controllers
         /// <summary>
         /// Returns budgets
         /// </summary>
+        /// <param name="fromDate">Date in format MM/dd/yyyy (optional).</param>
+        /// <param name="toDate">Date in format MM/dd/yyyy (optional).</param>
         /// <param name="page">Page number (optional).</param>
-        /// <param name="pageSize">PageSize number (optional).</param>
+        /// <param name="pageSize">Page size number (optional).</param>
         /// <returns>A list of budget objects.</returns>
         [SwaggerResponse(200, "Ok", typeof(BudgetDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet]
-        public async Task<IActionResult> GetBudgets(int page=1, int pageSize=12)
+        public async Task<IActionResult> GetBudgets(
+            DateTime? fromDate,
+            DateTime? toDate,
+            int page = 1,
+            int pageSize = 12)
         {
-            var budgetEntities = await _budgetdbService.GetBudgetsAsync(page, pageSize);
+            var budgetEntities = await _budgetdbService
+                .GetBudgetsAsync(page, pageSize, fromDate, toDate);
             if (budgetEntities == null || budgetEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
