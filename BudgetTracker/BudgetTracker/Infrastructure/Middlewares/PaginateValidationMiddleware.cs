@@ -27,10 +27,10 @@ namespace BudgetTracker.Infrastructure.Middlewares
             if ((page != null && pageSize != null) && (page <= 0 || pageSize <= 0))
             {
                 context.Response.ContentType = "application/json";
-                context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
+                context.Response.StatusCode = StatusCodes.Status400BadRequest;
 
                 var errorModel = new ErrorModelCreator()
-                    .Create422ErrorModel(
+                    .Create400ErrorModel(
                         context.Request.Path,
                         _config["Application:ErrorMessages:Query"]);
                 string json = JsonConvert.SerializeObject(errorModel);
