@@ -9,6 +9,7 @@
             public const string _pageSizeParamName = "pageSize";
             public const string _fromDateParamName = "fromDate";
             public const string _toDateParamName = "toDate";
+            public const string _orderByParamName = "orderBy";
         }
 
         public const string GuidPath = "{" + ParamNames._guidParamName + "}";
@@ -20,5 +21,6 @@
         public static readonly string PageSizeParamName = ParamNames._pageSizeParamName;
         public static readonly string FromDateParamName = ParamNames._fromDateParamName;
         public static readonly string ToDateParamName = ParamNames._toDateParamName;
+        public static readonly string OrderByParamName = ParamNames._orderByParamName;
     }
 }

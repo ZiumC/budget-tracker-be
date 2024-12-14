@@ -33,9 +33,9 @@ namespace BudgetTracker.Infrastructure.Handlers
                 exception.Message,
                 exception);
 
-            var errorModel = new ErrorModelCreator().Create500ErrorModel(httpContext.Request.Path);
+            var errorModel = new ErrorModelUtils().Create500ErrorModel(httpContext.Request.Path);
 
-            httpContext.Response.Headers.Append(Headers.TraceId, traceId);
+            httpContext.Response.Headers.Append(HeaderNames.TraceId, traceId);
             httpContext.Response.ContentType = "application/json";
             httpContext.Response.StatusCode = httpStatusCode;
 

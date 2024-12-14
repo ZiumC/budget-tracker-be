@@ -2,7 +2,7 @@
 
 namespace BudgetTracker.Infrastructure.Requests.Utils
 {
-    public class ErrorModelCreator
+    public class ErrorModelUtils
     {
         public ResponseErrorModel Create422ErrorModel(PathString path, string? message = "")
         {

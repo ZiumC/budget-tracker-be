@@ -9,6 +9,7 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
             int page, 
             int pageSize,
             DateTime? fromDate,
-            DateTime? toDate);
+            DateTime? toDate,
+            string? orderBy);
     }
 }

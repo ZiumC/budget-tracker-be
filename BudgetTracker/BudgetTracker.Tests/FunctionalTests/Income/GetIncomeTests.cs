@@ -113,7 +113,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Invalid query");
+            responseProblem?.Message.Should().Be("Invalid query (pagination)");
         }
     }
 }

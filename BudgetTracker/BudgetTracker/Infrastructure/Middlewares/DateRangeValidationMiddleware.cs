@@ -33,7 +33,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                     return;
                 }
             }
-            catch (Exception ex)
+            catch
             {
                 ReturnBadRequest(context);
                 return;
@@ -47,7 +47,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = StatusCodes.Status400BadRequest;
 
-            var errorModel = new ErrorModelCreator()
+            var errorModel = new ErrorModelUtils()
                 .Create400ErrorModel(
                     context.Request.Path,
                     _config["Application:ErrorMessages:Query"]);

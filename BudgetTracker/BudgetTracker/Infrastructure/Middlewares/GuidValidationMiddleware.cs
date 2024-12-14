@@ -26,7 +26,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 {
                     context.Response.ContentType = "application/json";
                     context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
-                    var errorModel = new ErrorModelCreator().Create422ErrorModel(
+                    var errorModel = new ErrorModelUtils().Create422ErrorModel(
                         context.Request.Path,
                         _config["Application:ErrorMessages:Guid"]
                         );

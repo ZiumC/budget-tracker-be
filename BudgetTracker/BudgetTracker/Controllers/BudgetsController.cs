@@ -19,7 +19,7 @@ namespace BudgetTracker.Controllers
         private readonly IPaymentDbService _paymentdbService;
         private readonly IIncomeDbService _incomeDbService;
         private readonly IBudgetDbService _budgetdbService;
-        private readonly ErrorModelCreator _errorResponse;
+        private readonly ErrorModelUtils _errorResponse;
         private readonly DateTime _test;
 
         public BudgetsController(
@@ -32,7 +32,7 @@ namespace BudgetTracker.Controllers
             _paymentdbService = paymentdbService;
             _incomeDbService = incomeDbService;
             _budgetdbService = budgetDbService;
-            _errorResponse = new ErrorModelCreator();
+            _errorResponse = new ErrorModelUtils();
             _test = new DateTime(DateTime.Now.Year, 1, 1);
         }
 
@@ -107,6 +107,7 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="fromDate">Date in format MM/dd/yyyy (optional).</param>
         /// <param name="toDate">Date in format MM/dd/yyyy (optional).</param>
+        /// <param name="orderBy">Sorting data by ASC or DESC (optional).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size number (optional).</param>
         /// <returns>A list of budget objects.</returns>
@@ -115,13 +116,14 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet]
         public async Task<IActionResult> GetBudgets(
-            string? fromDate,
+            DateTime? fromDate,
             DateTime? toDate,
+            string? orderBy,
             int page = 1,
             int pageSize = 12)
         {
             var budgetEntities = await _budgetdbService
-                .GetBudgetsAsync(page, pageSize, null, toDate);
+                .GetBudgetsAsync(page, pageSize, fromDate, toDate, orderBy);
             if (budgetEntities == null || budgetEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));

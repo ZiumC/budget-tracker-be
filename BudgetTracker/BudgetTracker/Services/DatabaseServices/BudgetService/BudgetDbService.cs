@@ -7,6 +7,7 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
     public class BudgetDbService : IBudgetDbService
     {
         private readonly MainDbContext _mainDbContext;
+        private readonly string _orderByDesc = "desc";
 
         public BudgetDbService(MainDbContext mainDbContext)
         {
@@ -26,7 +27,8 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
             int page,
             int pageSize,
             DateTime? fromDate,
-            DateTime? toDate)
+            DateTime? toDate,
+            string? orderBy)
         {
             var getBudgetsQuery = _mainDbContext.Budget
                 .AsQueryable();
@@ -44,7 +46,14 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
             }
 
             getBudgetsQuery = getBudgetsQuery
-                .OrderBy(b => b.DateStart);
+            .OrderBy(b => b.DateStart);
+
+            if (!string.IsNullOrEmpty(orderBy) && 
+                orderBy.ToLower().Equals(_orderByDesc))
+            {
+                getBudgetsQuery = getBudgetsQuery
+                .OrderByDescending(b => b.DateStart);
+            }
 
             return await getBudgetsQuery
                 .Skip((page - 1) * pageSize)

@@ -14,7 +14,7 @@ namespace BudgetTracker.Controllers
     public class IncomesController : ControllerBase
     {
         private readonly IMapper _mapper;
-        private readonly ErrorModelCreator _errorResponse;
+        private readonly ErrorModelUtils _errorResponse;
         private readonly IIncomeDbService _incomedbService;
 
         public IncomesController(
@@ -23,7 +23,7 @@ namespace BudgetTracker.Controllers
         {
             _mapper = mapper;
             _incomedbService = icomeDbService;
-            _errorResponse = new ErrorModelCreator();
+            _errorResponse = new ErrorModelUtils();
         }
 
         /// <summary>

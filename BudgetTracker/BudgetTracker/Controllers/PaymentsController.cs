@@ -16,7 +16,7 @@ namespace BudgetTracker.Controllers
         private readonly IMapper _mapper;
         private readonly IConfiguration _config;
         private readonly IPaymentDbService _paymentDbService;
-        private readonly ErrorModelCreator _errorResponse;
+        private readonly ErrorModelUtils _errorResponse;
 
         public PaymentsController(
             IPaymentDbService paymentDbService,
@@ -25,7 +25,7 @@ namespace BudgetTracker.Controllers
         {
             _mapper = mapper;
             _config = config;
-            _errorResponse = new ErrorModelCreator();
+            _errorResponse = new ErrorModelUtils();
             _paymentDbService = paymentDbService;
         }
 
