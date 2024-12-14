@@ -21,9 +21,9 @@ namespace BudgetTracker.Infrastructure.Middlewares
         public async Task InvokeAsync(HttpContext context)
         {
             string? fromDateQueryValue = ParameterUtils
-                .GetRequestParamValue(context, _fromDate);
+                .GetRequestQueryValue(context, _fromDate);
             string? toDateQueryValue = ParameterUtils
-                .GetRequestParamValue(context, _toDate);
+                .GetRequestQueryValue(context, _toDate);
 
             string message = $"{_config["Application:ErrorMessages:Query"]} (date)";
 

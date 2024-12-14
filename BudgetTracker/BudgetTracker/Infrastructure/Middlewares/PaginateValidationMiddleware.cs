@@ -21,9 +21,9 @@ namespace BudgetTracker.Infrastructure.Middlewares
         public async Task InvokeAsync(HttpContext context)
         {
             string? pageQueryValue = ParameterUtils
-                .GetRequestParamValue(context, _page);
+                .GetRequestQueryValue(context, _page);
             string? pageSizeQueryValue = ParameterUtils
-                .GetRequestParamValue(context, _pageSize);
+                .GetRequestQueryValue(context, _pageSize);
 
             string message = $"{_config["Application:ErrorMessages:Query"]} (pagination)";
 
@@ -34,7 +34,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 int? pageSize = ParameterUtils
                     .ParseInteger(pageSizeQueryValue);
 
-                if ((page != null && pageSize != null) && (page <= 0 || pageSize <= 0))
+                if (page <= 0 || pageSize <= 0)
                 {
                     ResponseUtils.Create400Response(context, message);
                     return;

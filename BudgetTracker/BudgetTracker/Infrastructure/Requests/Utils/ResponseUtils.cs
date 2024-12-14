@@ -4,7 +4,7 @@ namespace BudgetTracker.Infrastructure.Requests.Utils
 {
     public static class ResponseUtils
     {
-        public async static void Create400Response(HttpContext context, string message)
+        public async static void Create400Response(HttpContext context, string? message)
         {
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = StatusCodes.Status400BadRequest;

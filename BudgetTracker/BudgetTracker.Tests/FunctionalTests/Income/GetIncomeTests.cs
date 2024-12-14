@@ -16,7 +16,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_WhenBudgetGuidIsInvalid()
+        public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()
         {
             //Arrange
             string host = SeedStaticValues.Host;
@@ -30,12 +30,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
             var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unprocessable Entity");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid guid");
         }
 

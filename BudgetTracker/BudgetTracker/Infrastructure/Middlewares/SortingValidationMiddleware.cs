@@ -20,7 +20,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
         public async Task InvokeAsync(HttpContext context)
         {
             string? orderByQueryValue = ParameterUtils
-                .GetRequestParamValue(context, ApiRoutes.OrderByParamName);
+                .GetRequestQueryValue(context, ApiRoutes.OrderByParamName);
 
             if (!string.IsNullOrEmpty(orderByQueryValue))
             {

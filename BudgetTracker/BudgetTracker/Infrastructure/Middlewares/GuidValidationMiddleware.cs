@@ -18,21 +18,19 @@ namespace BudgetTracker.Infrastructure.Middlewares
 
         public async Task InvokeAsync(HttpContext context)
         {
-            if (context.Request.RouteValues.TryGetValue(_guid, out var routeValue))
-            {
-                string? guid = routeValue?.ToString();
+            string? guidParamValue = ParameterUtils
+                .GetRequesParamValue(context, _guid);
 
-                if (string.IsNullOrEmpty(guid) || !Guid.TryParse(guid, out _))
-                {
-                    context.Response.ContentType = "application/json";
-                    context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
-                    var errorModel = new ErrorModelUtils().Create422ErrorModel(
-                        context.Request.Path,
-                        _config["Application:ErrorMessages:Guid"]
-                        );
-                    await context.Response.WriteAsync(JsonConvert.SerializeObject(errorModel));
-                    return;
-                }
+            string? message = _config["Application:ErrorMessages:Guid"];
+
+            try
+            {
+                ParameterUtils.ParseGuid(guidParamValue);
+            }
+            catch
+            {
+                ResponseUtils.Create400Response(context, message);
+                return;
             }
 
             await _next(context);
