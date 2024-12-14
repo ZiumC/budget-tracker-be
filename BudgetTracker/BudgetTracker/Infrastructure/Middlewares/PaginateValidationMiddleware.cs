@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
-using Newtonsoft.Json;
 
 namespace BudgetTracker.Infrastructure.Middlewares
 {
@@ -30,9 +29,9 @@ namespace BudgetTracker.Infrastructure.Middlewares
 
             try
             {
-                int? page = ResponseUtils
+                int? page = ParameterUtils
                     .ParseInteger(pageQueryValue);
-                int? pageSize = ResponseUtils
+                int? pageSize = ParameterUtils
                     .ParseInteger(pageSizeQueryValue);
 
                 if ((page != null && pageSize != null) && (page <= 0 || pageSize <= 0))
