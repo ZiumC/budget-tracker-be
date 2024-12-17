@@ -26,7 +26,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetBudgetIncomesAsync(
                     janBudgetGuid,
                     page,
-                    pageSize);
+                    pageSize,
+                    null,
+                    null,
+                    null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
@@ -55,7 +58,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetBudgetIncomesAsync(
                     janBudgetGuid,
                     page,
-                    pageSize);
+                    pageSize,
+                    null,
+                    null,
+                    null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
@@ -79,7 +85,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetBudgetIncomesAsync(
                     janBudgetGuid,
                     page,
-                    pageSize);
+                    pageSize,
+                    null,
+                    null,
+                    null);
 
             //Assert
             result.Should().BeNullOrEmpty();
@@ -103,7 +112,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetBudgetIncomesAsync(
                     febBudgetGuid,
                     page,
-                    pageSize);
+                    pageSize,
+                    null,
+                    null,
+                    null);
 
             //Assert
             result.Should().BeNullOrEmpty();

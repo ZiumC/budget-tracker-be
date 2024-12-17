@@ -70,10 +70,16 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.BudgetIncomesPath)]
-        public async Task<IActionResult> GetBudgetIncomes(Guid guid, int page = 1, int pageSize = 10)
+        public async Task<IActionResult> GetBudgetIncomes(
+            Guid guid,
+            DateTime? fromDate,
+            DateTime? toDate,
+            string? orderBy,
+            int page = 1, 
+            int pageSize = 10)
         {
             var paymentsEntities = await _incomeDbService
-                .GetBudgetIncomesAsync(guid, page, pageSize);
+                .GetBudgetIncomesAsync(guid, page, pageSize, fromDate, toDate, orderBy);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
