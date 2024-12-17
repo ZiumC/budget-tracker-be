@@ -35,7 +35,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                     .ParseDate(toDateQueryValue);
 
                 if ((fromDate.HasValue && toDate.HasValue) &&
-                toDate.Value > fromDate.Value)
+                toDate.Value <= fromDate.Value)
                 {
                     ResponseUtils.Create400Response(context, message);
                     return;

@@ -57,6 +57,7 @@ app.UseMiddleware<RequestLoggerMiddleware>();
 app.UseMiddleware<GuidValidationMiddleware>();
 app.UseMiddleware<PaginateValidationMiddleware>();
 app.UseMiddleware<DateRangeValidationMiddleware>();
+app.UseMiddleware<SortingValidationMiddleware>();
 
 app.MapControllers();
 
