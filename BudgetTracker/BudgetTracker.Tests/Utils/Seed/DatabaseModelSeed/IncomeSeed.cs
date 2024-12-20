@@ -9,6 +9,16 @@ namespace BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed
 
         public IncomeSeed() 
         {
+            Incomes.Add(new Income
+            {
+                Id = SeedStaticValues.IncomesGuid.GetValueOrDefault(Type.SAVINGS),
+                Name = "Oszczednosci",
+                Wage = 2055,
+                DateUpdated = DateTime.Parse("10/01/2024"),
+                IsSurplus = false,
+                IdBudget = SeedStaticValues.BudgetsGuid.GetValueOrDefault(BudgetSeed.Month.JAN)
+            });
+
             Incomes.Add(new Income 
             {
                 Id = SeedStaticValues.IncomesGuid.GetValueOrDefault(Type.SURPLUS),
@@ -24,16 +34,6 @@ namespace BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed
                 Id = SeedStaticValues.IncomesGuid.GetValueOrDefault(Type.PAYCHECK),
                 Name = "Wypłata",
                 Wage = 2355,
-                DateUpdated = DateTime.Parse("10/01/2024"),
-                IsSurplus = false,
-                IdBudget = SeedStaticValues.BudgetsGuid.GetValueOrDefault(BudgetSeed.Month.JAN)
-            });
-
-            Incomes.Add(new Income
-            {
-                Id = SeedStaticValues.IncomesGuid.GetValueOrDefault(Type.SAVINGS),
-                Name = "Oszczednosci",
-                Wage = 2055,
                 DateUpdated = DateTime.Parse("10/01/2024"),
                 IsSurplus = false,
                 IdBudget = SeedStaticValues.BudgetsGuid.GetValueOrDefault(BudgetSeed.Month.JAN)

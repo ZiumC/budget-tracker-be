@@ -24,7 +24,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
 
             if (!string.IsNullOrEmpty(orderByQueryValue))
             {
-                orderByQueryValue.ToLower();
+                orderByQueryValue = orderByQueryValue.ToLower();
                 if (!_orderByValues.Contains(orderByQueryValue))
                 {
                     string message = $"{_config["Application:ErrorMessages:Query"]} (orderBy)";

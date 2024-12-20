@@ -115,5 +115,62 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid query (pagination)");
         }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenOrderByQueryIsInvalid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            int page = 1;
+            int pageSize = 12;
+            string orderBy = "AScenido";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/incomes" +
+                $"?page={page}&pageSize={pageSize}&orderBy={orderBy}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (orderBy)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenOrderByQueryIsValid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            int page = 1;
+            int pageSize = 12;
+            string orderDesc = "DESC";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/incomes?orderBy={orderDesc}&page={page}&pageSize={pageSize}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var budgetsResponse = await response.GetIncomesDtoAsync();
+            budgetsResponse.Should().NotBeNull();
+            budgetsResponse?.Count().Should().Be(3);
+            budgetsResponse?.ElementAt(0).Name.Should().Be("Oszczednosci");
+            budgetsResponse?.ElementAt(1).Name.Should().Be("Wypłata");
+            budgetsResponse?.ElementAt(2).Name.Should().Be("Nadwyżka");
+        }
+        //need to create date range and order by tests!
     }
 }
