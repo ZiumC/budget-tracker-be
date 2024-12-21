@@ -63,6 +63,9 @@ namespace BudgetTracker.Controllers
         /// Returns budget incomes by budget guid
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
+        /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="orderBy">Sorting data by ASC or DESC (optional).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">PageSize number (optional).</param>
         /// <returns>A budget incomes object list.</returns>
@@ -72,14 +75,16 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutes.BudgetIncomesPath)]
         public async Task<IActionResult> GetBudgetIncomes(
             Guid guid,
-            DateTime? fromDate,
-            DateTime? toDate,
+            string? fromDate,
+            string? toDate,
             string? orderBy,
             int page = 1, 
             int pageSize = 10)
         {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
             var paymentsEntities = await _incomeDbService
-                .GetBudgetIncomesAsync(guid, page, pageSize, fromDate, toDate, orderBy);
+                .GetBudgetIncomesAsync(guid, page, pageSize, from, to, orderBy);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -111,8 +116,8 @@ namespace BudgetTracker.Controllers
         /// <summary>
         /// Returns budgets
         /// </summary>
-        /// <param name="fromDate">Date in format MM/dd/yyyy (optional).</param>
-        /// <param name="toDate">Date in format MM/dd/yyyy (optional).</param>
+        /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
         /// <param name="orderBy">Sorting data by ASC or DESC (optional).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size number (optional).</param>
@@ -122,14 +127,16 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet]
         public async Task<IActionResult> GetBudgets(
-            DateTime? fromDate,
-            DateTime? toDate,
+            string? fromDate,
+            string? toDate,
             string? orderBy,
             int page = 1,
             int pageSize = 12)
         {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
             var budgetEntities = await _budgetdbService
-                .GetBudgetsAsync(page, pageSize, fromDate, toDate, orderBy);
+                .GetBudgetsAsync(page, pageSize, from, to, orderBy);
             if (budgetEntities == null || budgetEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));

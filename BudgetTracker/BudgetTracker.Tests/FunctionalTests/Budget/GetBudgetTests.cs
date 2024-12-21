@@ -229,7 +229,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string host = SeedStaticValues.Host;
             int page = 1;
             int pageSize = 12;
-            string toDate = "null";
+            string toDate = "2130132132";
             string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&toDate={toDate}";
 
             //Act
@@ -247,15 +247,13 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         }
 
         [Fact]
-        public async Task Should_ReturnBadRequest_WhenToDateIsBeforeFromDate()
+        public async Task Should_ReturnBadRequest_WhenToDateIsOlderThanFromDate()
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            int page = 1;
-            int pageSize = 12;
-            string fromDate = "10.01.2024";
-            string toDate = "09.01.2024";
-            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
+            string fromDate = "10.01.2024"; //dd.MM.yyyy
+            string toDate = "09.01.2024"; //dd.MM.yyyy
+            string requestUri = $"{host}/api/Budgets?fromDate={fromDate}&toDate={toDate}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -276,11 +274,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            int page = 1;
-            int pageSize = 12;
-            string fromDate = "10.01.2024";
-            string toDate = "10.01.2024";
-            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
+            string fromDate = "10.01.2024"; //dd.MM.yyyy
+            string toDate = "10.01.2024"; //dd.MM.yyyy
+            string requestUri = $"{host}/api/Budgets?fromDate={fromDate}&toDate={toDate}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -301,11 +297,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            int page = 1;
-            int pageSize = 12;
-            string fromDate = "04.01.2024";
-            string toDate = "10.01.2024";
-            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
+            string fromDate = "04.01.2024"; //dd.MM.yyyy
+            string toDate = "10.01.2024"; //dd.MM.yyyy
+            string requestUri = $"{host}/api/Budgets?fromDate={fromDate}&toDate={toDate}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
