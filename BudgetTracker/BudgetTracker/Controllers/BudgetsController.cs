@@ -40,6 +40,9 @@ namespace BudgetTracker.Controllers
         /// Returns budget payments by budget guid
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
+        /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="orderBy">Sorting data by ASC or DESC (optional).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size (optional).</param>
         /// <returns>A budget payment object list.</returns>
@@ -47,10 +50,18 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.BudgetPaymentsPath)]
-        public async Task<IActionResult> GetBudgetPayments(Guid guid, int page = 1, int pageSize = 15)
+        public async Task<IActionResult> GetBudgetPayments(
+            Guid guid,
+            string? fromDate,
+            string? toDate,
+            string? orderBy,
+            int page = 1,
+            int pageSize = 15)
         {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
             var paymentsEntities = await _paymentdbService
-                .GetBudgetPaymentsAsync(guid, page, pageSize);
+                .GetBudgetPaymentsAsync(guid, page, pageSize, from, to, orderBy);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -78,7 +89,7 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate,
             string? orderBy,
-            int page = 1, 
+            int page = 1,
             int pageSize = 10)
         {
             DateTime? from = ParameterUtils.ParseDate(fromDate);
