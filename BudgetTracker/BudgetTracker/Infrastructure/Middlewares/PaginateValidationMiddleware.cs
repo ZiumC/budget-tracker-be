@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
-using Newtonsoft.Json;
 
 namespace BudgetTracker.Infrastructure.Middlewares
 {
@@ -21,41 +20,33 @@ namespace BudgetTracker.Infrastructure.Middlewares
 
         public async Task InvokeAsync(HttpContext context)
         {
-            int? page = GetValue(context, _page);
-            int? pageSize = GetValue(context, _pageSize);
+            string? pageQueryValue = ParameterUtils
+                .GetRequestQueryValue(context, _page);
+            string? pageSizeQueryValue = ParameterUtils
+                .GetRequestQueryValue(context, _pageSize);
 
-            if ((page != null && pageSize != null) && (page <= 0 || pageSize <= 0))
+            string message = $"{_config["Application:ErrorMessages:Query"]} (pagination)";
+
+            try
             {
-                context.Response.ContentType = "application/json";
-                context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
+                int? page = ParameterUtils
+                    .ParseInteger(pageQueryValue);
+                int? pageSize = ParameterUtils
+                    .ParseInteger(pageSizeQueryValue);
 
-                var errorModel = new ErrorModelCreator()
-                    .Create422ErrorModel(
-                        context.Request.Path,
-                        _config["Application:ErrorMessages:Query"]);
-                string json = JsonConvert.SerializeObject(errorModel);
-                await context.Response.WriteAsync(json);
+                if (page <= 0 || pageSize <= 0)
+                {
+                    ResponseUtils.Create400Response(context, message);
+                    return;
+                }
+            }
+            catch
+            {
+                ResponseUtils.Create400Response(context, message);
                 return;
             }
 
             await _next(context);
-        }
-
-        private int? GetValue(HttpContext context, string paramName)
-        {
-            var requestQuery = context.Request.Query;
-
-            var queryValue = requestQuery
-                .Where(x => x.Key == paramName)
-                .Select(x => x.Value)
-                .FirstOrDefault();
-
-            if (!string.IsNullOrEmpty(queryValue) && Int32.TryParse(queryValue, out int result))
-            {
-                return result;
-            }
-
-            return null;
         }
     }
 }

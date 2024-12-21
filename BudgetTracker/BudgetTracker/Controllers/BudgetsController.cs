@@ -19,7 +19,8 @@ namespace BudgetTracker.Controllers
         private readonly IPaymentDbService _paymentdbService;
         private readonly IIncomeDbService _incomeDbService;
         private readonly IBudgetDbService _budgetdbService;
-        private readonly ErrorModelCreator _errorResponse;
+        private readonly ErrorModelUtils _errorResponse;
+        private readonly DateTime _test;
 
         public BudgetsController(
             IMapper mapper,
@@ -31,25 +32,36 @@ namespace BudgetTracker.Controllers
             _paymentdbService = paymentdbService;
             _incomeDbService = incomeDbService;
             _budgetdbService = budgetDbService;
-            _errorResponse = new ErrorModelCreator();
+            _errorResponse = new ErrorModelUtils();
+            _test = new DateTime(DateTime.Now.Year, 1, 1);
         }
 
         /// <summary>
         /// Returns budget payments by budget guid
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
+        /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="orderBy">Sorting data by ASC or DESC (optional).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size (optional).</param>
         /// <returns>A budget payment object list.</returns>
         [SwaggerResponse(200, "Ok", typeof(PaymentDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.BudgetPaymentsPath)]
-        public async Task<IActionResult> GetBudgetPayments(Guid guid, int page = 1, int pageSize = 15)
+        public async Task<IActionResult> GetBudgetPayments(
+            Guid guid,
+            string? fromDate,
+            string? toDate,
+            string? orderBy,
+            int page = 1,
+            int pageSize = 15)
         {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
             var paymentsEntities = await _paymentdbService
-                .GetBudgetPaymentsAsync(guid, page, pageSize);
+                .GetBudgetPaymentsAsync(guid, page, pageSize, from, to, orderBy);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -62,18 +74,28 @@ namespace BudgetTracker.Controllers
         /// Returns budget incomes by budget guid
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
+        /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="orderBy">Sorting data by ASC or DESC (optional).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">PageSize number (optional).</param>
         /// <returns>A budget incomes object list.</returns>
         [SwaggerResponse(200, "Ok", typeof(IncomeDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.BudgetIncomesPath)]
-        public async Task<IActionResult> GetBudgetIncomes(Guid guid, int page = 1, int pageSize = 10)
+        public async Task<IActionResult> GetBudgetIncomes(
+            Guid guid,
+            string? fromDate,
+            string? toDate,
+            string? orderBy,
+            int page = 1,
+            int pageSize = 10)
         {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
             var paymentsEntities = await _incomeDbService
-                .GetBudgetIncomesAsync(guid, page, pageSize);
+                .GetBudgetIncomesAsync(guid, page, pageSize, from, to, orderBy);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -90,7 +112,6 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(BudgetDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetBudget(Guid guid)
         {
@@ -106,17 +127,27 @@ namespace BudgetTracker.Controllers
         /// <summary>
         /// Returns budgets
         /// </summary>
+        /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
+        /// <param name="orderBy">Sorting data by ASC or DESC (optional).</param>
         /// <param name="page">Page number (optional).</param>
-        /// <param name="pageSize">PageSize number (optional).</param>
+        /// <param name="pageSize">Page size number (optional).</param>
         /// <returns>A list of budget objects.</returns>
         [SwaggerResponse(200, "Ok", typeof(BudgetDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet]
-        public async Task<IActionResult> GetBudgets(int page=1, int pageSize=12)
+        public async Task<IActionResult> GetBudgets(
+            string? fromDate,
+            string? toDate,
+            string? orderBy,
+            int page = 1,
+            int pageSize = 12)
         {
-            var budgetEntities = await _budgetdbService.GetBudgetsAsync(page, pageSize);
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+            var budgetEntities = await _budgetdbService
+                .GetBudgetsAsync(page, pageSize, from, to, orderBy);
             if (budgetEntities == null || budgetEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));

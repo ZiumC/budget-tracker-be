@@ -16,7 +16,7 @@ namespace BudgetTracker.Controllers
         private readonly IMapper _mapper;
         private readonly IConfiguration _config;
         private readonly IPaymentDbService _paymentDbService;
-        private readonly ErrorModelCreator _errorResponse;
+        private readonly ErrorModelUtils _errorResponse;
 
         public PaymentsController(
             IPaymentDbService paymentDbService,
@@ -25,7 +25,7 @@ namespace BudgetTracker.Controllers
         {
             _mapper = mapper;
             _config = config;
-            _errorResponse = new ErrorModelCreator();
+            _errorResponse = new ErrorModelUtils();
             _paymentDbService = paymentDbService;
         }
 
@@ -37,7 +37,6 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(PaymentDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetPayment(Guid guid)
         {

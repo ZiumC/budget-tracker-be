@@ -7,22 +7,51 @@ namespace BudgetTracker.Services.DatabaseServices.IncomeService
     public class IncomeDbService : IIncomeDbService
     {
         private readonly MainDbContext _mainDbContext;
+        private readonly string _orderByDesc = "desc";
 
         public IncomeDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
         }
 
-        public async Task<IEnumerable<Income>?> GetBudgetIncomesAsync(Guid guid, int page, int pageSize)
+        public async Task<IEnumerable<Income>?> GetBudgetIncomesAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            DateTime? fromDate,
+            DateTime? toDate,
+            string? orderBy)
         {
             var getBudgetIncomesQuery = _mainDbContext.Income
                 .Where(i => i.IdBudget == guid)
-                .OrderBy(i => i.DateUpdated)
+                .AsQueryable();
+
+            if (fromDate.HasValue)
+            {
+                getBudgetIncomesQuery = getBudgetIncomesQuery
+                    .Where(i => i.DateUpdated >= fromDate.Value);
+            }
+
+            if (toDate.HasValue)
+            {
+                getBudgetIncomesQuery = getBudgetIncomesQuery
+                    .Where(i => i.DateUpdated <= toDate.Value);
+            }
+
+            getBudgetIncomesQuery = getBudgetIncomesQuery
+                .OrderBy(i => i.DateUpdated);
+
+            if (!string.IsNullOrEmpty(orderBy) &&
+                orderBy.ToLower().Equals(_orderByDesc))
+            {
+                getBudgetIncomesQuery = getBudgetIncomesQuery
+                .OrderByDescending(i => i.DateUpdated);
+            }
+
+            return await getBudgetIncomesQuery
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
-
-            return await getBudgetIncomesQuery;
         }
 
         public async Task<Income?> GetIncomeAsync(Guid guid)

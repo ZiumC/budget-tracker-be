@@ -34,7 +34,7 @@ builder.Services.AddSwaggerGen(c =>
     c.IncludeXmlComments(xmlPath);
 });
 
-//Error handling
+// Error handling
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
@@ -56,6 +56,8 @@ app.UseExceptionHandler();
 app.UseMiddleware<RequestLoggerMiddleware>();
 app.UseMiddleware<GuidValidationMiddleware>();
 app.UseMiddleware<PaginateValidationMiddleware>();
+app.UseMiddleware<DateRangeValidationMiddleware>();
+app.UseMiddleware<SortingValidationMiddleware>();
 
 app.MapControllers();
 

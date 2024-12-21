@@ -1,5 +1,4 @@
-﻿
-using BudgetTracker.Tests.FunctionalTests.Abstractions;
+﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using BudgetTracker.Tests.Utils;
 using FluentAssertions;
@@ -16,7 +15,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_WhenBudgetGuidIsInvalid()
+        public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()
         {
             //Arrange
             string host = SeedStaticValues.Host;
@@ -28,12 +27,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
             var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unprocessable Entity");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid guid");
         }
 
@@ -85,7 +84,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_WhenQueryIsInvalid()
+        public async Task Should_ReturnBadRequest_WhenPaginateQueryIsInvalid()
         {
             //Arrange
             string host = SeedStaticValues.Host;
@@ -98,17 +97,17 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
             var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unprocessable Entity");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
-            responseProblem?.Message.Should().Be("Invalid query");
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (pagination)");
         }
 
         [Fact]
-        public async Task Should_ReturnNotfound_WhenQueryIsValid()
+        public async Task Should_ReturnNotfound_WhenPaginateQueryIsValid()
         {
             //Arrange
             string host = SeedStaticValues.Host;
@@ -131,7 +130,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenQueryIsValid()
+        public async Task Should_ReturnOk_WhenPaginateQueryIsValid()
         {
             //Arrange
             string host = SeedStaticValues.Host;
@@ -149,6 +148,170 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             var responseBudget = await response.GetBudgetsDtoAsync();
             response.Should().NotBeNull();
             responseBudget?.Count().Should().Be(2);
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenOrderByQueryIsInvalid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 1;
+            int pageSize = 12;
+            string orderBy = "AScenido";
+            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&orderBy={orderBy}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (orderBy)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenOrderByQueryIsValid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 1;
+            int pageSize = 12;
+            string descOrder = "desc";
+            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&orderBy={descOrder}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var budgetsResponse = await response.GetBudgetsDtoAsync();
+            budgetsResponse.Should().NotBeNull();
+            budgetsResponse?.Count().Should().Be(2);
+            budgetsResponse?.ElementAt(0).Name.Should().Be("Luty");
+            budgetsResponse?.ElementAt(1).Name.Should().Be("Styczeń");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenFromDateParseIsInvalid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 1;
+            int pageSize = 12;
+            string fromDate = "null";
+            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&fromDate={fromDate}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (date)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenToDateParseIsInvalid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 1;
+            int pageSize = 12;
+            string toDate = "2130132132";
+            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&toDate={toDate}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (date)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenToDateIsOlderThanFromDate()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string fromDate = "10.01.2024"; //dd.MM.yyyy
+            string toDate = "09.01.2024"; //dd.MM.yyyy
+            string requestUri = $"{host}/api/Budgets?fromDate={fromDate}&toDate={toDate}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (date)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenToDateEqualsToFromDate()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string fromDate = "10.01.2024"; //dd.MM.yyyy
+            string toDate = "10.01.2024"; //dd.MM.yyyy
+            string requestUri = $"{host}/api/Budgets?fromDate={fromDate}&toDate={toDate}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (date)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenDateRangeQueryIsValid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string fromDate = "04.01.2024"; //dd.MM.yyyy
+            string toDate = "10.01.2024"; //dd.MM.yyyy
+            string requestUri = $"{host}/api/Budgets?fromDate={fromDate}&toDate={toDate}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
         }
     }
 }

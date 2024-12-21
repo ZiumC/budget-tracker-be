@@ -94,7 +94,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 operation,
                 request.Path.HasValue ? request.Path.Value : null,
                 request.QueryString.HasValue ? request.QueryString.Value : null,
-                GetRequestHeader(request.Headers, Headers.ClientIp),
+                GetRequestHeader(request.Headers, HeaderNames.ClientIp),
                 requestBody);
         }
 

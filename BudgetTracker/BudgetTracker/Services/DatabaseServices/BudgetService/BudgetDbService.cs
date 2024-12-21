@@ -7,6 +7,7 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
     public class BudgetDbService : IBudgetDbService
     {
         private readonly MainDbContext _mainDbContext;
+        private readonly string _orderByDesc = "desc";
 
         public BudgetDbService(MainDbContext mainDbContext)
         {
@@ -22,15 +23,42 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
             return await getBudgetQuery;
         }
 
-        public async Task<IEnumerable<Budget>?> GetBudgetsAsync(int page, int pageSize)
+        public async Task<IEnumerable<Budget>?> GetBudgetsAsync(
+            int page,
+            int pageSize,
+            DateTime? fromDate,
+            DateTime? toDate,
+            string? orderBy)
         {
             var getBudgetsQuery = _mainDbContext.Budget
-                .OrderBy(b => b.DateStart)
+                .AsQueryable();
+
+            if (fromDate.HasValue)
+            {
+                getBudgetsQuery = getBudgetsQuery
+                    .Where(b => b.DateStart >= fromDate.Value);
+            }
+
+            if (toDate.HasValue)
+            {
+                getBudgetsQuery = getBudgetsQuery
+                    .Where(b => b.DateStart <= toDate.Value);
+            }
+
+            getBudgetsQuery = getBudgetsQuery
+            .OrderBy(b => b.DateStart);
+
+            if (!string.IsNullOrEmpty(orderBy) && 
+                orderBy.ToLower().Equals(_orderByDesc))
+            {
+                getBudgetsQuery = getBudgetsQuery
+                .OrderByDescending(b => b.DateStart);
+            }
+
+            return await getBudgetsQuery
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
-
-            return await getBudgetsQuery;
         }
     }
 }

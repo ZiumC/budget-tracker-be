@@ -4,7 +4,6 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.DatabaseServices.IncomeService;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -15,7 +14,7 @@ namespace BudgetTracker.Controllers
     public class IncomesController : ControllerBase
     {
         private readonly IMapper _mapper;
-        private readonly ErrorModelCreator _errorResponse;
+        private readonly ErrorModelUtils _errorResponse;
         private readonly IIncomeDbService _incomedbService;
 
         public IncomesController(
@@ -24,7 +23,7 @@ namespace BudgetTracker.Controllers
         {
             _mapper = mapper;
             _incomedbService = icomeDbService;
-            _errorResponse = new ErrorModelCreator();
+            _errorResponse = new ErrorModelUtils();
         }
 
         /// <summary>
@@ -35,7 +34,6 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(IncomeDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetIncome(Guid guid)
         {
