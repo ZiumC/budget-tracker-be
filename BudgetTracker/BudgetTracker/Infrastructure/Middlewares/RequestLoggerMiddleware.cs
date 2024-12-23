@@ -1,8 +1,6 @@
 ﻿using BudgetTracker.Infrastructure.Requests.Headers;
 using BudgetTracker.Infrastructure.Requests.Utils;
-using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace BudgetTracker.Infrastructure.Middlewares
 {
@@ -59,11 +57,18 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 {
                     throw;
                 }
-                LogRequest(request, traceId, serviceOperation, requestBody);
+                LogRequest(
+                    request, 
+                    traceId,
+                    serviceOperation,
+                    requestBody);
             }
             else
             {
-                LogRequest(request, traceId, serviceOperation);
+                LogRequest(
+                    request, 
+                    traceId, 
+                    serviceOperation);
             }
 
             var response = context.Response;
@@ -74,39 +79,10 @@ namespace BudgetTracker.Infrastructure.Middlewares
             try
             {
                 await _next(context);
-
-                var modelStateFeature = context.Features.Get<ModelStateFeature>();
-                var modelErrors = new Dictionary<string, string>();
-
-                if (modelStateFeature != null)
-                {
-                    var fields = modelStateFeature.ModelState
-                        .Where(ms => ms.Value.Errors.Any())
-                        .Select(ms => new
-                        {
-                            Field = ms.Key,
-                            Errors = ms.Value.Errors
-                                .Select(e => e.ErrorMessage)
-                        });
-
-                    foreach (var field in fields)
-                    {
-                        var errors = "";
-                        var fieldError = field.Errors;
-                        for (int index = 0; index < fieldError.Count(); index++)
-                        {
-                            errors = errors + fieldError.ElementAt(index);
-                            if ((index + 1) < fieldError.Count())
-                            {
-                                errors = errors + " | ";
-                            }
-                        }
-
-                        modelErrors.Add(field.Field, errors);
-                    }
-                }
-
-                LogResponse(response, traceId, modelErrors);
+                LogResponse(
+                    response, 
+                    traceId,
+                    GetModelErrors(context));
             }
             finally
             {
@@ -149,6 +125,40 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 modelErrors);
         }
 
+        private Dictionary<string, string> GetModelErrors(HttpContext context)
+        {
+            var modelFeature = context.Features.Get<ModelStateFeature>();
+            var modelErrors = new Dictionary<string, string>();
+
+            if (modelFeature != null)
+            {
+                var errorFields = modelFeature.ModelState
+                    .Where(ms => ms.Value.Errors.Any())
+                    .Select(ms => new
+                    {
+                        Field = ms.Key,
+                        Errors = ms.Value.Errors
+                            .Select(e => e.ErrorMessage)
+                    });
+
+                foreach (var field in errorFields)
+                {
+                    string resultErrors = "";
+                    var fieldErrors = field.Errors;
+
+                    for (int index = 0; index < fieldErrors.Count(); index++)
+                    {
+                        resultErrors = resultErrors + fieldErrors.ElementAt(index);
+                        if ((index + 1) < fieldErrors.Count())
+                        {
+                            resultErrors = resultErrors + " | ";
+                        }
+                    }
+                    modelErrors.Add(field.Field, resultErrors);
+                }
+            }
+            return modelErrors;
+        }
 
         private string? GetRequestHeader(IHeaderDictionary headers, string headerName)
         {
