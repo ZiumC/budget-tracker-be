@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
-using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,11 +21,7 @@ builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=Conne
 builder.Services.AddControllers();
 builder.Services.Configure<ApiBehaviorOptions>(opt =>
 {
-    opt.InvalidModelStateResponseFactory = actionContext =>
-        new UnprocessableEntityObjectResult(new ErrorModelUtils()
-                .Create422ErrorModel(
-                    actionContext.HttpContext.Request.Path,
-                    builder.Configuration["Application:ErrorMessages:Model"]));
+    opt.InvalidModelStateResponseFactory = actionContext => new ModelStateFeatureFilter();
 });
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -69,6 +65,7 @@ app.UseMiddleware<PaginateValidationMiddleware>();
 app.UseMiddleware<DateRangeValidationMiddleware>();
 app.UseMiddleware<SortingValidationMiddleware>();
 app.UseMiddleware<CreateHeaderMiddleware>();
+app.UseMiddleware<ModelStateValidationMiddleware>();
 
 app.MapControllers();
 

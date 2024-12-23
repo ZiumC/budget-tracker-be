@@ -81,7 +81,7 @@ namespace BudgetTracker.Controllers
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">PageSize number (optional).</param>
         /// <returns>A budget incomes object list.</returns>
-        [SwaggerResponse(200, "Ok", typeof(IncomeDto[]))]
+        [SwaggerResponse(200, "Ok", typeof(GetIncomeDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.BudgetIncomesPath)]
@@ -102,7 +102,7 @@ namespace BudgetTracker.Controllers
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<IncomeDto[]>(paymentsEntities));
+            return Ok(_mapper.Map<GetIncomeDto[]>(paymentsEntities));
         }
 
         /// <summary>
@@ -160,8 +160,9 @@ namespace BudgetTracker.Controllers
         [HttpPost(ApiRoutes.BudgetIncomesPath)]
         public async Task<IActionResult> CreateBudgetIncome(
             Guid guid, 
-            [FromBody] PostBudgetDto budgetDto) 
+            PostIncomeDto budgetDto) 
         {
+
             return Ok();
         }
     }

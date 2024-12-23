@@ -1,5 +1,8 @@
 ﻿using BudgetTracker.Infrastructure.Requests.Headers;
+using BudgetTracker.Infrastructure.Requests.Utils;
+using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace BudgetTracker.Infrastructure.Middlewares
 {
@@ -23,7 +26,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 "Query={q}>ClientIp={ci}>RequestBody={b}>";
 
             _responseLogTemplate = "Logging Response:>TraceId={ti}>" +
-                "StatusCode={sc}>ResponseBody={b}>ModelState={ms}";
+                "StatusCode={sc}>ResponseBody={b}>ModelErrors={me}>";
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -71,7 +74,39 @@ namespace BudgetTracker.Infrastructure.Middlewares
             try
             {
                 await _next(context);
-                LogResponse(response, traceId);
+
+                var modelStateFeature = context.Features.Get<ModelStateFeature>();
+                var modelErrors = new Dictionary<string, string>();
+
+                if (modelStateFeature != null)
+                {
+                    var fields = modelStateFeature.ModelState
+                        .Where(ms => ms.Value.Errors.Any())
+                        .Select(ms => new
+                        {
+                            Field = ms.Key,
+                            Errors = ms.Value.Errors
+                                .Select(e => e.ErrorMessage)
+                        });
+
+                    foreach (var field in fields)
+                    {
+                        var errors = "";
+                        var fieldError = field.Errors;
+                        for (int index = 0; index < fieldError.Count(); index++)
+                        {
+                            errors = errors + fieldError.ElementAt(index);
+                            if ((index + 1) < fieldError.Count())
+                            {
+                                errors = errors + " | ";
+                            }
+                        }
+
+                        modelErrors.Add(field.Field, errors);
+                    }
+                }
+
+                LogResponse(response, traceId, modelErrors);
             }
             finally
             {
@@ -97,7 +132,10 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 requestBody);
         }
 
-        private async void LogResponse(HttpResponse response, string traceId)
+        private async void LogResponse(
+            HttpResponse response,
+            string traceId,
+            Dictionary<string, string> modelErrors)
         {
             response.Body.Seek(0, SeekOrigin.Begin);
             var responseBody = await new StreamReader(response.Body).ReadToEndAsync();
@@ -107,7 +145,8 @@ namespace BudgetTracker.Infrastructure.Middlewares
                  _responseLogTemplate.Replace(">", _newLine),
                 traceId,
                 response.StatusCode,
-                responseBody);
+                responseBody,
+                modelErrors);
         }
 
 
