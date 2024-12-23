@@ -23,14 +23,14 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 "Query={q}>ClientIp={ci}>RequestBody={b}>";
 
             _responseLogTemplate = "Logging Response:>TraceId={ti}>" +
-                "StatusCode={sc}>ResponseBody={b}>";
+                "StatusCode={sc}>ResponseBody={b}>ModelState={ms}";
         }
 
         public async Task InvokeAsync(HttpContext context)
         {
             var request = context.Request;
             string traceId = context.TraceIdentifier;
-            string requestMethod= context.Request.Method;
+            string requestMethod = context.Request.Method;
 
             var endpoint = context.GetEndpoint();
             var serviceOperation = endpoint?.Metadata
@@ -39,8 +39,8 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 .LastOrDefault()
                 ?.Replace("Route: ", "");
 
-            if (requestMethod.Equals("POST") || 
-                requestMethod.Equals("PUT") || 
+            if (requestMethod.Equals("POST") ||
+                requestMethod.Equals("PUT") ||
                 requestMethod.Equals("PATCH"))
             {
                 string requestBody = "";

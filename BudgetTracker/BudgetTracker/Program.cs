@@ -4,12 +4,10 @@ using BudgetTracker.Infrastructure.Middlewares;
 using BudgetTracker.Services.DatabaseServices.BudgetService;
 using BudgetTracker.Services.DatabaseServices.IncomeService;
 using BudgetTracker.Services.DatabaseServices.PaymentService;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
-using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Infrastructure.Requests.Utils;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -70,6 +68,7 @@ app.UseMiddleware<GuidValidationMiddleware>();
 app.UseMiddleware<PaginateValidationMiddleware>();
 app.UseMiddleware<DateRangeValidationMiddleware>();
 app.UseMiddleware<SortingValidationMiddleware>();
+app.UseMiddleware<CreateHeaderMiddleware>();
 
 app.MapControllers();
 
