@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
-using BudgetTracker.Infrastructure;
 using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.DatabaseServices.BudgetService;
@@ -20,21 +20,22 @@ namespace BudgetTracker.Controllers
         private readonly IPaymentDbService _paymentdbService;
         private readonly IIncomeDbService _incomeDbService;
         private readonly IBudgetDbService _budgetdbService;
+        private readonly IConfiguration _config;
         private readonly ErrorModelUtils _errorResponse;
-        private readonly DateTime _test;
 
         public BudgetsController(
             IMapper mapper,
             IPaymentDbService paymentdbService,
             IIncomeDbService incomeDbService,
-            IBudgetDbService budgetDbService)
+            IBudgetDbService budgetDbService,
+            IConfiguration config)
         {
             _mapper = mapper;
             _paymentdbService = paymentdbService;
             _incomeDbService = incomeDbService;
             _budgetdbService = budgetDbService;
+            _config = config;
             _errorResponse = new ErrorModelUtils();
-            _test = new DateTime(DateTime.Now.Year, 1, 1);
         }
 
         /// <summary>
@@ -157,13 +158,41 @@ namespace BudgetTracker.Controllers
             return Ok(_mapper.Map<GetBudgetDto[]>(budgetEntities));
         }
 
+        /// <summary>
+        /// Creates income in budget
+        /// </summary>
+        /// <param name="guid">Budget id.</param>
+        /// <param name="incomeDto">Income data.</param>
+        /// <returns>An id of inserted entity.</returns>
+        [SwaggerResponse(200, "Ok", typeof(Guid))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutes.BudgetIncomesPath)]
         public async Task<IActionResult> CreateBudgetIncome(
-            Guid guid, 
-            PostIncomeDto budgetDto) 
+            Guid guid,
+            PostIncomeDto incomeDto)
         {
+            var budgetEntity = await _budgetdbService.GetBudgetAsync(guid);
+            if (budgetEntity == null)
+            {
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+            }
+            //need to check if dateStart is before dateEnd
+            Income mappedIncome = _mapper.Map<Income>(incomeDto);
+            mappedIncome.Budget = budgetEntity;
+            mappedIncome.DateUpdated = DateTime.UtcNow;
+            var insertedIncomeId = await _incomeDbService.CreateBudgetIncomeAsync(mappedIncome);
 
-            return Ok();
+            if (budgetEntity == null)
+            {
+                string? message = _config["Application:ErrorMessages:Model"];
+                return UnprocessableEntity(_errorResponse.Create422ErrorModel(
+                    HttpContext.Request.Path,
+                    message));
+            }
+
+            return Ok(insertedIncomeId);
         }
     }
 }

@@ -10,6 +10,7 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
         {
             CreateMap<Income, GetIncomeDto>();
             CreateMap<Income[], GetIncomeDto[]>();
+            CreateMap<PostIncomeDto, Income>();
         }
     }
 }

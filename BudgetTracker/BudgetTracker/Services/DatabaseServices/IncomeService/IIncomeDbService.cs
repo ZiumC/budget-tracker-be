@@ -12,5 +12,6 @@ namespace BudgetTracker.Services.DatabaseServices.IncomeService
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy);
+        public Task<Guid> CreateBudgetIncomeAsync(Income income);
     }
 }
