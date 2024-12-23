@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using BudgetTracker.Infrastructure;
 using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
@@ -109,7 +110,7 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
         /// <returns>A budget incomes object.</returns>
-        [SwaggerResponse(200, "Ok", typeof(BudgetDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetBudgetDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.GuidPath)]
@@ -121,7 +122,7 @@ namespace BudgetTracker.Controllers
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<BudgetDto>(budgetEntity));
+            return Ok(_mapper.Map<GetBudgetDto>(budgetEntity));
         }
 
         /// <summary>
@@ -133,7 +134,7 @@ namespace BudgetTracker.Controllers
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size number (optional).</param>
         /// <returns>A list of budget objects.</returns>
-        [SwaggerResponse(200, "Ok", typeof(BudgetDto[]))]
+        [SwaggerResponse(200, "Ok", typeof(GetBudgetDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet]
@@ -153,7 +154,15 @@ namespace BudgetTracker.Controllers
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<BudgetDto[]>(budgetEntities));
+            return Ok(_mapper.Map<GetBudgetDto[]>(budgetEntities));
+        }
+
+        [HttpPost(ApiRoutes.BudgetIncomesPath)]
+        public async Task<IActionResult> CreateBudgetIncome(
+            Guid guid, 
+            [FromBody] PostBudgetDto budgetDto) 
+        {
+            return Ok();
         }
     }
 }

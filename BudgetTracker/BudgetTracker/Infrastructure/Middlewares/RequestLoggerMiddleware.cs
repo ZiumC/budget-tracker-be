@@ -30,10 +30,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
         {
             var request = context.Request;
             string traceId = context.TraceIdentifier;
-            bool isPost = context.Request.Method
-                .Where(x => x.Equals("POST") || x.Equals("PUT"))
-                .FirstOrDefault()
-                .Equals(true);
+            string requestMethod= context.Request.Method;
 
             var endpoint = context.GetEndpoint();
             var serviceOperation = endpoint?.Metadata
@@ -42,7 +39,9 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 .LastOrDefault()
                 ?.Replace("Route: ", "");
 
-            if (isPost)
+            if (requestMethod.Equals("POST") || 
+                requestMethod.Equals("PUT") || 
+                requestMethod.Equals("PATCH"))
             {
                 string requestBody = "";
                 try

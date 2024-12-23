@@ -4,9 +4,13 @@ using BudgetTracker.Infrastructure.Middlewares;
 using BudgetTracker.Services.DatabaseServices.BudgetService;
 using BudgetTracker.Services.DatabaseServices.IncomeService;
 using BudgetTracker.Services.DatabaseServices.PaymentService;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
+using BudgetTracker.Models.ErrorModels;
+using BudgetTracker.Infrastructure.Requests.Utils;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +21,14 @@ builder.Services.AddTransient<IPaymentDbService, PaymentDbService>();
 builder.Services.AddTransient<IIncomeDbService, IncomeDbService>();
 builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:LocalDB"));
 builder.Services.AddControllers();
+builder.Services.Configure<ApiBehaviorOptions>(opt =>
+{
+    opt.InvalidModelStateResponseFactory = actionContext =>
+        new UnprocessableEntityObjectResult(new ErrorModelUtils()
+                .Create422ErrorModel(
+                    actionContext.HttpContext.Request.Path,
+                    builder.Configuration["Application:ErrorMessages:Model"]));
+});
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();

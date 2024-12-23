@@ -98,7 +98,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
             return JsonConvert.DeserializeObject<IncomeDto[]>(responseBody);
         }
 
-        internal static async Task<BudgetDto?> GetBudgetDtoAsync(
+        internal static async Task<GetBudgetDto?> GetBudgetDtoAsync(
            this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -114,10 +114,10 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<BudgetDto>(responseBody);
+            return JsonConvert.DeserializeObject<GetBudgetDto>(responseBody);
         }
 
-        internal static async Task<BudgetDto[]?> GetBudgetsDtoAsync(
+        internal static async Task<GetBudgetDto[]?> GetBudgetsDtoAsync(
           this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -133,7 +133,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<BudgetDto[]>(responseBody);
+            return JsonConvert.DeserializeObject<GetBudgetDto[]>(responseBody);
         }
     }
 }
