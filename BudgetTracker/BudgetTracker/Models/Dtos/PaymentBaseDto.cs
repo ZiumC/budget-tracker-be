@@ -30,8 +30,13 @@ namespace BudgetTracker.Models.Dtos
         public DateTime DateUpdated { get; set; }
     }
 
-    public class PostPaymentDto : PaymentBaseDto 
+    public class PostPaymentDto : PaymentBaseDto
     {
-        
+
+    }
+
+    public class PutPaymentDto : PaymentBaseDto
+    {
+
     }
 }

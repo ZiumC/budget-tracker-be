@@ -1,4 +1,5 @@
-﻿using BudgetTracker.DbContexts;
+﻿using AutoMapper;
+using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,11 +8,13 @@ namespace BudgetTracker.Services.DatabaseServices.PaymentService
     public class PaymentDbService : IPaymentDbService
     {
         private readonly MainDbContext _mainDbContext;
+        private readonly IMapper _mapper;
         private readonly string _orderByDesc = "desc";
 
-        public PaymentDbService(MainDbContext mainDbContext)
+        public PaymentDbService(MainDbContext mainDbContext, IMapper mapper)
         {
             _mainDbContext = mainDbContext;
+            _mapper = mapper;   
         }
 
         public async Task<IEnumerable<Payment>?> GetBudgetPaymentsAsync(
@@ -68,6 +71,28 @@ namespace BudgetTracker.Services.DatabaseServices.PaymentService
             _mainDbContext.Payment.Add(payment);
             await _mainDbContext.SaveChangesAsync();
             return payment.Id;
+        }
+
+        public async Task<bool> UpdatPaymentDataAsync(Guid guid, Payment newPayment)
+        {
+            var oldPayment = await _mainDbContext.Payment
+                .Where(p => p.Id == guid)
+                .FirstOrDefaultAsync();
+
+            if (oldPayment == null)
+            {
+                return false;
+            }
+
+            oldPayment.Name = newPayment.Name;
+            oldPayment.Price = newPayment.Price;
+            oldPayment.Refund = newPayment.Refund;
+            oldPayment.IsPaid = newPayment.IsPaid;
+            oldPayment.Comment = newPayment.Comment;
+            oldPayment.DateUpdated = DateTime.Now;
+
+            await _mainDbContext.SaveChangesAsync();
+            return true;
         }
     }
 }
