@@ -4,9 +4,11 @@ using BudgetTracker.Infrastructure.Middlewares;
 using BudgetTracker.Services.DatabaseServices.BudgetService;
 using BudgetTracker.Services.DatabaseServices.IncomeService;
 using BudgetTracker.Services.DatabaseServices.PaymentService;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
+using BudgetTracker.Infrastructure.Filters;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +19,10 @@ builder.Services.AddTransient<IPaymentDbService, PaymentDbService>();
 builder.Services.AddTransient<IIncomeDbService, IncomeDbService>();
 builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:LocalDB"));
 builder.Services.AddControllers();
+builder.Services.Configure<ApiBehaviorOptions>(opt =>
+{
+    opt.InvalidModelStateResponseFactory = actionContext => new ModelStateFeatureFilter();
+});
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -58,6 +64,8 @@ app.UseMiddleware<GuidValidationMiddleware>();
 app.UseMiddleware<PaginateValidationMiddleware>();
 app.UseMiddleware<DateRangeValidationMiddleware>();
 app.UseMiddleware<SortingValidationMiddleware>();
+app.UseMiddleware<CreateHeaderMiddleware>();
+app.UseMiddleware<ModelStateValidationMiddleware>();
 
 app.MapControllers();
 

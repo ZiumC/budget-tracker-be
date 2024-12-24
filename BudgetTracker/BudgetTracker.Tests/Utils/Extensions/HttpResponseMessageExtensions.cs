@@ -79,7 +79,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
             return JsonConvert.DeserializeObject<PaymentDto[]>(responseBody);
         }
 
-        internal static async Task<IncomeDto[]?> GetIncomesDtoAsync(
+        internal static async Task<GetIncomeDto[]?> GetIncomesDtoAsync(
             this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -95,10 +95,10 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<IncomeDto[]>(responseBody);
+            return JsonConvert.DeserializeObject<GetIncomeDto[]>(responseBody);
         }
 
-        internal static async Task<BudgetDto?> GetBudgetDtoAsync(
+        internal static async Task<GetBudgetDto?> GetBudgetDtoAsync(
            this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -114,10 +114,10 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<BudgetDto>(responseBody);
+            return JsonConvert.DeserializeObject<GetBudgetDto>(responseBody);
         }
 
-        internal static async Task<BudgetDto[]?> GetBudgetsDtoAsync(
+        internal static async Task<GetBudgetDto[]?> GetBudgetsDtoAsync(
           this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -133,7 +133,26 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<BudgetDto[]>(responseBody);
+            return JsonConvert.DeserializeObject<GetBudgetDto[]>(responseBody);
+        }
+
+        internal static async Task<ReturnGuidDto?> GetReturnedGuidDtoAsync(
+          this HttpResponseMessage response)
+        {
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException("Should be success instead of error");
+            }
+
+            var responseBody = await new StreamReader(response.Content.ReadAsStream())
+                .ReadToEndAsync();
+
+            if (string.IsNullOrEmpty(responseBody))
+            {
+                return null;
+            }
+
+            return JsonConvert.DeserializeObject<ReturnGuidDto>(responseBody);
         }
     }
 }

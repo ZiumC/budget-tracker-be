@@ -18,5 +18,20 @@ namespace BudgetTracker.Infrastructure.Requests.Utils
             await context.Response.WriteAsync(json);
             return;
         }
+
+        public async static void Create422Response(HttpContext context, string? message)
+        {
+            context.Response.ContentType = "application/json";
+            context.Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
+
+            var errorModel = new ErrorModelUtils()
+                .Create422ErrorModel(
+                    context.Request.Path,
+                    message);
+
+            string json = JsonConvert.SerializeObject(errorModel);
+            await context.Response.WriteAsync(json);
+            return;
+        }
     }
 }

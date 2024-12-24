@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.DatabaseServices.BudgetService;
@@ -19,21 +20,22 @@ namespace BudgetTracker.Controllers
         private readonly IPaymentDbService _paymentdbService;
         private readonly IIncomeDbService _incomeDbService;
         private readonly IBudgetDbService _budgetdbService;
+        private readonly IConfiguration _config;
         private readonly ErrorModelUtils _errorResponse;
-        private readonly DateTime _test;
 
         public BudgetsController(
             IMapper mapper,
             IPaymentDbService paymentdbService,
             IIncomeDbService incomeDbService,
-            IBudgetDbService budgetDbService)
+            IBudgetDbService budgetDbService,
+            IConfiguration config)
         {
             _mapper = mapper;
             _paymentdbService = paymentdbService;
             _incomeDbService = incomeDbService;
             _budgetdbService = budgetDbService;
+            _config = config;
             _errorResponse = new ErrorModelUtils();
-            _test = new DateTime(DateTime.Now.Year, 1, 1);
         }
 
         /// <summary>
@@ -80,7 +82,7 @@ namespace BudgetTracker.Controllers
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">PageSize number (optional).</param>
         /// <returns>A budget incomes object list.</returns>
-        [SwaggerResponse(200, "Ok", typeof(IncomeDto[]))]
+        [SwaggerResponse(200, "Ok", typeof(GetIncomeDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.BudgetIncomesPath)]
@@ -101,7 +103,7 @@ namespace BudgetTracker.Controllers
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<IncomeDto[]>(paymentsEntities));
+            return Ok(_mapper.Map<GetIncomeDto[]>(paymentsEntities));
         }
 
         /// <summary>
@@ -109,7 +111,7 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
         /// <returns>A budget incomes object.</returns>
-        [SwaggerResponse(200, "Ok", typeof(BudgetDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetBudgetDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.GuidPath)]
@@ -121,7 +123,7 @@ namespace BudgetTracker.Controllers
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<BudgetDto>(budgetEntity));
+            return Ok(_mapper.Map<GetBudgetDto>(budgetEntity));
         }
 
         /// <summary>
@@ -133,7 +135,7 @@ namespace BudgetTracker.Controllers
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size number (optional).</param>
         /// <returns>A list of budget objects.</returns>
-        [SwaggerResponse(200, "Ok", typeof(BudgetDto[]))]
+        [SwaggerResponse(200, "Ok", typeof(GetBudgetDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet]
@@ -153,7 +155,47 @@ namespace BudgetTracker.Controllers
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<BudgetDto[]>(budgetEntities));
+            return Ok(_mapper.Map<GetBudgetDto[]>(budgetEntities));
+        }
+
+        /// <summary>
+        /// Creates income in budget
+        /// </summary>
+        /// <param name="guid">Budget id.</param>
+        /// <param name="incomeDto">Income data.</param>
+        /// <returns>An id of inserted entity.</returns>
+        [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [HttpPost(ApiRoutes.BudgetIncomePath)]
+        public async Task<IActionResult> CreateBudgetIncome(
+            Guid guid,
+            PostIncomeDto incomeDto)
+        {
+            var budgetEntity = await _budgetdbService.GetBudgetAsync(guid);
+            if (budgetEntity == null)
+            {
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            Income mappedIncome = _mapper.Map<Income>(incomeDto);
+            mappedIncome.Budget = budgetEntity;
+            mappedIncome.DateUpdated = DateTime.UtcNow;
+            var insertedIncomeId = await _incomeDbService.CreateBudgetIncomeAsync(mappedIncome);
+
+            if (budgetEntity == null)
+            {
+                string? message = _config["Application:ErrorMessages:Model"];
+                return UnprocessableEntity(_errorResponse.Create422ErrorModel(
+                    HttpContext.Request.Path,
+                    message));
+            }
+
+            return Ok(new ReturnGuidDto 
+            {
+                Id = insertedIncomeId
+            });
         }
     }
 }

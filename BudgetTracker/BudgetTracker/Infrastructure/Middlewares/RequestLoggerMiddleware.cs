@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Infrastructure.Requests.Headers;
+using BudgetTracker.Infrastructure.Requests.Utils;
 using System.Text;
 
 namespace BudgetTracker.Infrastructure.Middlewares
@@ -23,17 +24,14 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 "Query={q}>ClientIp={ci}>RequestBody={b}>";
 
             _responseLogTemplate = "Logging Response:>TraceId={ti}>" +
-                "StatusCode={sc}>ResponseBody={b}>";
+                "StatusCode={sc}>ResponseBody={b}>ModelErrors={me}>";
         }
 
         public async Task InvokeAsync(HttpContext context)
         {
             var request = context.Request;
             string traceId = context.TraceIdentifier;
-            bool isPost = context.Request.Method
-                .Where(x => x.Equals("POST") || x.Equals("PUT"))
-                .FirstOrDefault()
-                .Equals(true);
+            string requestMethod = context.Request.Method;
 
             var endpoint = context.GetEndpoint();
             var serviceOperation = endpoint?.Metadata
@@ -42,7 +40,9 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 .LastOrDefault()
                 ?.Replace("Route: ", "");
 
-            if (isPost)
+            if (requestMethod.Equals("POST") ||
+                requestMethod.Equals("PUT") ||
+                requestMethod.Equals("PATCH"))
             {
                 string requestBody = "";
                 try
@@ -57,11 +57,18 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 {
                     throw;
                 }
-                LogRequest(request, traceId, serviceOperation, requestBody);
+                LogRequest(
+                    request, 
+                    traceId,
+                    serviceOperation,
+                    requestBody);
             }
             else
             {
-                LogRequest(request, traceId, serviceOperation);
+                LogRequest(
+                    request, 
+                    traceId, 
+                    serviceOperation);
             }
 
             var response = context.Response;
@@ -72,7 +79,10 @@ namespace BudgetTracker.Infrastructure.Middlewares
             try
             {
                 await _next(context);
-                LogResponse(response, traceId);
+                LogResponse(
+                    response, 
+                    traceId,
+                    GetModelErrors(context));
             }
             finally
             {
@@ -98,7 +108,10 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 requestBody);
         }
 
-        private async void LogResponse(HttpResponse response, string traceId)
+        private async void LogResponse(
+            HttpResponse response,
+            string traceId,
+            Dictionary<string, string> modelErrors)
         {
             response.Body.Seek(0, SeekOrigin.Begin);
             var responseBody = await new StreamReader(response.Body).ReadToEndAsync();
@@ -108,9 +121,44 @@ namespace BudgetTracker.Infrastructure.Middlewares
                  _responseLogTemplate.Replace(">", _newLine),
                 traceId,
                 response.StatusCode,
-                responseBody);
+                responseBody,
+                modelErrors);
         }
 
+        private Dictionary<string, string> GetModelErrors(HttpContext context)
+        {
+            var modelFeature = context.Features.Get<ModelStateFeature>();
+            var modelErrors = new Dictionary<string, string>();
+
+            if (modelFeature != null)
+            {
+                var errorFields = modelFeature.ModelState
+                    .Where(ms => ms.Value.Errors.Any())
+                    .Select(ms => new
+                    {
+                        Field = ms.Key,
+                        Errors = ms.Value.Errors
+                            .Select(e => e.ErrorMessage)
+                    });
+
+                foreach (var field in errorFields)
+                {
+                    string resultErrors = "";
+                    var fieldErrors = field.Errors;
+
+                    for (int index = 0; index < fieldErrors.Count(); index++)
+                    {
+                        resultErrors = resultErrors + fieldErrors.ElementAt(index);
+                        if ((index + 1) < fieldErrors.Count())
+                        {
+                            resultErrors = resultErrors + " | ";
+                        }
+                    }
+                    modelErrors.Add(field.Field, resultErrors);
+                }
+            }
+            return modelErrors;
+        }
 
         private string? GetRequestHeader(IHeaderDictionary headers, string headerName)
         {

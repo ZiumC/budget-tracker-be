@@ -62,5 +62,12 @@ namespace BudgetTracker.Services.DatabaseServices.IncomeService
 
             return await getPaymentQuery;
         }
+
+        public async Task<Guid> CreateBudgetIncomeAsync(Income income)
+        {
+            _mainDbContext.Income.Add(income);
+            await _mainDbContext.SaveChangesAsync();
+            return income.Id;
+        }
     }
 }

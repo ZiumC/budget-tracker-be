@@ -4,6 +4,8 @@ using BudgetTracker.Tests.Utils;
 using BudgetTracker.Services.DatabaseServices.IncomeService;
 using FluentAssertions;
 using BudgetTracker.Tests.Utils.Seed;
+using BudgetTracker.Services.DatabaseServices.BudgetService;
+using BudgetTracker.Models.DatabaseModel;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
@@ -240,11 +242,11 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await incomeDbService
                 .GetBudgetIncomesAsync(
-                    janBudgetGuid, 
-                    page, 
-                    pageSize, 
+                    janBudgetGuid,
+                    page,
+                    pageSize,
                     fromDate,
-                    null, 
+                    null,
                     null);
 
             //Assert
@@ -307,6 +309,33 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().Be(3);
+        }
+
+        [Fact]
+        public async Task CreateBudgetIncomeAsync_ReturnsCreatedIncomeGuid()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeDbService = new IncomeDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            var incomeEntity = new Income
+            {
+                Name = "test",
+                DateUpdated = DateTime.Now,
+                Wage = 2,
+                IsSurplus = false,
+                IdBudget = janBudgetGuid
+            };
+
+            //Act
+            var result = await incomeDbService
+                .CreateBudgetIncomeAsync(
+                    incomeEntity);
+
+            //Assert
+            result.Should().NotBeEmpty();
         }
     }
 }
