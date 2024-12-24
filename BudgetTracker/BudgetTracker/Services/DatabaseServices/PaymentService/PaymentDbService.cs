@@ -8,13 +8,11 @@ namespace BudgetTracker.Services.DatabaseServices.PaymentService
     public class PaymentDbService : IPaymentDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly IMapper _mapper;
         private readonly string _orderByDesc = "desc";
 
-        public PaymentDbService(MainDbContext mainDbContext, IMapper mapper)
+        public PaymentDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
-            _mapper = mapper;   
         }
 
         public async Task<IEnumerable<Payment>?> GetBudgetPaymentsAsync(
