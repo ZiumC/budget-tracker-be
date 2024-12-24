@@ -1,0 +1,106 @@
+﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
+using BudgetTracker.Tests.Utils.Extensions;
+using BudgetTracker.Tests.Utils;
+using FluentAssertions;
+using System.Net;
+using BudgetTracker.Tests.Utils.Seed;
+using BudgetTracker.Models.Dtos;
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Http;
+
+namespace BudgetTracker.Tests.FunctionalTests.Income
+{
+    public class PostIncomeTest : BaseFunctionalTest
+    {
+        public PostIncomeTest(FunctionalTestWebAppFactory factory) :
+            base(factory)
+        {
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/income";
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "testIncome",
+                Wage = 20m,
+                IsSurplus = false
+            };
+
+            //Act
+            var response = await HttpClient.PostAsJsonAsync(requestUri, incomeDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var returnedGuid = await response.GetReturnedGuidDtoAsync();
+            returnedGuid.Should().NotBeNull();
+            returnedGuid?.Id.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid() 
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/income";
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "",
+                Wage = -2,
+                IsSurplus = false
+            };
+
+            //Act
+            var response = await HttpClient.PostAsJsonAsync(requestUri, incomeDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Model contains errors");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenBudgetNotExist()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string randomGuid = Guid.NewGuid().ToString();
+            string requestUri = $"{host}/api/Budgets/{randomGuid}/income";
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "testtest",
+                Wage = 2m,
+                IsSurplus = false
+            };
+
+            //Act
+            var response = await HttpClient.PostAsJsonAsync(requestUri, incomeDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+    }
+}

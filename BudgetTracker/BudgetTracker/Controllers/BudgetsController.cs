@@ -164,11 +164,11 @@ namespace BudgetTracker.Controllers
         /// <param name="guid">Budget id.</param>
         /// <param name="incomeDto">Income data.</param>
         /// <returns>An id of inserted entity.</returns>
-        [SwaggerResponse(200, "Ok", typeof(Guid))]
+        [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutes.BudgetIncomesPath)]
+        [HttpPost(ApiRoutes.BudgetIncomePath)]
         public async Task<IActionResult> CreateBudgetIncome(
             Guid guid,
             PostIncomeDto incomeDto)
@@ -178,7 +178,7 @@ namespace BudgetTracker.Controllers
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
-            //need to check if dateStart is before dateEnd
+
             Income mappedIncome = _mapper.Map<Income>(incomeDto);
             mappedIncome.Budget = budgetEntity;
             mappedIncome.DateUpdated = DateTime.UtcNow;
@@ -192,7 +192,10 @@ namespace BudgetTracker.Controllers
                     message));
             }
 
-            return Ok(insertedIncomeId);
+            return Ok(new ReturnGuidDto 
+            {
+                Id = insertedIncomeId
+            });
         }
     }
 }
