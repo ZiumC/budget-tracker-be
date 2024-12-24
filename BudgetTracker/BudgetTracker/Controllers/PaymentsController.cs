@@ -34,7 +34,7 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
         /// <returns>A payment object.</returns>
-        [SwaggerResponse(200, "Ok", typeof(PaymentDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetPaymentDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.GuidPath)]
@@ -46,7 +46,7 @@ namespace BudgetTracker.Controllers
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<PaymentDto>(paymentEntity));
+            return Ok(_mapper.Map<GetPaymentDto>(paymentEntity));
         }
     }
 }

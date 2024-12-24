@@ -2,6 +2,6 @@
 {
     public class ReturnGuidDto
     {
-        public Guid Id { get; set; }
+        public Guid? Id { get; set; }
     }
 }

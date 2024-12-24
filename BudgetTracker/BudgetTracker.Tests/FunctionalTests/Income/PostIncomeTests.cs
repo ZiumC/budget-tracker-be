@@ -10,9 +10,9 @@ using Microsoft.AspNetCore.Http;
 
 namespace BudgetTracker.Tests.FunctionalTests.Income
 {
-    public class PostIncomeTest : BaseFunctionalTest
+    public class PostIncomeTests : BaseFunctionalTest
     {
-        public PostIncomeTest(FunctionalTestWebAppFactory factory) :
+        public PostIncomeTests(FunctionalTestWebAppFactory factory) :
             base(factory)
         {
         }

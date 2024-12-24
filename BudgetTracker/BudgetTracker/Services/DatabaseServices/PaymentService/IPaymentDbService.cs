@@ -12,5 +12,6 @@ namespace BudgetTracker.Services.DatabaseServices.PaymentService
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy);
+        public Task<Guid?> CreateBudgetPaymentAsync(Payment payment);
     }
 }

@@ -1,4 +1,6 @@
-﻿using BudgetTracker.Services.DatabaseServices.PaymentService;
+﻿using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Services.DatabaseServices.IncomeService;
+using BudgetTracker.Services.DatabaseServices.PaymentService;
 using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed;
@@ -307,6 +309,34 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().Be(2);
+        }
+
+        [Fact]
+        public async Task CreateBudgetPaymentAsync_ReturnsCreatedPaymentGuid() 
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            var paymentEntity = new Payment
+            {
+                Name = "test",
+                Price = 2m,
+                Refund = 0m,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+                IdBudget = janBudgetGuid
+            };
+
+            //Act
+            var result = await paymentDbService
+                .CreateBudgetPaymentAsync(
+                    paymentEntity);
+
+            //Assert
+            result.Should().NotBeEmpty();
         }
     }
 }

@@ -14,6 +14,7 @@
 
         public const string GuidPath = "{" + ParamNames._guidParamName + "}";
         public const string BudgetPaymentsPath = "{" + ParamNames._guidParamName + "}/payments";
+        public const string BudgetPaymentPath = "{" + ParamNames._guidParamName + "}/payment";
         public const string BudgetIncomesPath = "{" + ParamNames._guidParamName + "}/incomes";
         public const string BudgetIncomePath = "{" + ParamNames._guidParamName + "}/income";
 

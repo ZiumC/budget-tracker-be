@@ -48,7 +48,7 @@ namespace BudgetTracker.Controllers
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size (optional).</param>
         /// <returns>A budget payment object list.</returns>
-        [SwaggerResponse(200, "Ok", typeof(PaymentDto[]))]
+        [SwaggerResponse(200, "Ok", typeof(GetPaymentDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutes.BudgetPaymentsPath)]
@@ -69,7 +69,7 @@ namespace BudgetTracker.Controllers
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<PaymentDto[]>(paymentsEntities));
+            return Ok(_mapper.Map<GetPaymentDto[]>(paymentsEntities));
         }
 
         /// <summary>
@@ -182,9 +182,10 @@ namespace BudgetTracker.Controllers
             Income mappedIncome = _mapper.Map<Income>(incomeDto);
             mappedIncome.Budget = budgetEntity;
             mappedIncome.DateUpdated = DateTime.UtcNow;
-            var insertedIncomeId = await _incomeDbService.CreateBudgetIncomeAsync(mappedIncome);
+            var insertedIncomeId = await _incomeDbService
+                .CreateBudgetIncomeAsync(mappedIncome);
 
-            if (budgetEntity == null)
+            if (insertedIncomeId == null)
             {
                 string? message = _config["Application:ErrorMessages:Model"];
                 return UnprocessableEntity(_errorResponse.Create422ErrorModel(
@@ -195,6 +196,47 @@ namespace BudgetTracker.Controllers
             return Ok(new ReturnGuidDto 
             {
                 Id = insertedIncomeId
+            });
+        }
+
+        /// <summary>
+        /// Creates payment in budget
+        /// </summary>
+        /// <param name="guid">Budget id.</param>
+        /// <param name="paymentDto">Payment data.</param>
+        /// <returns>An id of inserted entity.</returns>
+        [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [HttpPost(ApiRoutes.BudgetPaymentPath)]
+        public async Task<IActionResult> CreateBudgetPayment(
+            Guid guid,
+            PostPaymentDto paymentDto)
+        {
+            var budgetEntity = await _budgetdbService.GetBudgetAsync(guid);
+            if (budgetEntity == null)
+            {
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            Payment mappedPayment = _mapper.Map<Payment>(paymentDto);
+            mappedPayment.Budget = budgetEntity;
+            mappedPayment.DateUpdated = DateTime.UtcNow;
+            var insertedPaymentId = await _paymentdbService
+                .CreateBudgetPaymentAsync(mappedPayment);
+
+            if (insertedPaymentId == null)
+            {
+                string? message = _config["Application:ErrorMessages:Model"];
+                return UnprocessableEntity(_errorResponse.Create422ErrorModel(
+                    HttpContext.Request.Path,
+                    message));
+            }
+
+            return Ok(new ReturnGuidDto
+            {
+                Id = insertedPaymentId
             });
         }
     }

@@ -15,8 +15,8 @@ namespace BudgetTracker.Services.DatabaseServices.PaymentService
         }
 
         public async Task<IEnumerable<Payment>?> GetBudgetPaymentsAsync(
-            Guid guid, 
-            int page, 
+            Guid guid,
+            int page,
             int pageSize,
             DateTime? fromDate,
             DateTime? toDate,
@@ -48,13 +48,6 @@ namespace BudgetTracker.Services.DatabaseServices.PaymentService
                 .OrderByDescending(p => p.DateUpdated);
             }
 
-            //var getBudgetPaymentsQuery = _mainDbContext.Payment
-            //    .Where(p => p.IdBudget == guid)
-            //    .OrderBy(p => p.DateUpdated)
-            //    .Skip((page - 1) * pageSize)
-            //    .Take(pageSize)
-            //    .ToListAsync();
-
             return await getBudgetPaymentsQuery
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
@@ -68,6 +61,13 @@ namespace BudgetTracker.Services.DatabaseServices.PaymentService
                 .FirstOrDefaultAsync();
 
             return await getPaymentQuery;
+        }
+
+        public async Task<Guid?> CreateBudgetPaymentAsync(Payment payment)
+        {
+            _mainDbContext.Payment.Add(payment);
+            await _mainDbContext.SaveChangesAsync();
+            return payment.Id;
         }
     }
 }
