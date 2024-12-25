@@ -65,7 +65,7 @@ app.UseExceptionHandler();
 app.UseMiddleware<RequestLoggerMiddleware>();
 app.UseMiddleware<GuidValidationMiddleware>();
 app.UseMiddleware<PaginateValidationMiddleware>();
-app.UseMiddleware<DateRangeValidationMiddleware>();
+app.UseMiddleware<DateQueryValidationMiddleware>();
 app.UseMiddleware<SortingValidationMiddleware>();
 app.UseMiddleware<CreateHeaderMiddleware>();
 app.UseMiddleware<ModelStateValidationMiddleware>();
