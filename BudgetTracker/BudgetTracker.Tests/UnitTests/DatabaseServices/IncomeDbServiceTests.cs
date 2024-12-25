@@ -8,7 +8,7 @@ using BudgetTracker.Models.DatabaseModel;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
-    public class IncomeDbServiceTest
+    public class IncomeDbServiceTests
     {
         [Fact]
         public async Task GetBudgetIncomesAsync_ReturnsOneJanIncome()

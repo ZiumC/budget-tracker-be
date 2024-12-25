@@ -125,7 +125,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 budgetDbService);
             int page = 1;
             int pageSize = 12;
-            DateTime fromDate = DateTime.Parse("02.01.2024");
+            DateTime fromDate = DateTime.Parse("02.01.2024"); //dd.MM.yyyy
 
 
             //Act
@@ -153,7 +153,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 budgetDbService);
             int page = 1;
             int pageSize = 12;
-            DateTime toDate = DateTime.Parse("01.01.2024");
+            DateTime toDate = DateTime.Parse("01.01.2024"); //dd.MM.yyyy
 
 
             //Act

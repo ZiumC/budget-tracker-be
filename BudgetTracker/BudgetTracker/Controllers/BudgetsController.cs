@@ -10,6 +10,7 @@ using BudgetTracker.Services.DatabaseServices.IncomeService;
 using BudgetTracker.Services.DatabaseServices.PaymentService;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace BudgetTracker.Controllers
 {
@@ -246,8 +247,17 @@ namespace BudgetTracker.Controllers
             });
         }
 
+        /// <summary>
+        /// Creates budget
+        /// </summary>
+        /// <param name="budgetDate">Budget date (dd/MMM/yyyy).</param>
+        /// <returns></returns>
+        [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(409, "Conflict", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost]
-        public async Task<IActionResult> CreateBudget(string budgetDate)
+        public async Task<IActionResult> CreateBudget([Required] string budgetDate)
         {
             var parsedBudgetDate = ParameterUtils.ParseDate(budgetDate);
             if (!parsedBudgetDate.HasValue)
