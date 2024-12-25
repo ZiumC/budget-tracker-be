@@ -6,6 +6,7 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.ErrorModels;
 using Swashbuckle.AspNetCore.Annotations;
 using BudgetTracker.Services.DatabaseServices.PaymentService;
+using BudgetTracker.Models.DatabaseModel;
 
 namespace BudgetTracker.Controllers
 {
@@ -47,6 +48,32 @@ namespace BudgetTracker.Controllers
             }
 
             return Ok(_mapper.Map<GetPaymentDto>(paymentEntity));
+        }
+
+        /// <summary>
+        /// Updates payment by guid
+        /// </summary>
+        /// <param name="guid">Payment unique identifier.</param>
+        /// <param name="paymentDto">Payment data.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [HttpPut(ApiRoutes.GuidPath)]
+        public async Task<IActionResult> UpdatePayment(Guid guid, PutPaymentDto paymentDto)
+        {
+
+            Payment mappedPayment = _mapper.Map<Payment>(paymentDto);
+
+            bool isPaymentFound = await _paymentDbService
+                .UpdatPaymentDataAsync(guid, mappedPayment);
+
+            if (!isPaymentFound)
+            {
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
         }
     }
 }

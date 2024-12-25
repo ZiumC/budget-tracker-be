@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
 using BudgetTracker.Infrastructure.Filters;
+using BudgetTracker.Infrastructure.Mappers;
 
 var builder = WebApplication.CreateBuilder(args);
 

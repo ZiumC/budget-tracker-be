@@ -1,4 +1,5 @@
-﻿using BudgetTracker.DbContexts;
+﻿using AutoMapper;
+using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
 
@@ -68,6 +69,28 @@ namespace BudgetTracker.Services.DatabaseServices.PaymentService
             _mainDbContext.Payment.Add(payment);
             await _mainDbContext.SaveChangesAsync();
             return payment.Id;
+        }
+
+        public async Task<bool> UpdatPaymentDataAsync(Guid guid, Payment newPayment)
+        {
+            var oldPayment = await _mainDbContext.Payment
+                .Where(p => p.Id == guid)
+                .FirstOrDefaultAsync();
+
+            if (oldPayment == null)
+            {
+                return false;
+            }
+
+            oldPayment.Name = newPayment.Name;
+            oldPayment.Price = newPayment.Price;
+            oldPayment.Refund = newPayment.Refund;
+            oldPayment.IsPaid = newPayment.IsPaid;
+            oldPayment.Comment = newPayment.Comment;
+            oldPayment.DateUpdated = DateTime.Now;
+
+            await _mainDbContext.SaveChangesAsync();
+            return true;
         }
     }
 }

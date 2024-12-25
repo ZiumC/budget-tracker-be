@@ -181,7 +181,7 @@ namespace BudgetTracker.Controllers
 
             Income mappedIncome = _mapper.Map<Income>(incomeDto);
             mappedIncome.Budget = budgetEntity;
-            mappedIncome.DateUpdated = DateTime.UtcNow;
+            mappedIncome.DateUpdated = DateTime.Now;
             var insertedIncomeId = await _incomeDbService
                 .CreateBudgetIncomeAsync(mappedIncome);
 
@@ -222,7 +222,7 @@ namespace BudgetTracker.Controllers
 
             Payment mappedPayment = _mapper.Map<Payment>(paymentDto);
             mappedPayment.Budget = budgetEntity;
-            mappedPayment.DateUpdated = DateTime.UtcNow;
+            mappedPayment.DateUpdated = DateTime.Now;
             var insertedPaymentId = await _paymentdbService
                 .CreateBudgetPaymentAsync(mappedPayment);
 
