@@ -147,7 +147,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             var responseBudget = await response.GetBudgetsDtoAsync();
             response.Should().NotBeNull();
-            responseBudget?.Count().Should().Be(2);
+            responseBudget?.Count().Should().BeGreaterThanOrEqualTo(2);
         }
 
         [Fact]
@@ -158,7 +158,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             int page = 1;
             int pageSize = 12;
             string orderBy = "AScenido";
-            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&orderBy={orderBy}";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}&orderBy={orderBy}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -182,7 +183,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             int page = 1;
             int pageSize = 12;
             string descOrder = "desc";
-            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&orderBy={descOrder}";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}&orderBy={descOrder}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -193,9 +195,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             var budgetsResponse = await response.GetBudgetsDtoAsync();
             budgetsResponse.Should().NotBeNull();
-            budgetsResponse?.Count().Should().Be(2);
-            budgetsResponse?.ElementAt(0).Name.Should().Be("February");
-            budgetsResponse?.ElementAt(1).Name.Should().Be("January");
+            budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
+            budgetsResponse?.ElementAt(budgetsResponse.Length - 2)
+                .Name.Should().Be("February");
+            budgetsResponse?.ElementAt(budgetsResponse.Length - 1)
+                .Name.Should().Be("January");
         }
 
         [Fact]
@@ -206,7 +210,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             int page = 1;
             int pageSize = 12;
             string fromDate = "null";
-            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&fromDate={fromDate}";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -230,7 +235,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             int page = 1;
             int pageSize = 12;
             string toDate = "2130132132";
-            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}&toDate={toDate}";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}&toDate={toDate}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);

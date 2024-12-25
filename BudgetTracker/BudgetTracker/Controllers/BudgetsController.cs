@@ -255,16 +255,16 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(409, "Conflict", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost]
         public async Task<IActionResult> CreateBudget([Required] string budgetDate)
         {
             var parsedBudgetDate = ParameterUtils.ParseDate(budgetDate);
             if (!parsedBudgetDate.HasValue)
             {
-                return UnprocessableEntity(_errorResponse.Create422ErrorModel(
+                string message = $"{_config["Application:ErrorMessages:Query"]} (date)";
+                return BadRequest(_errorResponse.Create400ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:Model"]));
+                    message));
             }
 
             Guid? createdBudgetId = await _budgetBusinessService
