@@ -5,6 +5,7 @@ namespace BudgetTracker.Services.BusinessServices
 {
     public interface IBudgetBusinessService
     {
+        public Task<GetBudgetDto?> GetBudgetAsync(Guid guid);
         public Task<Guid?> CreateBudgetAsync(DateTime budgetDate);
         public Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
             int page,

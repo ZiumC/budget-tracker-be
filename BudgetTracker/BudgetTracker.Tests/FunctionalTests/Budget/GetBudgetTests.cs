@@ -111,7 +111,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            int page = 3;
+            int page = 100;
             int pageSize = 1;
             string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}";
 

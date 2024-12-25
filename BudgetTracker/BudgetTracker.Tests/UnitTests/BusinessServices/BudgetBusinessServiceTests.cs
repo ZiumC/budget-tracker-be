@@ -4,6 +4,8 @@ using FluentAssertions;
 using BudgetTracker.Services.BusinessServices;
 using AutoMapper;
 using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Seed;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
@@ -25,14 +27,55 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
+        public async Task GetBudgetAsync_ReturnsNull() 
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                budgetDbService);
+            Guid randomGuid = Guid.NewGuid();
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetAsync(randomGuid);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task GetBudgetAsync_ReturnsBudget()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                budgetDbService);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetAsync(janBudgetGuid);
+
+            //Assert
+            result.Should().NotBeNull();
+        }
+
+        [Fact]
         public async Task GetBudgetsAsync_ReturnsNull()
         {
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            var budgetBusinessService = new BudgetBusinessService
-                (_mapper,
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
                 budgetDbService);
 
             //Act

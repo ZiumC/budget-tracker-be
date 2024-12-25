@@ -20,6 +20,14 @@ namespace BudgetTracker.Services.BusinessServices
             _budgetDbService = budgetDbService;
         }
 
+        public async Task<GetBudgetDto?> GetBudgetAsync(Guid guid)
+        {
+            var budgetEntity = await _budgetDbService
+                .GetBudgetEntityAsync(guid);
+
+            return _mapper.Map<GetBudgetDto?>(budgetEntity);
+        }
+
         public async Task<Guid?> CreateBudgetAsync(DateTime budgetDate)
         {
             var firstDayOfMonth = new DateTime(budgetDate.Year, budgetDate.Month, 1);
@@ -68,7 +76,7 @@ namespace BudgetTracker.Services.BusinessServices
                     to,
                     orderBy);
 
-            return _mapper.Map<GetBudgetDto[]>(budgetEntities);
+            return _mapper.Map<GetBudgetDto[]?>(budgetEntities);
         }
     }
 }

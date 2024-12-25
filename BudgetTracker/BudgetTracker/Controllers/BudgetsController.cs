@@ -122,13 +122,14 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetBudget(Guid guid)
         {
-            var budgetEntity = await _budgetdbService.GetBudgetEntityAsync(guid);
-            if (budgetEntity == null)
+            var budgetDto = await _budgetBusinessService.GetBudgetAsync(guid);
+            if (budgetDto == null)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetBudgetDto>(budgetEntity));
+            return Ok(budgetDto);
         }
 
         /// <summary>
@@ -151,7 +152,7 @@ namespace BudgetTracker.Controllers
             int page = 1,
             int pageSize = 12)
         {
-            var budgets = await  _budgetBusinessService
+            var budgetsDto = await  _budgetBusinessService
                 .GetBudgetsAsync(
                 page, 
                 pageSize, 
@@ -159,12 +160,13 @@ namespace BudgetTracker.Controllers
                 toDate, 
                 orderBy);
 
-            if (budgets == null || budgets.Count() == 0)
+            if (budgetsDto == null || budgetsDto.Count() == 0)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetBudgetDto[]>(budgets));
+            return Ok(budgetsDto);
         }
 
         /// <summary>
