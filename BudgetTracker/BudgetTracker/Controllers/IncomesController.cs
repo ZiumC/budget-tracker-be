@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.DatabaseServices.IncomeService;
@@ -45,6 +46,23 @@ namespace BudgetTracker.Controllers
             }
 
             return Ok(_mapper.Map<GetIncomeDto>(incomeEntity));
+        }
+
+        [HttpPut(ApiRoutes.GuidPath)]
+        public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto) 
+        {
+            Income mappedIncome = _mapper.Map<Income>(incomeDto);
+
+            bool isIncomeFound = await _incomedbService
+                .UpdateIncomeDataAsync(guid, mappedIncome);
+
+
+            if (!isIncomeFound) 
+            {
+                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
         }
     }
 }
