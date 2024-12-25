@@ -247,14 +247,24 @@ namespace BudgetTracker.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> CreateBudget(DateTime budgetDate)
+        public async Task<IActionResult> CreateBudget(string budgetDate)
         {
+            var parsedBudgetDate = ParameterUtils.ParseDate(budgetDate);
+            if (!parsedBudgetDate.HasValue)
+            {
+                return UnprocessableEntity(_errorResponse.Create422ErrorModel(
+                    HttpContext.Request.Path,
+                    _config["Application:ErrorMessages:Model"]));
+            }
+
             Guid? createdBudgetId = await _budgetBusinessService
-                .CreateBudgetAsync(budgetDate);
+                .CreateBudgetAsync(parsedBudgetDate.Value);
 
             if (createdBudgetId == null)
             {
-                return Conflict();
+                return Conflict(_errorResponse.Create409ErrorModel(
+                    HttpContext.Request.Path,
+                    _config["Application:ErrorMessages:Conflict"]));
             }
 
             return Ok(new ReturnGuidDto

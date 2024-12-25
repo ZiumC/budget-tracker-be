@@ -16,6 +16,18 @@ namespace BudgetTracker.Infrastructure.Requests.Utils
             };
         }
 
+        public ResponseErrorModel Create409ErrorModel(PathString path, string? message = "")
+        {
+            return new ResponseErrorModel
+            {
+                Title = "Conflict",
+                Type = "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+                StatusCode = StatusCodes.Status409Conflict,
+                Path = path.HasValue ? path.Value : "",
+                Message = message == null ? "" : message
+            };
+        }
+
         public ResponseErrorModel Create404ErrorModel(PathString path, string? message = "")
         {
             return new ResponseErrorModel
