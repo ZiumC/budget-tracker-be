@@ -180,11 +180,11 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await paymentDbService
                 .GetBudgetPaymentsAsync(
-                janBudgetGuid, 
-                page, 
-                pageSize, 
-                null, 
-                null, 
+                janBudgetGuid,
+                page,
+                pageSize,
+                null,
+                null,
                 orderAsc);
 
             //Assert
@@ -312,7 +312,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task CreateBudgetPaymentAsync_ReturnsCreatedPaymentGuid() 
+        public async Task CreateBudgetPaymentAsync_ReturnsCreatedPaymentGuid()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -337,6 +337,61 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             result.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public async Task UpdatePaymendAsync_ReturnsSuccessful()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid paymentGuid = SeedStaticValues.PaymentsGuid
+                .GetValueOrDefault(PaymentSeed.Row.FIRST);
+            var paymentEntity = new Payment
+            {
+                Name = "aaaaaa",
+                Price = 2m,
+                Refund = 0m,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+            };
+
+            //Act
+            var result = await paymentDbService
+                .UpdatPaymentDataAsync(
+                paymentGuid,
+                paymentEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task UpdatePaymendAsync_ReturnsFail()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid paymentGuid = Guid.NewGuid();
+            var paymentEntity = new Payment
+            {
+                Name = "aaaaaa",
+                Price = 2m,
+                Refund = 0m,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+            };
+
+            //Act
+            var result = await paymentDbService
+                .UpdatPaymentDataAsync(
+                paymentGuid,
+                paymentEntity);
+
+            //Assert
+            result.Should().BeFalse();
         }
     }
 }
