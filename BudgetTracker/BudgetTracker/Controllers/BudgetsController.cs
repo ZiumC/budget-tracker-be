@@ -4,6 +4,7 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
+using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices.BudgetService;
 using BudgetTracker.Services.DatabaseServices.IncomeService;
 using BudgetTracker.Services.DatabaseServices.PaymentService;
@@ -21,6 +22,7 @@ namespace BudgetTracker.Controllers
         private readonly IIncomeDbService _incomeDbService;
         private readonly IBudgetDbService _budgetdbService;
         private readonly IConfiguration _config;
+        private readonly IBudgetBusinessService _budgetBusinessService;
         private readonly ErrorModelUtils _errorResponse;
 
         public BudgetsController(
@@ -28,13 +30,15 @@ namespace BudgetTracker.Controllers
             IPaymentDbService paymentdbService,
             IIncomeDbService incomeDbService,
             IBudgetDbService budgetDbService,
-            IConfiguration config)
+            IConfiguration config,
+            IBudgetBusinessService budgetBusinessService)
         {
             _mapper = mapper;
             _paymentdbService = paymentdbService;
             _incomeDbService = incomeDbService;
             _budgetdbService = budgetDbService;
             _config = config;
+            _budgetBusinessService = budgetBusinessService;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -117,7 +121,7 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetBudget(Guid guid)
         {
-            var budgetEntity = await _budgetdbService.GetBudgetAsync(guid);
+            var budgetEntity = await _budgetdbService.GetBudgetEntityAsync(guid);
             if (budgetEntity == null)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -148,14 +152,16 @@ namespace BudgetTracker.Controllers
         {
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
-            var budgetEntities = await _budgetdbService
+
+            var budgets = await  _budgetBusinessService
                 .GetBudgetsAsync(page, pageSize, from, to, orderBy);
-            if (budgetEntities == null || budgetEntities.Count() == 0)
+
+            if (budgets == null || budgets.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetBudgetDto[]>(budgetEntities));
+            return Ok(_mapper.Map<GetBudgetDto[]>(budgets));
         }
 
         /// <summary>
@@ -173,7 +179,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostIncomeDto incomeDto)
         {
-            var budgetEntity = await _budgetdbService.GetBudgetAsync(guid);
+            var budgetEntity = await _budgetdbService.GetBudgetEntityAsync(guid);
             if (budgetEntity == null)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -193,7 +199,7 @@ namespace BudgetTracker.Controllers
                     message));
             }
 
-            return Ok(new ReturnGuidDto 
+            return Ok(new ReturnGuidDto
             {
                 Id = insertedIncomeId
             });
@@ -214,7 +220,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostPaymentDto paymentDto)
         {
-            var budgetEntity = await _budgetdbService.GetBudgetAsync(guid);
+            var budgetEntity = await _budgetdbService.GetBudgetEntityAsync(guid);
             if (budgetEntity == null)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -237,6 +243,23 @@ namespace BudgetTracker.Controllers
             return Ok(new ReturnGuidDto
             {
                 Id = insertedPaymentId
+            });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateBudget(DateTime budgetDate)
+        {
+            Guid? createdBudgetId = await _budgetBusinessService
+                .CreateBudgetAsync(budgetDate);
+
+            if (createdBudgetId == null)
+            {
+                return Conflict();
+            }
+
+            return Ok(new ReturnGuidDto
+            {
+                Id = createdBudgetId
             });
         }
     }

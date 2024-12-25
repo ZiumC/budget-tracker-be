@@ -3,11 +3,29 @@ using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed;
 using BudgetTracker.Services.DatabaseServices.BudgetService;
 using FluentAssertions;
+using BudgetTracker.Services.BusinessServices;
+using AutoMapper;
+using BudgetTracker.Infrastructure.MapperProfiles;
 
-namespace BudgetTracker.Tests.UnitTests.DatabaseServices
+namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
-    public class BudgetDbServiceTests
+    public class BudgetBusinessServiceTests
     {
+        private readonly IMapper _mapper;
+
+        public BudgetBusinessServiceTests()
+        {
+            if (_mapper == null)
+            {
+                var mappingConfig = new MapperConfiguration(cfg =>
+                {
+                    cfg.AddProfile(new BudgetMapperProfile());
+                });
+                IMapper mapper = mappingConfig.CreateMapper();
+                _mapper = mapper;
+            }
+        }
+
         [Fact]
         public async Task GetBudgetAsync_ReturnsBudget()
         {
@@ -20,7 +38,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await budgetDbService
-                .GetBudgetAsync(janBudgetGuid);
+                .GetBudgetEntityAsync(janBudgetGuid);
 
             //Assert
             result.Should().NotBeNull();
@@ -41,7 +59,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await budgetDbService
-                .GetBudgetAsync(randomGuid);
+                .GetBudgetEntityAsync(randomGuid);
 
             //Assert
             result.Should().BeNull();
@@ -54,11 +72,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper, 
+                budgetDbService);
             int page = 1;
             int pageSize = 12;
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetBusinessService
                 .GetBudgetsAsync(page, pageSize, null, null, null);
 
             //Assert
@@ -73,11 +94,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper, 
+                budgetDbService);
             int page = 2;
             int pageSize = 1;
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetBusinessService
                 .GetBudgetsAsync(page, pageSize, null, null, null);
 
             //Assert
@@ -96,13 +120,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper, 
+                budgetDbService);
             int page = 1;
             int pageSize = 12;
             DateTime fromDate = DateTime.Parse("02.01.2024");
 
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetBusinessService
                 .GetBudgetsAsync(page, pageSize, fromDate, null, null);
 
             //Assert
@@ -121,13 +148,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper, 
+                budgetDbService);
             int page = 1;
             int pageSize = 12;
             DateTime toDate = DateTime.Parse("01.01.2024");
 
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetBusinessService
                 .GetBudgetsAsync(page, pageSize, null, toDate, null);
 
             //Assert
@@ -146,12 +176,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper, 
+                budgetDbService);
             int page = 1;
             int pageSize = 12;
             string orderBy = "ASC";
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetBusinessService
                 .GetBudgetsAsync(page, pageSize, null, null, orderBy);
 
             //Assert
@@ -170,12 +203,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper, 
+                budgetDbService);
             int page = 1;
             int pageSize = 12;
             string orderBy = "DESC";
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetBusinessService
                 .GetBudgetsAsync(page, pageSize, null, null, orderBy);
 
             //Assert

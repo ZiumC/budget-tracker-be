@@ -141,7 +141,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payments
             string janBudgetGuid = SeedStaticValues.BudgetsGuid
                 .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
-            int page = 3;
+            int page = 100;
             int pageSize = 1;
             string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?page={page}&pageSize={pageSize}";
 
