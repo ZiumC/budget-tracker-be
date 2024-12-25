@@ -4,7 +4,6 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.BusinessServices;
-using BudgetTracker.Services.DatabaseServices;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -14,21 +13,15 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class IncomesController : ControllerBase
     {
-        private readonly IMapper _mapper;
         private readonly IConfiguration _config;
-        private readonly IIncomeDbService _incomedbService;
         private readonly IIncomeBusinessService _incomeBusinessService;
         private readonly ErrorModelUtils _errorResponse;
 
         public IncomesController(
-            IMapper mapper,
             IConfiguration config,
-            IIncomeBusinessService incomeBusinessService,
-            IIncomeDbService icomeDbService)
+            IIncomeBusinessService incomeBusinessService)
         {
-            _mapper = mapper;
             _config = config;
-            _incomedbService = icomeDbService;
             _incomeBusinessService = incomeBusinessService;
             _errorResponse = new ErrorModelUtils();
         }
