@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices;
 
@@ -23,6 +24,28 @@ namespace BudgetTracker.Services.BusinessServices
                 .GetIncomeEntityAsync(guid);
 
             return _mapper.Map<GetIncomeDto?>(incomeEntity);
+        }
+
+        public async Task<bool?> UpdateIncomeAsync(
+            Guid guid, 
+            PutIncomeDto incomeDto)
+        {
+            var incomeEntity = await _incomeDbService
+                .GetIncomeEntityAsync(guid);
+            if (incomeEntity == null)
+            {
+                return null;
+            }
+
+            Income mappedIncome = _mapper.Map<Income>(incomeDto);
+
+            incomeEntity.Name = mappedIncome.Name;
+            incomeEntity.IsSurplus = mappedIncome.IsSurplus;
+            incomeEntity.Wage = mappedIncome.Wage;
+            incomeEntity.DateUpdated = DateTime.Now;
+
+            return await _incomeDbService
+                .UpdateIncomeDataAsync(incomeEntity);
         }
     }
 }

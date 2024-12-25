@@ -6,6 +6,7 @@ using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Services.BusinessServices;
 using FluentAssertions;
+using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
@@ -71,5 +72,57 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result.Should().BeNull();
         }
 
+        [Fact]
+        public async Task UpdateIncomeAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeBusinessService = new IncomeBusinessService(
+                _mapper,
+                incomeDbService);
+            Guid randomGuid = Guid.NewGuid();
+            var incomeDto = new PutIncomeDto
+            {
+                Name = "testrest",
+                Wage = 2,
+                IsSurplus = true
+            };
+
+            //Act
+            var result = await incomeBusinessService
+                .UpdateIncomeAsync(randomGuid, incomeDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task UpdateIncomeAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeBusinessService = new IncomeBusinessService(
+                _mapper,
+                incomeDbService);
+            Guid surplusIncomeGuid = SeedStaticValues.IncomesGuid
+                .GetValueOrDefault(IncomeSeed.Type.SURPLUS);
+            var incomeDto = new PutIncomeDto
+            {
+                Name = "testrest",
+                Wage = 2,
+                IsSurplus = true
+            };
+
+            //Act
+            var result = await incomeBusinessService
+                .UpdateIncomeAsync(surplusIncomeGuid, incomeDto);
+
+            //Assert
+            result.Should().BeTrue();
+        }
     }
 }

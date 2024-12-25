@@ -70,22 +70,9 @@ namespace BudgetTracker.Services.DatabaseServices
             return income.Id;
         }
 
-        public async Task<bool> UpdateIncomeDataAsync(Guid guid, Income newIncome)
+        public async Task<bool> UpdateIncomeDataAsync(Income newIncome)
         {
-            var oldIncome = await _mainDbContext.Income
-                .Where(i => i.Id == guid)
-                .FirstOrDefaultAsync();
-
-            if (oldIncome == null)
-            {
-                return false;
-            }
-
-            oldIncome.Name = newIncome.Name;
-            oldIncome.IsSurplus = newIncome.IsSurplus;
-            oldIncome.Wage = newIncome.Wage;
-            oldIncome.DateUpdated = DateTime.Now;
-
+            _mainDbContext.Income.Update(newIncome);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }

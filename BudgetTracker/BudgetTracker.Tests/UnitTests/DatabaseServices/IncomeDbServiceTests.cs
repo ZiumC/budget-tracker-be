@@ -344,8 +344,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid incomeGuid = SeedStaticValues.IncomesGuid
-                .GetValueOrDefault(IncomeSeed.Type.SURPLUS);
             var incomeEntity = new Income
             {
                 Name = "aaaaaaaaaa",
@@ -355,37 +353,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .UpdateIncomeDataAsync(
-                incomeGuid,
-                incomeEntity);
+                .UpdateIncomeDataAsync(incomeEntity);
 
             //Assert
             result.Should().BeTrue();
-        }
-
-        [Fact]
-        public async Task UpdateIncomeAsync_ReturnsFail()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
-            Guid incomeGuid = Guid.NewGuid();
-            var incomeEntity = new Income
-            {
-                Name = "aaaaaaaaaa",
-                Wage = 133.00m,
-                IsSurplus = false
-            };
-
-            //Act
-            var result = await incomeDbService
-                .UpdateIncomeDataAsync(
-                incomeGuid,
-                incomeEntity);
-
-            //Assert
-            result.Should().BeFalse();
         }
     }
 }

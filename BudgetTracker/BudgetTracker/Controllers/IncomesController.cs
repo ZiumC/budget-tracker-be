@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
-using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.BusinessServices;
@@ -16,16 +15,19 @@ namespace BudgetTracker.Controllers
     public class IncomesController : ControllerBase
     {
         private readonly IMapper _mapper;
+        private readonly IConfiguration _config;
         private readonly IIncomeDbService _incomedbService;
         private readonly IIncomeBusinessService _incomeBusinessService;
         private readonly ErrorModelUtils _errorResponse;
 
         public IncomesController(
             IMapper mapper,
+            IConfiguration config,
             IIncomeBusinessService incomeBusinessService,
             IIncomeDbService icomeDbService)
         {
             _mapper = mapper;
+            _config = config;
             _incomedbService = icomeDbService;
             _incomeBusinessService = incomeBusinessService;
             _errorResponse = new ErrorModelUtils();
@@ -65,15 +67,22 @@ namespace BudgetTracker.Controllers
         [HttpPut(ApiRoutes.GuidPath)]
         public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto)
         {
-            Income mappedIncome = _mapper.Map<Income>(incomeDto);
+            bool? isUpdated = await _incomeBusinessService
+                .UpdateIncomeAsync(guid, incomeDto);
 
-            bool isIncomeFound = await _incomedbService
-                .UpdateIncomeDataAsync(guid, mappedIncome);
-
-
-            if (!isIncomeFound)
+            if (!isUpdated.HasValue)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isUpdated.HasValue && !isUpdated.Value)
+            {
+                return UnprocessableEntity(
+                    _errorResponse.Create422ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Model"])
+                    );
             }
 
             return NoContent();
