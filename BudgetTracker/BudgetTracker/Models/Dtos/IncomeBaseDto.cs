@@ -25,6 +25,11 @@ namespace BudgetTracker.Models.Dtos
 
     public class PostIncomeDto : IncomeBaseDto
     {
-    
+
+    }
+
+    public class PutIncomeDto : IncomeBaseDto
+    {
+
     }
 }
