@@ -12,7 +12,7 @@ namespace BudgetTracker.Services.DatabaseServices
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy);
-        public Task<Guid?> CreateBudgetIncomeAsync(Income income);
-        public Task<bool> UpdateIncomeDataAsync(Income newIncome);
+        public Task<Guid?> CreateBudgetIncomeEntityAsync(Income newIncome);
+        public Task<bool> UpdateIncomeEntityDataAsync(Income income);
     }
 }

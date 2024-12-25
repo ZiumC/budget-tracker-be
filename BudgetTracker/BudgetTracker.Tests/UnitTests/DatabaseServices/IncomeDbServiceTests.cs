@@ -330,7 +330,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .CreateBudgetIncomeAsync(
+                .CreateBudgetIncomeEntityAsync(
                     incomeEntity);
 
             //Assert
@@ -353,7 +353,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .UpdateIncomeDataAsync(incomeEntity);
+                .UpdateIncomeEntityDataAsync(incomeEntity);
 
             //Assert
             result.Should().BeTrue();

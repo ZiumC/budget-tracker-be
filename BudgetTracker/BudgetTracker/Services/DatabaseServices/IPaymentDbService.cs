@@ -4,15 +4,15 @@ namespace BudgetTracker.Services.DatabaseServices
 {
     public interface IPaymentDbService
     {
-        public Task<Payment?> GetPaymentAsync(Guid guid);
-        public Task<IEnumerable<Payment>?> GetBudgetPaymentsAsync(
+        public Task<Payment?> GetPaymentEntityAsync(Guid guid);
+        public Task<IEnumerable<Payment>?> GetBudgetPaymentEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy);
-        public Task<Guid?> CreateBudgetPaymentAsync(Payment payment);
-        public Task<bool> UpdatPaymentDataAsync(Guid guid, Payment newPayment);
+        public Task<Guid?> CreateBudgetPaymentEntityAsync(Payment newPayment);
+        public Task<bool> UpdatPaymentEntityDataAsync(Payment payment);
     }
 }

@@ -7,8 +7,8 @@ namespace BudgetTracker.Services.BusinessServices
 {
     public class IncomeBusinessService : IIncomeBusinessService
     {
-        private readonly IIncomeDbService _incomeDbService;
         private readonly IMapper _mapper;
+        private readonly IIncomeDbService _incomeDbService;
 
         public IncomeBusinessService(
             IMapper mapper, 
@@ -45,7 +45,7 @@ namespace BudgetTracker.Services.BusinessServices
             incomeEntity.DateUpdated = DateTime.Now;
 
             return await _incomeDbService
-                .UpdateIncomeDataAsync(incomeEntity);
+                .UpdateIncomeEntityDataAsync(incomeEntity);
         }
     }
 }

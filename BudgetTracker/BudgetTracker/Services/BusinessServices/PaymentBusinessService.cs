@@ -1,0 +1,53 @@
+﻿using AutoMapper;
+using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.Dtos;
+using BudgetTracker.Services.DatabaseServices;
+
+namespace BudgetTracker.Services.BusinessServices
+{
+    public class PaymentBusinessService : IPaymentBusinessService
+    {
+        private readonly IMapper _mapper;
+        private readonly IPaymentDbService _paymentDbService;
+
+        public PaymentBusinessService(
+            IMapper mapper,
+            IPaymentDbService paymentDbService)
+        {
+            _mapper = mapper;
+            _paymentDbService = paymentDbService;
+        }
+
+        public async Task<GetPaymentDto?> GetPaymentAsync(Guid guid)
+        {
+            var paymentEntity = await _paymentDbService
+                .GetPaymentEntityAsync(guid);
+
+            return _mapper.Map<GetPaymentDto?>(paymentEntity);
+        }
+
+        public async Task<bool?> UpdatePaymentAsync(
+            Guid guid, 
+            PutPaymentDto paymentDto)
+        {
+            var paymentEntity = await _paymentDbService
+                .GetPaymentEntityAsync(guid);
+
+            if (paymentEntity == null)
+            {
+                return null;
+            }
+
+            Payment mappedPayment = _mapper.Map<Payment>(paymentDto);
+            paymentEntity.Name = mappedPayment.Name;
+            paymentEntity.Price = mappedPayment.Price;
+            paymentEntity.Refund = mappedPayment.Refund;
+            paymentEntity.IsPaid = mappedPayment.IsPaid;
+            paymentEntity.Comment = mappedPayment.Comment;
+            paymentEntity.DateUpdated = DateTime.Now;
+
+            return await _paymentDbService
+                .UpdatPaymentEntityDataAsync(paymentEntity);
+        }
+    }
+}

@@ -15,7 +15,7 @@ namespace BudgetTracker.Services.DatabaseServices
             _mainDbContext = mainDbContext;
         }
 
-        public async Task<IEnumerable<Payment>?> GetBudgetPaymentsAsync(
+        public async Task<IEnumerable<Payment>?> GetBudgetPaymentEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -55,7 +55,7 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
 
-        public async Task<Payment?> GetPaymentAsync(Guid guid)
+        public async Task<Payment?> GetPaymentEntityAsync(Guid guid)
         {
             var getPaymentQuery = _mainDbContext.Payment
                 .Where(p => p.Id == guid)
@@ -64,31 +64,16 @@ namespace BudgetTracker.Services.DatabaseServices
             return await getPaymentQuery;
         }
 
-        public async Task<Guid?> CreateBudgetPaymentAsync(Payment payment)
+        public async Task<Guid?> CreateBudgetPaymentEntityAsync(Payment newPayment)
         {
-            _mainDbContext.Payment.Add(payment);
+            _mainDbContext.Payment.Add(newPayment);
             await _mainDbContext.SaveChangesAsync();
-            return payment.Id;
+            return newPayment.Id;
         }
 
-        public async Task<bool> UpdatPaymentDataAsync(Guid guid, Payment newPayment)
+        public async Task<bool> UpdatPaymentEntityDataAsync(Payment payment)
         {
-            var oldPayment = await _mainDbContext.Payment
-                .Where(p => p.Id == guid)
-                .FirstOrDefaultAsync();
-
-            if (oldPayment == null)
-            {
-                return false;
-            }
-
-            oldPayment.Name = newPayment.Name;
-            oldPayment.Price = newPayment.Price;
-            oldPayment.Refund = newPayment.Refund;
-            oldPayment.IsPaid = newPayment.IsPaid;
-            oldPayment.Comment = newPayment.Comment;
-            oldPayment.DateUpdated = DateTime.Now;
-
+            _mainDbContext.Payment.Update(payment);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }

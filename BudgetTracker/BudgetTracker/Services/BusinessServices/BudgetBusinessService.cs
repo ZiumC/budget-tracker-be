@@ -121,7 +121,7 @@ namespace BudgetTracker.Services.BusinessServices
             mappedIncome.Budget = budgetEntity;
 
             return await _incomeDbService
-                .CreateBudgetIncomeAsync(mappedIncome);
+                .CreateBudgetIncomeEntityAsync(mappedIncome);
         }
     }
 }

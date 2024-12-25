@@ -64,7 +64,7 @@ namespace BudgetTracker.Controllers
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
             var paymentsEntities = await _paymentdbService
-                .GetBudgetPaymentsAsync(guid, page, pageSize, from, to, orderBy);
+                .GetBudgetPaymentEntitiesAsync(guid, page, pageSize, from, to, orderBy);
             if (paymentsEntities == null || paymentsEntities.Count() == 0)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -226,7 +226,7 @@ namespace BudgetTracker.Controllers
             mappedPayment.Budget = budgetEntity;
             mappedPayment.DateUpdated = DateTime.Now;
             var insertedPaymentId = await _paymentdbService
-                .CreateBudgetPaymentAsync(mappedPayment);
+                .CreateBudgetPaymentEntityAsync(mappedPayment);
 
             if (insertedPaymentId == null)
             {
