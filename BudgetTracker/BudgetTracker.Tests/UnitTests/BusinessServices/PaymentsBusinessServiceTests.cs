@@ -27,6 +27,51 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
+        public async Task GetPaymentAsync_ReturnPayment() 
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentBusinessService = new PaymentBusinessService(
+                _mapper,
+                paymentDbService);
+            Guid firstPaymentGuid = SeedStaticValues.PaymentsGuid
+                .GetValueOrDefault(PaymentSeed.Row.FIRST);
+
+            //Act
+            var result = await paymentBusinessService
+               .GetPaymentAsync(firstPaymentGuid);
+
+            //Assert
+            result.Should().NotBeNull();
+            result?.Name.Should().NotBeNullOrEmpty();
+            result?.Price.Should().BeGreaterThanOrEqualTo(0);
+            result?.Refund.Should().BeGreaterThanOrEqualTo(0);
+            result?.DateUpdated.Should().NotBe(null);
+        }
+
+        [Fact]
+        public async Task GetPaymentAsync_ReturnNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentBusinessService = new PaymentBusinessService(
+                _mapper,
+                paymentDbService);
+            Guid randomGuid = Guid.NewGuid();
+
+            //Act
+            var result = await paymentBusinessService
+               .GetPaymentAsync(randomGuid);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
         public async Task UpdatePaymentAsync_ReturnsTrue() 
         {
             //Arrange

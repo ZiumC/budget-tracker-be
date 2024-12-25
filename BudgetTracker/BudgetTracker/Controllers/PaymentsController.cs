@@ -1,11 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using AutoMapper;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.ErrorModels;
 using Swashbuckle.AspNetCore.Annotations;
-using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Services.BusinessServices;
 
 namespace BudgetTracker.Controllers
@@ -14,22 +12,16 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class PaymentsController : ControllerBase
     {
-        private readonly IMapper _mapper;
         private readonly IConfiguration _config;
-        private readonly IPaymentDbService _paymentDbService;
         private readonly IPaymentBusinessService _paymentBusinessService;
         private readonly ErrorModelUtils _errorResponse;
 
         public PaymentsController(
-            IMapper mapper,
             IConfiguration config,
-            IPaymentBusinessService paymentBusinessService,
-            IPaymentDbService paymentDbService)
+            IPaymentBusinessService paymentBusinessService)
         {
-            _mapper = mapper;
             _config = config;
             _paymentBusinessService = paymentBusinessService;
-            _paymentDbService = paymentDbService;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -44,13 +36,15 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetPayment(Guid guid)
         {
-            var paymentEntity = await _paymentDbService.GetPaymentEntityAsync(guid);
-            if (paymentEntity == null)
+            var paymentDto = await _paymentBusinessService
+                .GetPaymentAsync(guid);
+            if (paymentDto == null)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetPaymentDto>(paymentEntity));
+            return Ok(paymentDto);
         }
 
         /// <summary>
