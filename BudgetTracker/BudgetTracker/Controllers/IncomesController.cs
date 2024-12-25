@@ -4,7 +4,7 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.DatabaseServices.IncomeService;
+using BudgetTracker.Services.DatabaseServices;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 

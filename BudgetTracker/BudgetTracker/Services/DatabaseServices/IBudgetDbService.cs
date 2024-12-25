@@ -1,6 +1,6 @@
 ﻿using BudgetTracker.Models.DatabaseModel;
 
-namespace BudgetTracker.Services.DatabaseServices.BudgetService
+namespace BudgetTracker.Services.DatabaseServices
 {
     public interface IBudgetDbService
     {

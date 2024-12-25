@@ -3,7 +3,7 @@ using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
 
-namespace BudgetTracker.Services.DatabaseServices.PaymentService
+namespace BudgetTracker.Services.DatabaseServices
 {
     public class PaymentDbService : IPaymentDbService
     {

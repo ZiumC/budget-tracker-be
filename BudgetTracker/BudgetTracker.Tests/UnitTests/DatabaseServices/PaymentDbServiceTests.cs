@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Services.DatabaseServices.IncomeService;
-using BudgetTracker.Services.DatabaseServices.PaymentService;
+using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed;

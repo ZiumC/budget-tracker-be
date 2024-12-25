@@ -1,11 +1,11 @@
 ﻿using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Services.DatabaseServices.BudgetService;
 using FluentAssertions;
-using BudgetTracker.Services.BusinessServices;
 using AutoMapper;
 using BudgetTracker.Infrastructure.MapperProfiles;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed;
+using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.DatabaseServices;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {

@@ -5,8 +5,8 @@ using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.ErrorModels;
 using Swashbuckle.AspNetCore.Annotations;
-using BudgetTracker.Services.DatabaseServices.PaymentService;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Services.DatabaseServices;
 
 namespace BudgetTracker.Controllers
 {

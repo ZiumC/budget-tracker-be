@@ -1,10 +1,10 @@
 ﻿using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using BudgetTracker.Tests.Utils;
-using BudgetTracker.Services.DatabaseServices.IncomeService;
 using FluentAssertions;
 using BudgetTracker.Tests.Utils.Seed;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Services.DatabaseServices;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
