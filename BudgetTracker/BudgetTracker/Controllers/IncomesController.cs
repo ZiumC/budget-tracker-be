@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using BudgetTracker.Infrastructure.Requests.Routes;
+﻿using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;

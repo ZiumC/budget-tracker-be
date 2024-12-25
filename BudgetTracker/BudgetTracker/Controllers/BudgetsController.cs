@@ -17,10 +17,9 @@ namespace BudgetTracker.Controllers
     public class BudgetsController : ControllerBase
     {
         private readonly IMapper _mapper;
-        private readonly IPaymentDbService _paymentdbService;
-        private readonly IIncomeDbService _incomeDbService;
-        private readonly IBudgetDbService _budgetdbService;
         private readonly IConfiguration _config;
+        private readonly IPaymentDbService _paymentdbService;
+        private readonly IBudgetDbService _budgetdbService;
         private readonly IBudgetBusinessService _budgetBusinessService;
         private readonly ErrorModelUtils _errorResponse;
 
@@ -33,10 +32,9 @@ namespace BudgetTracker.Controllers
             IBudgetBusinessService budgetBusinessService)
         {
             _mapper = mapper;
-            _paymentdbService = paymentdbService;
-            _incomeDbService = incomeDbService;
-            _budgetdbService = budgetDbService;
             _config = config;
+            _paymentdbService = paymentdbService;
+            _budgetdbService = budgetDbService;
             _budgetBusinessService = budgetBusinessService;
             _errorResponse = new ErrorModelUtils();
         }
@@ -187,29 +185,19 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostIncomeDto incomeDto)
         {
-            var budgetEntity = await _budgetdbService.GetBudgetEntityAsync(guid);
-            if (budgetEntity == null)
+            var createdIncomeId = await _budgetBusinessService
+                .CreateBudgetIncomeAsync(
+                    guid,
+                    incomeDto);
+            if (createdIncomeId == null)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
-            }
-
-            Income mappedIncome = _mapper.Map<Income>(incomeDto);
-            mappedIncome.Budget = budgetEntity;
-            mappedIncome.DateUpdated = DateTime.Now;
-            var insertedIncomeId = await _incomeDbService
-                .CreateBudgetIncomeAsync(mappedIncome);
-
-            if (insertedIncomeId == null)
-            {
-                string? message = _config["Application:ErrorMessages:Model"];
-                return UnprocessableEntity(_errorResponse.Create422ErrorModel(
-                    HttpContext.Request.Path,
-                    message));
+                return NotFound(_errorResponse.Create404ErrorModel(
+                    HttpContext.Request.Path));
             }
 
             return Ok(new ReturnGuidDto
             {
-                Id = insertedIncomeId
+                Id = createdIncomeId
             });
         }
 

@@ -6,6 +6,7 @@ using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed;
 using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
@@ -184,6 +185,63 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Act
             var result = await budgetBusinessService
                 .CreateBudgetAsync(budgetDate);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task CreateBudgetIncomeAsync_ReturnsCreatedIncomeGuid() 
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext));
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.FEB);
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "aaatest",
+                Wage = 1,
+                IsSurplus = false
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetIncomeAsync(
+                    janBudgetGuid,
+                    incomeDto);
+
+            //Assert
+            result.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task CreateBudgetIncomeAsync_ReturnsEmptyGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "aaatest",
+                Wage = 1,
+                IsSurplus = false
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetIncomeAsync(
+                    randomGuid,
+                    incomeDto);
 
             //Assert
             result.Should().BeNull();
