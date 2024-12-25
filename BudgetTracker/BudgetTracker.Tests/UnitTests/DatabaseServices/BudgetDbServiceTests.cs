@@ -65,7 +65,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().BeGreaterThanOrEqualTo(1);
             result?.ElementAt(0)?.Id.Should().NotBeEmpty();
-            result?.ElementAt(0)?.Name.Should().Be("Luty");
+            result?.ElementAt(0)?.Name.Should().Be("February");
             result?.ElementAt(0)?.DateStart.Should().NotBe(null);
             result?.ElementAt(0)?.DateEnd.Should().NotBe(null);
         }
@@ -87,7 +87,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().BeGreaterThanOrEqualTo(1);
             result?.ElementAt(0)?.Id.Should().NotBeEmpty();
-            result?.ElementAt(0)?.Name.Should().Be("Styczeń");
+            result?.ElementAt(0)?.Name.Should().Be("January");
             result?.ElementAt(0)?.DateStart.Should().NotBe(null);
             result?.ElementAt(0)?.DateEnd.Should().NotBe(null);
         }
@@ -109,9 +109,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().BeGreaterThanOrEqualTo(2);
             result?.ElementAt(0).Id.Should().NotBeEmpty();
-            result?.ElementAt(0).Name.Should().Be("Styczeń");
+            result?.ElementAt(0).Name.Should().Be("January");
             result?.ElementAt(1).Id.Should().NotBeEmpty();
-            result?.ElementAt(1).Name.Should().Be("Luty");
+            result?.ElementAt(1).Name.Should().Be("February");
         }
 
         [Fact]
@@ -131,9 +131,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().BeGreaterThanOrEqualTo(2);
             result?.ElementAt(0).Id.Should().NotBeEmpty();
-            result?.ElementAt(0).Name.Should().Be("Luty");
+            result?.ElementAt(0).Name.Should().Be("February");
             result?.ElementAt(1).Id.Should().NotBeEmpty();
-            result?.ElementAt(1).Name.Should().Be("Styczeń");
+            result?.ElementAt(1).Name.Should().Be("January");
         }
 
         [Fact]
@@ -154,7 +154,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().BeGreaterThanOrEqualTo(1);
             result?.ElementAt(0)?.Id.Should().NotBeEmpty();
-            result?.ElementAt(0)?.Name.Should().BeSameAs("Luty");
+            result?.ElementAt(0)?.Name.Should().BeSameAs("February");
             result?.ElementAt(0)?.DateStart.Should().NotBe(null);
             result?.ElementAt(0)?.DateEnd.Should().NotBe(null);
         }

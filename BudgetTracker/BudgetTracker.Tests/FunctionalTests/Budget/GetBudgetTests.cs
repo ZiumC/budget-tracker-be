@@ -194,8 +194,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             var budgetsResponse = await response.GetBudgetsDtoAsync();
             budgetsResponse.Should().NotBeNull();
             budgetsResponse?.Count().Should().Be(2);
-            budgetsResponse?.ElementAt(0).Name.Should().Be("Luty");
-            budgetsResponse?.ElementAt(1).Name.Should().Be("Styczeń");
+            budgetsResponse?.ElementAt(0).Name.Should().Be("February");
+            budgetsResponse?.ElementAt(1).Name.Should().Be("January");
         }
 
         [Fact]
