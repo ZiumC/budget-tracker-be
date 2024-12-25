@@ -48,6 +48,15 @@ namespace BudgetTracker.Controllers
             return Ok(_mapper.Map<GetIncomeDto>(incomeEntity));
         }
 
+        /// <summary>
+        /// Updates income by guid
+        /// </summary>
+        /// <param name="guid">Income unique identifier.</param>
+        /// <param name="incomeDto">Income data.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPut(ApiRoutes.GuidPath)]
         public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto) 
         {

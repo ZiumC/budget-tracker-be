@@ -340,7 +340,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task UpdatePaymendAsync_ReturnsSuccessful()
+        public async Task UpdatePaymendAsync_ReturnsSuccess()
         {
             //Arrange
             var dbContext = new InMemoryContext()
