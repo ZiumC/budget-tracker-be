@@ -5,7 +5,7 @@ namespace BudgetTracker.Services.DatabaseServices
     public interface IIncomeDbService
     {
         public Task<Income?> GetIncomeEntityAsync(Guid guid);
-        public Task<IEnumerable<Income>?> GetBudgetIncomesAsync(
+        public Task<IEnumerable<Income>?> GetBudgetIncomeEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,

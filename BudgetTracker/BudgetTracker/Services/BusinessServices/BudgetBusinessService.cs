@@ -9,14 +9,17 @@ namespace BudgetTracker.Services.BusinessServices
 {
     public class BudgetBusinessService : IBudgetBusinessService
     {
-        private readonly IBudgetDbService _budgetDbService;
         private readonly IMapper _mapper;
+        private readonly IBudgetDbService _budgetDbService;
+        private readonly IIncomeDbService _incomeDbService;
 
         public BudgetBusinessService(
              IMapper mapper,
-             IBudgetDbService budgetDbService)
+             IBudgetDbService budgetDbService,
+             IIncomeDbService incomeDbService)
         {
             _mapper = mapper;
+            _incomeDbService = incomeDbService;
             _budgetDbService = budgetDbService;
         }
 
@@ -26,6 +29,27 @@ namespace BudgetTracker.Services.BusinessServices
                 .GetBudgetEntityAsync(guid);
 
             return _mapper.Map<GetBudgetDto?>(budgetEntity);
+        }
+
+        public async Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
+            int page,
+            int pageSize,
+            string? fromDate,
+            string? toDate,
+            string? orderBy)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            var budgetEntities = await _budgetDbService
+                .GetBudgetEntitiesAsync(
+                    page,
+                    pageSize,
+                    from,
+                    to,
+                    orderBy);
+
+            return _mapper.Map<GetBudgetDto[]?>(budgetEntities);
         }
 
         public async Task<Guid?> CreateBudgetAsync(DateTime budgetDate)
@@ -58,7 +82,8 @@ namespace BudgetTracker.Services.BusinessServices
                 });
         }
 
-        public async Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
+        public async Task<IEnumerable<GetIncomeDto>?> GetBudgetIncomesAsync(
+            Guid guid,
             int page,
             int pageSize,
             string? fromDate,
@@ -68,15 +93,16 @@ namespace BudgetTracker.Services.BusinessServices
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
 
-            var budgetEntities = await _budgetDbService
-                .GetBudgetEntitiesAsync(
+            var budgetIncomeEntities = await _incomeDbService
+                .GetBudgetIncomeEntitiesAsync(
+                    guid,
                     page,
                     pageSize,
                     from,
                     to,
                     orderBy);
 
-            return _mapper.Map<GetBudgetDto[]?>(budgetEntities);
+            return _mapper.Map<GetIncomeDto[]?>(budgetIncomeEntities);
         }
     }
 }

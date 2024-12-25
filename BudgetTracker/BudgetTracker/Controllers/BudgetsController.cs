@@ -97,16 +97,21 @@ namespace BudgetTracker.Controllers
             int page = 1,
             int pageSize = 10)
         {
-            DateTime? from = ParameterUtils.ParseDate(fromDate);
-            DateTime? to = ParameterUtils.ParseDate(toDate);
-            var paymentsEntities = await _incomeDbService
-                .GetBudgetIncomesAsync(guid, page, pageSize, from, to, orderBy);
-            if (paymentsEntities == null || paymentsEntities.Count() == 0)
+            var budgetIncomesDto = await _budgetBusinessService
+                .GetBudgetIncomesAsync(
+                    guid,
+                    page,
+                    pageSize,
+                    fromDate,
+                    toDate,
+                    orderBy);
+            if (budgetIncomesDto == null || budgetIncomesDto.Count() == 0)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetIncomeDto[]>(paymentsEntities));
+            return Ok(budgetIncomesDto);
         }
 
         /// <summary>
@@ -150,12 +155,12 @@ namespace BudgetTracker.Controllers
             int page = 1,
             int pageSize = 12)
         {
-            var budgetsDto = await  _budgetBusinessService
+            var budgetsDto = await _budgetBusinessService
                 .GetBudgetsAsync(
-                page, 
-                pageSize, 
-                fromDate, 
-                toDate, 
+                page,
+                pageSize,
+                fromDate,
+                toDate,
                 orderBy);
 
             if (budgetsDto == null || budgetsDto.Count() == 0)

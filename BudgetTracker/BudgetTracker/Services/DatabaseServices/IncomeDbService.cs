@@ -14,7 +14,7 @@ namespace BudgetTracker.Services.DatabaseServices
             _mainDbContext = mainDbContext;
         }
 
-        public async Task<IEnumerable<Income>?> GetBudgetIncomesAsync(
+        public async Task<IEnumerable<Income>?> GetBudgetIncomeEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
