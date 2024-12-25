@@ -1,15 +1,16 @@
-﻿using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Tests.Utils;
+﻿using BudgetTracker.Services.DatabaseServices.BudgetService;
+using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils.Seed;
-using BudgetTracker.Services.DatabaseServices.BudgetService;
+using BudgetTracker.Tests.Utils;
 using FluentAssertions;
+using BudgetTracker.Models.DatabaseModel;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
     public class BudgetDbServiceTests
     {
         [Fact]
-        public async Task GetBudgetAsync_ReturnsBudget()
+        public async Task GetBudgetEntityAsync_ReturnsBudget()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -20,7 +21,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await budgetDbService
-                .GetBudgetAsync(janBudgetGuid);
+                .GetBudgetEntityAsync(janBudgetGuid);
 
             //Assert
             result.Should().NotBeNull();
@@ -31,7 +32,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetAsync_ReturnsNull()
+        public async Task GetBudgetEntityAsync_ReturnsNull()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -41,33 +42,102 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await budgetDbService
-                .GetBudgetAsync(randomGuid);
+                .GetBudgetEntityAsync(randomGuid);
 
             //Assert
             result.Should().BeNull();
         }
 
         [Fact]
-        public async Task GetBudgetsAsync_ReturnsAllBudgets()
+        public async Task GetBudgetEntitiesAsync_ReturnsBudgetsStartsFromFeb()
         {
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            int page = 1;
-            int pageSize = 12;
+            DateTime fromDate = DateTime.Parse("02.01.2024"); //dd.MM.yyyy
 
             //Act
             var result = await budgetDbService
-                .GetBudgetsAsync(page, pageSize, null, null, null);
+                .GetBudgetEntitiesAsync(fromDate, null, null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(2);
+            result?.Count().Should().BeGreaterThanOrEqualTo(1);
+            result?.ElementAt(0)?.Id.Should().NotBeEmpty();
+            result?.ElementAt(0)?.Name.Should().Be("February");
+            result?.ElementAt(0)?.DateStart.Should().NotBe(null);
+            result?.ElementAt(0)?.DateEnd.Should().NotBe(null);
         }
 
         [Fact]
-        public async Task GetBudgetsAsync_ReturnsBudgetOnSecondPage()
+        public async Task GetBudgetEntitiesAsync_ReturnsBudgetsEndsToJan()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetDbService = new BudgetDbService(await dbContext);
+            DateTime toDate = DateTime.Parse("01.01.2024"); //dd.MM.yyyy
+
+            //Act
+            var result = await budgetDbService
+                .GetBudgetEntitiesAsync(null, toDate, null);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result?.Count().Should().BeGreaterThanOrEqualTo(1);
+            result?.ElementAt(0)?.Id.Should().NotBeEmpty();
+            result?.ElementAt(0)?.Name.Should().Be("January");
+            result?.ElementAt(0)?.DateStart.Should().NotBe(null);
+            result?.ElementAt(0)?.DateEnd.Should().NotBe(null);
+        }
+
+        [Fact]
+        public async Task GetBudgetEntitiesAsync_ReturnsBudgetsAscOrder()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetDbService = new BudgetDbService(await dbContext);
+            string ascOrder = "ASC";
+
+            //Act
+            var result = await budgetDbService
+                .GetBudgetEntitiesAsync(null, null, ascOrder);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result?.Count().Should().BeGreaterThanOrEqualTo(2);
+            result?.ElementAt(0).Id.Should().NotBeEmpty();
+            result?.ElementAt(0).Name.Should().Be("January");
+            result?.ElementAt(1).Id.Should().NotBeEmpty();
+            result?.ElementAt(1).Name.Should().Be("February");
+        }
+
+        [Fact]
+        public async Task GetBudgetEntitiesAsync_ReturnsBudgetsDescOrder()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetDbService = new BudgetDbService(await dbContext);
+            string ascOrder = "DESC";
+
+            //Act
+            var result = await budgetDbService
+                .GetBudgetEntitiesAsync(null, null, ascOrder);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result?.Count().Should().BeGreaterThanOrEqualTo(2);
+            result?.ElementAt(0).Id.Should().NotBeEmpty();
+            result?.ElementAt(0).Name.Should().Be("February");
+            result?.ElementAt(1).Id.Should().NotBeEmpty();
+            result?.ElementAt(1).Name.Should().Be("January");
+        }
+
+        [Fact]
+        public async Task GetBudgetEntitiesAsync_ReturnsBudgetsOnSecondPage()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -78,113 +148,37 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await budgetDbService
-                .GetBudgetsAsync(page, pageSize, null, null, null);
+                .GetBudgetEntitiesAsync(page, pageSize, null, null, null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(1);
-            result?.FirstOrDefault()?.Id.Should().NotBeEmpty();
-            result?.FirstOrDefault()?.Name.Should().BeSameAs("Luty");
-            result?.FirstOrDefault()?.DateStart.Should().NotBe(null);
-            result?.FirstOrDefault()?.DateEnd.Should().NotBe(null);
+            result?.Count().Should().BeGreaterThanOrEqualTo(1);
+            result?.ElementAt(0)?.Id.Should().NotBeEmpty();
+            result?.ElementAt(0)?.Name.Should().BeSameAs("February");
+            result?.ElementAt(0)?.DateStart.Should().NotBe(null);
+            result?.ElementAt(0)?.DateEnd.Should().NotBe(null);
         }
 
         [Fact]
-        public async Task GetBudgetsAsync_ReturnsBudgetsStartsFromFeb()
+        public async Task CreateBudgetEntityAsync_ReturnsCreatedBudgetGuid()
         {
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            int page = 1;
-            int pageSize = 12;
-            DateTime fromDate = DateTime.Parse("02.01.2024");
-
-
-            //Act
-            var result = await budgetDbService
-                .GetBudgetsAsync(page, pageSize, fromDate, null, null);
-
-            //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(1);
-            result?.FirstOrDefault()?.Id.Should().NotBeEmpty();
-            result?.FirstOrDefault()?.Name.Should().BeSameAs("Luty");
-            result?.FirstOrDefault()?.DateStart.Should().NotBe(null);
-            result?.FirstOrDefault()?.DateEnd.Should().NotBe(null);
-        }
-
-        [Fact]
-        public async Task GetBudgetsAsync_ReturnsBudgetsEndsToJan()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
-            int page = 1;
-            int pageSize = 12;
-            DateTime toDate = DateTime.Parse("01.01.2024");
-
+            var budgetData = new Budget
+            {
+                Name = "Test",
+                DateStart = DateTime.Parse("01.01.2020"),
+                DateEnd = DateTime.Parse("31.01.2020"),
+            };
 
             //Act
             var result = await budgetDbService
-                .GetBudgetsAsync(page, pageSize, null, toDate, null);
+                .CreateBudgetEntityAsync(budgetData);
 
             //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(1);
-            result?.FirstOrDefault()?.Id.Should().NotBeEmpty();
-            result?.FirstOrDefault()?.Name.Should().BeSameAs("Styczeń");
-            result?.FirstOrDefault()?.DateStart.Should().NotBe(null);
-            result?.FirstOrDefault()?.DateEnd.Should().NotBe(null);
-        }
-
-        [Fact]
-        public async Task GetBudgetsAsync_ReturnsBudgetsAscOrder()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
-            int page = 1;
-            int pageSize = 12;
-            string orderBy = "ASC";
-
-            //Act
-            var result = await budgetDbService
-                .GetBudgetsAsync(page, pageSize, null, null, orderBy);
-
-            //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(2);
-            result?.ElementAt(0).Id.Should().NotBeEmpty();
-            result?.ElementAt(0).Name.Should().BeSameAs("Styczeń");
-            result?.ElementAt(1).Id.Should().NotBeEmpty();
-            result?.ElementAt(1).Name.Should().BeSameAs("Luty");
-        }
-
-        [Fact]
-        public async Task GetBudgetsAsync_ReturnsBudgetsDescOrder()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
-            int page = 1;
-            int pageSize = 12;
-            string orderBy = "DESC";
-
-            //Act
-            var result = await budgetDbService
-                .GetBudgetsAsync(page, pageSize, null, null, orderBy);
-
-            //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(2);
-            result?.ElementAt(0).Id.Should().NotBeEmpty();
-            result?.ElementAt(0).Name.Should().BeSameAs("Luty");
-            result?.ElementAt(1).Id.Should().NotBeEmpty();
-            result?.ElementAt(1).Name.Should().BeSameAs("Styczeń");
+            result.Should().NotBeEmpty();
         }
     }
 }

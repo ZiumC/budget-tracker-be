@@ -10,6 +10,7 @@ using Microsoft.OpenApi.Models;
 using System.Reflection;
 using BudgetTracker.Infrastructure.Filters;
 using BudgetTracker.Infrastructure.Mappers;
+using BudgetTracker.Services.BusinessServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +19,7 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 builder.Services.AddTransient<IBudgetDbService, BudgetDbService>();
 builder.Services.AddTransient<IPaymentDbService, PaymentDbService>();
 builder.Services.AddTransient<IIncomeDbService, IncomeDbService>();
+builder.Services.AddTransient<IBudgetBusinessService, BudgetBusinessService>();
 builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:LocalDB"));
 builder.Services.AddControllers();
 builder.Services.Configure<ApiBehaviorOptions>(opt =>
@@ -63,7 +65,7 @@ app.UseExceptionHandler();
 app.UseMiddleware<RequestLoggerMiddleware>();
 app.UseMiddleware<GuidValidationMiddleware>();
 app.UseMiddleware<PaginateValidationMiddleware>();
-app.UseMiddleware<DateRangeValidationMiddleware>();
+app.UseMiddleware<DateQueryValidationMiddleware>();
 app.UseMiddleware<SortingValidationMiddleware>();
 app.UseMiddleware<CreateHeaderMiddleware>();
 app.UseMiddleware<ModelStateValidationMiddleware>();

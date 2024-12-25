@@ -12,7 +12,7 @@ namespace BudgetTracker.Tests.Utils.Seed
             Budgets.Add(new Budget
             {
                 Id = SeedStaticValues.BudgetsGuid.GetValueOrDefault(Month.JAN),
-                Name = "Styczeń",
+                Name = "January",
                 DateStart = DateTime.Parse("01/01/2024"),
                 DateEnd = DateTime.Parse("31/01/2024")
             });
@@ -20,7 +20,7 @@ namespace BudgetTracker.Tests.Utils.Seed
             Budgets.Add(new Budget
             {
                 Id = SeedStaticValues.BudgetsGuid.GetValueOrDefault(Month.FEB),
-                Name = "Luty",
+                Name = "February",
                 DateStart = DateTime.Parse("01/02/2024"),
                 DateEnd = DateTime.Parse("29/02/2024")
             });

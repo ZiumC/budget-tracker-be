@@ -3,14 +3,15 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 
 namespace BudgetTracker.Infrastructure.Middlewares
 {
-    public class DateRangeValidationMiddleware
+    public class DateQueryValidationMiddleware
     {
         private readonly RequestDelegate _next;
         private readonly IConfiguration _config;
         private readonly string _fromDate = ApiRoutes.FromDateParamName;
         private readonly string _toDate = ApiRoutes.ToDateParamName;
+        private readonly string _budgetDate = ApiRoutes.BudgetDateParamName;
 
-        public DateRangeValidationMiddleware(
+        public DateQueryValidationMiddleware(
             RequestDelegate next,
             IConfiguration config)
         {
@@ -22,8 +23,12 @@ namespace BudgetTracker.Infrastructure.Middlewares
         {
             string? fromDateQueryValue = ParameterUtils
                 .GetRequestQueryValue(context, _fromDate);
+
             string? toDateQueryValue = ParameterUtils
                 .GetRequestQueryValue(context, _toDate);
+
+            string? budgetDateQueryValue = ParameterUtils
+                .GetRequestQueryValue(context, _budgetDate);
 
             string message = $"{_config["Application:ErrorMessages:Query"]} (date)";
 
@@ -31,8 +36,12 @@ namespace BudgetTracker.Infrastructure.Middlewares
             {
                 DateTime? fromDate = ParameterUtils
                     .ParseDate(fromDateQueryValue);
+
                 DateTime? toDate = ParameterUtils
                     .ParseDate(toDateQueryValue);
+
+                DateTime? budgetDate = ParameterUtils
+                    .ParseDate(budgetDateQueryValue);
 
                 if ((fromDate.HasValue && toDate.HasValue) &&
                 toDate.Value <= fromDate.Value)

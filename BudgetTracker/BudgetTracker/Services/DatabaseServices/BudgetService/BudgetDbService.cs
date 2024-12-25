@@ -14,24 +14,13 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
             _mainDbContext = mainDbContext;
         }
 
-        public async Task<Budget?> GetBudgetAsync(Guid guid)
-        {
-            var getBudgetQuery = _mainDbContext.Budget
-                .Where(b => b.Id == guid)
-                .FirstOrDefaultAsync();
-
-            return await getBudgetQuery;
-        }
-
-        public async Task<IEnumerable<Budget>?> GetBudgetsAsync(
-            int page,
-            int pageSize,
+        private IQueryable<Budget> GetBudgetsQuery(
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy)
         {
             var getBudgetsQuery = _mainDbContext.Budget
-                .AsQueryable();
+                    .AsQueryable();
 
             if (fromDate.HasValue)
             {
@@ -48,17 +37,46 @@ namespace BudgetTracker.Services.DatabaseServices.BudgetService
             getBudgetsQuery = getBudgetsQuery
             .OrderBy(b => b.DateStart);
 
-            if (!string.IsNullOrEmpty(orderBy) && 
+            if (!string.IsNullOrEmpty(orderBy) &&
                 orderBy.ToLower().Equals(_orderByDesc))
             {
                 getBudgetsQuery = getBudgetsQuery
                 .OrderByDescending(b => b.DateStart);
             }
 
-            return await getBudgetsQuery
+            return getBudgetsQuery;
+        }
+
+        public async Task<Budget?> GetBudgetEntityAsync(Guid guid)
+        {
+            var getBudgetQuery = _mainDbContext.Budget
+                .Where(b => b.Id == guid)
+                .FirstOrDefaultAsync();
+
+            return await getBudgetQuery;
+        }
+
+        public async Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(
+            DateTime? fromDate,
+            DateTime? toDate,
+            string? orderBy)
+        {
+            return await GetBudgetsQuery(fromDate, toDate, orderBy)
+                .ToListAsync();
+        }
+        public async Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(int page, int pageSize, DateTime? fromDate, DateTime? toDate, string? orderBy)
+        {
+            return await GetBudgetsQuery(fromDate, toDate, orderBy)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
+        }
+
+        public async Task<Guid> CreateBudgetEntityAsync(Budget newBudget)
+        {
+            _mainDbContext.Budget.Add(newBudget);
+            await _mainDbContext.SaveChangesAsync();
+            return newBudget.Id;
         }
     }
 }

@@ -4,11 +4,13 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
+using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices.BudgetService;
 using BudgetTracker.Services.DatabaseServices.IncomeService;
 using BudgetTracker.Services.DatabaseServices.PaymentService;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace BudgetTracker.Controllers
 {
@@ -21,6 +23,7 @@ namespace BudgetTracker.Controllers
         private readonly IIncomeDbService _incomeDbService;
         private readonly IBudgetDbService _budgetdbService;
         private readonly IConfiguration _config;
+        private readonly IBudgetBusinessService _budgetBusinessService;
         private readonly ErrorModelUtils _errorResponse;
 
         public BudgetsController(
@@ -28,13 +31,15 @@ namespace BudgetTracker.Controllers
             IPaymentDbService paymentdbService,
             IIncomeDbService incomeDbService,
             IBudgetDbService budgetDbService,
-            IConfiguration config)
+            IConfiguration config,
+            IBudgetBusinessService budgetBusinessService)
         {
             _mapper = mapper;
             _paymentdbService = paymentdbService;
             _incomeDbService = incomeDbService;
             _budgetdbService = budgetDbService;
             _config = config;
+            _budgetBusinessService = budgetBusinessService;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -117,13 +122,14 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetBudget(Guid guid)
         {
-            var budgetEntity = await _budgetdbService.GetBudgetAsync(guid);
-            if (budgetEntity == null)
+            var budgetDto = await _budgetBusinessService.GetBudgetAsync(guid);
+            if (budgetDto == null)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetBudgetDto>(budgetEntity));
+            return Ok(budgetDto);
         }
 
         /// <summary>
@@ -146,16 +152,21 @@ namespace BudgetTracker.Controllers
             int page = 1,
             int pageSize = 12)
         {
-            DateTime? from = ParameterUtils.ParseDate(fromDate);
-            DateTime? to = ParameterUtils.ParseDate(toDate);
-            var budgetEntities = await _budgetdbService
-                .GetBudgetsAsync(page, pageSize, from, to, orderBy);
-            if (budgetEntities == null || budgetEntities.Count() == 0)
+            var budgetsDto = await  _budgetBusinessService
+                .GetBudgetsAsync(
+                page, 
+                pageSize, 
+                fromDate, 
+                toDate, 
+                orderBy);
+
+            if (budgetsDto == null || budgetsDto.Count() == 0)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetBudgetDto[]>(budgetEntities));
+            return Ok(budgetsDto);
         }
 
         /// <summary>
@@ -173,7 +184,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostIncomeDto incomeDto)
         {
-            var budgetEntity = await _budgetdbService.GetBudgetAsync(guid);
+            var budgetEntity = await _budgetdbService.GetBudgetEntityAsync(guid);
             if (budgetEntity == null)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -193,7 +204,7 @@ namespace BudgetTracker.Controllers
                     message));
             }
 
-            return Ok(new ReturnGuidDto 
+            return Ok(new ReturnGuidDto
             {
                 Id = insertedIncomeId
             });
@@ -214,7 +225,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostPaymentDto paymentDto)
         {
-            var budgetEntity = await _budgetdbService.GetBudgetAsync(guid);
+            var budgetEntity = await _budgetdbService.GetBudgetEntityAsync(guid);
             if (budgetEntity == null)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
@@ -237,6 +248,42 @@ namespace BudgetTracker.Controllers
             return Ok(new ReturnGuidDto
             {
                 Id = insertedPaymentId
+            });
+        }
+
+        /// <summary>
+        /// Creates budget
+        /// </summary>
+        /// <param name="budgetDate">Budget date (dd/MMM/yyyy).</param>
+        /// <returns></returns>
+        [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(409, "Conflict", typeof(ResponseErrorModel))]
+        [HttpPost]
+        public async Task<IActionResult> CreateBudget([Required] string budgetDate)
+        {
+            var parsedBudgetDate = ParameterUtils.ParseDate(budgetDate);
+            if (!parsedBudgetDate.HasValue)
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} (date)";
+                return BadRequest(_errorResponse.Create400ErrorModel(
+                    HttpContext.Request.Path,
+                    message));
+            }
+
+            Guid? createdBudgetId = await _budgetBusinessService
+                .CreateBudgetAsync(parsedBudgetDate.Value);
+
+            if (createdBudgetId == null)
+            {
+                return Conflict(_errorResponse.Create409ErrorModel(
+                    HttpContext.Request.Path,
+                    _config["Application:ErrorMessages:Conflict"]));
+            }
+
+            return Ok(new ReturnGuidDto
+            {
+                Id = createdBudgetId
             });
         }
     }
