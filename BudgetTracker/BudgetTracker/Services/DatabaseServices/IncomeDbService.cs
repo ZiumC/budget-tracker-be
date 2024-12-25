@@ -54,7 +54,7 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
 
-        public async Task<Income?> GetIncomeAsync(Guid guid)
+        public async Task<Income?> GetIncomeEntityAsync(Guid guid)
         {
             var getPaymentQuery = _mainDbContext.Income
                 .Where(p => p.Id == guid)

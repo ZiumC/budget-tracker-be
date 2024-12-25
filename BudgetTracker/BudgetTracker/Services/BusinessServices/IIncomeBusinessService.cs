@@ -1,6 +1,9 @@
-﻿namespace BudgetTracker.Services.BusinessServices
+﻿using BudgetTracker.Models.Dtos;
+
+namespace BudgetTracker.Services.BusinessServices
 {
     public interface IIncomeBusinessService
     {
+        public Task<GetIncomeDto?> GetIncomeAsync(Guid guid);
     }
 }

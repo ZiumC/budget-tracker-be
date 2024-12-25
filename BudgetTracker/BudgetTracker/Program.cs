@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
 using BudgetTracker.Infrastructure.Filters;
-using BudgetTracker.Infrastructure.Mappers;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Services.BusinessServices;
 

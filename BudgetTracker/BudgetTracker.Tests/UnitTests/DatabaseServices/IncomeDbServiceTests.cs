@@ -135,7 +135,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetIncomeAsync(incomeGuid);
+                .GetIncomeEntityAsync(incomeGuid);
 
             //Assert
             result.Should().NotBeNull();
@@ -157,7 +157,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetIncomeAsync(randomGuid);
+                .GetIncomeEntityAsync(randomGuid);
 
             //Assert
             result.Should().BeNull();

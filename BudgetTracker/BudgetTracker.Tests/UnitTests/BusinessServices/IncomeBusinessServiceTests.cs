@@ -1,0 +1,75 @@
+﻿using AutoMapper;
+using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Tests.DbContexts;
+using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
+using BudgetTracker.Tests.Utils;
+using BudgetTracker.Services.BusinessServices;
+using FluentAssertions;
+
+namespace BudgetTracker.Tests.UnitTests.BusinessServices
+{
+    public class IncomeBusinessServiceTests
+    {
+        private readonly IMapper _mapper;
+
+        public IncomeBusinessServiceTests()
+        {
+            if (_mapper == null)
+            {
+                var mappingConfig = new MapperConfiguration(cfg =>
+                {
+                    cfg.AddProfile(new IncomeMapperProfile());
+                });
+                IMapper mapper = mappingConfig.CreateMapper();
+                _mapper = mapper;
+            }
+        }
+
+        [Fact]
+        public async Task GetIncomeAsync_ReturnIncome()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeBusinessService = new IncomeBusinessService(
+                _mapper,
+                incomeDbService);
+            Guid incomeGuid = SeedStaticValues.IncomesGuid
+                .GetValueOrDefault(IncomeSeed.Type.SURPLUS);
+
+            //Act
+            var result = await incomeBusinessService
+                .GetIncomeAsync(incomeGuid);
+
+            //Assert
+            result.Should().NotBeNull();
+            result?.Name.Should().NotBeNullOrEmpty();
+            result?.Wage.Should().Be(121.22m);
+            result?.DateUpdated.Should().NotBe(null);
+            result?.IsSurplus.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task GetIncomeAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeBusinessService = new IncomeBusinessService(
+                _mapper,
+                incomeDbService);
+            Guid randomGuid = Guid.NewGuid();
+
+            //Act
+            var result = await incomeBusinessService
+                .GetIncomeAsync(randomGuid);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+    }
+}

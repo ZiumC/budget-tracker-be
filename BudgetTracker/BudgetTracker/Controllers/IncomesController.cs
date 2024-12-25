@@ -4,6 +4,7 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
+using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
@@ -15,15 +16,18 @@ namespace BudgetTracker.Controllers
     public class IncomesController : ControllerBase
     {
         private readonly IMapper _mapper;
-        private readonly ErrorModelUtils _errorResponse;
         private readonly IIncomeDbService _incomedbService;
+        private readonly IIncomeBusinessService _incomeBusinessService;
+        private readonly ErrorModelUtils _errorResponse;
 
         public IncomesController(
             IMapper mapper,
+            IIncomeBusinessService incomeBusinessService,
             IIncomeDbService icomeDbService)
         {
             _mapper = mapper;
             _incomedbService = icomeDbService;
+            _incomeBusinessService = incomeBusinessService;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -38,14 +42,15 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutes.GuidPath)]
         public async Task<IActionResult> GetIncome(Guid guid)
         {
-            var incomeEntity = await _incomedbService.GetIncomeAsync(guid);
+            var incomeDto = await _incomeBusinessService.GetIncomeAsync(guid);
 
-            if (incomeEntity == null)
+            if (incomeDto == null)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetIncomeDto>(incomeEntity));
+            return Ok(incomeDto);
         }
 
         /// <summary>
@@ -58,7 +63,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPut(ApiRoutes.GuidPath)]
-        public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto) 
+        public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto)
         {
             Income mappedIncome = _mapper.Map<Income>(incomeDto);
 
@@ -66,7 +71,7 @@ namespace BudgetTracker.Controllers
                 .UpdateIncomeDataAsync(guid, mappedIncome);
 
 
-            if (!isIncomeFound) 
+            if (!isIncomeFound)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
             }
