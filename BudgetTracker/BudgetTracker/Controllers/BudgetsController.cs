@@ -151,11 +151,13 @@ namespace BudgetTracker.Controllers
             int page = 1,
             int pageSize = 12)
         {
-            DateTime? from = ParameterUtils.ParseDate(fromDate);
-            DateTime? to = ParameterUtils.ParseDate(toDate);
-
             var budgets = await  _budgetBusinessService
-                .GetBudgetsAsync(page, pageSize, from, to, orderBy);
+                .GetBudgetsAsync(
+                page, 
+                pageSize, 
+                fromDate, 
+                toDate, 
+                orderBy);
 
             if (budgets == null || budgets.Count() == 0)
             {

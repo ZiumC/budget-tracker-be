@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices.BudgetService;
@@ -52,16 +53,19 @@ namespace BudgetTracker.Services.BusinessServices
         public async Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
             int page,
             int pageSize,
-            DateTime? fromDate,
-            DateTime? toDate,
+            string? fromDate,
+            string? toDate,
             string? orderBy)
         {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
             var budgetEntities = await _budgetDbService
                 .GetBudgetEntitiesAsync(
                     page,
                     pageSize,
-                    fromDate,
-                    toDate,
+                    from,
+                    to,
                     orderBy);
 
             return _mapper.Map<GetBudgetDto[]>(budgetEntities);

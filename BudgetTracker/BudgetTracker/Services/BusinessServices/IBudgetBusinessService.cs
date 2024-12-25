@@ -9,8 +9,8 @@ namespace BudgetTracker.Services.BusinessServices
         public Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
             int page,
             int pageSize,
-            DateTime? fromDate,
-            DateTime? toDate,
+            string? fromDate,
+            string? toDate,
             string? orderBy);
     }
 }
