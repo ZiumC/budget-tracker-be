@@ -9,14 +9,13 @@ namespace BudgetTracker.Services.DatabaseServices
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy);
-
         public Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(
             int page,
             int pageSize,
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy);
-
         public Task<Guid> CreateBudgetEntityAsync(Budget newBudget);
+        public Task<bool> UpdateBudgetEntityDataAsync(Budget budget);
     }
 }

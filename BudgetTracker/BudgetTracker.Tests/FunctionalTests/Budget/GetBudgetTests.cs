@@ -10,7 +10,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
     public class GetBudgetTests : BaseFunctionalTest
     {
-        public GetBudgetTests(FunctionalTestWebAppFactory factory) : base(factory)
+        public GetBudgetTests(FunctionalTestWebAppFactory factory) :
+            base(factory)
         {
         }
 

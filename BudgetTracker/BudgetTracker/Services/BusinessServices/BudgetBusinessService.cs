@@ -158,13 +158,43 @@ namespace BudgetTracker.Services.BusinessServices
             {
                 return null;
             }
-            
+
             Payment mappedPayment = _mapper.Map<Payment>(newPaymentDto);
             mappedPayment.DateUpdated = DateTime.Now;
             mappedPayment.Budget = budgetEntity;
 
             return await _paymentDbService
                 .CreateBudgetPaymentEntityAsync(mappedPayment);
+        }
+
+        public async Task<bool?> UpdateBudgetAsync(Guid guid, PutBudgetDto budgetDto)
+        {
+            if (budgetDto.DateStart >= budgetDto.DateEnd)
+            {
+                return false;
+            }
+
+            var dateStartMonth = budgetDto.DateStart.Month;
+            var dateEndMonth = budgetDto.DateEnd.Month;
+            if (dateStartMonth != dateEndMonth)
+            {
+                return false;
+            }
+
+            var budgetEntity = await _budgetDbService
+                .GetBudgetEntityAsync(guid);
+            if (budgetEntity == null)
+            {
+                return null;
+            }
+
+            Budget mappedBudget = _mapper.Map<Budget>(budgetDto);
+            budgetEntity.DateStart = mappedBudget.DateStart;
+            budgetEntity.DateEnd = mappedBudget.DateEnd;
+            budgetEntity.Name = budgetDto.Name;
+            
+            return await _budgetDbService
+                .UpdateBudgetEntityDataAsync(budgetEntity);
         }
     }
 }
