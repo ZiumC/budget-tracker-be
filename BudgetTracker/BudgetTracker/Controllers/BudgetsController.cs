@@ -258,7 +258,7 @@ namespace BudgetTracker.Controllers
             });
         }
 
-        [HttpPut]
+        [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdateBudget(
             Guid guid, 
             PutBudgetDto budgetDto)
