@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Infrastructure.Requests.Headers;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using System.Text;
 
@@ -104,7 +104,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 operation,
                 request.Path.HasValue ? request.Path.Value : null,
                 request.QueryString.HasValue ? request.QueryString.Value : null,
-                GetRequestHeader(request.Headers, HeaderNames.ClientIp),
+                GetRequestHeader(request.Headers, HeaderNamesConfig.ClientIp),
                 requestBody);
         }
 

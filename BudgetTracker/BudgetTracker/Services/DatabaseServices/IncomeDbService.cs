@@ -1,20 +1,21 @@
-﻿using BudgetTracker.DbContexts;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
 
-namespace BudgetTracker.Services.DatabaseServices.IncomeService
+namespace BudgetTracker.Services.DatabaseServices
 {
     public class IncomeDbService : IIncomeDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly string _orderByDesc = "desc";
+        private readonly string _orderByDesc = DbServiceConfig.OrderByDesc;
 
         public IncomeDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
         }
 
-        public async Task<IEnumerable<Income>?> GetBudgetIncomesAsync(
+        public async Task<IEnumerable<Income>?> GetBudgetIncomeEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -54,7 +55,7 @@ namespace BudgetTracker.Services.DatabaseServices.IncomeService
                 .ToListAsync();
         }
 
-        public async Task<Income?> GetIncomeAsync(Guid guid)
+        public async Task<Income?> GetIncomeEntityAsync(Guid guid)
         {
             var getPaymentQuery = _mainDbContext.Income
                 .Where(p => p.Id == guid)
@@ -63,29 +64,16 @@ namespace BudgetTracker.Services.DatabaseServices.IncomeService
             return await getPaymentQuery;
         }
 
-        public async Task<Guid?> CreateBudgetIncomeAsync(Income income)
+        public async Task<Guid?> CreateBudgetIncomeEntityAsync(Income newIncome)
         {
-            _mainDbContext.Income.Add(income);
+            _mainDbContext.Income.Add(newIncome);
             await _mainDbContext.SaveChangesAsync();
-            return income.Id;
+            return newIncome.Id;
         }
 
-        public async Task<bool> UpdateIncomeDataAsync(Guid guid, Income newIncome)
+        public async Task<bool> UpdateIncomeEntityDataAsync(Income income)
         {
-            var oldIncome = await _mainDbContext.Income
-                .Where(i => i.Id == guid)
-                .FirstOrDefaultAsync();
-
-            if (oldIncome == null)
-            {
-                return false;
-            }
-
-            oldIncome.Name = newIncome.Name;
-            oldIncome.IsSurplus = newIncome.IsSurplus;
-            oldIncome.Wage = newIncome.Wage;
-            oldIncome.DateUpdated = DateTime.Now;
-
+            _mainDbContext.Income.Update(income);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }

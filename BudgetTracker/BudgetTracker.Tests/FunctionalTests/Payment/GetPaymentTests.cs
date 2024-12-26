@@ -7,7 +7,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using System.Net;
 
-namespace BudgetTracker.Tests.FunctionalTests.Payments
+namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
     public class GetPaymentTests : BaseFunctionalTest
     {

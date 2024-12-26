@@ -1,10 +1,8 @@
-﻿using AutoMapper;
-using BudgetTracker.Infrastructure.Requests.Routes;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
-using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.DatabaseServices.IncomeService;
+using BudgetTracker.Services.BusinessServices;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -14,16 +12,16 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class IncomesController : ControllerBase
     {
-        private readonly IMapper _mapper;
+        private readonly IConfiguration _config;
+        private readonly IIncomeBusinessService _incomeBusinessService;
         private readonly ErrorModelUtils _errorResponse;
-        private readonly IIncomeDbService _incomedbService;
 
         public IncomesController(
-            IMapper mapper,
-            IIncomeDbService icomeDbService)
+            IConfiguration config,
+            IIncomeBusinessService incomeBusinessService)
         {
-            _mapper = mapper;
-            _incomedbService = icomeDbService;
+            _config = config;
+            _incomeBusinessService = incomeBusinessService;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -35,17 +33,18 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetIncomeDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutes.GuidPath)]
+        [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetIncome(Guid guid)
         {
-            var incomeEntity = await _incomedbService.GetIncomeAsync(guid);
+            var incomeDto = await _incomeBusinessService.GetIncomeAsync(guid);
 
-            if (incomeEntity == null)
+            if (incomeDto == null)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetIncomeDto>(incomeEntity));
+            return Ok(incomeDto);
         }
 
         /// <summary>
@@ -57,18 +56,25 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPut(ApiRoutes.GuidPath)]
-        public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto) 
+        [HttpPut(ApiRoutesConfig.GuidPath)]
+        public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto)
         {
-            Income mappedIncome = _mapper.Map<Income>(incomeDto);
+            bool? isUpdated = await _incomeBusinessService
+                .UpdateIncomeAsync(guid, incomeDto);
 
-            bool isIncomeFound = await _incomedbService
-                .UpdateIncomeDataAsync(guid, mappedIncome);
-
-
-            if (!isIncomeFound) 
+            if (!isUpdated.HasValue)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isUpdated.HasValue && !isUpdated.Value)
+            {
+                return UnprocessableEntity(
+                    _errorResponse.Create422ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Model"])
+                    );
             }
 
             return NoContent();

@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Infrastructure.Requests.Routes;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 
 namespace BudgetTracker.Infrastructure.Middlewares
@@ -7,9 +7,9 @@ namespace BudgetTracker.Infrastructure.Middlewares
     {
         private readonly RequestDelegate _next;
         private readonly IConfiguration _config;
-        private readonly string _fromDate = ApiRoutes.FromDateParamName;
-        private readonly string _toDate = ApiRoutes.ToDateParamName;
-        private readonly string _budgetDate = ApiRoutes.BudgetDateParamName;
+        private readonly string _fromDate = ParamNamesConfig.FromDateParamName;
+        private readonly string _toDate = ParamNamesConfig.ToDateParamName;
+        private readonly string _budgetDate = ParamNamesConfig.BudgetDateParamName;
 
         public DateQueryValidationMiddleware(
             RequestDelegate next,

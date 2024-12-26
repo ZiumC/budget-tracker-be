@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Infrastructure.Requests.Headers;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using Microsoft.AspNetCore.Diagnostics;
 
@@ -35,7 +35,7 @@ namespace BudgetTracker.Infrastructure.Handlers
 
             var errorModel = new ErrorModelUtils().Create500ErrorModel(httpContext.Request.Path);
 
-            httpContext.Response.Headers.Append(HeaderNames.TraceId, traceId);
+            httpContext.Response.Headers.Append(HeaderNamesConfig.TraceId, traceId);
             httpContext.Response.ContentType = "application/json";
             httpContext.Response.StatusCode = httpStatusCode;
 

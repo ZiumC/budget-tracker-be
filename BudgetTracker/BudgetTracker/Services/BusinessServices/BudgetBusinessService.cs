@@ -1,23 +1,29 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Requests.Utils;
-using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Services.DatabaseServices.BudgetService;
 using System.Globalization;
+using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Models.DatabaseModel;
 
 namespace BudgetTracker.Services.BusinessServices
 {
     public class BudgetBusinessService : IBudgetBusinessService
     {
-        private readonly IBudgetDbService _budgetDbService;
         private readonly IMapper _mapper;
+        private readonly IBudgetDbService _budgetDbService;
+        private readonly IIncomeDbService _incomeDbService;
+        private readonly IPaymentDbService _paymentDbService;
 
         public BudgetBusinessService(
              IMapper mapper,
-             IBudgetDbService budgetDbService)
+             IBudgetDbService budgetDbService,
+             IIncomeDbService incomeDbService,
+             IPaymentDbService paymentDbService)
         {
             _mapper = mapper;
+            _incomeDbService = incomeDbService;
             _budgetDbService = budgetDbService;
+            _paymentDbService = paymentDbService;
         }
 
         public async Task<GetBudgetDto?> GetBudgetAsync(Guid guid)
@@ -26,6 +32,27 @@ namespace BudgetTracker.Services.BusinessServices
                 .GetBudgetEntityAsync(guid);
 
             return _mapper.Map<GetBudgetDto?>(budgetEntity);
+        }
+
+        public async Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
+            int page,
+            int pageSize,
+            string? fromDate,
+            string? toDate,
+            string? orderBy)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            var budgetEntities = await _budgetDbService
+                .GetBudgetEntitiesAsync(
+                    page,
+                    pageSize,
+                    from,
+                    to,
+                    orderBy);
+
+            return _mapper.Map<GetBudgetDto[]?>(budgetEntities);
         }
 
         public async Task<Guid?> CreateBudgetAsync(DateTime budgetDate)
@@ -58,7 +85,8 @@ namespace BudgetTracker.Services.BusinessServices
                 });
         }
 
-        public async Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
+        public async Task<IEnumerable<GetIncomeDto>?> GetBudgetIncomesAsync(
+            Guid guid,
             int page,
             int pageSize,
             string? fromDate,
@@ -68,15 +96,75 @@ namespace BudgetTracker.Services.BusinessServices
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
 
-            var budgetEntities = await _budgetDbService
-                .GetBudgetEntitiesAsync(
+            var budgetIncomeEntities = await _incomeDbService
+                .GetBudgetIncomeEntitiesAsync(
+                    guid,
                     page,
                     pageSize,
                     from,
                     to,
                     orderBy);
 
-            return _mapper.Map<GetBudgetDto[]?>(budgetEntities);
+            return _mapper.Map<GetIncomeDto[]?>(budgetIncomeEntities);
+        }
+
+        public async Task<Guid?> CreateBudgetIncomeAsync(
+            Guid guid,
+            PostIncomeDto postIncomeDto)
+        {
+            var budgetEntity = await _budgetDbService
+                .GetBudgetEntityAsync(guid);
+            if (budgetEntity == null)
+            {
+                return null;
+            }
+
+            Income mappedIncome = _mapper.Map<Income>(postIncomeDto);
+            mappedIncome.DateUpdated = DateTime.Now;
+            mappedIncome.Budget = budgetEntity;
+
+            return await _incomeDbService
+                .CreateBudgetIncomeEntityAsync(mappedIncome);
+        }
+
+        public async Task<IEnumerable<GetPaymentDto>?> GetBudgetPaymentsAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            string? fromDate,
+            string? toDate,
+            string? orderBy)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            var budgetPaymentEntities = await _paymentDbService
+                .GetBudgetPaymentEntitiesAsync(
+                    guid,
+                    page,
+                    pageSize,
+                    from,
+                    to,
+                    orderBy);
+
+            return _mapper.Map<GetPaymentDto[]?>(budgetPaymentEntities);
+        }
+
+        public async Task<Guid?> CreateBudgetPaymentAsync(Guid guid, PostPaymentDto newPaymentDto)
+        {
+            var budgetEntity = await _budgetDbService
+                .GetBudgetEntityAsync(guid);
+            if (budgetEntity == null)
+            {
+                return null;
+            }
+            
+            Payment mappedPayment = _mapper.Map<Payment>(newPaymentDto);
+            mappedPayment.DateUpdated = DateTime.Now;
+            mappedPayment.Budget = budgetEntity;
+
+            return await _paymentDbService
+                .CreateBudgetPaymentEntityAsync(mappedPayment);
         }
     }
 }

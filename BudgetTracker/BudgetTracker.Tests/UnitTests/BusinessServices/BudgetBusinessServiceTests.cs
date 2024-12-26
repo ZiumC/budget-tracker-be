@@ -1,11 +1,13 @@
 ﻿using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Services.DatabaseServices.BudgetService;
 using FluentAssertions;
-using BudgetTracker.Services.BusinessServices;
 using AutoMapper;
 using BudgetTracker.Infrastructure.MapperProfiles;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed;
+using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Models.Dtos;
+using BudgetTracker.Infrastructure.Mappers;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
@@ -20,6 +22,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 var mappingConfig = new MapperConfiguration(cfg =>
                 {
                     cfg.AddProfile(new BudgetMapperProfile());
+                    cfg.AddProfile(new IncomeMapperProfile());
+                    cfg.AddProfile(new PaymentMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
@@ -27,15 +31,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task GetBudgetAsync_ReturnsNull() 
+        public async Task GetBudgetAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
             var budgetBusinessService = new BudgetBusinessService(
                 _mapper,
-                budgetDbService);
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
 
             //Act
@@ -50,12 +55,13 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         public async Task GetBudgetAsync_ReturnsBudget()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
             var budgetBusinessService = new BudgetBusinessService(
                 _mapper,
-                budgetDbService);
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
             Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
                 .GetValueOrDefault(BudgetSeed.Month.JAN);
 
@@ -71,12 +77,13 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         public async Task GetBudgetsAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
             var budgetBusinessService = new BudgetBusinessService(
                 _mapper,
-                budgetDbService);
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
 
             //Act
             var result = await budgetBusinessService
@@ -90,12 +97,13 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         public async Task GetBudgetsAsync_ReturnsAllBudgets()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
             var budgetBusinessService = new BudgetBusinessService(
                 _mapper,
-                budgetDbService);
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
             int page = 1;
             int pageSize = 50;
 
@@ -109,15 +117,76 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task CreateBudgetAsync_ReturnsEmptyGuid() 
+        public async Task GetBudgetIncomesAsync_ReturnsIncomes()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
             var budgetBusinessService = new BudgetBusinessService(
                 _mapper,
-                budgetDbService);
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            int page = 1;
+            int pageSize = 50;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetIncomesAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize,
+                    null,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result?.Count().Should().BeGreaterThanOrEqualTo(2);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesAsync_ReturnsEmptyList()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext)); ;
+            Guid randomGuid = Guid.NewGuid();
+            int page = 1;
+            int pageSize = 50;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetIncomesAsync(
+                    randomGuid,
+                    page,
+                    pageSize,
+                    null,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task CreateBudgetAsync_ReturnsEmptyGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
             var budgetDate = DateTime.Parse("01.01.2024");
 
             //Act
@@ -125,7 +194,189 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreateBudgetAsync(budgetDate);
 
             //Assert
-            result.Should().Be(null);
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task CreateBudgetIncomeAsync_ReturnsCreatedIncomeGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.FEB);
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "aaatest",
+                Wage = 1,
+                IsSurplus = false
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetIncomeAsync(
+                    janBudgetGuid,
+                    incomeDto);
+
+            //Assert
+            result.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task CreateBudgetIncomeAsync_ReturnsEmptyGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "aaatest",
+                Wage = 1,
+                IsSurplus = false
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetIncomeAsync(
+                    randomGuid,
+                    incomeDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task GetBudgetPaymentsAsync_ReturnsEmptyPayments()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            int page = 1;
+            int pageSize = 100;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetPaymentsAsync(
+                    randomGuid,
+                    page,
+                    pageSize,
+                    null,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task GetBudgetPaymentsAsync_ReturnsBudgetPayments()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            int page = 1;
+            int pageSize = 100;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetPaymentsAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize,
+                    null,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result?.Count().Should().BeGreaterThanOrEqualTo(0);
+        }
+
+        [Fact]
+        public async Task CreateBudgetPaymentAsync_ReturnsEmptyGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            var paymentDto = new PostPaymentDto
+            {
+                Name = "aaatest",
+                Price = 1,
+                Refund = 1,
+                IsPaid = false,
+                Comment = "aaa"
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetPaymentAsync(
+                    randomGuid,
+                    paymentDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task CreateBudgetPaymentAsync_ReturnsCreatedPaymendGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            var paymentDto = new PostPaymentDto
+            {
+                Name = "aaatest",
+                Price = 1,
+                Refund = 1,
+                IsPaid = false,
+                Comment = "aaa"
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetPaymentAsync(
+                    janBudgetGuid,
+                    paymentDto);
+
+            //Assert
+            result.Should().NotBeNull();
         }
     }
 }

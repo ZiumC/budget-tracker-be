@@ -1,0 +1,18 @@
+﻿using BudgetTracker.Models.DatabaseModel;
+
+namespace BudgetTracker.Services.DatabaseServices
+{
+    public interface IIncomeDbService
+    {
+        public Task<Income?> GetIncomeEntityAsync(Guid guid);
+        public Task<IEnumerable<Income>?> GetBudgetIncomeEntitiesAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            DateTime? fromDate,
+            DateTime? toDate,
+            string? orderBy);
+        public Task<Guid?> CreateBudgetIncomeEntityAsync(Income newIncome);
+        public Task<bool> UpdateIncomeEntityDataAsync(Income income);
+    }
+}

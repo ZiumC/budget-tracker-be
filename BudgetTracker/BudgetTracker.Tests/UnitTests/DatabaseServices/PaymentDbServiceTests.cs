@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Services.DatabaseServices.IncomeService;
-using BudgetTracker.Services.DatabaseServices.PaymentService;
+using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed;
@@ -25,7 +24,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetBudgetPaymentsAsync(
+                .GetBudgetPaymentEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -58,7 +57,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetBudgetPaymentsAsync(
+                .GetBudgetPaymentEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -85,7 +84,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetBudgetPaymentsAsync(
+                .GetBudgetPaymentEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -111,7 +110,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetBudgetPaymentsAsync(
+                .GetBudgetPaymentEntitiesAsync(
                     febBudgetGuid,
                     page,
                     pageSize,
@@ -135,7 +134,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetPaymentAsync(paymentGuid);
+                .GetPaymentEntityAsync(paymentGuid);
 
             //Assert
             result.Should().NotBeNull();
@@ -158,7 +157,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetPaymentAsync(randomGuid);
+                .GetPaymentEntityAsync(randomGuid);
 
             //Assert
             result.Should().BeNull();
@@ -179,7 +178,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetBudgetPaymentsAsync(
+                .GetBudgetPaymentEntitiesAsync(
                 janBudgetGuid,
                 page,
                 pageSize,
@@ -209,7 +208,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetBudgetPaymentsAsync(
+                .GetBudgetPaymentEntitiesAsync(
                 janBudgetGuid,
                 page,
                 pageSize,
@@ -239,7 +238,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetBudgetPaymentsAsync(
+                .GetBudgetPaymentEntitiesAsync(
                 janBudgetGuid,
                 page,
                 pageSize,
@@ -268,7 +267,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetBudgetPaymentsAsync(
+                .GetBudgetPaymentEntitiesAsync(
                 janBudgetGuid,
                 page,
                 pageSize,
@@ -298,7 +297,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .GetBudgetPaymentsAsync(
+                .GetBudgetPaymentEntitiesAsync(
                 janBudgetGuid,
                 page,
                 pageSize,
@@ -332,7 +331,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .CreateBudgetPaymentAsync(
+                .CreateBudgetPaymentEntityAsync(
                     paymentEntity);
 
             //Assert
@@ -359,39 +358,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .UpdatPaymentDataAsync(
-                paymentGuid,
-                paymentEntity);
+                .UpdatPaymentEntityDataAsync(paymentEntity);
 
             //Assert
             result.Should().BeTrue();
-        }
-
-        [Fact]
-        public async Task UpdatePaymendAsync_ReturnsFail()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
-            Guid paymentGuid = Guid.NewGuid();
-            var paymentEntity = new Payment
-            {
-                Name = "aaaaaa",
-                Price = 2m,
-                Refund = 0m,
-                DateUpdated = DateTime.Now,
-                IsPaid = false,
-            };
-
-            //Act
-            var result = await paymentDbService
-                .UpdatPaymentDataAsync(
-                paymentGuid,
-                paymentEntity);
-
-            //Assert
-            result.Should().BeFalse();
         }
     }
 }

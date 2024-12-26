@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Infrastructure.Requests.Routes;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 
 namespace BudgetTracker.Infrastructure.Middlewares
@@ -7,8 +7,8 @@ namespace BudgetTracker.Infrastructure.Middlewares
     {
         private readonly RequestDelegate _next;
         private readonly IConfiguration _config;
-        private readonly string _page = ApiRoutes.PageParamName;
-        private readonly string _pageSize = ApiRoutes.PageSizeParamName;
+        private readonly string _page = ParamNamesConfig.PageParamName;
+        private readonly string _pageSize = ParamNamesConfig.PageSizeParamName;
 
         public PaginateValidationMiddleware(
             RequestDelegate next,

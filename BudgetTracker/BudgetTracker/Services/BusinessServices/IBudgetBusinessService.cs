@@ -1,17 +1,36 @@
-﻿using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Models.Dtos;
+﻿using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Services.BusinessServices
 {
     public interface IBudgetBusinessService
     {
         public Task<GetBudgetDto?> GetBudgetAsync(Guid guid);
-        public Task<Guid?> CreateBudgetAsync(DateTime budgetDate);
         public Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
             int page,
             int pageSize,
             string? fromDate,
             string? toDate,
             string? orderBy);
+        public Task<Guid?> CreateBudgetAsync(DateTime budgetDate);
+        public Task<IEnumerable<GetIncomeDto>?> GetBudgetIncomesAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            string? fromDate,
+            string? toDate,
+            string? orderBy);
+        public Task<Guid?> CreateBudgetIncomeAsync(
+            Guid guid,
+            PostIncomeDto newIncomeDto);
+        public Task<IEnumerable<GetPaymentDto>?> GetBudgetPaymentsAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            string? fromDate,
+            string? toDate,
+            string? orderBy);
+        public Task<Guid?> CreateBudgetPaymentAsync(
+            Guid guid,
+            PostPaymentDto newPaymentDto);
     }
 }

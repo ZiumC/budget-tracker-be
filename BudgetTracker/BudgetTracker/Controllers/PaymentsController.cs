@@ -1,12 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using AutoMapper;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.ErrorModels;
 using Swashbuckle.AspNetCore.Annotations;
-using BudgetTracker.Services.DatabaseServices.PaymentService;
-using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Configurations.RequestConfig;
 
 namespace BudgetTracker.Controllers
 {
@@ -14,20 +12,17 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class PaymentsController : ControllerBase
     {
-        private readonly IMapper _mapper;
         private readonly IConfiguration _config;
-        private readonly IPaymentDbService _paymentDbService;
+        private readonly IPaymentBusinessService _paymentBusinessService;
         private readonly ErrorModelUtils _errorResponse;
 
         public PaymentsController(
-            IPaymentDbService paymentDbService,
-            IMapper mapper,
-            IConfiguration config)
+            IConfiguration config,
+            IPaymentBusinessService paymentBusinessService)
         {
-            _mapper = mapper;
             _config = config;
+            _paymentBusinessService = paymentBusinessService;
             _errorResponse = new ErrorModelUtils();
-            _paymentDbService = paymentDbService;
         }
 
         /// <summary>
@@ -38,16 +33,18 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetPaymentDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutes.GuidPath)]
+        [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetPayment(Guid guid)
         {
-            var paymentEntity = await _paymentDbService.GetPaymentAsync(guid);
-            if (paymentEntity == null)
+            var paymentDto = await _paymentBusinessService
+                .GetPaymentAsync(guid);
+            if (paymentDto == null)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetPaymentDto>(paymentEntity));
+            return Ok(paymentDto);
         }
 
         /// <summary>
@@ -59,18 +56,25 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPut(ApiRoutes.GuidPath)]
+        [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdatePayment(Guid guid, PutPaymentDto paymentDto)
         {
+            bool? isUpdated = await _paymentBusinessService
+                .UpdatePaymentAsync(guid, paymentDto);
 
-            Payment mappedPayment = _mapper.Map<Payment>(paymentDto);
-
-            bool isPaymentFound = await _paymentDbService
-                .UpdatPaymentDataAsync(guid, mappedPayment);
-
-            if (!isPaymentFound)
+            if (isUpdated == null)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isUpdated.HasValue && !isUpdated.Value)
+            {
+                return UnprocessableEntity(
+                    _errorResponse.Create422ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Model"])
+                    );
             }
 
             return NoContent();

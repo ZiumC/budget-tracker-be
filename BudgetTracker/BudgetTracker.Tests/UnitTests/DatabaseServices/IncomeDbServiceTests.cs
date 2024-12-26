@@ -1,17 +1,17 @@
 ﻿using BudgetTracker.Tests.DbContexts;
 using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using BudgetTracker.Tests.Utils;
-using BudgetTracker.Services.DatabaseServices.IncomeService;
 using FluentAssertions;
 using BudgetTracker.Tests.Utils.Seed;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Services.DatabaseServices;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
     public class IncomeDbServiceTests
     {
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsOneJanIncome()
+        public async Task GetBudgetIncomeEntitiesAsync_ReturnsOneJanIncome()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -24,7 +24,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetBudgetIncomesAsync(
+                .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -43,7 +43,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsAllJanIncome()
+        public async Task GetBudgetIncomeEntitiesAsync_ReturnsAllJanIncome()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -56,7 +56,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetBudgetIncomesAsync(
+                .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -70,7 +70,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsEmptyJanIncome()
+        public async Task GetBudgetIncomeEntitiesAsync_ReturnsEmptyJanIncome()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -83,7 +83,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetBudgetIncomesAsync(
+                .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -97,7 +97,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsFebIncome()
+        public async Task GetBudgetIncomeEntitiesAsync_ReturnsFebIncome()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -110,7 +110,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetBudgetIncomesAsync(
+                .GetBudgetIncomeEntitiesAsync(
                     febBudgetGuid,
                     page,
                     pageSize,
@@ -124,7 +124,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetIncomeAsync_ReturnIncome()
+        public async Task GetIncomeEntityAsync_ReturnIncome()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -135,7 +135,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetIncomeAsync(incomeGuid);
+                .GetIncomeEntityAsync(incomeGuid);
 
             //Assert
             result.Should().NotBeNull();
@@ -147,7 +147,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetIncomeAsync_ReturnsNull()
+        public async Task GetIncomeEntityAsync_ReturnsNull()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -157,14 +157,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetIncomeAsync(randomGuid);
+                .GetIncomeEntityAsync(randomGuid);
 
             //Assert
             result.Should().BeNull();
         }
 
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsIncomesOrderByDescending()
+        public async Task GetBudgetIncomeEntitiesAsync_ReturnsIncomesOrderByDescending()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -178,7 +178,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetBudgetIncomesAsync(
+                .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -195,7 +195,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsIncomesOrderByAscending()
+        public async Task GetBudgetIncomeEntitiesAsync_ReturnsIncomesOrderByAscending()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -209,7 +209,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetBudgetIncomesAsync(
+                .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -226,7 +226,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsIncomesFrom10thOfJan()
+        public async Task GetBudgetIncomeEntitiesAsync_ReturnsIncomesFrom10thOfJan()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -240,7 +240,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetBudgetIncomesAsync(
+                .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -254,7 +254,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsIncomesTo29OfDec()
+        public async Task GetBudgetIncomeEntitiesAsync_ReturnsIncomesTo29OfDec()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -268,7 +268,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetBudgetIncomesAsync(
+                .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -282,7 +282,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsBetween29OfDecAnd10OfJan()
+        public async Task GetBudgetIncomeEntitiesAsync_ReturnsBetween29OfDecAnd10OfJan()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -297,7 +297,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .GetBudgetIncomesAsync(
+                .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
                     pageSize,
@@ -330,7 +330,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .CreateBudgetIncomeAsync(
+                .CreateBudgetIncomeEntityAsync(
                     incomeEntity);
 
             //Assert
@@ -344,8 +344,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid incomeGuid = SeedStaticValues.IncomesGuid
-                .GetValueOrDefault(IncomeSeed.Type.SURPLUS);
             var incomeEntity = new Income
             {
                 Name = "aaaaaaaaaa",
@@ -355,37 +353,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeDbService
-                .UpdateIncomeDataAsync(
-                incomeGuid,
-                incomeEntity);
+                .UpdateIncomeEntityDataAsync(incomeEntity);
 
             //Assert
             result.Should().BeTrue();
-        }
-
-        [Fact]
-        public async Task UpdateIncomeAsync_ReturnsFail()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
-            Guid incomeGuid = Guid.NewGuid();
-            var incomeEntity = new Income
-            {
-                Name = "aaaaaaaaaa",
-                Wage = 133.00m,
-                IsSurplus = false
-            };
-
-            //Act
-            var result = await incomeDbService
-                .UpdateIncomeDataAsync(
-                incomeGuid,
-                incomeEntity);
-
-            //Assert
-            result.Should().BeFalse();
         }
     }
 }
