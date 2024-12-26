@@ -167,7 +167,7 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="guid">Budget id.</param>
         /// <param name="incomeDto">Income data.</param>
-        /// <returns>An id of inserted entity.</returns>
+        /// <returns>An id of created entity.</returns>
         [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
@@ -198,7 +198,7 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="guid">Budget id.</param>
         /// <param name="paymentDto">Payment data.</param>
-        /// <returns>An id of inserted entity.</returns>
+        /// <returns>An id of created entity.</returns>
         [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
@@ -226,7 +226,7 @@ namespace BudgetTracker.Controllers
         /// Creates budget
         /// </summary>
         /// <param name="budgetDate">Budget date (dd/MMM/yyyy).</param>
-        /// <returns></returns>
+        /// <returns>An id of created entity.</returns>
         [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(409, "Conflict", typeof(ResponseErrorModel))]
@@ -258,6 +258,11 @@ namespace BudgetTracker.Controllers
             });
         }
 
+        /// <summary>
+        /// Updates income by guid
+        /// </summary>
+        /// <param name="guid">Budget unique identifier.</param>
+        /// <param name="budgetDto">Budget data.</param>
         [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdateBudget(
             Guid guid, 

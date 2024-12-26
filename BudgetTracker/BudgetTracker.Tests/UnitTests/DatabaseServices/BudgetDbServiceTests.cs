@@ -180,5 +180,27 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().NotBeEmpty();
         }
+
+        [Fact]
+        public async Task UpdateBudgetEntityAsync_ReturnsTrue() 
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetData = new Budget
+            {
+                Name = "Test",
+                DateStart = DateTime.Parse("01.02.2020"),
+                DateEnd = DateTime.Parse("28.02.2020"),
+            };
+
+            //Act
+            var result = await budgetDbService
+                .UpdateBudgetEntityDataAsync(budgetData);
+
+            //Assert
+            result.Should().BeTrue();
+        }
     }
 }
