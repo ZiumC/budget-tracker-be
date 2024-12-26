@@ -378,5 +378,125 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Should().NotBeNull();
         }
+
+        [Fact]
+        public async Task UpdateBudgetAsync_ReturnsFalseWhenDatesAreInvalid() 
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid febBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.FEB);
+            var budgetDto = new PutBudgetDto
+            {
+                Name = "aaatest",
+                DateStart = DateTime.Parse("31.01.2024"),
+                DateEnd = DateTime.Parse("01.01.2024")
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .UpdateBudgetAsync(
+                    febBudgetGuid,
+                    budgetDto);
+
+            //Assert
+            result.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task UpdateBudgetAsync_ReturnsFalseWhenMonthsAreInvalid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid febBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.FEB);
+            var budgetDto = new PutBudgetDto
+            {
+                Name = "aaatest",
+                DateStart = DateTime.Parse("01.01.2024"),
+                DateEnd = DateTime.Parse("01.02.2024")
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .UpdateBudgetAsync(
+                    febBudgetGuid,
+                    budgetDto);
+
+            //Assert
+            result.Should().BeFalse();
+        }
+
+
+        [Fact]
+        public async Task UpdateBudgetAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            var budgetDto = new PutBudgetDto
+            {
+                Name = "aaatest",
+                DateStart = DateTime.Parse("01.01.2024"),
+                DateEnd = DateTime.Parse("31.01.2024")
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .UpdateBudgetAsync(
+                    randomGuid,
+                    budgetDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task UpdateBudgetAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid febBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.FEB);
+            var budgetDto = new PutBudgetDto
+            {
+                Name = "aaatest",
+                DateStart = DateTime.Parse("01.02.2024"),
+                DateEnd = DateTime.Parse("28.02.2024")
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .UpdateBudgetAsync(
+                    febBudgetGuid,
+                    budgetDto);
+
+            //Assert
+            result.Should().BeTrue();
+        }
     }
 }
