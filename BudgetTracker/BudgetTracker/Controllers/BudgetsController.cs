@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
-using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.BusinessServices;
@@ -16,11 +15,7 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class BudgetsController : ControllerBase
     {
-        //need to refactor payment context here!
-        private readonly IMapper _mapper;
         private readonly IConfiguration _config;
-        private readonly IPaymentDbService _paymentdbService;
-        private readonly IBudgetDbService _budgetdbService;
         private readonly IBudgetBusinessService _budgetBusinessService;
         private readonly ErrorModelUtils _errorResponse;
 
@@ -32,10 +27,7 @@ namespace BudgetTracker.Controllers
             IConfiguration config,
             IBudgetBusinessService budgetBusinessService)
         {
-            _mapper = mapper;
             _config = config;
-            _paymentdbService = paymentdbService;
-            _budgetdbService = budgetDbService;
             _budgetBusinessService = budgetBusinessService;
             _errorResponse = new ErrorModelUtils();
         }
@@ -222,29 +214,17 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostPaymentDto paymentDto)
         {
-            var budgetEntity = await _budgetdbService.GetBudgetEntityAsync(guid);
-            if (budgetEntity == null)
+            Guid? createdPaymentId = await _budgetBusinessService
+                .CreateBudgetPaymentAsync(guid, paymentDto);
+            if (createdPaymentId == null)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
-            }
-
-            Payment mappedPayment = _mapper.Map<Payment>(paymentDto);
-            mappedPayment.Budget = budgetEntity;
-            mappedPayment.DateUpdated = DateTime.Now;
-            var insertedPaymentId = await _paymentdbService
-                .CreateBudgetPaymentEntityAsync(mappedPayment);
-
-            if (insertedPaymentId == null)
-            {
-                string? message = _config["Application:ErrorMessages:Model"];
-                return UnprocessableEntity(_errorResponse.Create422ErrorModel(
-                    HttpContext.Request.Path,
-                    message));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
             return Ok(new ReturnGuidDto
             {
-                Id = insertedPaymentId
+                Id = createdPaymentId
             });
         }
 

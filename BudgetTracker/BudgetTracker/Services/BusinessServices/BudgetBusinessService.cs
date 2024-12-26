@@ -149,5 +149,22 @@ namespace BudgetTracker.Services.BusinessServices
 
             return _mapper.Map<GetPaymentDto[]?>(budgetPaymentEntities);
         }
+
+        public async Task<Guid?> CreateBudgetPaymentAsync(Guid guid, PostPaymentDto newPaymentDto)
+        {
+            var budgetEntity = await _budgetDbService
+                .GetBudgetEntityAsync(guid);
+            if (budgetEntity == null)
+            {
+                return null;
+            }
+            
+            Payment mappedPayment = _mapper.Map<Payment>(newPaymentDto);
+            mappedPayment.DateUpdated = DateTime.Now;
+            mappedPayment.Budget = budgetEntity;
+
+            return await _paymentDbService
+                .CreateBudgetPaymentEntityAsync(mappedPayment);
+        }
     }
 }

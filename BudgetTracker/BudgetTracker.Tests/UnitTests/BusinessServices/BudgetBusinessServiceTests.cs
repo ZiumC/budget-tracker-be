@@ -315,5 +315,68 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().BeGreaterThanOrEqualTo(0);
         }
+
+        [Fact]
+        public async Task CreateBudgetPaymentAsync_ReturnsEmptyGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            var paymentDto = new PostPaymentDto
+            {
+                Name = "aaatest",
+                Price = 1,
+                Refund = 1,
+                IsPaid = false,
+                Comment = "aaa"
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetPaymentAsync(
+                    randomGuid,
+                    paymentDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task CreateBudgetPaymentAsync_ReturnsCreatedPaymendGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            var paymentDto = new PostPaymentDto
+            {
+                Name = "aaatest",
+                Price = 1,
+                Refund = 1,
+                IsPaid = false,
+                Comment = "aaa"
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetPaymentAsync(
+                    janBudgetGuid,
+                    paymentDto);
+
+            //Assert
+            result.Should().NotBeNull();
+        }
     }
 }
