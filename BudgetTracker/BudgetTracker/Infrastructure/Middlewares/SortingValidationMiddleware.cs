@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Infrastructure.Requests.Routes;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 
 namespace BudgetTracker.Infrastructure.Middlewares
@@ -20,7 +20,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
         public async Task InvokeAsync(HttpContext context)
         {
             string? orderByQueryValue = ParameterUtils
-                .GetRequestQueryValue(context, ApiRoutes.OrderByParamName);
+                .GetRequestQueryValue(context, ParamNamesConfig.OrderByParamName);
 
             if (!string.IsNullOrEmpty(orderByQueryValue))
             {

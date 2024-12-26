@@ -1,4 +1,5 @@
-﻿using BudgetTracker.DbContexts;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,7 +8,7 @@ namespace BudgetTracker.Services.DatabaseServices
     public class BudgetDbService : IBudgetDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly string _orderByDesc = "desc";
+        private readonly string _orderByDesc = DbServiceConfig.OrderByDesc;
 
         public BudgetDbService(MainDbContext mainDbContext)
         {
@@ -64,7 +65,12 @@ namespace BudgetTracker.Services.DatabaseServices
             return await GetBudgetsQuery(fromDate, toDate, orderBy)
                 .ToListAsync();
         }
-        public async Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(int page, int pageSize, DateTime? fromDate, DateTime? toDate, string? orderBy)
+        public async Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(
+            int page, 
+            int pageSize, 
+            DateTime? fromDate, 
+            DateTime? toDate, 
+            string? orderBy)
         {
             return await GetBudgetsQuery(fromDate, toDate, orderBy)
                 .Skip((page - 1) * pageSize)

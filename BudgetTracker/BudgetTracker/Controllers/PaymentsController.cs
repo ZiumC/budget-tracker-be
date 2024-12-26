@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Infrastructure.Requests.Routes;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.ErrorModels;
 using Swashbuckle.AspNetCore.Annotations;
 using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Configurations.RequestConfig;
 
 namespace BudgetTracker.Controllers
 {
@@ -33,7 +33,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetPaymentDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutes.GuidPath)]
+        [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetPayment(Guid guid)
         {
             var paymentDto = await _paymentBusinessService
@@ -56,7 +56,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPut(ApiRoutes.GuidPath)]
+        [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdatePayment(Guid guid, PutPaymentDto paymentDto)
         {
             bool? isUpdated = await _paymentBusinessService

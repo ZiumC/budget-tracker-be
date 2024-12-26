@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +8,7 @@ namespace BudgetTracker.Services.DatabaseServices
     public class PaymentDbService : IPaymentDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly string _orderByDesc = "desc";
+        private readonly string _orderByDesc = DbServiceConfig.OrderByDesc;
 
         public PaymentDbService(MainDbContext mainDbContext)
         {

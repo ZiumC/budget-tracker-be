@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Infrastructure.Requests.Routes;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
@@ -33,7 +33,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetIncomeDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutes.GuidPath)]
+        [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetIncome(Guid guid)
         {
             var incomeDto = await _incomeBusinessService.GetIncomeAsync(guid);
@@ -56,7 +56,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPut(ApiRoutes.GuidPath)]
+        [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto)
         {
             bool? isUpdated = await _incomeBusinessService

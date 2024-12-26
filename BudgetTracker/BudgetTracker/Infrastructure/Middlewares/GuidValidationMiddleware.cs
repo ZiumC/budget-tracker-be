@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Infrastructure.Requests.Routes;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using Newtonsoft.Json;
 
@@ -8,7 +8,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
     {
         private readonly RequestDelegate _next;
         private readonly IConfiguration _config;
-        private readonly string _guid = ApiRoutes.GuidParamName;
+        private readonly string _guid = ParamNamesConfig.GuidParamName;
 
         public GuidValidationMiddleware(RequestDelegate next, IConfiguration config)
         {

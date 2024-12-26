@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Infrastructure.Requests.Headers;
+﻿using BudgetTracker.Configurations.RequestConfig;
 
 namespace BudgetTracker.Infrastructure.Middlewares
 {
@@ -21,7 +21,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
             if (responseStatusCode == StatusCodes.Status400BadRequest ||
                 responseStatusCode == StatusCodes.Status422UnprocessableEntity)
             {
-                response.Headers.Append(HeaderNames.TraceId, context.TraceIdentifier);
+                response.Headers.Append(HeaderNamesConfig.TraceId, context.TraceIdentifier);
             }
         }
     }

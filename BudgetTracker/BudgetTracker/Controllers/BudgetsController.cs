@@ -1,10 +1,8 @@
-﻿using AutoMapper;
-using BudgetTracker.Infrastructure.Requests.Routes;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.BusinessServices;
-using BudgetTracker.Services.DatabaseServices;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
@@ -20,10 +18,6 @@ namespace BudgetTracker.Controllers
         private readonly ErrorModelUtils _errorResponse;
 
         public BudgetsController(
-            IMapper mapper,
-            IPaymentDbService paymentdbService,
-            IIncomeDbService incomeDbService,
-            IBudgetDbService budgetDbService,
             IConfiguration config,
             IBudgetBusinessService budgetBusinessService)
         {
@@ -45,7 +39,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetPaymentDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutes.BudgetPaymentsPath)]
+        [HttpGet(ApiRoutesConfig.BudgetPaymentsPath)]
         public async Task<IActionResult> GetBudgetPayments(
             Guid guid,
             string? fromDate,
@@ -84,7 +78,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetIncomeDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutes.BudgetIncomesPath)]
+        [HttpGet(ApiRoutesConfig.BudgetIncomesPath)]
         public async Task<IActionResult> GetBudgetIncomes(
             Guid guid,
             string? fromDate,
@@ -118,7 +112,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetBudgetDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutes.GuidPath)]
+        [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetBudget(Guid guid)
         {
             var budgetDto = await _budgetBusinessService.GetBudgetAsync(guid);
@@ -178,7 +172,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutes.BudgetIncomePath)]
+        [HttpPost(ApiRoutesConfig.BudgetIncomePath)]
         public async Task<IActionResult> CreateBudgetIncome(
             Guid guid,
             PostIncomeDto incomeDto)
@@ -209,7 +203,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutes.BudgetPaymentPath)]
+        [HttpPost(ApiRoutesConfig.BudgetPaymentPath)]
         public async Task<IActionResult> CreateBudgetPayment(
             Guid guid,
             PostPaymentDto paymentDto)

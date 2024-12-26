@@ -1,4 +1,5 @@
-﻿using BudgetTracker.DbContexts;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,7 +8,7 @@ namespace BudgetTracker.Services.DatabaseServices
     public class IncomeDbService : IIncomeDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly string _orderByDesc = "desc";
+        private readonly string _orderByDesc = DbServiceConfig.OrderByDesc;
 
         public IncomeDbService(MainDbContext mainDbContext)
         {
