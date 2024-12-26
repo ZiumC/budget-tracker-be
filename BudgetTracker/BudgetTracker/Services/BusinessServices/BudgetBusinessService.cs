@@ -12,15 +12,18 @@ namespace BudgetTracker.Services.BusinessServices
         private readonly IMapper _mapper;
         private readonly IBudgetDbService _budgetDbService;
         private readonly IIncomeDbService _incomeDbService;
+        private readonly IPaymentDbService _paymentDbService;
 
         public BudgetBusinessService(
              IMapper mapper,
              IBudgetDbService budgetDbService,
-             IIncomeDbService incomeDbService)
+             IIncomeDbService incomeDbService,
+             IPaymentDbService paymentDbService)
         {
             _mapper = mapper;
             _incomeDbService = incomeDbService;
             _budgetDbService = budgetDbService;
+            _paymentDbService = paymentDbService;
         }
 
         public async Task<GetBudgetDto?> GetBudgetAsync(Guid guid)
@@ -122,6 +125,29 @@ namespace BudgetTracker.Services.BusinessServices
 
             return await _incomeDbService
                 .CreateBudgetIncomeEntityAsync(mappedIncome);
+        }
+
+        public async Task<IEnumerable<GetPaymentDto>?> GetBudgetPaymentsAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            string? fromDate,
+            string? toDate,
+            string? orderBy)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            var budgetPaymentEntities = await _paymentDbService
+                .GetBudgetPaymentEntitiesAsync(
+                    guid,
+                    page,
+                    pageSize,
+                    from,
+                    to,
+                    orderBy);
+
+            return _mapper.Map<GetPaymentDto[]?>(budgetPaymentEntities);
         }
     }
 }

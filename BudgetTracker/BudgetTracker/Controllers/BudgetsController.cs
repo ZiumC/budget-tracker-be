@@ -16,6 +16,7 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class BudgetsController : ControllerBase
     {
+        //need to refactor payment context here!
         private readonly IMapper _mapper;
         private readonly IConfiguration _config;
         private readonly IPaymentDbService _paymentdbService;
@@ -61,16 +62,21 @@ namespace BudgetTracker.Controllers
             int page = 1,
             int pageSize = 15)
         {
-            DateTime? from = ParameterUtils.ParseDate(fromDate);
-            DateTime? to = ParameterUtils.ParseDate(toDate);
-            var paymentsEntities = await _paymentdbService
-                .GetBudgetPaymentEntitiesAsync(guid, page, pageSize, from, to, orderBy);
-            if (paymentsEntities == null || paymentsEntities.Count() == 0)
+            var paymentsDto = await _budgetBusinessService
+                .GetBudgetPaymentsAsync(
+                    guid, 
+                    page, 
+                    pageSize,
+                    fromDate, 
+                    toDate, 
+                    orderBy);
+            if (paymentsDto == null || paymentsDto.Count() == 0)
             {
-                return NotFound(_errorResponse.Create404ErrorModel(HttpContext.Request.Path));
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(_mapper.Map<GetPaymentDto[]>(paymentsEntities));
+            return Ok(paymentsDto);
         }
 
         /// <summary>
