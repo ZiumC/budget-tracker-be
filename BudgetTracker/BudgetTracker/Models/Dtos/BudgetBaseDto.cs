@@ -19,4 +19,9 @@ namespace BudgetTracker.Models.Dtos
     {
         public Guid Id { get; set; }
     }
+
+    public class PutBudgetDto : BudgetBaseDto 
+    {
+        
+    }
 }

@@ -84,5 +84,12 @@ namespace BudgetTracker.Services.DatabaseServices
             await _mainDbContext.SaveChangesAsync();
             return newBudget.Id;
         }
+
+        public async Task<bool> UpdateBudgetEntityDataAsync(Budget budget)
+        {
+            _mainDbContext.Budget.Update(budget);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
+        }
     }
 }

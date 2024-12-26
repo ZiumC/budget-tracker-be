@@ -10,6 +10,8 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
         {
             CreateMap<Budget, GetBudgetDto>();
             CreateMap<Budget[], GetBudgetDto[]>();
+            CreateMap<PutBudgetDto, Budget>()
+                .ForMember(x => x.Id, opt => opt.Ignore());
         }
     }
 }

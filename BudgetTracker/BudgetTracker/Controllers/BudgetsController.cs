@@ -50,11 +50,11 @@ namespace BudgetTracker.Controllers
         {
             var paymentsDto = await _budgetBusinessService
                 .GetBudgetPaymentsAsync(
-                    guid, 
-                    page, 
+                    guid,
+                    page,
                     pageSize,
-                    fromDate, 
-                    toDate, 
+                    fromDate,
+                    toDate,
                     orderBy);
             if (paymentsDto == null || paymentsDto.Count() == 0)
             {
@@ -256,6 +256,32 @@ namespace BudgetTracker.Controllers
             {
                 Id = createdBudgetId
             });
+        }
+
+        [HttpPut]
+        public async Task<IActionResult> UpdateBudget(
+            Guid guid, 
+            PutBudgetDto budgetDto)
+        {
+            bool? isUpdated = await _budgetBusinessService
+                .UpdateBudgetAsync(guid, budgetDto);
+
+            if (!isUpdated.HasValue)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isUpdated.HasValue && !isUpdated.Value)
+            {
+                return UnprocessableEntity(
+                    _errorResponse.Create422ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Model"])
+                    );
+            }
+
+            return NoContent();
         }
     }
 }
