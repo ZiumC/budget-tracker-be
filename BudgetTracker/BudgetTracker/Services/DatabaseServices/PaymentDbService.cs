@@ -77,5 +77,12 @@ namespace BudgetTracker.Services.DatabaseServices
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
+
+        public async Task<bool> DeletePaymentEntity(Payment payment)
+        {
+            _mainDbContext.Payment.Remove(payment);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
+        }
     }
 }

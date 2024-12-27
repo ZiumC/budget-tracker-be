@@ -127,5 +127,46 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Should().BeNull();
         }
+
+        [Fact]
+        public async Task DeletePaymentAsync_ReturnsNull() 
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentBusinessService = new PaymentBusinessService(
+                _mapper,
+                paymentDbService);
+            Guid randomGuid = Guid.NewGuid();
+
+            //Act
+            var result = await paymentBusinessService
+                .DeletePaymentAsync(randomGuid);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task DeletePaymentAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentBusinessService = new PaymentBusinessService(
+                _mapper,
+                paymentDbService);
+            Guid secondPaymentGuid = SeedStaticValues.PaymentsGuid
+                .GetValueOrDefault(PaymentSeed.Row.SECOND);
+
+            //Act
+            var result = await paymentBusinessService
+                .DeletePaymentAsync(secondPaymentGuid);
+
+            //Assert
+            result.Should().BeTrue();
+        }
     }
 }
