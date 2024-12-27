@@ -5,6 +5,7 @@ using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Seed;
 using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using FluentAssertions;
+using static BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed.PaymentSeed;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
@@ -359,6 +360,26 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await paymentDbService
                 .UpdatPaymentEntityDataAsync(paymentEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task DeletePaymentAsync_ReturnsSuccess() 
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid secondPaymentGuid = SeedStaticValues.PaymentsGuid
+                .GetValueOrDefault(PaymentSeed.Row.SECOND);
+
+            //Act
+            var paymentEntity = await paymentDbService
+                .GetPaymentEntityAsync(secondPaymentGuid);
+            var result = await paymentDbService
+                .DeletePaymentEntity(paymentEntity);
 
             //Assert
             result.Should().BeTrue();

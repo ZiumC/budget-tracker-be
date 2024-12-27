@@ -80,6 +80,10 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Deletes payment by guid.
+        /// </summary>
+        /// <param name="guid">Payment guid.</param>
         [HttpDelete(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> DeletePayment(Guid guid)
         {
