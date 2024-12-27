@@ -27,7 +27,7 @@ namespace BudgetTracker.Services.BusinessServices
         }
 
         public async Task<bool?> UpdatePaymentAsync(
-            Guid guid, 
+            Guid guid,
             PutPaymentDto paymentDto)
         {
             var paymentEntity = await _paymentDbService
@@ -48,6 +48,20 @@ namespace BudgetTracker.Services.BusinessServices
 
             return await _paymentDbService
                 .UpdatPaymentEntityDataAsync(paymentEntity);
+        }
+
+        public async Task<bool?> DeletePaymentAsync(Guid guid)
+        {
+            var paymentEntity = await _paymentDbService
+                .GetPaymentEntityAsync(guid);
+
+            if (paymentEntity == null)
+            {
+                return null;
+            }
+
+            return await _paymentDbService
+                .DeletePaymentEntity(paymentEntity);
         }
     }
 }

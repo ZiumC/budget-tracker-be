@@ -14,5 +14,6 @@ namespace BudgetTracker.Services.DatabaseServices
             string? orderBy);
         public Task<Guid?> CreateBudgetPaymentEntityAsync(Payment newPayment);
         public Task<bool> UpdatPaymentEntityDataAsync(Payment payment);
+        public Task<bool> DeletePaymentEntity(Payment payment);
     }
 }
