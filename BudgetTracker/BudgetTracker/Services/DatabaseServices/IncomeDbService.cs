@@ -77,5 +77,12 @@ namespace BudgetTracker.Services.DatabaseServices
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
+
+        public async Task<bool> DeleteIncomeEntityAsync(Income income) 
+        {
+            _mainDbContext.Remove(income);  
+            await _mainDbContext.SaveChangesAsync();
+            return true;
+        }
     }
 }
