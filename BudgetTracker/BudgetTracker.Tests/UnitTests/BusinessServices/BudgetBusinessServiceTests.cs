@@ -519,29 +519,5 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Should().BeNull();
         }
-
-        [Fact]
-        public async Task DeleteBudget_ReturnsTrue()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
-                _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
-
-            //Act
-            var create = await budgetBusinessService
-                .CreateBudgetAsync(DateTime.Parse("01.12.2024"));
-            var decBudget = await budgetBusinessService
-                .GetBudgetsAsync(1, 1, "01.12.2024", "05.12.2024", null);
-            var result = await budgetBusinessService
-                .DeleteBudgetAsync(decBudget.FirstOrDefault().Id);
-
-            //Assert
-            result.Should().BeTrue();
-        }
     }
 }

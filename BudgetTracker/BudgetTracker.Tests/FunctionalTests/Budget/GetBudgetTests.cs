@@ -198,9 +198,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             budgetsResponse.Should().NotBeNull();
             budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
             budgetsResponse?.ElementAt(budgetsResponse.Length - 2)
-                .Name.Should().Be("February");
+                .Id.Should().Be(SeedStaticValues.BudgetsGuid
+                    .GetValueOrDefault(BudgetSeed.Month.FEB));
             budgetsResponse?.ElementAt(budgetsResponse.Length - 1)
-                .Name.Should().Be("January");
+                .Id.Should().Be(SeedStaticValues.BudgetsGuid
+                    .GetValueOrDefault(BudgetSeed.Month.JAN));
         }
 
         [Fact]
