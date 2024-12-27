@@ -202,5 +202,30 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().BeTrue();
         }
+
+        [Fact]
+        public async Task DeleteBudgetEntityAsync_ReturnsTrue() 
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetData = new Budget
+            {
+                Name = "Test",
+                DateStart = DateTime.Parse("01.02.2020"),
+                DateEnd = DateTime.Parse("28.02.2020"),
+            };
+
+            //Act
+            var createdBudgetId = await budgetDbService
+                .CreateBudgetEntityAsync(budgetData);
+            budgetData.Id = createdBudgetId;
+            var result = await budgetDbService
+                .DeleteBudgetEntityAsync(budgetData);
+
+            //Assert
+            result.Should().BeTrue();
+        }
     }
 }

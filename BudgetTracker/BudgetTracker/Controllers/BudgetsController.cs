@@ -263,6 +263,10 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
         /// <param name="budgetDto">Budget data.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdateBudget(
             Guid guid,
@@ -289,6 +293,13 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Deletes budget by guid
+        /// </summary>
+        /// <param name="guid">Budget guid.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpDelete(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> DeleteBudget(Guid guid)
         {
