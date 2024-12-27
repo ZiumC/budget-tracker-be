@@ -358,5 +358,25 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().BeTrue();
         }
+
+        [Fact]
+        public async Task DeleteIncomeAsync_ReturnsSuccess()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeDbService = new IncomeDbService(await dbContext);
+            Guid savingIncomeGuid = SeedStaticValues.IncomesGuid
+                .GetValueOrDefault(IncomeSeed.Type.SAVINGS);
+
+            //Act
+            var incomeEntity = await incomeDbService
+                .GetIncomeEntityAsync(savingIncomeGuid);
+            var result = await incomeDbService
+                .DeleteIncomeEntityAsync(incomeEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
     }
 }

@@ -80,6 +80,13 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Deletes income by guid
+        /// </summary>
+        /// <param name="guid">Income guid.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpDelete(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> DeleteIncome(Guid guid) 
         {
