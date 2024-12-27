@@ -263,9 +263,13 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
         /// <param name="budgetDto">Budget data.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdateBudget(
-            Guid guid, 
+            Guid guid,
             PutBudgetDto budgetDto)
         {
             bool? isUpdated = await _budgetBusinessService
@@ -284,6 +288,34 @@ namespace BudgetTracker.Controllers
                         HttpContext.Request.Path,
                         _config["Application:ErrorMessages:Model"])
                     );
+            }
+
+            return NoContent();
+        }
+
+        /// <summary>
+        /// Deletes budget by guid
+        /// </summary>
+        /// <param name="guid">Budget guid.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [HttpDelete(ApiRoutesConfig.GuidPath)]
+        public async Task<IActionResult> DeleteBudget(Guid guid)
+        {
+            bool? isDeleted = await _budgetBusinessService
+                .DeleteBudgetAsync(guid);
+
+            if (isDeleted == null)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isDeleted.HasValue && !isDeleted.Value)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();

@@ -2,6 +2,7 @@
 using BudgetTracker.Tests.Utils.Seed;
 using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace BudgetTracker.Tests.DbContexts
 {

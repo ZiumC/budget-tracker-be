@@ -24,7 +24,6 @@ namespace BudgetTracker.Tests.Utils.Seed
                 DateStart = DateTime.Parse("01/02/2024"),
                 DateEnd = DateTime.Parse("29/02/2024")
             });
-
         }
     }
 }
