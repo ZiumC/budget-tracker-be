@@ -265,7 +265,7 @@ namespace BudgetTracker.Controllers
         /// <param name="budgetDto">Budget data.</param>
         [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdateBudget(
-            Guid guid, 
+            Guid guid,
             PutBudgetDto budgetDto)
         {
             bool? isUpdated = await _budgetBusinessService
@@ -284,6 +284,27 @@ namespace BudgetTracker.Controllers
                         HttpContext.Request.Path,
                         _config["Application:ErrorMessages:Model"])
                     );
+            }
+
+            return NoContent();
+        }
+
+        [HttpDelete(ApiRoutesConfig.GuidPath)]
+        public async Task<IActionResult> DeleteBudget(Guid guid)
+        {
+            bool? isDeleted = await _budgetBusinessService
+                .DeleteBudgetAsync(guid);
+
+            if (isDeleted == null)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isDeleted.HasValue && !isDeleted.Value)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();

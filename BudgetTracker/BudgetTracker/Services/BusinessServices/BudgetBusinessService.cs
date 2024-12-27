@@ -196,5 +196,19 @@ namespace BudgetTracker.Services.BusinessServices
             return await _budgetDbService
                 .UpdateBudgetEntityDataAsync(budgetEntity);
         }
+
+        public async Task<bool?> DeleteBudgetAsync(Guid guid)
+        {
+            var budgetEntity = await _budgetDbService
+                .GetBudgetEntityAsync(guid);
+
+            if (budgetEntity == null)
+            {
+                return null;
+            }
+
+            return await _budgetDbService
+                .DeleteBudgetEntityAsync(budgetEntity);
+        }
     }
 }

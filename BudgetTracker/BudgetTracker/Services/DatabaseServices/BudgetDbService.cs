@@ -66,10 +66,10 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
         public async Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(
-            int page, 
-            int pageSize, 
-            DateTime? fromDate, 
-            DateTime? toDate, 
+            int page,
+            int pageSize,
+            DateTime? fromDate,
+            DateTime? toDate,
             string? orderBy)
         {
             return await GetBudgetsQuery(fromDate, toDate, orderBy)
@@ -90,6 +90,38 @@ namespace BudgetTracker.Services.DatabaseServices
             _mainDbContext.Budget.Update(budget);
             await _mainDbContext.SaveChangesAsync();
             return true;
+        }
+
+        public async Task<bool> DeleteBudgetEntityAsync(Budget budget)
+        {
+            using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
+            Guid budgetId = budget.Id;
+            try
+            {
+                var budgetEntity = await _mainDbContext.Budget
+                    .Where(b => b.Id == budgetId)
+                    .FirstOrDefaultAsync();
+
+                var paymentEntities = await _mainDbContext.Payment
+                    .Where(p => p.IdBudget == budgetId)
+                    .ToListAsync();
+
+                var incomeEntities = await _mainDbContext.Income
+                    .Where(i => i.IdBudget == budgetId)
+                    .ToListAsync();
+
+                _mainDbContext.Income.RemoveRange(incomeEntities);
+                _mainDbContext.Payment.RemoveRange(paymentEntities);
+                _mainDbContext.Budget.Remove(budget);
+                await _mainDbContext.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return false;
+            }
         }
     }
 }
