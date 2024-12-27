@@ -158,12 +158,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid secondPayment = SeedStaticValues.PaymentsGuid
+            Guid secondPaymentGuid = SeedStaticValues.PaymentsGuid
                 .GetValueOrDefault(PaymentSeed.Row.SECOND);
 
             //Act
             var result = await paymentBusinessService
-                .DeletePaymentAsync(secondPayment);
+                .DeletePaymentAsync(secondPaymentGuid);
 
             //Assert
             result.Should().BeTrue();
