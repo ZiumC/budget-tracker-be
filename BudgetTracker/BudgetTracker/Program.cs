@@ -41,6 +41,18 @@ builder.Services.AddSwaggerGen(c =>
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     c.IncludeXmlComments(xmlPath);
 });
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(
+       name: "front",
+       policy =>
+        {
+            policy.WithOrigins("http://127.0.0.1:62371", "https://127.0.0.1:62371");
+            policy.WithExposedHeaders("X-Trace-Id");
+            policy.WithHeaders("content-type");
+            policy.WithMethods("GET", "POST", "PUT", "DELETE");
+        });
+});
 
 // Error handling
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -56,6 +68,14 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("front");
+//app.UseCors(opt =>
+//{
+//    opt
+//    opt.AllowAnyOrigin();
+//    opt.AllowAnyMethod();
+//    opt.WithExposedHeaders("X-Trace-Id");
+//});
 
 app.UseAuthorization();
 
