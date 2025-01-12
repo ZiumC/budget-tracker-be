@@ -1,13 +1,13 @@
-﻿using BudgetTracker.Tests.DbContexts;
-using FluentAssertions;
-using AutoMapper;
+﻿using AutoMapper;
 using BudgetTracker.Infrastructure.MapperProfiles;
-using BudgetTracker.Tests.Utils;
-using BudgetTracker.Tests.Utils.Seed;
+using BudgetTracker.Infrastructure.Mappers;
+using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;
-using BudgetTracker.Models.Dtos;
-using BudgetTracker.Infrastructure.Mappers;
+using BudgetTracker.Tests.DbContexts;
+using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Seed;
+using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
@@ -24,6 +24,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     cfg.AddProfile(new BudgetMapperProfile());
                     cfg.AddProfile(new IncomeMapperProfile());
                     cfg.AddProfile(new PaymentMapperProfile());
+                    cfg.AddProfile(new PageMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
@@ -380,7 +381,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task UpdateBudgetAsync_ReturnsFalseWhenDatesAreInvalid() 
+        public async Task UpdateBudgetAsync_ReturnsFalseWhenDatesAreInvalid()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -500,7 +501,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task DeleteBudget_ReturnsNull() 
+        public async Task DeleteBudget_ReturnsNull()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -518,6 +519,50 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task GetBudgetPagesAsync_Returns2PagesWhenPageSizeIs1()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            int pageSize = 1;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetPages(pageSize);
+
+            //Assert
+            result.Should().NotBeNull();
+            result.Pages.Should().Be(2);
+        }
+
+        [Fact]
+        public async Task GetBudgetPagesAsync_Returns1PageWhenPageSizeIs5()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            int pageSize = 5;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetPages(pageSize);
+
+            //Assert
+            result.Should().NotBeNull();
+            result.Pages.Should().Be(1);
         }
     }
 }
