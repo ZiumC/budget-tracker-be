@@ -7,5 +7,6 @@
         public const string BudgetPaymentPath = "{" + ParamNamesConfig.GuidParamName + "}/payment";
         public const string BudgetIncomesPath = "{" + ParamNamesConfig.GuidParamName + "}/incomes";
         public const string BudgetIncomePath = "{" + ParamNamesConfig.GuidParamName + "}/income";
+        public const string BudgetPath = "/budgets";
     }
 }

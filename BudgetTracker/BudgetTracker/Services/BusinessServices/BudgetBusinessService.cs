@@ -1,9 +1,9 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Requests.Utils;
-using BudgetTracker.Models.Dtos;
-using System.Globalization;
-using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.Dtos;
+using BudgetTracker.Services.DatabaseServices;
+using System.Globalization;
 
 namespace BudgetTracker.Services.BusinessServices
 {
@@ -192,7 +192,7 @@ namespace BudgetTracker.Services.BusinessServices
             budgetEntity.DateStart = mappedBudget.DateStart;
             budgetEntity.DateEnd = mappedBudget.DateEnd;
             budgetEntity.Name = budgetDto.Name;
-            
+
             return await _budgetDbService
                 .UpdateBudgetEntityDataAsync(budgetEntity);
         }
@@ -209,6 +209,20 @@ namespace BudgetTracker.Services.BusinessServices
 
             return await _budgetDbService
                 .DeleteBudgetEntityAsync(budgetEntity);
+        }
+
+        public async Task<ReturnPageDto> GetBudgetPages(int pageSize)
+        {
+            int budgetCount = await _budgetDbService.GetBudgetsCount();
+            int pages = 1;
+
+            do
+            {
+                budgetCount = budgetCount - pageSize;
+                pages++;
+            } while (pageSize <= budgetCount);
+
+            return _mapper.Map<ReturnPageDto>(pages);
         }
     }
 }
