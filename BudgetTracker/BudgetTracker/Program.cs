@@ -1,13 +1,13 @@
 using BudgetTracker.DbContexts;
+using BudgetTracker.Infrastructure.Filters;
 using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Infrastructure.Middlewares;
+using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.DatabaseServices;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
-using BudgetTracker.Infrastructure.Filters;
-using BudgetTracker.Services.DatabaseServices;
-using BudgetTracker.Services.BusinessServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -62,11 +62,11 @@ app.UseAuthorization();
 app.UseExceptionHandler();
 
 app.UseMiddleware<RequestLoggerMiddleware>();
+app.UseMiddleware<CreateHeaderMiddleware>();
 app.UseMiddleware<GuidValidationMiddleware>();
 app.UseMiddleware<PaginateValidationMiddleware>();
 app.UseMiddleware<DateQueryValidationMiddleware>();
 app.UseMiddleware<SortingValidationMiddleware>();
-app.UseMiddleware<CreateHeaderMiddleware>();
 app.UseMiddleware<ModelStateValidationMiddleware>();
 
 app.MapControllers();
