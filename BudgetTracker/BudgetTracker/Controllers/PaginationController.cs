@@ -6,11 +6,11 @@ namespace BudgetTracker.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PagingController : ControllerBase
+    public class PaginationController : ControllerBase
     {
         private readonly IBudgetBusinessService _budgetBusinessService;
 
-        public PagingController(IBudgetBusinessService budgetBusinessService)
+        public PaginationController(IBudgetBusinessService budgetBusinessService)
         {
             _budgetBusinessService = budgetBusinessService;
         }

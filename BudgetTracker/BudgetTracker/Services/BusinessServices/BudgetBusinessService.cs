@@ -214,13 +214,7 @@ namespace BudgetTracker.Services.BusinessServices
         public async Task<ReturnPageDto> GetBudgetPages(int pageSize)
         {
             int budgetCount = await _budgetDbService.GetBudgetsCount();
-            int pages = 1;
-
-            do
-            {
-                budgetCount = budgetCount - pageSize;
-                pages++;
-            } while (pageSize <= budgetCount);
+            int pages = (int)Math.Ceiling((double)budgetCount / pageSize);
 
             return _mapper.Map<ReturnPageDto>(pages);
         }
