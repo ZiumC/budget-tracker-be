@@ -124,7 +124,7 @@ namespace BudgetTracker.Services.DatabaseServices
             }
         }
 
-        public async Task<int> GetBudgetsCount()
+        public async Task<int> GetBudgetsCountAsync()
         {
             return await _mainDbContext.Budget.CountAsync();
         }
