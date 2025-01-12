@@ -1,9 +1,9 @@
-﻿using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Tests.Utils.Seed;
-using BudgetTracker.Tests.Utils;
-using FluentAssertions;
-using BudgetTracker.Models.DatabaseModel;
+﻿using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Tests.DbContexts;
+using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Seed;
+using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
@@ -182,7 +182,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task UpdateBudgetEntityAsync_ReturnsTrue() 
+        public async Task UpdateBudgetEntityAsync_ReturnsTrue()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -201,6 +201,24 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task GetBudgetsCountAsync_ReturnsBudgetsCount()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetsSeed = SeedStaticValues.BudgetsGuid.Count();
+
+            //Act
+            var result = await budgetDbService.GetBudgetsCountAsync();
+
+            //Assert
+            result.Should().NotBe(null);
+            result.Should().NotBe(0);
+            result.Should().Be(budgetsSeed);
         }
     }
 }
