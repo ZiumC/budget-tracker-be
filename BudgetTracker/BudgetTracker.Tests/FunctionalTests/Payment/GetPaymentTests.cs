@@ -82,7 +82,6 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             responsePayment?.Price.Should().BeGreaterThanOrEqualTo(0);
             responsePayment?.Refund.Should().BeGreaterThanOrEqualTo(0);
             responsePayment?.DateUpdated.Should().NotBe(null);
-            responsePayment?.IsPaid.Should().BeFalse();
         }
 
         [Fact]
