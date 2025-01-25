@@ -218,5 +218,21 @@ namespace BudgetTracker.Services.BusinessServices
 
             return _mapper.Map<ReturnPageDto>(pages);
         }
+
+        public async Task<ReturnPageDto> GetBudgetPaymentPages(
+            Guid guid,
+            int pageSize,
+            string fromDate,
+            string toDate)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            int budgetPaymentsCount = await _budgetDbService
+                .GetBudgetPaymentsCountAsync(guid, from, to);
+            int pages = (int)Math.Ceiling((double)budgetPaymentsCount / pageSize);
+
+            return _mapper.Map<ReturnPageDto>(pages);
+        }
     }
 }
