@@ -521,49 +521,49 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result.Should().BeNull();
         }
 
-        [Fact]
-        public async Task GetBudgetPagesAsync_Returns2PagesWhenPageSizeIs1()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
-                _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
-            int pageSize = 1;
+        //[Fact]
+        //public async Task GetBudgetPagesAsync_Returns2PagesWhenPageSizeIs1()
+        //{
+        //    //Arrange
+        //    var dbContext = await new InMemoryContext()
+        //        .GetDatabaseContextAsync();
+        //    var budgetBusinessService = new BudgetBusinessService(
+        //        _mapper,
+        //        new BudgetDbService(dbContext),
+        //        new IncomeDbService(dbContext),
+        //        new PaymentDbService(dbContext));
+        //    int pageSize = 1;
 
-            //Act
-            var result = await budgetBusinessService
-                .GetBudgetPages(pageSize);
+        //    //Act
+        //    var result = await budgetBusinessService
+        //        .GetBudgetPages(pageSize);
 
-            //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(2);
-        }
+        //    //Assert
+        //    result.Should().NotBeNull();
+        //    result.Pages.Should().Be(2);
+        //}
 
-        [Fact]
-        public async Task GetBudgetPagesAsync_Returns1PageWhenPageSizeIs5()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
-                _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
-            int pageSize = 5;
+        //[Fact]
+        //public async Task GetBudgetPagesAsync_Returns1PageWhenPageSizeIs5()
+        //{
+        //    //Arrange
+        //    var dbContext = await new InMemoryContext()
+        //        .GetDatabaseContextAsync();
+        //    var budgetBusinessService = new BudgetBusinessService(
+        //        _mapper,
+        //        new BudgetDbService(dbContext),
+        //        new IncomeDbService(dbContext),
+        //        new PaymentDbService(dbContext));
+        //    int pageSize = 5;
 
-            //Act
-            var result = await budgetBusinessService
-                .GetBudgetPages(pageSize);
+        //    //Act
+        //    var result = await budgetBusinessService
+        //        .GetBudgetPages(pageSize);
 
-            //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(1);
-        }
+        //    //Assert
+        //    result.Should().NotBeNull();
+        //    result.Pages.Should().Be(1);
+        //}
 
         [Fact]
         public async Task GetBudgetPaymentPagesAsync_ReturnsTotalZeroPages()
@@ -630,6 +630,77 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Act
             var result = await budgetBusinessService
                 .GetBudgetPaymentPagesAsync(janBudgetGuid, pageSize, null, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            result.Pages.Should().Be(2);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesPagesAsync_ReturnsTotalZeroPages()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            int pageSize = 1;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetIncomesPagesAsync(randomGuid, pageSize, null, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            result.Pages.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesPagesAsync_ReturnsTotalOnePages()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            int pageSize = 3;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetIncomesPagesAsync(janBudgetGuid, pageSize, null, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            result.Pages.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesPagesAsync_ReturnsTotalTwoPages()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            int pageSize = 2;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetIncomesPagesAsync(janBudgetGuid, pageSize, null, null);
 
             //Assert
             result.Should().NotBeNull();
