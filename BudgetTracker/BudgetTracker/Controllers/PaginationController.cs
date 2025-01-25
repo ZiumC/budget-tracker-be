@@ -36,7 +36,7 @@ namespace BudgetTracker.Controllers
         */
 
         /// <summary>
-        /// Returns budget payments total pages.
+        /// Returns budget payments total pages
         /// </summary>
         /// <param name="guid">Budget guid.</param>
         /// <param name="pageSize">Page size.</param>
@@ -62,7 +62,7 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Returns budget incomes total pages.
+        /// Returns budget incomes total pages
         /// </summary>
         /// <param name="guid">Budget guid.</param>
         /// <param name="pageSize">Page size.</param>
