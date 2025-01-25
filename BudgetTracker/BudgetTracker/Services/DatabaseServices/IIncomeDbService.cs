@@ -15,5 +15,9 @@ namespace BudgetTracker.Services.DatabaseServices
         public Task<Guid?> CreateBudgetIncomeEntityAsync(Income newIncome);
         public Task<bool> UpdateIncomeEntityDataAsync(Income income);
         public Task<bool> DeleteIncomeEntityAsync(Income income);
+        public Task<int> GetBudgetPaymentsCountAsync(
+            Guid guid,
+            DateTime? fromDate,
+            DateTime? toDate);
     }
 }

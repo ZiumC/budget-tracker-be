@@ -42,5 +42,10 @@ namespace BudgetTracker.Services.BusinessServices
             int pageSize,
             string? fromDate,
             string? toDate);
+        public Task<ReturnPageDto> GetBudgetIncomesPagesAsync(
+            Guid guid,
+            int pageSize,
+            string? fromDate,
+            string? toDate);
     }
 }
