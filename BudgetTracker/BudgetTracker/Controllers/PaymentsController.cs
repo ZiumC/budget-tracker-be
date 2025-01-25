@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using BudgetTracker.Models.Dtos;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using Swashbuckle.AspNetCore.Annotations;
 using BudgetTracker.Services.BusinessServices;
-using BudgetTracker.Configurations.RequestConfig;
+using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace BudgetTracker.Controllers
 {
@@ -100,6 +100,35 @@ namespace BudgetTracker.Controllers
             }
 
             if (isDeleted.HasValue && !isDeleted.Value)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
+        }
+
+        /// <summary>
+        /// Patches payment status by guid
+        /// </summary>
+        /// <param name="guid">Payment guid.</param>
+        /// <param name="paymentDto">Payment status data.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [HttpPatch(ApiRoutesConfig.StatusPath)]
+        public async Task<IActionResult> ChangePaymentStauts(Guid guid, PatchPaymentDto paymentDto)
+        {
+            bool? isPatched = await _paymentBusinessService
+                .PatchPaymentAsync(guid, paymentDto);
+
+            if (isPatched == null)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isPatched.HasValue && !isPatched.Value)
             {
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(HttpContext.Request.Path));

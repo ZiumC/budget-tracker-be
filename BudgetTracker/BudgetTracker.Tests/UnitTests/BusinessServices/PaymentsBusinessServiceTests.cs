@@ -4,8 +4,8 @@ using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using FluentAssertions;
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
@@ -27,7 +27,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task GetPaymentAsync_ReturnPayment() 
+        public async Task GetPaymentAsync_ReturnPayment()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -72,7 +72,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task UpdatePaymentAsync_ReturnsTrue() 
+        public async Task UpdatePaymentAsync_ReturnsTrue()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -129,7 +129,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task DeletePaymentAsync_ReturnsNull() 
+        public async Task DeletePaymentAsync_ReturnsNull()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -167,6 +167,55 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task PatchPaymentAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentBusinessService = new PaymentBusinessService(
+                _mapper,
+                paymentDbService);
+            Guid secondPaymentGuid = SeedStaticValues.PaymentsGuid
+                .GetValueOrDefault(PaymentSeed.Row.SECOND);
+            var paymentDto = new PatchPaymentDto
+            {
+                IsPaid = false
+            };
+
+            //Act
+            var result = await paymentBusinessService
+                .PatchPaymentAsync(secondPaymentGuid, paymentDto);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task PatchPaymentAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentBusinessService = new PaymentBusinessService(
+                _mapper,
+                paymentDbService);
+            Guid randomGuid = Guid.NewGuid();
+            var paymentDto = new PatchPaymentDto
+            {
+                IsPaid = false
+            };
+
+            //Act
+            var result = await paymentBusinessService
+                .PatchPaymentAsync(randomGuid, paymentDto);
+
+            //Assert
+            result.Should().BeNull();
         }
     }
 }
