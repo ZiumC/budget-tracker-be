@@ -12,6 +12,7 @@ namespace BudgetTracker.Infrastructure.Mappers
             CreateMap<Payment[], GetPaymentDto[]>();
             CreateMap<PostPaymentDto, Payment>();
             CreateMap<PutPaymentDto, Payment>();
+            CreateMap<PatchPaymentDto, bool>();
         }
     }
 }

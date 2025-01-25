@@ -63,5 +63,25 @@ namespace BudgetTracker.Services.BusinessServices
             return await _paymentDbService
                 .DeletePaymentEntity(paymentEntity);
         }
+
+        public async Task<bool?> PatchPaymentAsync(Guid guid,
+            PatchPaymentDto paymentDto)
+        {
+            var paymentEntity = await _paymentDbService
+                .GetPaymentEntityAsync(guid);
+
+            if (paymentEntity == null)
+            {
+                return null;
+            }
+
+
+            paymentEntity.IsPaid = _mapper.Map<PatchPaymentDto>(paymentDto).IsPaid;
+            paymentEntity.DateUpdated = DateTime.Now;
+
+
+            return await _paymentDbService
+                .UpdatPaymentEntityDataAsync(paymentEntity);
+        }
     }
 }

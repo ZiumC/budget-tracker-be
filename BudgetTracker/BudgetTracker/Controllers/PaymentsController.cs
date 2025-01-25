@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using BudgetTracker.Models.Dtos;
+﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using Swashbuckle.AspNetCore.Annotations;
 using BudgetTracker.Services.BusinessServices;
-using BudgetTracker.Configurations.RequestConfig;
+using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace BudgetTracker.Controllers
 {
@@ -103,6 +103,21 @@ namespace BudgetTracker.Controllers
             {
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
+        }
+
+        [HttpPatch(ApiRoutesConfig.PaymentStatusPath)]
+        public async Task<IActionResult> ChangePaymentStauts(Guid guid, PatchPaymentDto paymentDto)
+        {
+            bool? isPatched = await _paymentBusinessService
+                .PatchPaymentAsync(guid, paymentDto);
+
+            if (isPatched == null)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
