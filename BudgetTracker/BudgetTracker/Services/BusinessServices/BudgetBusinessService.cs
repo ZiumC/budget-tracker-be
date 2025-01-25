@@ -219,7 +219,7 @@ namespace BudgetTracker.Services.BusinessServices
             return _mapper.Map<ReturnPageDto>(pages);
         }
 
-        public async Task<ReturnPageDto> GetBudgetPaymentPages(
+        public async Task<ReturnPageDto> GetBudgetPaymentPagesAsync(
             Guid guid,
             int pageSize,
             string? fromDate,

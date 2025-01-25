@@ -53,7 +53,7 @@ namespace BudgetTracker.Controllers
             string? toDate)
         {
             var pageDto = await _budgetBusinessService
-                .GetBudgetPaymentPages(
+                .GetBudgetPaymentPagesAsync(
                     guid,
                     pageSize,
                     fromDate,
