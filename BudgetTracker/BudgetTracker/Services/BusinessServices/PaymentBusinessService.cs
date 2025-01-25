@@ -75,10 +75,8 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
-
             paymentEntity.IsPaid = _mapper.Map<PatchPaymentDto>(paymentDto).IsPaid;
             paymentEntity.DateUpdated = DateTime.Now;
-
 
             return await _paymentDbService
                 .UpdatPaymentEntityDataAsync(paymentEntity);

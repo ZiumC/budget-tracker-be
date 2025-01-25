@@ -108,6 +108,14 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Patches payment status by guid
+        /// </summary>
+        /// <param name="guid">Payment guid.</param>
+        /// <param name="paymentDto">Payment status data.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpPatch(ApiRoutesConfig.PaymentStatusPath)]
         public async Task<IActionResult> ChangePaymentStauts(Guid guid, PatchPaymentDto paymentDto)
         {
@@ -118,6 +126,12 @@ namespace BudgetTracker.Controllers
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isPatched.HasValue && !isPatched.Value)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
