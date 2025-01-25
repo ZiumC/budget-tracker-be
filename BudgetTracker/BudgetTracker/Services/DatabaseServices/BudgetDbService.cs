@@ -26,13 +26,13 @@ namespace BudgetTracker.Services.DatabaseServices
             if (fromDate.HasValue)
             {
                 getBudgetsQuery = getBudgetsQuery
-                    .Where(b => b.DateStart >= fromDate.Value);
+                    .Where(b => b.DateStart.Date >= fromDate.Value.Date);
             }
 
             if (toDate.HasValue)
             {
                 getBudgetsQuery = getBudgetsQuery
-                    .Where(b => b.DateStart <= toDate.Value);
+                    .Where(b => b.DateStart.Date <= toDate.Value.Date);
             }
 
             getBudgetsQuery = getBudgetsQuery

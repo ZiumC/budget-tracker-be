@@ -6,15 +6,15 @@ using Microsoft.AspNetCore.Http;
 using System.Net;
 namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
-    public class DeleteBudgetTests : BaseFunctionalTest
+    public class DeleteBudgetTests : BaseFunctionalDeleteTest
     {
-        public DeleteBudgetTests(FunctionalTestWebAppFactory factory) :
+        public DeleteBudgetTests(FunctionalDeleteTestWebAppFactory factory) :
             base(factory)
         {
         }
 
         [Fact]
-        public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid() 
+        public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()
         {
             //Arrange
             string host = SeedStaticValues.Host;

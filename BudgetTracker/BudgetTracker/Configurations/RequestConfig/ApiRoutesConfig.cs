@@ -3,11 +3,12 @@
     public static class ApiRoutesConfig
     {
         public const string GuidPath = "{" + ParamNamesConfig.GuidParamName + "}";
-        public const string BudgetPaymentsPath = "{" + ParamNamesConfig.GuidParamName + "}/payments";
-        public const string BudgetPaymentPath = "{" + ParamNamesConfig.GuidParamName + "}/payment";
-        public const string BudgetIncomesPath = "{" + ParamNamesConfig.GuidParamName + "}/incomes";
-        public const string BudgetIncomePath = "{" + ParamNamesConfig.GuidParamName + "}/income";
-        public const string BudgetPath = "budgets";
-        public const string StatusPath = "{" + ParamNamesConfig.GuidParamName + "}/status";
+        public const string BudgetPaymentsPath = $"{GuidPath}/payments";
+        public const string BudgetPaymentPath = $"{GuidPath}/payment";
+        public const string BudgetIncomesPath = $"{GuidPath}/incomes";
+        public const string BudgetIncomePath = $"{GuidPath}/income";
+        public const string BudgetsPath = "budgets";
+        public const string StatusPath = $"{GuidPath}/status";
+        public const string PaginateBudgetPaymentsPath = $"budget/{GuidPath}/payments";
     }
 }

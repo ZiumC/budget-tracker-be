@@ -564,5 +564,76 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result.Should().NotBeNull();
             result.Pages.Should().Be(1);
         }
+
+        [Fact]
+        public async Task GetBudgetPaymentPagesAsync_ReturnsTotalZeroPages()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            int pageSize = 1;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetPaymentPagesAsync(randomGuid, pageSize, null, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            result.Pages.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GetBudgetPaymentPagesAsync_ReturnsTotalOnePages()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            int pageSize = 3;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetPaymentPagesAsync(janBudgetGuid, pageSize, null, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            result.Pages.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task GetBudgetPaymentPagesAsync_ReturnsTotalTwoPages()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            int pageSize = 1;
+
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetPaymentPagesAsync(janBudgetGuid, pageSize, null, null);
+
+            //Assert
+            result.Should().NotBeNull();
+            result.Pages.Should().Be(2);
+        }
     }
 }
