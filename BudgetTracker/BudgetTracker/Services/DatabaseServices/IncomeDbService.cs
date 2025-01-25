@@ -30,13 +30,13 @@ namespace BudgetTracker.Services.DatabaseServices
             if (fromDate.HasValue)
             {
                 getBudgetIncomesQuery = getBudgetIncomesQuery
-                    .Where(i => i.DateUpdated >= fromDate.Value);
+                    .Where(i => i.DateUpdated.Date >= fromDate.Value.Date);
             }
 
             if (toDate.HasValue)
             {
                 getBudgetIncomesQuery = getBudgetIncomesQuery
-                    .Where(i => i.DateUpdated <= toDate.Value);
+                    .Where(i => i.DateUpdated.Date <= toDate.Value.Date);
             }
 
             getBudgetIncomesQuery = getBudgetIncomesQuery
@@ -78,9 +78,9 @@ namespace BudgetTracker.Services.DatabaseServices
             return true;
         }
 
-        public async Task<bool> DeleteIncomeEntityAsync(Income income) 
+        public async Task<bool> DeleteIncomeEntityAsync(Income income)
         {
-            _mainDbContext.Remove(income);  
+            _mainDbContext.Remove(income);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
