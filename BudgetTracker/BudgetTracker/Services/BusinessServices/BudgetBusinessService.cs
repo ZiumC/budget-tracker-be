@@ -245,7 +245,7 @@ namespace BudgetTracker.Services.BusinessServices
             DateTime? to = ParameterUtils.ParseDate(toDate);
 
             int budgetPaymentsCount = await _incomeDbService
-                .GetBudgetPaymentsCountAsync(guid, from, to);
+                .GetBudgetIncomesCountAsync(guid, from, to);
             int pages = (int)Math.Ceiling((double)budgetPaymentsCount / pageSize);
 
             return _mapper.Map<ReturnPageDto>(pages);

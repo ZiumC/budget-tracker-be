@@ -1,10 +1,10 @@
-﻿using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
-using BudgetTracker.Tests.Utils;
-using FluentAssertions;
-using BudgetTracker.Tests.Utils.Seed;
-using BudgetTracker.Models.DatabaseModel;
+﻿using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Tests.DbContexts;
+using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Seed;
+using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
+using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
@@ -377,6 +377,76 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesCountAsync_ReturnsJanIncomesCount()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeDbService = new IncomeDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+
+            //Act
+            var paymentsCount = await incomeDbService
+                .GetBudgetIncomesCountAsync(janBudgetGuid, null, null);
+
+            paymentsCount.Should().Be(3);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesCountAsync_ReturnsJanIncomesFromDateCount()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeDbService = new IncomeDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            DateTime fromDate = DateTime.Parse("10/01/2024");
+
+            //Act
+            var paymentsCount = await incomeDbService
+                .GetBudgetIncomesCountAsync(janBudgetGuid, fromDate, null);
+
+            paymentsCount.Should().Be(2);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesCountAsync_ReturnsJanIncomestsToDateCount()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeDbService = new IncomeDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            DateTime toDate = DateTime.Parse("09/01/2024");
+
+            //Act
+            var paymentsCount = await incomeDbService
+                .GetBudgetIncomesCountAsync(janBudgetGuid, null, toDate);
+
+            paymentsCount.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesCountAsync_ReturnsFebIncomesCount()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeDbService = new IncomeDbService(await dbContext);
+            Guid febBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.FEB);
+
+            //Act
+            var paymentsCount = await incomeDbService
+                .GetBudgetIncomesCountAsync(febBudgetGuid, null, null);
+
+            paymentsCount.Should().Be(0);
         }
     }
 }

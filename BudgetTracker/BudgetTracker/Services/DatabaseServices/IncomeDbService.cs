@@ -85,7 +85,7 @@ namespace BudgetTracker.Services.DatabaseServices
             return true;
         }
 
-        public async Task<int> GetBudgetPaymentsCountAsync(
+        public async Task<int> GetBudgetIncomesCountAsync(
             Guid guid,
             DateTime? fromDate,
             DateTime? toDate)
