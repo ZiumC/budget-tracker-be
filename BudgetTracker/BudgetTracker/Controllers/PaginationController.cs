@@ -22,7 +22,7 @@ namespace BudgetTracker.Controllers
         /// <summary>
         /// Returns budget total pages.
         /// </summary>
-        /// <param name="pageSize">Page size number.</param>
+        /// <param name="pageSize">Page size.</param>
         /// <returns>Total pages</returns>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
@@ -33,6 +33,16 @@ namespace BudgetTracker.Controllers
             return Ok(pageDto);
         }
 
+        /// <summary>
+        /// Returns budget payments total pages.
+        /// </summary>
+        /// <param name="guid">Budget guid.</param>
+        /// <param name="pageSize">Page size.</param>
+        /// <param name="fromDate">Date in format dd/MM/yyyy (optional)</param>
+        /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
+        /// <returns></returns>
+        [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.PaginateBudgetPaymentsPath)]
         public async Task<IActionResult> GetBudgetPaymentsPages(
             Guid guid,

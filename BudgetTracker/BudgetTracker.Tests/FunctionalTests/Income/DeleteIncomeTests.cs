@@ -1,16 +1,16 @@
 ﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
+using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
-using BudgetTracker.Tests.Utils;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Income
 {
-    public class DeleteIncomeTests : BaseFunctionalTest
+    public class DeleteIncomeTests : BaseFunctionalDeleteTest
     {
-        public DeleteIncomeTests(FunctionalTestWebAppFactory factory) : 
+        public DeleteIncomeTests(FunctionalDeleteTestWebAppFactory factory) :
             base(factory)
         {
         }

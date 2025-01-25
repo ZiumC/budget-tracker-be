@@ -222,13 +222,13 @@ namespace BudgetTracker.Services.BusinessServices
         public async Task<ReturnPageDto> GetBudgetPaymentPages(
             Guid guid,
             int pageSize,
-            string fromDate,
-            string toDate)
+            string? fromDate,
+            string? toDate)
         {
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
 
-            int budgetPaymentsCount = await _budgetDbService
+            int budgetPaymentsCount = await _paymentDbService
                 .GetBudgetPaymentsCountAsync(guid, from, to);
             int pages = (int)Math.Ceiling((double)budgetPaymentsCount / pageSize);
 

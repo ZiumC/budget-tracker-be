@@ -1,23 +1,22 @@
 ﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils.Extensions;
 using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Extensions;
+using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using System.Net;
-using System;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 
 namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
-    public class DeletePaymentTests : BaseFunctionalTest
+    public class DeletePaymentTests : BaseFunctionalDeleteTest
     {
-        public DeletePaymentTests(FunctionalTestWebAppFactory factory) : 
+        public DeletePaymentTests(FunctionalDeleteTestWebAppFactory factory) :
             base(factory)
         {
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_WhenPaymentGuidNotExist() 
+        public async Task Should_ReturnNotFound_WhenPaymentGuidNotExist()
         {
             //Arrange
             string host = SeedStaticValues.Host;
@@ -62,7 +61,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             // Arrange
             string host = SeedStaticValues.Host;
             string invalidGuid = "dupoaduopapaa";
-;            string requestUri = $"{host}/api/Payments/{invalidGuid}";
+            ; string requestUri = $"{host}/api/Payments/{invalidGuid}";
 
             //Act
             var response = await HttpClient.DeleteAsync(requestUri);
