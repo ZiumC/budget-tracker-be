@@ -44,6 +44,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             string? fromDate,
             string? toDate,
+            string? orderType,
             string? orderBy,
             int page = 1,
             int pageSize = 15)

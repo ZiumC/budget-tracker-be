@@ -8,8 +8,8 @@ namespace BudgetTracker.Infrastructure.Middlewares
         private readonly IConfiguration _config;
 
         public ModelStateValidationMiddleware(
-            RequestDelegate next
-            , IConfiguration config)
+            RequestDelegate next,
+            IConfiguration config)
         {
             _next = next;
             _config = config;
