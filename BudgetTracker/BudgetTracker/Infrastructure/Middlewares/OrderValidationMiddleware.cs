@@ -42,7 +42,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
             if (!string.IsNullOrEmpty(orderByQueryValue))
             {
                 string message;
-                if (!allowedRequestQuery.Contains(orderByQueryValue))
+                if (!allowedRequestQuery.Contains(orderByQueryValue, StringComparer.OrdinalIgnoreCase))
                 {
                     message = $"{_config["Application:ErrorMessages:Query"]} (order by)";
                     ResponseUtils.Create400Response(context, message);
@@ -62,7 +62,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
             if (!string.IsNullOrEmpty(orderQueryValue))
             {
                 string message;
-                if (!requestOrder.Contains(orderQueryValue))
+                if (!requestOrder.Contains(orderQueryValue, StringComparer.OrdinalIgnoreCase))
                 {
                     message = $"{_config["Application:ErrorMessages:Query"]} (order)";
                     ResponseUtils.Create400Response(context, message);
