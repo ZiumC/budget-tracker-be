@@ -2,17 +2,30 @@
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace BudgetTracker.Services.DatabaseServices
 {
     public class PaymentDbService : IPaymentDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly string _orderByDesc = DbServiceConfig.OrderByDesc;
+        private const string _orderDesc = DbServiceConfig.OrderByDesc;
+        private const string _dateUpdated = DbServiceConfig.DateUpdated;
+        private const string _price = DbServiceConfig.Price;
+        private const string _refund = DbServiceConfig.Refund;
+        private const string _paidFirst = DbServiceConfig.PaidFirst;
+        private readonly Dictionary<string, Expression<Func<Payment, object>>> _orderPaymentSelectors;
 
         public PaymentDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
+            _orderPaymentSelectors = new Dictionary<string, Expression<Func<Payment, object>>>
+            {
+                { _dateUpdated.ToLower(), p => p.DateUpdated },
+                { _price.ToLower(), p => p.Price },
+                { _refund.ToLower(), p => p.Refund },
+                { _paidFirst.ToLower(), p => p.IsPaid }
+            };
         }
 
         public async Task<IEnumerable<Payment>?> GetBudgetPaymentEntitiesAsync(
@@ -21,7 +34,8 @@ namespace BudgetTracker.Services.DatabaseServices
             int pageSize,
             DateTime? fromDate,
             DateTime? toDate,
-            string? orderBy)
+            string? orderBy,
+            string? order)
         {
             var getBudgetPaymentsQuery = _mainDbContext.Payment
                 .Where(p => p.IdBudget == guid)
@@ -39,14 +53,25 @@ namespace BudgetTracker.Services.DatabaseServices
                     .Where(p => p.DateUpdated.Date <= toDate.Value.Date);
             }
 
-            getBudgetPaymentsQuery = getBudgetPaymentsQuery
-                .OrderBy(p => p.DateUpdated);
+            if (!string.IsNullOrEmpty(orderBy))
+            {
+                bool isDescOrder = true;
+                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(_orderDesc))
+                {
+                    isDescOrder = false;
+                }
 
-            if (!string.IsNullOrEmpty(orderBy) &&
-               orderBy.ToLower().Equals(_orderByDesc))
+                if (_orderPaymentSelectors.TryGetValue(orderBy.ToLower(), out var orderSelector))
+                {
+                    getBudgetPaymentsQuery = isDescOrder ?
+                        getBudgetPaymentsQuery.OrderByDescending(orderSelector) :
+                        getBudgetPaymentsQuery.OrderBy(orderSelector);
+                }
+            }
+            else
             {
                 getBudgetPaymentsQuery = getBudgetPaymentsQuery
-                .OrderByDescending(p => p.DateUpdated);
+                    .OrderByDescending(p => p.DateUpdated);
             }
 
             return await getBudgetPaymentsQuery

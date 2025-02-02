@@ -7,7 +7,8 @@
         public const string PageSizeParamName = "pageSize";
         public const string FromDateParamName = "fromDate";
         public const string ToDateParamName = "toDate";
-        public const string OrderByParamName = "orderBy";
         public const string BudgetDateParamName = "budgetDate";
+        public const string OrderByParamName = "orderBy";
+        public const string OrderParamName = "order";
     }
 }

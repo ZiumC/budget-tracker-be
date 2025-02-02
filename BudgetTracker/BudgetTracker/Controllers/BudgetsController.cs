@@ -32,7 +32,8 @@ namespace BudgetTracker.Controllers
         /// <param name="guid">Budget unique identifier.</param>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
-        /// <param name="orderBy">Sorting data by ASC or DESC (optional).</param>
+        /// <param name="orderBy">...(optional).</param>
+        /// <param name="order">Sorting data by ASC or DESC (optional).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size (optional).</param>
         /// <returns>A budget payment object list.</returns>
@@ -45,6 +46,7 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate,
             string? orderBy,
+            string? order,
             int page = 1,
             int pageSize = 15)
         {
@@ -55,7 +57,8 @@ namespace BudgetTracker.Controllers
                     pageSize,
                     fromDate,
                     toDate,
-                    orderBy);
+                    orderBy,
+                    order);
             if (paymentsDto == null || paymentsDto.Count() == 0)
             {
                 return NotFound(_errorResponse

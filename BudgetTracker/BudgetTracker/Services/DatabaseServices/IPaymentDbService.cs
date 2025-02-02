@@ -11,7 +11,8 @@ namespace BudgetTracker.Services.DatabaseServices
             int pageSize,
             DateTime? fromDate,
             DateTime? toDate,
-            string? orderBy);
+            string? orderBy,
+            string? order);
         public Task<Guid?> CreateBudgetPaymentEntityAsync(Payment newPayment);
         public Task<bool> UpdatPaymentEntityDataAsync(Payment payment);
         public Task<bool> DeletePaymentEntity(Payment payment);
