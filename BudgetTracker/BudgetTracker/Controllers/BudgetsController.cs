@@ -57,7 +57,8 @@ namespace BudgetTracker.Controllers
                     pageSize,
                     fromDate,
                     toDate,
-                    orderBy);
+                    orderBy,
+                    order);
             if (paymentsDto == null || paymentsDto.Count() == 0)
             {
                 return NotFound(_errorResponse
