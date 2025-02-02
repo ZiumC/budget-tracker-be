@@ -91,7 +91,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string host = SeedStaticValues.Host;
             int page = 0;
             int pageSize = -1;
-            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -114,7 +115,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string host = SeedStaticValues.Host;
             int page = 100;
             int pageSize = 1;
-            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -137,7 +139,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string host = SeedStaticValues.Host;
             int page = 1;
             int pageSize = 12;
-            string requestUri = $"{host}/api/Budgets?page={page}&pageSize={pageSize}";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);
@@ -174,6 +177,82 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid query (order by)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenOrderQueryIsInvalid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 1;
+            int pageSize = 12;
+            string orderBy = "DateStart";
+            string order = "AScenido";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}&orderBy={orderBy}&order={order}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (order)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenOrderByQueryIsNotAllowed()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 1;
+            int pageSize = 12;
+            string orderBy = "price";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}&orderBy={orderBy}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be($"Invalid query (order by '{orderBy}' is not allowed)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenOnlyOrderQueryIsPresent()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 1;
+            int pageSize = 12;
+            string order = "desc";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}&order={order}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (missing order by)");
         }
 
         [Fact]
