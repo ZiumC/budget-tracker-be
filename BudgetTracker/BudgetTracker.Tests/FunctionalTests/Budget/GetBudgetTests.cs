@@ -256,7 +256,37 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenOrderByQueryIsValid()
+        public async Task Should_ReturnOk_WhenDateStartOrderByQuery()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            int page = 1;
+            int pageSize = 12;
+            string orderBy = "dateStart";
+            string order = "asc";
+            string requestUri = $"{host}/api/Budgets?" +
+                $"page={page}&pageSize={pageSize}&orderBy={orderBy}&order={order}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var budgetsResponse = await response.GetBudgetsDtoAsync();
+            budgetsResponse.Should().NotBeNull();
+            budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
+            budgetsResponse?.ElementAt(0)
+                .Id.Should().Be(SeedStaticValues.BudgetsGuid
+        .GetValueOrDefault(BudgetSeed.Month.JAN));
+            budgetsResponse?.ElementAt(1)
+                .Id.Should().Be(SeedStaticValues.BudgetsGuid
+                    .GetValueOrDefault(BudgetSeed.Month.FEB));
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenDateStartOrderByQueryDefault()
         {
             //Arrange
             string host = SeedStaticValues.Host;
@@ -276,10 +306,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             var budgetsResponse = await response.GetBudgetsDtoAsync();
             budgetsResponse.Should().NotBeNull();
             budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
-            budgetsResponse?.ElementAt(budgetsResponse.Length - 2)
+            budgetsResponse?.ElementAt(0)
                 .Id.Should().Be(SeedStaticValues.BudgetsGuid
                     .GetValueOrDefault(BudgetSeed.Month.FEB));
-            budgetsResponse?.ElementAt(budgetsResponse.Length - 1)
+            budgetsResponse?.ElementAt(1)
                 .Id.Should().Be(SeedStaticValues.BudgetsGuid
                     .GetValueOrDefault(BudgetSeed.Month.JAN));
         }
