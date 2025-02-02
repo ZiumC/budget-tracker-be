@@ -40,8 +40,6 @@ namespace BudgetTracker.Controllers
         /// Returns budget payments by budget guid
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
-        /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
-        /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
         /// <param name="orderBy">Order by: dateUpdated, price, refund, paidFirst (optional).</param>
         /// <param name="order">Sord data by ASC or DESC (optional when orderBy is present).</param>
         /// <param name="page">Page number (optional).</param>
@@ -53,15 +51,14 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutesConfig.BudgetPaymentsPath)]
         public async Task<IActionResult> GetBudgetPayments(
             Guid guid,
-            string? fromDate,
-            string? toDate,
             string? orderBy,
             string? order,
             int page = 1,
             int pageSize = 15)
         {
 
-            if (!_allowedPaymentQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            if (!string.IsNullOrEmpty(orderBy) &&
+                !_allowedPaymentQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
             {
                 string message = $"{_config["Application:ErrorMessages:Query"]} " +
                     $"(order by '{orderBy}' is not allowed)";
@@ -74,8 +71,6 @@ namespace BudgetTracker.Controllers
                     guid,
                     page,
                     pageSize,
-                    fromDate,
-                    toDate,
                     orderBy,
                     order);
             if (paymentsDto == null || paymentsDto.Count() == 0)
@@ -91,8 +86,6 @@ namespace BudgetTracker.Controllers
         /// Returns budget incomes by budget guid
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
-        /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
-        /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
         /// <param name="orderBy">Order by: dateUpdated, wage, surplusFirst (optional).</param>
         /// <param name="order">Sord data by ASC or DESC (optional when orderBy is present).</param>
         /// <param name="page">Page number (optional).</param>
@@ -104,15 +97,14 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutesConfig.BudgetIncomesPath)]
         public async Task<IActionResult> GetBudgetIncomes(
             Guid guid,
-            string? fromDate,
-            string? toDate,
             string? orderBy,
             string? order,
             int page = 1,
             int pageSize = 10)
         {
 
-            if (!_allowedIncomeQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            if (!string.IsNullOrEmpty(orderBy) &&
+                !_allowedIncomeQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
             {
                 string message = $"{_config["Application:ErrorMessages:Query"]} " +
                     $"(order by '{orderBy}' is not allowed)";
@@ -125,8 +117,6 @@ namespace BudgetTracker.Controllers
                     guid,
                     page,
                     pageSize,
-                    fromDate,
-                    toDate,
                     orderBy,
                     order);
             if (budgetIncomesDto == null || budgetIncomesDto.Count() == 0)

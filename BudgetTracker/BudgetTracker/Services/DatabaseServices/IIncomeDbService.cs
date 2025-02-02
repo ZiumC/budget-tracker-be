@@ -9,8 +9,6 @@ namespace BudgetTracker.Services.DatabaseServices
             Guid guid,
             int page,
             int pageSize,
-            DateTime? fromDate,
-            DateTime? toDate,
             string? orderBy,
             string? order);
         public Task<Guid?> CreateBudgetIncomeEntityAsync(Income newIncome);

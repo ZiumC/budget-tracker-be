@@ -26,26 +26,12 @@ namespace BudgetTracker.Services.DatabaseServices
             Guid guid,
             int page,
             int pageSize,
-            DateTime? fromDate,
-            DateTime? toDate,
             string? orderBy,
             string? order)
         {
             var getBudgetIncomesQuery = _mainDbContext.Income
                 .Where(i => i.IdBudget == guid)
                 .AsQueryable();
-
-            if (fromDate.HasValue)
-            {
-                getBudgetIncomesQuery = getBudgetIncomesQuery
-                    .Where(i => i.DateUpdated.Date >= fromDate.Value.Date);
-            }
-
-            if (toDate.HasValue)
-            {
-                getBudgetIncomesQuery = getBudgetIncomesQuery
-                    .Where(i => i.DateUpdated.Date <= toDate.Value.Date);
-            }
 
             if (!string.IsNullOrEmpty(orderBy))
             {
@@ -67,16 +53,6 @@ namespace BudgetTracker.Services.DatabaseServices
                 getBudgetIncomesQuery = getBudgetIncomesQuery
                     .OrderByDescending(p => p.DateUpdated);
             }
-
-            //getBudgetIncomesQuery = getBudgetIncomesQuery
-            //    .OrderBy(i => i.DateUpdated);
-
-            //if (!string.IsNullOrEmpty(orderBy) &&
-            //    orderBy.ToLower().Equals(_orderByDesc))
-            //{
-            //    getBudgetIncomesQuery = getBudgetIncomesQuery
-            //    .OrderByDescending(i => i.DateUpdated);
-            //}
 
             return await getBudgetIncomesQuery
                 .Skip((page - 1) * pageSize)
