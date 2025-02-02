@@ -1,10 +1,10 @@
 ﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils.Extensions;
 using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Extensions;
+using BudgetTracker.Tests.Utils.Seed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using System.Net;
-using BudgetTracker.Tests.Utils.Seed;
 
 namespace BudgetTracker.Tests.FunctionalTests.Income
 {
@@ -141,7 +141,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Invalid query (orderBy)");
+            responseProblem?.Message.Should().Be("Invalid query (order by)");
         }
 
         [Fact]

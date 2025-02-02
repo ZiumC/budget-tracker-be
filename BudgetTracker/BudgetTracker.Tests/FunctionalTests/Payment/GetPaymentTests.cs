@@ -314,32 +314,6 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_WhenDateQueryIsValid()
-        {
-            //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
-            string fromDate = "01/01/2024";
-            string toDate = "02/01/2024";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
-                $"fromDate={fromDate}&toDate={toDate}";
-
-            //Act
-            var response = await HttpClient.GetAsync(requestUri);
-
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
-
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Not Found");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
-        }
-
-        [Fact]
         public async Task Should_ReturnBadRequest_WhenOrderByQueryIsInvalid()
         {
             //Arrange
@@ -362,18 +336,18 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Invalid query (orderBy)");
+            responseProblem?.Message.Should().Be("Invalid query (order by)");
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenOrderByQueryIsValid()
+        public async Task Should_ReturnOk_WhenOrderByDateUpdated()
         {
             //Arrange
             string host = SeedStaticValues.Host;
             string janBudgetGuid = SeedStaticValues.BudgetsGuid
                 .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
-            string orderBy = "DESC";
+            string orderBy = "dateUpdated";
             string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 

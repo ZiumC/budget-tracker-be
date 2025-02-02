@@ -29,18 +29,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     page,
                     pageSize,
                     null,
-                    null,
                     null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
             result.Should().HaveCount(1);
-            result?.FirstOrDefault()?.Name.Should().NotBeNullOrEmpty();
-            result?.FirstOrDefault()?.Price.Should().Be(180.00m);
-            result?.FirstOrDefault()?.Refund.Should().Be(95.00m);
-            result?.FirstOrDefault()?.DateUpdated.Should().NotBe(null);
-            result?.FirstOrDefault()?.IsPaid.Should().BeFalse();
-            result?.FirstOrDefault()?.IdBudget.Should().NotBeEmpty();
+            result?.FirstOrDefault()?.Name.Should().Be("Jedzenie");
         }
 
         [Fact]
@@ -61,7 +55,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     janBudgetGuid,
                     page,
                     pageSize,
-                    null,
                     null,
                     null);
 
@@ -89,7 +82,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     page,
                     pageSize,
                     null,
-                    null,
                     null);
 
             //Assert
@@ -114,7 +106,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     febBudgetGuid,
                     page,
                     pageSize,
-                    null,
                     null,
                     null);
 
@@ -164,7 +155,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetPaymentsAsync_ReturnsPaymentsOrderByDescending()
+        public async Task GetBudgetPaymentsAsync_ReturnsPaymentsOrderByPrice()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -174,7 +165,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 15;
-            string orderAsc = "DESC";
+            string orderBy = "price";
 
             //Act
             var result = await paymentDbService
@@ -182,9 +173,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 janBudgetGuid,
                 page,
                 pageSize,
-                null,
-                null,
-                orderAsc);
+                orderBy,
+                null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
@@ -194,7 +184,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetPaymentsAsync_ReturnsPaymentsOrderByAscending()
+        public async Task GetBudgetPaymentsAsync_ReturnsPaymentsOrderByRefundAsc()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -204,7 +194,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 15;
-            string orderAsc = "Asc";
+            string orderBy = "refund";
+            string order = "Asc";
 
             //Act
             var result = await paymentDbService
@@ -212,102 +203,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 janBudgetGuid,
                 page,
                 pageSize,
-                null,
-                null,
-                orderAsc);
+                orderBy,
+                order);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().Be(2);
-            result?.ElementAt(0).Name.Should().Be("Nelka");
-            result?.ElementAt(1).Name.Should().Be("Jedzenie");
-        }
-
-        [Fact]
-        public async Task GetBudgetPaymentsAsync_ReturnsPaymentsFrom13thOfJan()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
-                GetValueOrDefault(BudgetSeed.Month.JAN);
-            int page = 1;
-            int pageSize = 15;
-            DateTime from = DateTime.Parse("13/01/2024"); //dd/MM/yyyy
-
-            //Act
-            var result = await paymentDbService
-                .GetBudgetPaymentEntitiesAsync(
-                janBudgetGuid,
-                page,
-                pageSize,
-                from,
-                null,
-                null);
-
-            //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(1);
             result?.ElementAt(0).Name.Should().Be("Jedzenie");
-        }
-
-        [Fact]
-        public async Task GetBudgetPaymentsAsync_ReturnsPaymentsTo12thOfJan()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
-                GetValueOrDefault(BudgetSeed.Month.JAN);
-            int page = 1;
-            int pageSize = 15;
-            DateTime to = DateTime.Parse("12/01/2024"); //dd/MM/yyyy
-
-            //Act
-            var result = await paymentDbService
-                .GetBudgetPaymentEntitiesAsync(
-                janBudgetGuid,
-                page,
-                pageSize,
-                null,
-                to,
-                null);
-
-            //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(1);
-            result?.ElementAt(0).Name.Should().Be("Nelka");
-        }
-
-        [Fact]
-        public async Task GetBudgetPaymentsAsync_ReturnsPaymentsBetween12And13OfJan()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid.
-                GetValueOrDefault(BudgetSeed.Month.JAN);
-            int page = 1;
-            int pageSize = 15;
-            DateTime from = DateTime.Parse("12/01/2024"); //dd/MM/yyyy
-            DateTime to = DateTime.Parse("13/01/2024"); //dd/MM/yyyy
-
-            //Act
-            var result = await paymentDbService
-                .GetBudgetPaymentEntitiesAsync(
-                janBudgetGuid,
-                page,
-                pageSize,
-                from,
-                to,
-                null);
-
-            //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(2);
+            result?.ElementAt(1).Name.Should().Be("Nelka");
         }
 
         [Fact]

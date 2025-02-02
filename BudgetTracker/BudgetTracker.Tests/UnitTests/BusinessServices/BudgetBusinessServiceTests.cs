@@ -140,7 +140,6 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     page,
                     pageSize,
                     null,
-                    null,
                     null);
 
             //Assert
@@ -169,7 +168,6 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     randomGuid,
                     page,
                     pageSize,
-                    null,
                     null,
                     null);
 
@@ -279,7 +277,6 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     page,
                     pageSize,
                     null,
-                    null,
                     null);
 
             //Assert
@@ -308,7 +305,6 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     janBudgetGuid,
                     page,
                     pageSize,
-                    null,
                     null,
                     null);
 

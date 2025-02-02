@@ -7,19 +7,19 @@ namespace BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed
         public enum Type { SURPLUS, PAYCHECK, SAVINGS }
         public readonly List<Income> Incomes = new List<Income>();
 
-        public IncomeSeed() 
+        public IncomeSeed()
         {
             Incomes.Add(new Income
             {
                 Id = SeedStaticValues.IncomesGuid.GetValueOrDefault(Type.SAVINGS),
                 Name = "Oszczednosci",
                 Wage = 2055,
-                DateUpdated = DateTime.Parse("10/01/2024"),
+                DateUpdated = DateTime.Parse("11/01/2024"),
                 IsSurplus = false,
                 IdBudget = SeedStaticValues.BudgetsGuid.GetValueOrDefault(BudgetSeed.Month.JAN)
             });
 
-            Incomes.Add(new Income 
+            Incomes.Add(new Income
             {
                 Id = SeedStaticValues.IncomesGuid.GetValueOrDefault(Type.SURPLUS),
                 Name = "Nadwyżka",

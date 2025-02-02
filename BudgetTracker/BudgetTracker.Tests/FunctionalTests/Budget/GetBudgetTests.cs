@@ -1,10 +1,10 @@
 ﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils.Extensions;
 using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Extensions;
+using BudgetTracker.Tests.Utils.Seed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using System.Net;
-using BudgetTracker.Tests.Utils.Seed;
 
 namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
@@ -173,7 +173,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Invalid query (orderBy)");
+            responseProblem?.Message.Should().Be("Invalid query (order by)");
         }
 
         [Fact]
@@ -183,9 +183,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string host = SeedStaticValues.Host;
             int page = 1;
             int pageSize = 12;
-            string descOrder = "desc";
+            string orderBy = "desc";
             string requestUri = $"{host}/api/Budgets?" +
-                $"page={page}&pageSize={pageSize}&orderBy={descOrder}";
+                $"page={page}&pageSize={pageSize}&orderBy={orderBy}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);

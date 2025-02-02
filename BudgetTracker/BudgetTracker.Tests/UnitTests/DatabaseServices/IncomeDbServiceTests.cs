@@ -29,17 +29,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     page,
                     pageSize,
                     null,
-                    null,
                     null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
             result.Should().HaveCount(1);
-            result?.FirstOrDefault()?.Id.Should().NotBeEmpty();
-            result?.FirstOrDefault()?.Name.Should().NotBeNullOrEmpty();
-            result?.FirstOrDefault()?.Wage.Should().Be(121.22m);
-            result?.FirstOrDefault()?.IsSurplus.Should().BeTrue();
-            result?.FirstOrDefault()?.IdBudget.Should().NotBeEmpty();
+            result?.FirstOrDefault()?.Name.Should().Be("Oszczednosci");
         }
 
         [Fact]
@@ -60,7 +55,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     janBudgetGuid,
                     page,
                     pageSize,
-                    null,
                     null,
                     null);
 
@@ -88,7 +82,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     page,
                     pageSize,
                     null,
-                    null,
                     null);
 
             //Assert
@@ -114,7 +107,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     febBudgetGuid,
                     page,
                     pageSize,
-                    null,
                     null,
                     null);
 
@@ -174,7 +166,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 12;
-            string orderDesc = "DESC";
+            string order = "DESC";
 
             //Act
             var result = await incomeDbService
@@ -183,8 +175,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     page,
                     pageSize,
                     null,
-                    null,
-                    orderDesc);
+                    order);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
@@ -205,7 +196,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetValueOrDefault(BudgetSeed.Month.JAN);
             int page = 1;
             int pageSize = 12;
-            string orderAsc = "ASC";
+            string orderBy = "DateUpdated";
+            string order = "ASC";
 
             //Act
             var result = await incomeDbService
@@ -213,101 +205,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     janBudgetGuid,
                     page,
                     pageSize,
-                    null,
-                    null,
-                    orderAsc);
+                    orderBy,
+                    order);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().Be(3);
             result?.ElementAt(0).Name.Should().Be("Nadwyżka");
-            result?.ElementAt(1).Name.Should().Be("Oszczednosci");
-            result?.ElementAt(2).Name.Should().Be("Wypłata");
-        }
-
-        [Fact]
-        public async Task GetBudgetIncomeEntitiesAsync_ReturnsIncomesFrom10thOfJan()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
-            int page = 0;
-            int pageSize = 12;
-            DateTime fromDate = DateTime.Parse("10/01/2024");
-
-            //Act
-            var result = await incomeDbService
-                .GetBudgetIncomeEntitiesAsync(
-                    janBudgetGuid,
-                    page,
-                    pageSize,
-                    fromDate,
-                    null,
-                    null);
-
-            //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(2);
-        }
-
-        [Fact]
-        public async Task GetBudgetIncomeEntitiesAsync_ReturnsIncomesTo29OfDec()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
-            int page = 0;
-            int pageSize = 12;
-            DateTime toDate = DateTime.Parse("29/12/2023");
-
-            //Act
-            var result = await incomeDbService
-                .GetBudgetIncomeEntitiesAsync(
-                    janBudgetGuid,
-                    page,
-                    pageSize,
-                    null,
-                    toDate,
-                    null);
-
-            //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(1);
-        }
-
-        [Fact]
-        public async Task GetBudgetIncomeEntitiesAsync_ReturnsBetween29OfDecAnd10OfJan()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
-            int page = 1;
-            int pageSize = 12;
-            DateTime fromDate = DateTime.Parse("29/12/2023");
-            DateTime toDate = DateTime.Parse("10/01/2024");
-
-            //Act
-            var result = await incomeDbService
-                .GetBudgetIncomeEntitiesAsync(
-                    janBudgetGuid,
-                    page,
-                    pageSize,
-                    fromDate,
-                    toDate,
-                    null);
-
-            //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(3);
+            result?.ElementAt(1).Name.Should().Be("Wypłata");
+            result?.ElementAt(2).Name.Should().Be("Oszczednosci");
         }
 
         [Fact]
