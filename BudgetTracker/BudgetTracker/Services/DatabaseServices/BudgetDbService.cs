@@ -8,7 +8,7 @@ namespace BudgetTracker.Services.DatabaseServices
     public class BudgetDbService : IBudgetDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly string _orderByDesc = DbServiceConfig.OrderByDesc;
+        private readonly string _orderByDesc = DbServiceConfig.Order;
 
         public BudgetDbService(MainDbContext mainDbContext)
         {

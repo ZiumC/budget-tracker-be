@@ -9,11 +9,6 @@ namespace BudgetTracker.Services.DatabaseServices
     public class PaymentDbService : IPaymentDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private const string _orderDesc = DbServiceConfig.OrderByDesc;
-        private const string _dateUpdated = DbServiceConfig.DateUpdated;
-        private const string _price = DbServiceConfig.Price;
-        private const string _refund = DbServiceConfig.Refund;
-        private const string _paidFirst = DbServiceConfig.PaidFirst;
         private readonly Dictionary<string, Expression<Func<Payment, object>>> _orderPaymentSelectors;
 
         public PaymentDbService(MainDbContext mainDbContext)
@@ -21,10 +16,10 @@ namespace BudgetTracker.Services.DatabaseServices
             _mainDbContext = mainDbContext;
             _orderPaymentSelectors = new Dictionary<string, Expression<Func<Payment, object>>>
             {
-                { _dateUpdated.ToLower(), p => p.DateUpdated },
-                { _price.ToLower(), p => p.Price },
-                { _refund.ToLower(), p => p.Refund },
-                { _paidFirst.ToLower(), p => p.IsPaid }
+                { DbServiceConfig.DateUpdated.ToLower(), p => p.DateUpdated },
+                { DbServiceConfig.Price.ToLower(), p => p.Price },
+                { DbServiceConfig.Refund.ToLower(), p => p.Refund },
+                { DbServiceConfig.PaidFirst.ToLower(), p => p.IsPaid }
             };
         }
 
@@ -56,7 +51,7 @@ namespace BudgetTracker.Services.DatabaseServices
             if (!string.IsNullOrEmpty(orderBy))
             {
                 bool isDescOrder = true;
-                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(_orderDesc))
+                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbServiceConfig.Order))
                 {
                     isDescOrder = false;
                 }

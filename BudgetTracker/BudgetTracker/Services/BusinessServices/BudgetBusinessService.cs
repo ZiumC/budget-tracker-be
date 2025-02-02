@@ -15,10 +15,10 @@ namespace BudgetTracker.Services.BusinessServices
         private readonly IPaymentDbService _paymentDbService;
 
         public BudgetBusinessService(
-             IMapper mapper,
-             IBudgetDbService budgetDbService,
-             IIncomeDbService incomeDbService,
-             IPaymentDbService paymentDbService)
+            IMapper mapper,
+            IBudgetDbService budgetDbService,
+            IIncomeDbService incomeDbService,
+            IPaymentDbService paymentDbService)
         {
             _mapper = mapper;
             _incomeDbService = incomeDbService;
@@ -91,7 +91,8 @@ namespace BudgetTracker.Services.BusinessServices
             int pageSize,
             string? fromDate,
             string? toDate,
-            string? orderBy)
+            string? orderBy,
+            string? order)
         {
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
@@ -103,7 +104,8 @@ namespace BudgetTracker.Services.BusinessServices
                     pageSize,
                     from,
                     to,
-                    orderBy);
+                    orderBy,
+                    order);
 
             return _mapper.Map<GetIncomeDto[]?>(budgetIncomeEntities);
         }

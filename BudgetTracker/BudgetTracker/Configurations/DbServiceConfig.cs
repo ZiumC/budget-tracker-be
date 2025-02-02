@@ -2,8 +2,9 @@
 {
     public class DbServiceConfig
     {
-        public const string OrderByDesc = "desc";
+        public const string Order = "desc";
         public const string DateUpdated = "dateUpdated";
+        public const string Wage = "wage";
         public const string Price = "price";
         public const string Refund = "refund";
         public const string PaidFirst = "paidFirst";

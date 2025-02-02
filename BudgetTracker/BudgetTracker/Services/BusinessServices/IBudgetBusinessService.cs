@@ -18,7 +18,8 @@ namespace BudgetTracker.Services.BusinessServices
             int pageSize,
             string? fromDate,
             string? toDate,
-            string? orderBy);
+            string? orderBy,
+            string? order);
         public Task<Guid?> CreateBudgetIncomeAsync(
             Guid guid,
             PostIncomeDto newIncomeDto);

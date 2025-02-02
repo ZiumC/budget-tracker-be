@@ -16,6 +16,8 @@ namespace BudgetTracker.Controllers
         private readonly IConfiguration _config;
         private readonly IBudgetBusinessService _budgetBusinessService;
         private readonly ErrorModelUtils _errorResponse;
+        private readonly string[]? _allowedIncomeQuery;
+        private readonly string[]? _allowedPaymentQuery;
 
         public BudgetsController(
             IConfiguration config,
@@ -24,6 +26,14 @@ namespace BudgetTracker.Controllers
             _config = config;
             _budgetBusinessService = budgetBusinessService;
             _errorResponse = new ErrorModelUtils();
+
+            _allowedIncomeQuery = _config
+                .GetSection("Application:Request:AllowedIncomeQuery")
+                .Get<string[]>();
+
+            _allowedPaymentQuery = _config
+                 .GetSection("Application:Request:AllowedPaymentQuery")
+                 .Get<string[]>();
         }
 
         /// <summary>
@@ -32,8 +42,8 @@ namespace BudgetTracker.Controllers
         /// <param name="guid">Budget unique identifier.</param>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
-        /// <param name="orderBy">...(optional).</param>
-        /// <param name="order">Sorting data by ASC or DESC (optional).</param>
+        /// <param name="orderBy">Order by: dateUpdated, price, refund, paidFirst (optional).</param>
+        /// <param name="order">Sord data by ASC or DESC (optional when orderBy is present).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size (optional).</param>
         /// <returns>A budget payment object list.</returns>
@@ -50,6 +60,15 @@ namespace BudgetTracker.Controllers
             int page = 1,
             int pageSize = 15)
         {
+
+            if (!_allowedPaymentQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(order by '{orderBy}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
+
             var paymentsDto = await _budgetBusinessService
                 .GetBudgetPaymentsAsync(
                     guid,
@@ -74,7 +93,8 @@ namespace BudgetTracker.Controllers
         /// <param name="guid">Budget unique identifier.</param>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
-        /// <param name="orderBy">Sorting data by ASC or DESC (optional).</param>
+        /// <param name="orderBy">Order by: dateUpdated, wage, surplusFirst (optional).</param>
+        /// <param name="order">Sord data by ASC or DESC (optional when orderBy is present).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">PageSize number (optional).</param>
         /// <returns>A budget incomes object list.</returns>
@@ -87,9 +107,19 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate,
             string? orderBy,
+            string? order,
             int page = 1,
             int pageSize = 10)
         {
+
+            if (!_allowedIncomeQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(order by '{orderBy}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
+
             var budgetIncomesDto = await _budgetBusinessService
                 .GetBudgetIncomesAsync(
                     guid,
@@ -97,7 +127,8 @@ namespace BudgetTracker.Controllers
                     pageSize,
                     fromDate,
                     toDate,
-                    orderBy);
+                    orderBy,
+                    order);
             if (budgetIncomesDto == null || budgetIncomesDto.Count() == 0)
             {
                 return NotFound(_errorResponse
