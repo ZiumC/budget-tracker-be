@@ -93,7 +93,7 @@ namespace BudgetTracker.Controllers
         /// <param name="guid">Budget unique identifier.</param>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
-        /// <param name="orderBy">Order by: dateUpdated, price, refund, paidFirst (optional).</param>
+        /// <param name="orderBy">Order by: dateUpdated, wage, surplusFirst (optional).</param>
         /// <param name="order">Sord data by ASC or DESC (optional when orderBy is present).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">PageSize number (optional).</param>
