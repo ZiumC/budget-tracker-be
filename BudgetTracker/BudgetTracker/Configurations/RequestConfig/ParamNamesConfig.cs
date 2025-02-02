@@ -9,6 +9,6 @@
         public const string ToDateParamName = "toDate";
         public const string BudgetDateParamName = "budgetDate";
         public const string OrderByParamName = "orderBy";
-        public const string OrderTypeParamName = "orderType";
+        public const string OrderParamName = "order";
     }
 }

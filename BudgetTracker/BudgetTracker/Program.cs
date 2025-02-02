@@ -85,9 +85,9 @@ app.UseMiddleware<RequestLoggerMiddleware>();
 app.UseMiddleware<CreateHeaderMiddleware>();
 app.UseMiddleware<GuidValidationMiddleware>();
 app.UseMiddleware<PaginateValidationMiddleware>();
-app.UseMiddleware<OrderTypesValidationMiddleware>();
+app.UseMiddleware<OrderValidationMiddleware>();
 app.UseMiddleware<DateQueryValidationMiddleware>();
-app.UseMiddleware<SortingValidationMiddleware>();
+//app.UseMiddleware<SortingValidationMiddleware>();
 app.UseMiddleware<ModelStateValidationMiddleware>();
 
 app.MapControllers();

@@ -19,13 +19,13 @@ namespace BudgetTracker.Infrastructure.Middlewares
 
         public async Task InvokeAsync(HttpContext context)
         {
-            string? orderByQueryValue = ParameterUtils
-                .GetRequestQueryValue(context, ParamNamesConfig.OrderByParamName);
+            string? orderQueryValue = ParameterUtils
+                .GetRequestQueryValue(context, ParamNamesConfig.OrderParamName);
 
-            if (!string.IsNullOrEmpty(orderByQueryValue))
+            if (!string.IsNullOrEmpty(orderQueryValue))
             {
-                orderByQueryValue = orderByQueryValue.ToLower();
-                if (!_orderByValues.Contains(orderByQueryValue))
+                orderQueryValue = orderQueryValue.ToLower();
+                if (!_orderByValues.Contains(orderQueryValue))
                 {
                     string message = $"{_config["Application:ErrorMessages:Query"]} (orderBy)";
                     ResponseUtils.Create400Response(context, message);
