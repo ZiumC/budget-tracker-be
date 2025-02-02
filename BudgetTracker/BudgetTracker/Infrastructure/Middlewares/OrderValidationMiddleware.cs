@@ -25,19 +25,24 @@ namespace BudgetTracker.Infrastructure.Middlewares
             string? orderQueryValue = ParameterUtils
                 .GetRequestQueryValue(context, _order);
 
-            var allowedRequestQuery = _config
-                .GetSection("Application:Request:AllowedQuery").Get<string[]>();
-            var requestOrder = _config
-                .GetSection("Application:Request:Order").Get<string[]>();
-            var excludedQueryInOrder = _config
-                .GetSection("Application:Request:ExcludedQueryInOrder").Get<string[]>();
+            var allowedPaymentQuery = _config
+                .GetSection("Application:Request:AllowedPaymentQuery").Get<string[]>();
+            var allowedIncomeQuery = _config
+                .GetSection("Application:Request:AllowedIncomeQuery").Get<string[]>();
+            var orderOptions = _config
+                .GetSection("Application:Request:Order:Options").Get<string[]>();
+            var excludedOptionsQuery = _config
+                .GetSection("Application:Request:Order:ExcludedQuery").Get<string[]>();
 
-            if (allowedRequestQuery == null ||
-                requestOrder == null ||
-                excludedQueryInOrder == null)
+            if (allowedPaymentQuery == null ||
+                allowedIncomeQuery == null ||
+                orderOptions == null ||
+                excludedOptionsQuery == null)
             {
                 throw new Exception("Appsettings.json is missconfigured");
             }
+
+            var allowedRequestQuery = allowedPaymentQuery.Union(allowedIncomeQuery);
 
             if (!string.IsNullOrEmpty(orderByQueryValue))
             {
@@ -50,7 +55,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 }
 
                 if (!string.IsNullOrEmpty(orderQueryValue) &&
-                    excludedQueryInOrder.Contains(orderByQueryValue))
+                    excludedOptionsQuery.Contains(orderByQueryValue))
                 {
                     message = $"{_config["Application:ErrorMessages:Query"]} " +
                         $"(order '{orderQueryValue}' not allowed in query '{orderByQueryValue}')";
@@ -62,7 +67,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
             if (!string.IsNullOrEmpty(orderQueryValue))
             {
                 string message;
-                if (!requestOrder.Contains(orderQueryValue, StringComparer.OrdinalIgnoreCase))
+                if (!orderOptions.Contains(orderQueryValue, StringComparer.OrdinalIgnoreCase))
                 {
                     message = $"{_config["Application:ErrorMessages:Query"]} (order)";
                     ResponseUtils.Create400Response(context, message);

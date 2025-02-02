@@ -2,17 +2,24 @@
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace BudgetTracker.Services.DatabaseServices
 {
     public class IncomeDbService : IIncomeDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly string _orderByDesc = DbServiceConfig.OrderByDesc;
+        private readonly Dictionary<string, Expression<Func<Income, object>>> _orderIncomeSelectors;
 
         public IncomeDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
+            _orderIncomeSelectors = new Dictionary<string, Expression<Func<Income, object>>>
+             {
+                 { DbServiceConfig.DateUpdated.ToLower(), p => p.DateUpdated },
+                 { DbServiceConfig.Wage.ToLower(), p => p.Wage },
+                 { DbServiceConfig.SurplusFirst.ToLower(), p => p.IsSurplus }
+             };
         }
 
         public async Task<IEnumerable<Income>?> GetBudgetIncomeEntitiesAsync(
@@ -21,7 +28,8 @@ namespace BudgetTracker.Services.DatabaseServices
             int pageSize,
             DateTime? fromDate,
             DateTime? toDate,
-            string? orderBy)
+            string? orderBy,
+            string? order)
         {
             var getBudgetIncomesQuery = _mainDbContext.Income
                 .Where(i => i.IdBudget == guid)
@@ -39,15 +47,36 @@ namespace BudgetTracker.Services.DatabaseServices
                     .Where(i => i.DateUpdated.Date <= toDate.Value.Date);
             }
 
-            getBudgetIncomesQuery = getBudgetIncomesQuery
-                .OrderBy(i => i.DateUpdated);
+            if (!string.IsNullOrEmpty(orderBy))
+            {
+                bool isDescOrder = true;
+                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbServiceConfig.Order))
+                {
+                    isDescOrder = false;
+                }
 
-            if (!string.IsNullOrEmpty(orderBy) &&
-                orderBy.ToLower().Equals(_orderByDesc))
+                if (_orderIncomeSelectors.TryGetValue(orderBy.ToLower(), out var orderSelector))
+                {
+                    getBudgetIncomesQuery = isDescOrder ?
+                        getBudgetIncomesQuery.OrderByDescending(orderSelector) :
+                        getBudgetIncomesQuery.OrderBy(orderSelector);
+                }
+            }
+            else
             {
                 getBudgetIncomesQuery = getBudgetIncomesQuery
-                .OrderByDescending(i => i.DateUpdated);
+                    .OrderByDescending(p => p.DateUpdated);
             }
+
+            //getBudgetIncomesQuery = getBudgetIncomesQuery
+            //    .OrderBy(i => i.DateUpdated);
+
+            //if (!string.IsNullOrEmpty(orderBy) &&
+            //    orderBy.ToLower().Equals(_orderByDesc))
+            //{
+            //    getBudgetIncomesQuery = getBudgetIncomesQuery
+            //    .OrderByDescending(i => i.DateUpdated);
+            //}
 
             return await getBudgetIncomesQuery
                 .Skip((page - 1) * pageSize)

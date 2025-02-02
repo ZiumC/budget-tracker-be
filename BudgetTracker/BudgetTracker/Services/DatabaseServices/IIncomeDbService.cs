@@ -11,7 +11,8 @@ namespace BudgetTracker.Services.DatabaseServices
             int pageSize,
             DateTime? fromDate,
             DateTime? toDate,
-            string? orderBy);
+            string? orderBy,
+            string? order);
         public Task<Guid?> CreateBudgetIncomeEntityAsync(Income newIncome);
         public Task<bool> UpdateIncomeEntityDataAsync(Income income);
         public Task<bool> DeleteIncomeEntityAsync(Income income);
