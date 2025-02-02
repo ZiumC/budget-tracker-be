@@ -88,7 +88,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await budgetBusinessService
-                .GetBudgetsAsync(0, 0, null, null, null);
+                .GetBudgetsAsync(0, 0, null, null, null, null);
 
             //Assert
             result.Should().BeNullOrEmpty();
@@ -110,7 +110,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await budgetBusinessService
-                .GetBudgetsAsync(page, pageSize, null, null, null);
+                .GetBudgetsAsync(page, pageSize, null, null, null, null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();

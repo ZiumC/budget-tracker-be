@@ -154,8 +154,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
                 .ToString();
             int page = 1;
             int pageSize = 12;
-            string orderDesc = "DESC";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/incomes?orderBy={orderDesc}&page={page}&pageSize={pageSize}";
+            string orderBy = "dateUpdated";
+            string order = "asc";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/incomes?" +
+                $"orderBy={orderBy}&order={order}&page={page}&pageSize={pageSize}";
 
             //Act
             var response = await HttpClient.GetAsync(requestUri);

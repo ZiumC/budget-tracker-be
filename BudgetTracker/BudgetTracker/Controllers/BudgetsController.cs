@@ -18,6 +18,7 @@ namespace BudgetTracker.Controllers
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedIncomeQuery;
         private readonly string[]? _allowedPaymentQuery;
+        private readonly string[]? _allowedBudgetQuery;
 
         public BudgetsController(
             IConfiguration config,
@@ -34,6 +35,10 @@ namespace BudgetTracker.Controllers
             _allowedPaymentQuery = _config
                  .GetSection("Application:Request:AllowedPaymentQuery")
                  .Get<string[]>();
+
+            _allowedBudgetQuery = _config
+                .GetSection("Application:Request:AllowedBudgetQuery")
+                .Get<string[]>();
         }
 
         /// <summary>
@@ -154,7 +159,8 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional).</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional).</param>
-        /// <param name="orderBy">Sorting data by ASC or DESC (optional).</param>
+        /// <param name="orderBy">Order by: dateStart (optional).</param>
+        /// <param name="order">Sorting data by ASC or DESC (optional when orderBy is present).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size number (optional).</param>
         /// <returns>A list of budget objects.</returns>
@@ -166,16 +172,27 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate,
             string? orderBy,
+            string? order,
             int page = 1,
             int pageSize = 12)
         {
+            if (!string.IsNullOrEmpty(orderBy) &&
+                !_allowedBudgetQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(order by '{orderBy}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
+
             var budgetsDto = await _budgetBusinessService
                 .GetBudgetsAsync(
-                page,
-                pageSize,
-                fromDate,
-                toDate,
-                orderBy);
+                    page,
+                    pageSize,
+                    fromDate,
+                    toDate,
+                    orderBy,
+                    order);
 
             if (budgetsDto == null || budgetsDto.Count() == 0)
             {

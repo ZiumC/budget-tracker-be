@@ -183,7 +183,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string host = SeedStaticValues.Host;
             int page = 1;
             int pageSize = 12;
-            string orderBy = "desc";
+            string orderBy = "dateStart";
             string requestUri = $"{host}/api/Budgets?" +
                 $"page={page}&pageSize={pageSize}&orderBy={orderBy}";
 

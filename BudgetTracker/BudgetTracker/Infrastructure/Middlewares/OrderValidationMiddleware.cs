@@ -26,23 +26,37 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 .GetRequestQueryValue(context, _order);
 
             var allowedPaymentQuery = _config
-                .GetSection("Application:Request:AllowedPaymentQuery").Get<string[]>();
+                .GetSection("Application:Request:AllowedPaymentQuery")
+                .Get<string[]>();
+
             var allowedIncomeQuery = _config
-                .GetSection("Application:Request:AllowedIncomeQuery").Get<string[]>();
+                .GetSection("Application:Request:AllowedIncomeQuery")
+                .Get<string[]>();
+
+            var allowedBudgetQuery = _config
+                .GetSection("Application:Request:AllowedBudgetQuery")
+                .Get<string[]>();
+
             var orderOptions = _config
-                .GetSection("Application:Request:Order:Options").Get<string[]>();
+                .GetSection("Application:Request:Order:Options")
+                .Get<string[]>();
+
             var excludedOptionsQuery = _config
-                .GetSection("Application:Request:Order:ExcludedQuery").Get<string[]>();
+                .GetSection("Application:Request:Order:ExcludedQuery")
+                .Get<string[]>();
 
             if (allowedPaymentQuery == null ||
                 allowedIncomeQuery == null ||
+                allowedBudgetQuery == null ||
                 orderOptions == null ||
                 excludedOptionsQuery == null)
             {
                 throw new Exception("Appsettings.json is missconfigured");
             }
 
-            var allowedRequestQuery = allowedPaymentQuery.Union(allowedIncomeQuery);
+            var allowedRequestQuery = allowedPaymentQuery
+                .Union(allowedIncomeQuery)
+                .Union(allowedBudgetQuery);
 
             if (!string.IsNullOrEmpty(orderByQueryValue))
             {

@@ -10,7 +10,8 @@ namespace BudgetTracker.Services.BusinessServices
             int pageSize,
             string? fromDate,
             string? toDate,
-            string? orderBy);
+            string? orderBy,
+            string? order);
         public Task<Guid?> CreateBudgetAsync(DateTime budgetDate);
         public Task<IEnumerable<GetIncomeDto>?> GetBudgetIncomesAsync(
             Guid guid,
