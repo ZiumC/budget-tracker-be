@@ -2,23 +2,29 @@
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace BudgetTracker.Services.DatabaseServices
 {
     public class BudgetDbService : IBudgetDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly string _orderByDesc = DbServiceConfig.Order;
+        private readonly Dictionary<string, Expression<Func<Budget, object>>> _orderBudgetSelectors;
 
         public BudgetDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
+            _orderBudgetSelectors = new Dictionary<string, Expression<Func<Budget, object>>>
+             {
+                 { DbServiceConfig.DateStart.ToLower(), b => b.DateStart },
+             };
         }
 
         private IQueryable<Budget> GetBudgetsQuery(
             DateTime? fromDate,
             DateTime? toDate,
-            string? orderBy)
+            string? orderBy,
+            string? order)
         {
             var getBudgetsQuery = _mainDbContext.Budget
                     .AsQueryable();
@@ -35,14 +41,25 @@ namespace BudgetTracker.Services.DatabaseServices
                     .Where(b => b.DateStart.Date <= toDate.Value.Date);
             }
 
-            getBudgetsQuery = getBudgetsQuery
-            .OrderBy(b => b.DateStart);
+            if (!string.IsNullOrEmpty(orderBy))
+            {
+                bool isDescOrder = true;
+                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbServiceConfig.Order))
+                {
+                    isDescOrder = false;
+                }
 
-            if (!string.IsNullOrEmpty(orderBy) &&
-                orderBy.ToLower().Equals(_orderByDesc))
+                if (_orderBudgetSelectors.TryGetValue(orderBy.ToLower(), out var orderSelector))
+                {
+                    getBudgetsQuery = isDescOrder ?
+                        getBudgetsQuery.OrderByDescending(orderSelector) :
+                        getBudgetsQuery.OrderBy(orderSelector);
+                }
+            }
+            else
             {
                 getBudgetsQuery = getBudgetsQuery
-                .OrderByDescending(b => b.DateStart);
+                    .OrderBy(b => b.DateStart);
             }
 
             return getBudgetsQuery;
@@ -60,9 +77,10 @@ namespace BudgetTracker.Services.DatabaseServices
         public async Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(
             DateTime? fromDate,
             DateTime? toDate,
-            string? orderBy)
+            string? orderBy,
+            string? order)
         {
-            return await GetBudgetsQuery(fromDate, toDate, orderBy)
+            return await GetBudgetsQuery(fromDate, toDate, orderBy, order)
                 .ToListAsync();
         }
         public async Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(
@@ -70,9 +88,10 @@ namespace BudgetTracker.Services.DatabaseServices
             int pageSize,
             DateTime? fromDate,
             DateTime? toDate,
-            string? orderBy)
+            string? orderBy,
+            string? order)
         {
-            return await GetBudgetsQuery(fromDate, toDate, orderBy)
+            return await GetBudgetsQuery(fromDate, toDate, orderBy, order)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();

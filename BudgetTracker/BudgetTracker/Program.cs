@@ -50,7 +50,7 @@ builder.Services.AddCors(options =>
             policy.WithOrigins("http://127.0.0.1:62371", "https://127.0.0.1:62371");
             policy.WithExposedHeaders("X-Trace-Id");
             policy.WithHeaders("content-type");
-            policy.WithMethods("GET", "POST", "PUT", "DELETE");
+            policy.WithMethods("GET", "POST", "PUT", "DELETE", "PATCH");
         });
 });
 
@@ -69,13 +69,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("front");
-//app.UseCors(opt =>
-//{
-//    opt
-//    opt.AllowAnyOrigin();
-//    opt.AllowAnyMethod();
-//    opt.WithExposedHeaders("X-Trace-Id");
-//});
 
 app.UseAuthorization();
 

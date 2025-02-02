@@ -59,7 +59,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await budgetDbService
-                .GetBudgetEntitiesAsync(fromDate, null, null);
+                .GetBudgetEntitiesAsync(fromDate, null, null, null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
@@ -81,7 +81,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await budgetDbService
-                .GetBudgetEntitiesAsync(null, toDate, null);
+                .GetBudgetEntitiesAsync(null, toDate, null, null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
@@ -99,11 +99,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            string ascOrder = "ASC";
+            string orderBy = "DateStart";
+            string order = "ASC";
 
             //Act
             var result = await budgetDbService
-                .GetBudgetEntitiesAsync(null, null, ascOrder);
+                .GetBudgetEntitiesAsync(null, null, orderBy, order);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
@@ -121,11 +122,11 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            string ascOrder = "DESC";
+            string orderBy = "DateStart";
 
             //Act
             var result = await budgetDbService
-                .GetBudgetEntitiesAsync(null, null, ascOrder);
+                .GetBudgetEntitiesAsync(null, null, orderBy, null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
@@ -148,7 +149,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await budgetDbService
-                .GetBudgetEntitiesAsync(page, pageSize, null, null, null);
+                .GetBudgetEntitiesAsync(page, pageSize, null, null, null, null);
 
             //Assert
             result.Should().NotBeNullOrEmpty();

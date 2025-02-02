@@ -314,32 +314,6 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_WhenDateQueryIsValid()
-        {
-            //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
-            string fromDate = "01/01/2024";
-            string toDate = "02/01/2024";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
-                $"fromDate={fromDate}&toDate={toDate}";
-
-            //Act
-            var response = await HttpClient.GetAsync(requestUri);
-
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
-
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Not Found");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
-        }
-
-        [Fact]
         public async Task Should_ReturnBadRequest_WhenOrderByQueryIsInvalid()
         {
             //Arrange
@@ -362,18 +336,153 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Invalid query (orderBy)");
+            responseProblem?.Message.Should().Be("Invalid query (order by)");
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenOrderByQueryIsValid()
+        public async Task Should_ReturnBadRequest_WhenOrderByQueryIsNotAllowed()
         {
             //Arrange
             string host = SeedStaticValues.Host;
             string janBudgetGuid = SeedStaticValues.BudgetsGuid
                 .GetValueOrDefault(BudgetSeed.Month.JAN)
                 .ToString();
-            string orderBy = "DESC";
+            string orderBy = "wage";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+                $"orderBy={orderBy}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be($"Invalid query (order by '{orderBy}' is not allowed)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenAscOrderQueryIsNotAllowed()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string orderBy = "paidFirst";
+            string order = "ASC";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+                $"orderBy={orderBy}&order={order}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message
+                .Should().Be($"Invalid query (order '{order}' not allowed in query '{orderBy}')");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenDescOrderQueryIsNotAllowed()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string orderBy = "paidFirst";
+            string order = "DeSc";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+                $"orderBy={orderBy}&order={order}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message
+                .Should().Be($"Invalid query (order '{order}' not allowed in query '{orderBy}')");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenOnlyOrderQueryIsPresent()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string order = "DeSc";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+                $"&order={order}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be($"Invalid query (missing order by)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenOrderQueryIsInvalid()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string orderBy = "refund";
+            string order = "dupa";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+                $"orderBy={orderBy}&order={order}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be($"Invalid query (order)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenDateUpdatedOrderByQueryDefault()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string orderBy = "dateUpdated";
             string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
@@ -386,7 +495,109 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
 
             var paymentResponse = await response.GetPaymentsDtoAsync();
             paymentResponse.Should().NotBeNull();
-            paymentResponse?.Count().Should().BeGreaterThan(0);
+            paymentResponse?.ElementAt(0).Name.Should().Be("Jedzenie");
+            paymentResponse?.ElementAt(1).Name.Should().Be("Nelka");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenDateUpdatedOrderByQueryAsc()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string orderBy = "dateUpdated";
+            string order = "asc";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+                $"orderBy={orderBy}&order={order}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var paymentResponse = await response.GetPaymentsDtoAsync();
+            paymentResponse.Should().NotBeNull();
+            paymentResponse?.ElementAt(0).Name.Should().Be("Nelka");
+            paymentResponse?.ElementAt(1).Name.Should().Be("Jedzenie");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenPricedOrderByQuery()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string orderBy = "price";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+                $"orderBy={orderBy}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var paymentResponse = await response.GetPaymentsDtoAsync();
+            paymentResponse.Should().NotBeNull();
+            paymentResponse?.ElementAt(0).Name.Should().Be("Jedzenie");
+            paymentResponse?.ElementAt(1).Name.Should().Be("Nelka");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenRefundOrderByQuery()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string orderBy = "refund";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+                $"orderBy={orderBy}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var paymentResponse = await response.GetPaymentsDtoAsync();
+            paymentResponse.Should().NotBeNull();
+            paymentResponse?.ElementAt(0).Name.Should().Be("Nelka");
+            paymentResponse?.ElementAt(1).Name.Should().Be("Jedzenie");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenPaidFirstOrderByQuery()
+        {
+            //Arrange
+            string host = SeedStaticValues.Host;
+            string janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN)
+                .ToString();
+            string orderBy = "paidFiRsT";
+            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+                $"orderBy={orderBy}";
+
+            //Act
+            var response = await HttpClient.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var paymentResponse = await response.GetPaymentsDtoAsync();
+            paymentResponse.Should().NotBeNull();
+            paymentResponse?.ElementAt(0).Name.Should().Be("Jedzenie");
+            paymentResponse?.ElementAt(1).Name.Should().Be("Nelka");
         }
     }
 }

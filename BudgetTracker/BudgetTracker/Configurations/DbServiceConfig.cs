@@ -4,6 +4,7 @@
     {
         public const string Order = "desc";
         public const string DateUpdated = "dateUpdated";
+        public const string DateStart = "dateStart";
         public const string Wage = "wage";
         public const string Price = "price";
         public const string Refund = "refund";

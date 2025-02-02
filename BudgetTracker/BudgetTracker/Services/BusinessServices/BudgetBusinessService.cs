@@ -39,7 +39,8 @@ namespace BudgetTracker.Services.BusinessServices
             int pageSize,
             string? fromDate,
             string? toDate,
-            string? orderBy)
+            string? orderBy,
+            string? order)
         {
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
@@ -50,7 +51,8 @@ namespace BudgetTracker.Services.BusinessServices
                     pageSize,
                     from,
                     to,
-                    orderBy);
+                    orderBy,
+                    order);
 
             return _mapper.Map<GetBudgetDto[]?>(budgetEntities);
         }
@@ -65,6 +67,7 @@ namespace BudgetTracker.Services.BusinessServices
                 .GetBudgetEntitiesAsync(
                     firstDayOfMonth,
                     lastDayOfMonth,
+                    null,
                     null);
 
             var existingBudget = budgetsRange?
@@ -89,21 +92,14 @@ namespace BudgetTracker.Services.BusinessServices
             Guid guid,
             int page,
             int pageSize,
-            string? fromDate,
-            string? toDate,
             string? orderBy,
             string? order)
         {
-            DateTime? from = ParameterUtils.ParseDate(fromDate);
-            DateTime? to = ParameterUtils.ParseDate(toDate);
-
             var budgetIncomeEntities = await _incomeDbService
                 .GetBudgetIncomeEntitiesAsync(
                     guid,
                     page,
                     pageSize,
-                    from,
-                    to,
                     orderBy,
                     order);
 
@@ -133,21 +129,14 @@ namespace BudgetTracker.Services.BusinessServices
             Guid guid,
             int page,
             int pageSize,
-            string? fromDate,
-            string? toDate,
             string? orderBy,
             string? order)
         {
-            DateTime? from = ParameterUtils.ParseDate(fromDate);
-            DateTime? to = ParameterUtils.ParseDate(toDate);
-
             var budgetPaymentEntities = await _paymentDbService
                 .GetBudgetPaymentEntitiesAsync(
                     guid,
                     page,
                     pageSize,
-                    from,
-                    to,
                     orderBy,
                     order);
 

@@ -27,26 +27,12 @@ namespace BudgetTracker.Services.DatabaseServices
             Guid guid,
             int page,
             int pageSize,
-            DateTime? fromDate,
-            DateTime? toDate,
             string? orderBy,
             string? order)
         {
             var getBudgetPaymentsQuery = _mainDbContext.Payment
                 .Where(p => p.IdBudget == guid)
                 .AsQueryable();
-
-            if (fromDate.HasValue)
-            {
-                getBudgetPaymentsQuery = getBudgetPaymentsQuery
-                    .Where(p => p.DateUpdated.Date >= fromDate.Value.Date);
-            }
-
-            if (toDate.HasValue)
-            {
-                getBudgetPaymentsQuery = getBudgetPaymentsQuery
-                    .Where(p => p.DateUpdated.Date <= toDate.Value.Date);
-            }
 
             if (!string.IsNullOrEmpty(orderBy))
             {
