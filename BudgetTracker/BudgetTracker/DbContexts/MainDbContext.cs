@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.DbContexts
@@ -51,7 +52,54 @@ namespace BudgetTracker.DbContexts
                 p.Property(e => e.Comment).HasMaxLength(512);
             });
 
+            modelBuilder.Entity<PlannedPayment>(p =>
+            {
+                p.HasKey(e => e.Id);
+                p.Property(e => e.Name).IsRequired().HasMaxLength(150);
+                p.Property(e => e.Estimated).IsRequired().HasColumnType("money");
+                p.Property(e => e.RealPrice).IsRequired().HasColumnType("money");
+                p.Property(e => e.DateUpdated).IsRequired();
+                p.Property(e => e.IsPaid).IsRequired().HasColumnType("bit");
+                p.Property(e => e.Comment).HasMaxLength(512);
+            });
+
             Guid budgetGuid = Guid.NewGuid();
+            modelBuilder.Entity<PlannedPayment>(p =>
+            {
+                p.HasData(new PlannedPayment
+                {
+                    Id = Guid.NewGuid(),
+                    Name = "Serwis motocykla",
+                    Estimated = 254.01m,
+                    RealPrice = 300.01m,
+                    DateUpdated = DateTime.Parse("02/01/2024"),
+                    IsPaid = false,
+                    IdBudget = budgetGuid
+                });
+
+                p.HasData(new PlannedPayment
+                {
+                    Id = Guid.NewGuid(),
+                    Name = "Lekarz",
+                    Estimated = 600.00m,
+                    RealPrice = 200.00m,
+                    DateUpdated = DateTime.Parse("02/01/2024"),
+                    IsPaid = false,
+                    IdBudget = budgetGuid
+                });
+
+                p.HasData(new PlannedPayment
+                {
+                    Id = Guid.NewGuid(),
+                    Name = "Weterynarz",
+                    Estimated = 400.00m,
+                    RealPrice = 339.00m,
+                    DateUpdated = DateTime.Parse("02/01/2024"),
+                    IsPaid = true,
+                    IdBudget = budgetGuid
+                });
+            });
+
             modelBuilder.Entity<Payment>(p =>
             {
                 p.HasData(new Payment
@@ -60,7 +108,7 @@ namespace BudgetTracker.DbContexts
                     Name = "Nelka",
                     Price = 180.00m,
                     Refund = 95.00m,
-                    DateUpdated = DateTime.Parse("12/01/2024"),
+                    DateUpdated = DateTime.Parse("12/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid
                 });
@@ -71,7 +119,7 @@ namespace BudgetTracker.DbContexts
                     Name = "Jedzenie",
                     Price = 210.00m,
                     Refund = 0.00m,
-                    DateUpdated = DateTime.Parse("13/01/2024"),
+                    DateUpdated = DateTime.Parse("13/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid
                 });
@@ -84,7 +132,7 @@ namespace BudgetTracker.DbContexts
                     Id = Guid.NewGuid(),
                     Name = "Nadwyżka",
                     Wage = 121.22m,
-                    DateUpdated = DateTime.Parse("29/12/2023"),
+                    DateUpdated = DateTime.Parse("29/12/2024"),
                     IsSurplus = true,
                     IdBudget = budgetGuid
                 });
@@ -93,7 +141,7 @@ namespace BudgetTracker.DbContexts
                     Id = Guid.NewGuid(),
                     Name = "Wypłata",
                     Wage = 2355,
-                    DateUpdated = DateTime.Parse("10/01/2024"),
+                    DateUpdated = DateTime.Parse("10/01/2025"),
                     IsSurplus = false,
                     IdBudget = budgetGuid
                 });
@@ -102,7 +150,7 @@ namespace BudgetTracker.DbContexts
                     Id = Guid.NewGuid(),
                     Name = "Oszczednosci",
                     Wage = 2055,
-                    DateUpdated = DateTime.Parse("10/01/2024"),
+                    DateUpdated = DateTime.Parse("10/01/2025"),
                     IsSurplus = false,
                     IdBudget = budgetGuid
                 });
@@ -114,8 +162,8 @@ namespace BudgetTracker.DbContexts
                 {
                     Id = budgetGuid,
                     Name = "Styczeń",
-                    DateStart = DateTime.Parse("01/01/2024"),
-                    DateEnd = DateTime.Parse("31/01/2024")
+                    DateStart = DateTime.Parse("01/01/2025"),
+                    DateEnd = DateTime.Parse("31/01/2025")
                 });
             });
         }
@@ -123,5 +171,6 @@ namespace BudgetTracker.DbContexts
         public DbSet<Budget> Budget { get; set; }
         public DbSet<Income> Income { get; set; }
         public DbSet<Payment> Payment { get; set; }
+        public DbSet<PlannedPayment> PlannedPayment { get; set; }
     }
 }

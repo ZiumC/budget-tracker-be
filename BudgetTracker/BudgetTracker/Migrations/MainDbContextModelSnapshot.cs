@@ -46,9 +46,9 @@ namespace BudgetTracker.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("7d9a5bb9-afa0-4cf5-adad-8b03c831d130"),
-                            DateEnd = new DateTime(2024, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DateStart = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Id = new Guid("d511e12a-953d-4b9c-81e3-28a43db35b66"),
+                            DateEnd = new DateTime(2025, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DateStart = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Name = "Styczeń"
                         });
                 });
@@ -85,27 +85,27 @@ namespace BudgetTracker.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("694815e3-b69d-4f59-bc64-da3fffdf777a"),
-                            DateUpdated = new DateTime(2023, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("7d9a5bb9-afa0-4cf5-adad-8b03c831d130"),
+                            Id = new Guid("cdd34ffc-e085-4aa9-829c-4816129990a2"),
+                            DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("d511e12a-953d-4b9c-81e3-28a43db35b66"),
                             IsSurplus = true,
                             Name = "Nadwyżka",
                             Wage = 121.22m
                         },
                         new
                         {
-                            Id = new Guid("da4e32cc-3664-4b10-9f33-dd303598f1ef"),
-                            DateUpdated = new DateTime(2024, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("7d9a5bb9-afa0-4cf5-adad-8b03c831d130"),
+                            Id = new Guid("cbe2f6a5-0024-4706-a52a-270eba4f73d7"),
+                            DateUpdated = new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("d511e12a-953d-4b9c-81e3-28a43db35b66"),
                             IsSurplus = false,
                             Name = "Wypłata",
                             Wage = 2355m
                         },
                         new
                         {
-                            Id = new Guid("8a946f24-7502-487b-bed3-bc07a78de2ba"),
-                            DateUpdated = new DateTime(2024, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("7d9a5bb9-afa0-4cf5-adad-8b03c831d130"),
+                            Id = new Guid("4d9a1f46-ee92-4058-8ce3-efc00aac419c"),
+                            DateUpdated = new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("d511e12a-953d-4b9c-81e3-28a43db35b66"),
                             IsSurplus = false,
                             Name = "Oszczednosci",
                             Wage = 2055m
@@ -151,9 +151,9 @@ namespace BudgetTracker.Migrations
                     b.HasData(
                         new
                         {
-                            Id = new Guid("c2cf0be6-1403-4131-9d87-dea0c23db741"),
-                            DateUpdated = new DateTime(2024, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("7d9a5bb9-afa0-4cf5-adad-8b03c831d130"),
+                            Id = new Guid("80c9a8e7-ff30-4a3b-896c-42c38ede7735"),
+                            DateUpdated = new DateTime(2025, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("d511e12a-953d-4b9c-81e3-28a43db35b66"),
                             IsPaid = false,
                             Name = "Nelka",
                             Price = 180.00m,
@@ -161,13 +161,82 @@ namespace BudgetTracker.Migrations
                         },
                         new
                         {
-                            Id = new Guid("62d48715-ce12-400f-913f-af0bc9bc4d3d"),
-                            DateUpdated = new DateTime(2024, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("7d9a5bb9-afa0-4cf5-adad-8b03c831d130"),
+                            Id = new Guid("a3ea9944-fe0a-48cd-8d73-962dec0059a6"),
+                            DateUpdated = new DateTime(2025, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("d511e12a-953d-4b9c-81e3-28a43db35b66"),
                             IsPaid = true,
                             Name = "Jedzenie",
                             Price = 210.00m,
                             Refund = 0.00m
+                        });
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.PlannedPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<DateTime>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Estimated")
+                        .HasColumnType("money");
+
+                    b.Property<Guid>("IdBudget")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<decimal>("RealPrice")
+                        .HasColumnType("money");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdBudget");
+
+                    b.ToTable("PlannedPayment");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("3fb21c6c-f2e1-4761-a076-7b601366e1f1"),
+                            DateUpdated = new DateTime(2024, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Estimated = 254.01m,
+                            IdBudget = new Guid("d511e12a-953d-4b9c-81e3-28a43db35b66"),
+                            IsPaid = false,
+                            Name = "Serwis motocykla",
+                            RealPrice = 300.01m
+                        },
+                        new
+                        {
+                            Id = new Guid("666edc58-0d54-4df0-9711-3b3942a14a13"),
+                            DateUpdated = new DateTime(2024, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Estimated = 600.00m,
+                            IdBudget = new Guid("d511e12a-953d-4b9c-81e3-28a43db35b66"),
+                            IsPaid = false,
+                            Name = "Lekarz",
+                            RealPrice = 200.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("093c4564-604a-4534-8d66-109ce24fc072"),
+                            DateUpdated = new DateTime(2024, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Estimated = 400.00m,
+                            IdBudget = new Guid("d511e12a-953d-4b9c-81e3-28a43db35b66"),
+                            IsPaid = true,
+                            Name = "Weterynarz",
+                            RealPrice = 339.00m
                         });
                 });
 
@@ -193,11 +262,24 @@ namespace BudgetTracker.Migrations
                     b.Navigation("Budget");
                 });
 
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.PlannedPayment", b =>
+                {
+                    b.HasOne("BudgetTracker.Models.DatabaseModel.Budget", "Budget")
+                        .WithMany("PlannedPayments")
+                        .HasForeignKey("IdBudget")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Budget");
+                });
+
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.Budget", b =>
                 {
                     b.Navigation("Incomes");
 
                     b.Navigation("Payments");
+
+                    b.Navigation("PlannedPayments");
                 });
 #pragma warning restore 612, 618
         }
