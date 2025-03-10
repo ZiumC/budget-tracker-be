@@ -243,5 +243,10 @@ namespace BudgetTracker.Services.BusinessServices
 
             return _mapper.Map<ReturnPageDto>(pages);
         }
+
+        public Task<IEnumerable<GetPlannedPaymentDto>?> GetBudgetPlannedPaymentsAsync(Guid guid, int page, int pageSize, string? orderBy, string? order)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

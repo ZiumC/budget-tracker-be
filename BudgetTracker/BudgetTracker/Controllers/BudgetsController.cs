@@ -87,6 +87,17 @@ namespace BudgetTracker.Controllers
             return Ok(paymentsDto);
         }
 
+        [HttpGet(ApiRoutesConfig.BudgetPlannedPaymentsPath)]
+        public async Task<IActionResult> GetPlannedPayments(
+            Guid guid,
+            string? orderBy,
+            string? order,
+            int page = 1,
+            int pageSize = 15)
+        {
+            return Ok();
+        }
+
         /// <summary>
         /// Returns budget incomes by budget guid
         /// </summary>
