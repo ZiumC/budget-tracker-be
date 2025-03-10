@@ -95,7 +95,22 @@ namespace BudgetTracker.Controllers
             int page = 1,
             int pageSize = 15)
         {
-            return Ok();
+
+            var plannedPaymentsDto = await _budgetBusinessService
+            .GetBudgetPlannedPaymentsAsync(
+                guid,
+                page,
+                pageSize,
+                orderBy,
+                order);
+
+            if (plannedPaymentsDto == null || plannedPaymentsDto.Count() == 0)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(plannedPaymentsDto);
         }
 
         /// <summary>

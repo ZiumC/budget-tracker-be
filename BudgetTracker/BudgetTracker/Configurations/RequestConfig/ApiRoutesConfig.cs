@@ -5,7 +5,7 @@
         public const string GuidPath = "{" + ParamNamesConfig.GuidParamName + "}";
         public const string BudgetPaymentsPath = $"{GuidPath}/payments";
         public const string BudgetPaymentPath = $"{GuidPath}/payment";
-        public const string BudgetPlannedPaymentsPath = $"budget/{GuidPath}/payments/planned";
+        public const string BudgetPlannedPaymentsPath = $"{GuidPath}/payments/planned";
         public const string BudgetIncomesPath = $"{GuidPath}/incomes";
         public const string BudgetIncomePath = $"{GuidPath}/income";
         public const string BudgetsPath = "budgets";

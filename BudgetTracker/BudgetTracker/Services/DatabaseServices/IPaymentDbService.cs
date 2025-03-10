@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels;
 
 namespace BudgetTracker.Services.DatabaseServices
 {
@@ -6,6 +7,12 @@ namespace BudgetTracker.Services.DatabaseServices
     {
         public Task<Payment?> GetPaymentEntityAsync(Guid guid);
         public Task<IEnumerable<Payment>?> GetBudgetPaymentEntitiesAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            string? orderBy,
+            string? order);
+        public Task<IEnumerable<PlannedPayment>?> GetBudgetPlannedPaymentEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,

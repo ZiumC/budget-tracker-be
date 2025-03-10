@@ -160,6 +160,24 @@ namespace BudgetTracker.Services.BusinessServices
                 .CreateBudgetPaymentEntityAsync(mappedPayment);
         }
 
+        public async Task<IEnumerable<GetPlannedPaymentDto>?> GetBudgetPlannedPaymentsAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            string? orderBy,
+            string? order)
+        {
+            var budgetPlannedPaymentEntities = await _paymentDbService
+                .GetBudgetPlannedPaymentEntitiesAsync(
+                    guid,
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
+
+            return _mapper.Map<GetPlannedPaymentDto[]?>(budgetPlannedPaymentEntities);
+        }
+
         public async Task<bool?> UpdateBudgetAsync(Guid guid, PutBudgetDto budgetDto)
         {
             if (budgetDto.DateStart >= budgetDto.DateEnd)
@@ -242,11 +260,6 @@ namespace BudgetTracker.Services.BusinessServices
             int pages = (int)Math.Ceiling((double)budgetPaymentsCount / pageSize);
 
             return _mapper.Map<ReturnPageDto>(pages);
-        }
-
-        public Task<IEnumerable<GetPlannedPaymentDto>?> GetBudgetPlannedPaymentsAsync(Guid guid, int page, int pageSize, string? orderBy, string? order)
-        {
-            throw new NotImplementedException();
         }
     }
 }

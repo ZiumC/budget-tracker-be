@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -10,6 +11,7 @@ namespace BudgetTracker.Services.DatabaseServices
     {
         private readonly MainDbContext _mainDbContext;
         private readonly Dictionary<string, Expression<Func<Payment, object>>> _orderPaymentSelectors;
+        private readonly Dictionary<string, Expression<Func<PlannedPayment, object>>> _orderPlannedPaymentSelectors;
 
         public PaymentDbService(MainDbContext mainDbContext)
         {
@@ -19,6 +21,14 @@ namespace BudgetTracker.Services.DatabaseServices
                 { DbServiceConfig.DateUpdated.ToLower(), p => p.DateUpdated },
                 { DbServiceConfig.Price.ToLower(), p => p.Price },
                 { DbServiceConfig.Refund.ToLower(), p => p.Refund },
+                { DbServiceConfig.PaidFirst.ToLower(), p => p.IsPaid }
+            };
+
+            _orderPlannedPaymentSelectors = new Dictionary<string, Expression<Func<PlannedPayment, object>>>
+            {
+                { DbServiceConfig.DateUpdated.ToLower(), p => p.DateUpdated },
+                { DbServiceConfig.Estimated.ToLower(), p => p.Estimated },
+                { DbServiceConfig.RealPrice.ToLower(), p => p.RealPrice },
                 { DbServiceConfig.PaidFirst.ToLower(), p => p.IsPaid }
             };
         }
@@ -68,6 +78,44 @@ namespace BudgetTracker.Services.DatabaseServices
                 .FirstOrDefaultAsync();
 
             return await getPaymentQuery;
+        }
+
+        public async Task<IEnumerable<PlannedPayment>?> GetBudgetPlannedPaymentEntitiesAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            string? orderBy,
+            string? order)
+        {
+            var getBudgetPlannedPaymentsQuery = _mainDbContext.PlannedPayment
+                .Where(p => p.IdBudget == guid)
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(orderBy))
+            {
+                bool isDescOrder = true;
+                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbServiceConfig.Order))
+                {
+                    isDescOrder = false;
+                }
+
+                if (_orderPlannedPaymentSelectors.TryGetValue(orderBy.ToLower(), out var orderSelector))
+                {
+                    getBudgetPlannedPaymentsQuery = isDescOrder ?
+                        getBudgetPlannedPaymentsQuery.OrderByDescending(orderSelector) :
+                        getBudgetPlannedPaymentsQuery.OrderBy(orderSelector);
+                }
+            }
+            else
+            {
+                getBudgetPlannedPaymentsQuery = getBudgetPlannedPaymentsQuery
+                    .OrderByDescending(p => p.DateUpdated);
+            }
+
+            return await getBudgetPlannedPaymentsQuery
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
         }
 
         public async Task<Guid?> CreateBudgetPaymentEntityAsync(Payment newPayment)
