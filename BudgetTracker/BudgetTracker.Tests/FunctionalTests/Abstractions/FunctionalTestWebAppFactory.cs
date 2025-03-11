@@ -43,6 +43,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions
                             .Payments.ForEach(p => db.Payment.Add(p));
                         db.SaveChanges();
 
+                        new PlannedPaymentSeed()
+                            .PlannedPayments.ForEach(pp => db.PlannedPayment.Add(pp));
+                        db.SaveChanges();
+
                         new IncomeSeed()
                             .Incomes.ForEach(i => db.Income.Add(i));
                         db.SaveChanges();

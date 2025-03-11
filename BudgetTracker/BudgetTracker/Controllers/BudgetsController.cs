@@ -92,6 +92,17 @@ namespace BudgetTracker.Controllers
             return Ok(paymentsDto);
         }
 
+        /// <summary>
+        /// Returns planned playments by budget guid
+        /// </summary>
+        /// <param name="guid">Budget unique identified.</param>
+        /// <param name="orderBy">Order by: dateUpdated, estimated, realPrice, paidFirst (optional).</param>
+        /// <param name="order">Sort data by ASC or DESC (optional when orderBy is present),</param>
+        /// <param name="page">Page number (optional).</param>
+        /// <param name="pageSize">Page size (optional).</param>
+        [SwaggerResponse(200, "Ok", typeof(PlannedPaymentBaseDto[]))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.BudgetPlannedPaymentsPath)]
         public async Task<IActionResult> GetPlannedPayments(
             Guid guid,
