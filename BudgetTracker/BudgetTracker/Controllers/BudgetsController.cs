@@ -18,6 +18,7 @@ namespace BudgetTracker.Controllers
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedIncomeQuery;
         private readonly string[]? _allowedPaymentQuery;
+        private readonly string[]? _allowedPlannedPaymentQuery;
         private readonly string[]? _allowedBudgetQuery;
 
         public BudgetsController(
@@ -38,6 +39,10 @@ namespace BudgetTracker.Controllers
 
             _allowedBudgetQuery = _config
                 .GetSection("Application:Request:AllowedBudgetQuery")
+                .Get<string[]>();
+
+            _allowedPlannedPaymentQuery = _config
+                .GetSection("Application:Request:AllowedPlannedPaymentQuery")
                 .Get<string[]>();
         }
 
@@ -95,6 +100,14 @@ namespace BudgetTracker.Controllers
             int page = 1,
             int pageSize = 15)
         {
+            if (!string.IsNullOrEmpty(orderBy) &&
+                !_allowedPlannedPaymentQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(order by '{orderBy}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
 
             var plannedPaymentsDto = await _budgetBusinessService
             .GetBudgetPlannedPaymentsAsync(
