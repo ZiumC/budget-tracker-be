@@ -28,6 +28,12 @@ namespace BudgetTracker.Services.BusinessServices
             int pageSize,
             string? orderBy,
             string? order);
+        public Task<IEnumerable<GetPlannedPaymentDto>?> GetBudgetPlannedPaymentsAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            string? orderBy,
+            string? order);
         public Task<Guid?> CreateBudgetPaymentAsync(
             Guid guid,
             PostPaymentDto newPaymentDto);

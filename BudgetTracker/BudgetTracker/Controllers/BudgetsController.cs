@@ -18,6 +18,7 @@ namespace BudgetTracker.Controllers
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedIncomeQuery;
         private readonly string[]? _allowedPaymentQuery;
+        private readonly string[]? _allowedPlannedPaymentQuery;
         private readonly string[]? _allowedBudgetQuery;
 
         public BudgetsController(
@@ -38,6 +39,10 @@ namespace BudgetTracker.Controllers
 
             _allowedBudgetQuery = _config
                 .GetSection("Application:Request:AllowedBudgetQuery")
+                .Get<string[]>();
+
+            _allowedPlannedPaymentQuery = _config
+                .GetSection("Application:Request:AllowedPlannedPaymentQuery")
                 .Get<string[]>();
         }
 
@@ -85,6 +90,51 @@ namespace BudgetTracker.Controllers
             }
 
             return Ok(paymentsDto);
+        }
+
+        /// <summary>
+        /// Returns planned playments by budget guid
+        /// </summary>
+        /// <param name="guid">Budget unique identified.</param>
+        /// <param name="orderBy">Order by: dateUpdated, estimated, realPrice, paidFirst (optional).</param>
+        /// <param name="order">Sort data by ASC or DESC (optional when orderBy is present),</param>
+        /// <param name="page">Page number (optional).</param>
+        /// <param name="pageSize">Page size (optional).</param>
+        [SwaggerResponse(200, "Ok", typeof(PlannedPaymentBaseDto[]))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [HttpGet(ApiRoutesConfig.BudgetPlannedPaymentsPath)]
+        public async Task<IActionResult> GetPlannedPayments(
+            Guid guid,
+            string? orderBy,
+            string? order,
+            int page = 1,
+            int pageSize = 15)
+        {
+            if (!string.IsNullOrEmpty(orderBy) &&
+                !_allowedPlannedPaymentQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(order by '{orderBy}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
+
+            var plannedPaymentsDto = await _budgetBusinessService
+            .GetBudgetPlannedPaymentsAsync(
+                guid,
+                page,
+                pageSize,
+                orderBy,
+                order);
+
+            if (plannedPaymentsDto == null || plannedPaymentsDto.Count() == 0)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(plannedPaymentsDto);
         }
 
         /// <summary>

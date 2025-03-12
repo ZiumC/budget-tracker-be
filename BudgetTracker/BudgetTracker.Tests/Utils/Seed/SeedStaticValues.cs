@@ -21,6 +21,14 @@ namespace BudgetTracker.Tests.Utils
                 { PaymentSeed.Row.SECOND, Guid.NewGuid() }
             };
 
+        public static readonly Dictionary<PlannedPaymentSeed.Type, Guid> PlannedPaymentsGuid =
+            new Dictionary<PlannedPaymentSeed.Type, Guid>
+            {
+                { PlannedPaymentSeed.Type.HEALTH, Guid.NewGuid() },
+                { PlannedPaymentSeed.Type.APARTMENT_FEE, Guid.NewGuid() },
+                { PlannedPaymentSeed.Type.TUITION, Guid.NewGuid() }
+            };
+
         public static readonly Dictionary<IncomeSeed.Type, Guid> IncomesGuid =
             new Dictionary<IncomeSeed.Type, Guid>
             {

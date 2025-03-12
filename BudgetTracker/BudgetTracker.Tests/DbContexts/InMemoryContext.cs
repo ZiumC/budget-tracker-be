@@ -2,7 +2,6 @@
 using BudgetTracker.Tests.Utils.Seed;
 using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace BudgetTracker.Tests.DbContexts
 {
@@ -21,6 +20,13 @@ namespace BudgetTracker.Tests.DbContexts
             {
                 new PaymentSeed()
                     .Payments.ForEach(p => db.Payment.Add(p));
+                await db.SaveChangesAsync();
+            }
+
+            if (await db.PlannedPayment.CountAsync() <= 0)
+            {
+                new PlannedPaymentSeed()
+                    .PlannedPayments.ForEach(pp => db.PlannedPayment.Add(pp));
                 await db.SaveChangesAsync();
             }
 

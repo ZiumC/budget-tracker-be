@@ -9,6 +9,8 @@
         public const string Price = "price";
         public const string Refund = "refund";
         public const string PaidFirst = "paidFirst";
+        public const string RealPrice = "realPrice";
+        public const string Estimated = "estimated";
         public const string SurplusFirst = "SurplusFirst";
     }
 }
