@@ -301,6 +301,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentsCount = await paymentDbService
                 .GetBudgetPaymentsCountAsync(janBudgetGuid, null, null);
 
+            //Assert
             paymentsCount.Should().Be(2);
         }
 
@@ -319,6 +320,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentsCount = await paymentDbService
                 .GetBudgetPaymentsCountAsync(janBudgetGuid, fromDate, null);
 
+            //Assert
             paymentsCount.Should().Be(1);
         }
 
@@ -337,6 +339,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentsCount = await paymentDbService
                 .GetBudgetPaymentsCountAsync(janBudgetGuid, null, toDate);
 
+            //Assert
             paymentsCount.Should().Be(1);
         }
 
@@ -354,7 +357,120 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentsCount = await paymentDbService
                 .GetBudgetPaymentsCountAsync(febBudgetGuid, null, null);
 
+            //Assert
             paymentsCount.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GetBudgetPlannedPaymentsAsync_ReturnsJanPlannedPayments()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            int page = 1;
+            int pageSize = 15;
+
+            //Act
+            var plannedPaymentsEntities = await paymentDbService
+                .GetBudgetPlannedPaymentEntitiesAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize,
+                    null,
+                    null);
+
+            //Assert
+            plannedPaymentsEntities?.Count().Should().Be(3);
+        }
+
+        [Fact]
+        public async Task GetBudgetPlannedPaymentsAsync_ReturnsPlannedPaymentsOrderByEstimated()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            int page = 1;
+            int pageSize = 15;
+            string orderBy = "estimated";
+
+            //Act
+            var plannedPaymentsEntities = await paymentDbService
+                .GetBudgetPlannedPaymentEntitiesAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize,
+                    orderBy,
+                    null);
+
+            //Assert
+            plannedPaymentsEntities?.Count().Should().Be(3);
+            plannedPaymentsEntities?.ElementAt(0).Estimated.Should().Be(1451.22m);
+            plannedPaymentsEntities?.ElementAt(1).Estimated.Should().Be(901.00m);
+            plannedPaymentsEntities?.ElementAt(2).Estimated.Should().Be(312.00m);
+        }
+
+        [Fact]
+        public async Task GetBudgetPlannedPaymentsAsync_ReturnsPlannedPaymentsOrderByEstimatedAsc()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            int page = 1;
+            int pageSize = 15;
+            string orderBy = "estimated";
+            string order = "asc";
+
+            //Act
+            var plannedPaymentsEntities = await paymentDbService
+                .GetBudgetPlannedPaymentEntitiesAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
+
+            //Assert
+            plannedPaymentsEntities?.Count().Should().Be(3);
+            plannedPaymentsEntities?.ElementAt(0).Estimated.Should().Be(312.00m);
+            plannedPaymentsEntities?.ElementAt(1).Estimated.Should().Be(901.00m);
+            plannedPaymentsEntities?.ElementAt(2).Estimated.Should().Be(1451.22m);
+        }
+
+        [Fact]
+        public async Task GetBudgetPlannedPaymentsAsync_ReturnsPlannedPaymentsOrderByEstimatedAscFirstPageOneElement()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
+                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            int page = 1;
+            int pageSize = 1;
+            string orderBy = "estimated";
+            string order = "asc";
+
+            //Act
+            var plannedPaymentsEntities = await paymentDbService
+                .GetBudgetPlannedPaymentEntitiesAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
+
+            //Assert
+            plannedPaymentsEntities?.Count().Should().Be(1);
+            plannedPaymentsEntities?.ElementAt(0).Estimated.Should().Be(312.00m);
         }
     }
 }
