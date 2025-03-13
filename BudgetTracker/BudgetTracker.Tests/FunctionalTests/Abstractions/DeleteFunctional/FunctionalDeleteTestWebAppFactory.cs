@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace BudgetTracker.Tests.FunctionalTests.Abstractions
+namespace BudgetTracker.Tests.FunctionalTests.Abstractions.DeleteFunctional
 {
     public class FunctionalDeleteTestWebAppFactory : WebApplicationFactory<Program>
     {

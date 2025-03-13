@@ -1,5 +1,5 @@
 ﻿using BudgetTracker.Models.Dtos;
-using BudgetTracker.Tests.FunctionalTests.Abstractions;
+using BudgetTracker.Tests.FunctionalTests.Abstractions.PutFunctional;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
@@ -9,9 +9,9 @@ using System.Net;
 using System.Net.Http.Json;
 namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
-    public class PutPaymentTests : BaseFunctionalTest
+    public class PutPaymentTests : BaseFunctionalPutTest
     {
-        public PutPaymentTests(FunctionalTestWebAppFactory factory) :
+        public PutPaymentTests(FunctionalPutTestWebAppFactory factory) :
             base(factory)
         {
         }

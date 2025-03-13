@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
+﻿using BudgetTracker.Tests.FunctionalTests.Abstractions.DeleteFunctional;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;

@@ -1,23 +1,23 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils.Extensions;
+﻿using BudgetTracker.Models.Dtos;
+using BudgetTracker.Tests.FunctionalTests.Abstractions.PutFunctional;
 using BudgetTracker.Tests.Utils;
+using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using System.Net;
 using System.Net.Http.Json;
-using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
-    public class PutBudgetTests : BaseFunctionalTest
+    public class PutBudgetTests : BaseFunctionalPutTest
     {
-        public PutBudgetTests(FunctionalTestWebAppFactory factory) : 
+        public PutBudgetTests(FunctionalPutTestWebAppFactory factory) :
             base(factory)
         {
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_WhenBudgetGuidNotExist() 
+        public async Task Should_ReturnNotFound_WhenBudgetGuidNotExist()
         {
             //Arrange
             string host = SeedStaticValues.Host;

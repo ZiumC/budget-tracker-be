@@ -1,18 +1,18 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils.Extensions;
+﻿using BudgetTracker.Models.Dtos;
+using BudgetTracker.Tests.FunctionalTests.Abstractions.PostFunctional;
 using BudgetTracker.Tests.Utils;
-using FluentAssertions;
-using System.Net;
+using BudgetTracker.Tests.Utils.Extensions;
 using BudgetTracker.Tests.Utils.Seed;
-using BudgetTracker.Models.Dtos;
-using System.Net.Http.Json;
+using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using System.Net;
+using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Income
 {
-    public class PostIncomeTests : BaseFunctionalTest
+    public class PostIncomeTests : BaseFunctionalPostTest
     {
-        public PostIncomeTests(FunctionalTestWebAppFactory factory) :
+        public PostIncomeTests(FunctionalPostTestWebAppFactory factory) :
             base(factory)
         {
         }
@@ -46,7 +46,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid() 
+        public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid()
         {
             //Arrange
             string host = SeedStaticValues.Host;

@@ -1,4 +1,4 @@
-﻿namespace BudgetTracker.Tests.FunctionalTests.Abstractions
+﻿namespace BudgetTracker.Tests.FunctionalTests.Abstractions.DeleteFunctional
 {
     public class BaseFunctionalDeleteTest : IClassFixture<FunctionalDeleteTestWebAppFactory>
     {

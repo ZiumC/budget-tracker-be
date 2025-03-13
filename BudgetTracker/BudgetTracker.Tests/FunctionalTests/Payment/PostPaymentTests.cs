@@ -1,18 +1,18 @@
 ﻿using BudgetTracker.Models.Dtos;
-using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils.Seed;
+using BudgetTracker.Tests.FunctionalTests.Abstractions.PostFunctional;
 using BudgetTracker.Tests.Utils;
-using System.Net.Http.Json;
-using FluentAssertions;
-using System.Net;
 using BudgetTracker.Tests.Utils.Extensions;
+using BudgetTracker.Tests.Utils.Seed;
+using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using System.Net;
+using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
-    public class PostPaymentTests : BaseFunctionalTest
+    public class PostPaymentTests : BaseFunctionalPostTest
     {
-        public PostPaymentTests(FunctionalTestWebAppFactory factory) :
+        public PostPaymentTests(FunctionalPostTestWebAppFactory factory) :
             base(factory)
         {
         }

@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
+﻿using BudgetTracker.Tests.FunctionalTests.Abstractions.GetFunctional;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using BudgetTracker.Tests.Utils.Seed;
@@ -9,9 +9,9 @@ using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
-    public class GetPaymentTests : BaseFunctionalTest
+    public class GetPaymentTests : BaseFunctionalGetTest
     {
-        public GetPaymentTests(FunctionalTestWebAppFactory factory) : base(factory)
+        public GetPaymentTests(FunctionalGetTestWebAppFactory factory) : base(factory)
         {
         }
 

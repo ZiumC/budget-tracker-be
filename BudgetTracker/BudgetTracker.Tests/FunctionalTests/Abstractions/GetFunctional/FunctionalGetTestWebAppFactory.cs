@@ -8,9 +8,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
-namespace BudgetTracker.Tests.FunctionalTests.Abstractions
+namespace BudgetTracker.Tests.FunctionalTests.Abstractions.GetFunctional
 {
-    public class FunctionalTestWebAppFactory : WebApplicationFactory<Program>
+    public class FunctionalGetTestWebAppFactory : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -21,7 +21,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions
                 services.RemoveAll(typeof(DbContextOptions<MainDbContext>));
                 services.AddDbContext<MainDbContext>(options =>
                 {
-                    options.UseInMemoryDatabase(databaseName: "FunctionalTest");
+                    options.UseInMemoryDatabase(databaseName: "GetFunctionalTests");
                 });
 
                 var sp = services.BuildServiceProvider();

@@ -1,24 +1,24 @@
 ﻿using BudgetTracker.Models.Dtos;
-using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
+using BudgetTracker.Tests.FunctionalTests.Abstractions.PutFunctional;
 using BudgetTracker.Tests.Utils;
-using System.Net.Http.Json;
-using System.Net;
-using FluentAssertions;
 using BudgetTracker.Tests.Utils.Extensions;
+using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
+using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using System.Net;
+using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Income
 {
-    public class PutIncomeTests : BaseFunctionalTest
+    public class PutIncomeTests : BaseFunctionalPutTest
     {
-        public PutIncomeTests(FunctionalTestWebAppFactory factory) :
+        public PutIncomeTests(FunctionalPutTestWebAppFactory factory) :
             base(factory)
         {
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid() 
+        public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
         {
             //Arrange
             string host = SeedStaticValues.Host;
