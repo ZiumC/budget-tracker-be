@@ -1,6 +1,4 @@
 ﻿using BudgetTracker.DbContexts;
-using BudgetTracker.Tests.Utils.Seed;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,28 +41,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions
             DbContext = _scope.ServiceProvider.GetRequiredService<MainDbContext>();
 
             DbContext.Database.EnsureCreated();
-            //SeedDatabase();
 
             Client = webFactory.CreateClient();
-        }
-
-        private void SeedDatabase()
-        {
-            var budgets = new BudgetSeed().Budgets;
-            DbContext.Budget.AddRange(budgets);
-            DbContext.SaveChanges();
-
-            var payments = new PaymentSeed().Payments;
-            DbContext.Payment.AddRange(payments);
-            DbContext.SaveChanges();
-
-            var plannedPayments = new PlannedPaymentSeed().PlannedPayments;
-            DbContext.PlannedPayment.AddRange(plannedPayments);
-            DbContext.SaveChanges();
-
-            var incomes = new IncomeSeed().Incomes;
-            DbContext.Income.AddRange(incomes);
-            DbContext.SaveChanges();
         }
 
         public void Dispose()

@@ -163,8 +163,8 @@ namespace BudgetTracker.DbContexts
                 {
                     Id = budgetGuid,
                     Name = "Styczeń",
-                    DateStart = DateTime.Parse("01/01/2025"),
-                    DateEnd = DateTime.Parse("31/01/2025")
+                    DateStart = DbSeed.BudgetDate.JanStartDate,
+                    DateEnd = DbSeed.BudgetDate.JanEndDate
                 });
             });
 
@@ -174,8 +174,8 @@ namespace BudgetTracker.DbContexts
                 {
                     Id = DbSeed.Budget.FebGuid,
                     Name = "Luty",
-                    DateStart = DateTime.Parse("01/02/2025"),
-                    DateEnd = DateTime.Parse("28/02/2025")
+                    DateStart = DbSeed.BudgetDate.FebStartDate,
+                    DateEnd = DbSeed.BudgetDate.FebEndDate
                 });
             });
         }

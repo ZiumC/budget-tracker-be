@@ -1,4 +1,5 @@
-﻿using BudgetTracker.Models.Dtos;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
@@ -77,15 +78,13 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string febBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(Utils.Seed.BudgetSeed.Month.FEB)
-                .ToString();
+            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
             string requestUri = $"{host}/api/Budgets/{febBudgetGuid}";
             var budgetDto = new PutBudgetDto
             {
                 Name = "AAAA",
-                DateStart = DateTime.Parse("01.02.2024"),
-                DateEnd = DateTime.Parse("28.02.2024")
+                DateStart = DbSeed.BudgetDate.FebStartDate,
+                DateEnd = DbSeed.BudgetDate.FebEndDate
             };
 
             //Act

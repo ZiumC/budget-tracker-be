@@ -6,6 +6,7 @@
         public static PlannedPaymentSeed PlannedPayment = new PlannedPaymentSeed();
         public static PaymentSeed Payment = new PaymentSeed();
         public static IncomeSeed Income = new IncomeSeed();
+        public static BudgetDatesSeed BudgetDate = new BudgetDatesSeed();
 
         public class BudgetSeed
         {
@@ -31,6 +32,14 @@
             public Guid SurplusGuid = new Guid("8676499e-db07-4586-a469-f7983b527d9f");
             public Guid PaycheckGuid = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18");
             public Guid SavingsGuid = new Guid("034526ce-d933-4397-819e-dab678286a59");
+        }
+
+        public class BudgetDatesSeed
+        {
+            public DateTime JanStartDate = DateTime.Parse("01/01/2025");
+            public DateTime JanEndDate = DateTime.Parse("31/01/2025");
+            public DateTime FebStartDate = DateTime.Parse("01/02/2025");
+            public DateTime FebEndDate = DateTime.Parse("28/02/2025");
         }
     }
 }

@@ -1,7 +1,7 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
-using BudgetTracker.Tests.Utils.Seed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -18,10 +18,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
-            var validBudgetDate = DateTime.Parse("01.03.2024");
+            var validBudgetDate = DateTime.Parse("01.03.2025");
             string requestUri = $"{host}/api/Budgets?" +
                 $"budgetDate={validBudgetDate}";
 
@@ -42,9 +39,6 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
             var invalidBudgetDate = "azsddasasdsadasd";
             string requestUri = $"{host}/api/Budgets?" +
                 $"budgetDate={invalidBudgetDate}";
@@ -66,12 +60,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         [Fact]
         public async Task Should_ReturnConflict_WhenBudgetAlreadyExist()
         {
+
+            DbContext.Budget.Any();
             //Arrange
             string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
-            var validBudgetDate = DateTime.Parse("01.01.2024");
+            var validBudgetDate = DbSeed.BudgetDate.JanEndDate.Date;
             string requestUri = $"{host}/api/Budgets?" +
                 $"budgetDate={validBudgetDate}";
 

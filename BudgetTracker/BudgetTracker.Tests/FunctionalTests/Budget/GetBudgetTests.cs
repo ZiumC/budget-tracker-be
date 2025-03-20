@@ -1,7 +1,7 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
-using BudgetTracker.Tests.Utils.Seed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -62,9 +62,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string febBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.FEB)
-                .ToString();
+            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
             string requestUri = $"{host}/api/Budgets/{febBudgetGuid}";
 
             //Act
@@ -149,7 +147,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             var responseBudget = await response.GetBudgetsDtoAsync();
             response.Should().NotBeNull();
-            responseBudget?.Count().Should().BeGreaterThanOrEqualTo(2);
+            responseBudget?.Count().Should().Be(2);
         }
 
         [Fact]
@@ -276,11 +274,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             budgetsResponse.Should().NotBeNull();
             budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
             budgetsResponse?.ElementAt(0)
-                .Id.Should().Be(SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN));
+                .Id.Should().Be(DbSeed.Budget.JanGuid);
             budgetsResponse?.ElementAt(1)
-                .Id.Should().Be(SeedStaticValues.BudgetsGuid
-                    .GetValueOrDefault(BudgetSeed.Month.FEB));
+                .Id.Should().Be(DbSeed.Budget.FebGuid);
         }
 
         [Fact]
@@ -306,11 +302,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             budgetsResponse.Should().NotBeNull();
             budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
             budgetsResponse?.ElementAt(0)
-                .Id.Should().Be(SeedStaticValues.BudgetsGuid
-                    .GetValueOrDefault(BudgetSeed.Month.FEB));
+                .Id.Should().Be(DbSeed.Budget.FebGuid);
             budgetsResponse?.ElementAt(1)
-                .Id.Should().Be(SeedStaticValues.BudgetsGuid
-                    .GetValueOrDefault(BudgetSeed.Month.JAN));
+                .Id.Should().Be(DbSeed.Budget.JanGuid);
         }
 
         [Fact]
