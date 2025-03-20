@@ -1,20 +1,18 @@
 ﻿using BudgetTracker.Models.Dtos;
-using BudgetTracker.Tests.FunctionalTests.Abstractions.PutFunctional;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
-    public class PutBudgetTests : BaseFunctionalPutTest
+    public class PutBudgetTests : IntegrationTestBase
     {
-        public PutBudgetTests(FunctionalPutTestWebAppFactory factory) :
-            base(factory)
-        {
-        }
+        public PutBudgetTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
         public async Task Should_ReturnNotFound_WhenBudgetGuidNotExist()
@@ -31,7 +29,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             };
 
             //Act
-            var response = await HttpClient.PutAsJsonAsync(requestUri, budgetDto);
+            var response = await Client.PutAsJsonAsync(requestUri, budgetDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -61,7 +59,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             };
 
             //Act
-            var response = await HttpClient.PutAsJsonAsync(requestUri, budgetDto);
+            var response = await Client.PutAsJsonAsync(requestUri, budgetDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -91,7 +89,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             };
 
             //Act
-            var response = await HttpClient.PutAsJsonAsync(requestUri, budgetDto);
+            var response = await Client.PutAsJsonAsync(requestUri, budgetDto);
 
             //Assert
             response.Should().NotBeNull();

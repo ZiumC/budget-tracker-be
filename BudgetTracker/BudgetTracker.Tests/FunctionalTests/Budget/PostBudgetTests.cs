@@ -1,19 +1,17 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions.PostFunctional;
+﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using BudgetTracker.Tests.Utils.Seed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
-    public class PostBudgetTests : BaseFunctionalPostTest
+    public class PostBudgetTests : IntegrationTestBase
     {
-        public PostBudgetTests(FunctionalPostTestWebAppFactory factory) :
-            base(factory)
-        {
-        }
+        public PostBudgetTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
         public async Task Should_ReturnOk_WhenBudgetDateIsMarch()
@@ -28,7 +26,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"budgetDate={validBudgetDate}";
 
             //Act
-            var response = await HttpClient.PostAsync(requestUri, null);
+            var response = await Client.PostAsync(requestUri, null);
 
             //Assert
             response.Should().NotBeNull();
@@ -52,7 +50,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"budgetDate={invalidBudgetDate}";
 
             //Act
-            var response = await HttpClient.PostAsync(requestUri, null);
+            var response = await Client.PostAsync(requestUri, null);
 
             //Assert
             response.Should().NotBeNull();
@@ -78,7 +76,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"budgetDate={validBudgetDate}";
 
             //Act
-            var response = await HttpClient.PostAsync(requestUri, null);
+            var response = await Client.PostAsync(requestUri, null);
 
             //Assert
             response.Should().NotBeNull();

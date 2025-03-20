@@ -16,7 +16,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions.GetFunctional
         {
             base.ConfigureWebHost(builder);
 
-            builder.ConfigureTestServices(services =>
+            builder.ConfigureTestServices(async services =>
             {
                 services.RemoveAll(typeof(DbContextOptions<MainDbContext>));
                 services.AddDbContext<MainDbContext>(options =>
@@ -25,31 +25,30 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions.GetFunctional
                 });
 
                 var sp = services.BuildServiceProvider();
-
                 using (var scope = sp.CreateScope())
                 {
                     var scopedServices = scope.ServiceProvider;
                     var db = scopedServices.GetRequiredService<MainDbContext>();
 
-                    db.Database.EnsureDeleted();
+                    await db.Database.EnsureDeletedAsync();
 
                     try
                     {
                         new BudgetSeed()
                             .Budgets.ForEach(b => db.Budget.Add(b));
-                        db.SaveChanges();
+                        await db.SaveChangesAsync();
 
                         new PaymentSeed()
                             .Payments.ForEach(p => db.Payment.Add(p));
-                        db.SaveChanges();
+                        await db.SaveChangesAsync();
 
                         new PlannedPaymentSeed()
                             .PlannedPayments.ForEach(pp => db.PlannedPayment.Add(pp));
-                        db.SaveChanges();
+                        await db.SaveChangesAsync();
 
                         new IncomeSeed()
                             .Incomes.ForEach(i => db.Income.Add(i));
-                        db.SaveChanges();
+                        await db.SaveChangesAsync();
                     }
                     catch (Exception ex)
                     {

@@ -80,7 +80,6 @@ app.UseMiddleware<GuidValidationMiddleware>();
 app.UseMiddleware<PaginateValidationMiddleware>();
 app.UseMiddleware<OrderValidationMiddleware>();
 app.UseMiddleware<DateQueryValidationMiddleware>();
-//app.UseMiddleware<SortingValidationMiddleware>();
 app.UseMiddleware<ModelStateValidationMiddleware>();
 
 app.MapControllers();

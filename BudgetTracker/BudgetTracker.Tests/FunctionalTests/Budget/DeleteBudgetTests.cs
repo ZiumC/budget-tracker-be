@@ -1,17 +1,16 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions.DeleteFunctional;
+﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
-    public class DeleteBudgetTests : BaseFunctionalDeleteTest
+    public class DeleteBudgetTests : IntegrationTestBase
     {
-        public DeleteBudgetTests(FunctionalDeleteTestWebAppFactory factory) :
-            base(factory)
-        {
-        }
+        public DeleteBudgetTests(WebApplicationFactory<Program> factory) : base(factory) { }
+
 
         [Fact]
         public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()
@@ -22,7 +21,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string requestUri = $"{host}/api/Budgets/{invalidGuid}";
 
             //Act
-            var response = await HttpClient.DeleteAsync(requestUri);
+            var response = await Client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -44,7 +43,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string requestUri = $"{host}/api/Budgets/{randomGuid}";
 
             //Act
-            var response = await HttpClient.DeleteAsync(requestUri);
+            var response = await Client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();

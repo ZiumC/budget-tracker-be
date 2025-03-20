@@ -1,5 +1,5 @@
 ﻿using BudgetTracker.Models.Dtos;
-using BudgetTracker.Tests.FunctionalTests.Abstractions.GetFunctional;
+using BudgetTracker.Tests.FunctionalTests.Abstractions.PostFunctional;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
@@ -10,9 +10,9 @@ using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
-    public class PatchPaymentTests : BaseFunctionalGetTest
+    public class PatchPaymentTests : BaseFunctionalPostTest
     {
-        public PatchPaymentTests(FunctionalGetTestWebAppFactory factory) :
+        public PatchPaymentTests(FunctionalPostTestWebAppFactory factory) :
             base(factory)
         {
         }

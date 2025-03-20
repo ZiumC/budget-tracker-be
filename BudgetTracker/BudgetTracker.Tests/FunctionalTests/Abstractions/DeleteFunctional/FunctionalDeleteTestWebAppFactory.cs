@@ -21,7 +21,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions.DeleteFunctional
                 services.RemoveAll(typeof(DbContextOptions<MainDbContext>));
                 services.AddDbContext<MainDbContext>(options =>
                 {
-                    options.UseInMemoryDatabase(databaseName: "DeleteFunctionalTests");
+                    options.UseInMemoryDatabase("DeleteFunctionalTests");
                 });
 
                 var sp = services.BuildServiceProvider();
