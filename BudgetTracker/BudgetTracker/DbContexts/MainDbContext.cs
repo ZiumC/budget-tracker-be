@@ -142,7 +142,7 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.Income.PaycheckGuid,
                     Name = "Wypłata",
                     Wage = 2355,
-                    DateUpdated = DateTime.Parse("10/01/2025"),
+                    DateUpdated = DateTime.Parse("11/01/2025"),
                     IsSurplus = false,
                     IdBudget = budgetGuid
                 });
