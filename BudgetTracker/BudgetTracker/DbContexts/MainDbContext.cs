@@ -162,7 +162,7 @@ namespace BudgetTracker.DbContexts
                 b.HasData(new Budget
                 {
                     Id = budgetGuid,
-                    Name = "Styczeń",
+                    Name = "January",
                     DateStart = DbSeed.BudgetDate.JanStartDate,
                     DateEnd = DbSeed.BudgetDate.JanEndDate
                 });
@@ -173,7 +173,7 @@ namespace BudgetTracker.DbContexts
                 b.HasData(new Budget
                 {
                     Id = DbSeed.Budget.FebGuid,
-                    Name = "Luty",
+                    Name = "February",
                     DateStart = DbSeed.BudgetDate.FebStartDate,
                     DateEnd = DbSeed.BudgetDate.FebEndDate
                 });

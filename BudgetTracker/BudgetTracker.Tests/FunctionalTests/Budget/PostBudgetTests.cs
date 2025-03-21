@@ -60,11 +60,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         [Fact]
         public async Task Should_ReturnConflict_WhenBudgetAlreadyExist()
         {
-
-            DbContext.Budget.Any();
             //Arrange
             string host = SeedStaticValues.Host;
-            var validBudgetDate = DbSeed.BudgetDate.JanEndDate.Date;
+            DateTime validBudgetDate = DbSeed.BudgetDate.JanStartDate.Date;
             string requestUri = $"{host}/api/Budgets?" +
                 $"budgetDate={validBudgetDate}";
 
