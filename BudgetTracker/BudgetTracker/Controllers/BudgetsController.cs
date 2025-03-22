@@ -314,6 +314,36 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
+        /// Creates planned payment in budget
+        /// </summary>
+        /// <param name="guid">Budget id.</param>
+        /// <param name="plannedPaymentDto">Planned payment data.</param>
+        /// <returns>An id of created entity.</returns>
+        [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [HttpPost(ApiRoutesConfig.BudgetPlannedPaymentsPath)]
+        public async Task<IActionResult> CreateBudgetPlannedPayment(
+            Guid guid,
+            PostPlannedPaymentDto plannedPaymentDto)
+        {
+            Guid? createdPlannedPaymentId = await _budgetBusinessService
+                .CreateBudgetPlannedPaymentAsync(guid, plannedPaymentDto);
+
+            if (createdPlannedPaymentId == null)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(new ReturnGuidDto
+            {
+                Id = createdPlannedPaymentId
+            });
+        }
+
+        /// <summary>
         /// Creates budget
         /// </summary>
         /// <param name="budgetDate">Budget date (dd/MMM/yyyy).</param>
@@ -360,8 +390,8 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdateBudget(
-            Guid guid,
-            PutBudgetDto budgetDto)
+        Guid guid,
+        PutBudgetDto budgetDto)
         {
             bool? isUpdated = await _budgetBusinessService
                 .UpdateBudgetAsync(guid, budgetDto);

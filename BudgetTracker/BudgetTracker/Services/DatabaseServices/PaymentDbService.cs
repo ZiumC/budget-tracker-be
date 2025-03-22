@@ -125,6 +125,13 @@ namespace BudgetTracker.Services.DatabaseServices
             return newPayment.Id;
         }
 
+        public async Task<Guid?> CreateBudgetPlannedPaymentEntityAsync(PlannedPayment newPlannedPayment)
+        {
+            _mainDbContext.PlannedPayment.Add(newPlannedPayment);
+            await _mainDbContext.SaveChangesAsync();
+            return newPlannedPayment.Id;
+        }
+
         public async Task<bool> UpdatPaymentEntityDataAsync(Payment payment)
         {
             _mainDbContext.Payment.Update(payment);

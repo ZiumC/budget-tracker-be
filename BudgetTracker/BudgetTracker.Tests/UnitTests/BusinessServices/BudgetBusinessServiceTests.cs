@@ -342,6 +342,64 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
+        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            var plannedPaymentDto = new PostPlannedPaymentDto
+            {
+                Name = "Test",
+                Estimated = 10m,
+                RealPrice = 10m,
+                IsPaid = false,
+                Comment = ""
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetPlannedPaymentAsync(janBudgetGuid, plannedPaymentDto);
+
+            //Assert
+            result.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            var plannedPaymentDto = new PostPlannedPaymentDto
+            {
+                Name = "Test",
+                Estimated = 10m,
+                RealPrice = 10m,
+                IsPaid = false,
+                Comment = ""
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetPlannedPaymentAsync(randomGuid, plannedPaymentDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
         public async Task CreateBudgetPaymentAsync_ReturnsCreatedPaymendGuid()
         {
             //Arrange

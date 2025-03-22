@@ -37,6 +37,9 @@ namespace BudgetTracker.Services.BusinessServices
         public Task<Guid?> CreateBudgetPaymentAsync(
             Guid guid,
             PostPaymentDto newPaymentDto);
+        public Task<Guid?> CreateBudgetPlannedPaymentAsync(
+            Guid guid,
+            PostPlannedPaymentDto newPlannedPaymentDto);
         public Task<bool?> UpdateBudgetAsync(
             Guid guid,
             PutBudgetDto budgetDto);

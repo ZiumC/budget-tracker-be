@@ -1,5 +1,6 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
@@ -458,6 +459,30 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             plannedPaymentsEntities?.Count().Should().Be(1);
             plannedPaymentsEntities?.ElementAt(0)
                 .Id.Should().Be(DbSeed.PlannedPayment.MotobikeGuid);
+        }
+
+        [Fact]
+        public async Task CreatePlannedPaymentEntityAsync_ReturnsEntityGuid()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var plannedPaymentData = new PlannedPayment
+            {
+                Name = "Test",
+                Estimated = 120m,
+                RealPrice = 200m,
+                IsPaid = true,
+                Comment = null
+            };
+
+            //Act
+            var result = await paymentDbService
+                .CreateBudgetPlannedPaymentEntityAsync(plannedPaymentData);
+
+            //Assert
+            result.Should().NotBeEmpty();
         }
     }
 }
