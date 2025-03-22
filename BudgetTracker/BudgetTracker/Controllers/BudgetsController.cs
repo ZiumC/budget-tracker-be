@@ -313,6 +313,16 @@ namespace BudgetTracker.Controllers
             });
         }
 
+        /// <summary>
+        /// Creates planned payment in budget
+        /// </summary>
+        /// <param name="guid">Budget id.</param>
+        /// <param name="plannedPaymentDto">Planned payment data.</param>
+        /// <returns>An id of created entity.</returns>
+        [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.BudgetPlannedPaymentsPath)]
         public async Task<IActionResult> CreateBudgetPlannedPayment(
             Guid guid,
