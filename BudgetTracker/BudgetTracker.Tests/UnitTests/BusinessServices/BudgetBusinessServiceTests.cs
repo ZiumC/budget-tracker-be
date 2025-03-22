@@ -1,12 +1,11 @@
 ﻿using AutoMapper;
+using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
 using BudgetTracker.Infrastructure.Mappers;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Tests.Utils;
-using BudgetTracker.Tests.Utils.Seed;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
@@ -64,8 +63,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
 
             //Act
             var result = await budgetBusinessService
@@ -73,6 +71,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Should().NotBeNull();
+            result?.Id.Should().Be(janBudgetGuid);
         }
 
         [Fact]
@@ -129,8 +128,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int page = 1;
             int pageSize = 50;
 
@@ -145,7 +143,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().BeGreaterThanOrEqualTo(2);
+            result?.Count().Should().Be(3);
         }
 
         [Fact]
@@ -187,7 +185,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            var budgetDate = DateTime.Parse("01.01.2024");
+            var budgetDate = DateTime.Parse("01.01.2025");
 
             //Act
             var result = await budgetBusinessService
@@ -208,8 +206,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.FEB);
+            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
@@ -220,7 +217,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Act
             var result = await budgetBusinessService
                 .CreateBudgetIncomeAsync(
-                    janBudgetGuid,
+                    febBudgetGuid,
                     incomeDto);
 
             //Assert
@@ -295,8 +292,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int page = 1;
             int pageSize = 100;
 
@@ -311,7 +307,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().BeGreaterThanOrEqualTo(0);
+            result?.Count().Should().Be(2);
         }
 
         [Fact]
@@ -356,8 +352,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             var paymentDto = new PostPaymentDto
             {
                 Name = "aaatest",
@@ -388,8 +383,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid febBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.FEB);
+            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
             var budgetDto = new PutBudgetDto
             {
                 Name = "aaatest",
@@ -418,8 +412,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid febBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.FEB);
+            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
             var budgetDto = new PutBudgetDto
             {
                 Name = "aaatest",
@@ -478,13 +471,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid febBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.FEB);
+            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
             var budgetDto = new PutBudgetDto
             {
                 Name = "aaatest",
-                DateStart = DateTime.Parse("01.02.2024"),
-                DateEnd = DateTime.Parse("28.02.2024")
+                DateStart = DateTime.Parse("01.02.2025"),
+                DateEnd = DateTime.Parse("28.02.2025")
             };
 
             //Act
@@ -596,8 +588,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int pageSize = 3;
 
             //Act
@@ -620,8 +611,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int pageSize = 1;
 
             //Act
@@ -667,8 +657,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int pageSize = 3;
 
             //Act
@@ -691,8 +680,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int pageSize = 2;
 
             //Act
@@ -715,8 +703,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int page = 1;
             int pageSize = 5;
 
@@ -740,8 +727,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int page = 100;
             int pageSize = 5;
 
