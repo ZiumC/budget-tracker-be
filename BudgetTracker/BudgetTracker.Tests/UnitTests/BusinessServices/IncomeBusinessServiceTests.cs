@@ -1,12 +1,11 @@
 ﻿using AutoMapper;
+using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Models.Dtos;
+using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
-using BudgetTracker.Tests.Utils;
-using BudgetTracker.Services.BusinessServices;
 using FluentAssertions;
-using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
@@ -37,12 +36,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var incomeBusinessService = new IncomeBusinessService(
                 _mapper,
                 incomeDbService);
-            Guid incomeGuid = SeedStaticValues.IncomesGuid
-                .GetValueOrDefault(IncomeSeed.Type.SURPLUS);
+            Guid surplusIncomeGuid = DbSeed.Income.SurplusGuid;
 
             //Act
             var result = await incomeBusinessService
-                .GetIncomeAsync(incomeGuid);
+                .GetIncomeAsync(surplusIncomeGuid);
 
             //Assert
             result.Should().NotBeNull();
@@ -108,8 +106,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var incomeBusinessService = new IncomeBusinessService(
                 _mapper,
                 incomeDbService);
-            Guid surplusIncomeGuid = SeedStaticValues.IncomesGuid
-                .GetValueOrDefault(IncomeSeed.Type.SURPLUS);
+            Guid surplusIncomeGuid = DbSeed.Income.SurplusGuid;
             var incomeDto = new PutIncomeDto
             {
                 Name = "testrest",
@@ -153,8 +150,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var incomeBusinessService = new IncomeBusinessService(
                 _mapper,
                 new IncomeDbService(await dbContext));
-            Guid savingIncomeGuid = SeedStaticValues.IncomesGuid
-                .GetValueOrDefault(IncomeSeed.Type.SAVINGS);
+            Guid savingIncomeGuid = DbSeed.Income.SavingsGuid;
 
             //Act
             var result = await incomeBusinessService
