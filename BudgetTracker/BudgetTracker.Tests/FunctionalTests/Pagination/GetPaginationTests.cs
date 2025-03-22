@@ -1,19 +1,17 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions.GetFunctional;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
-using BudgetTracker.Tests.Utils.Seed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Pagination
 {
-    public class GetPaginationTests : BaseFunctionalGetTest
+    public class GetPaginationTests : IntegrationTestBase
     {
-        public GetPaginationTests(FunctionalGetTestWebAppFactory factory) :
-            base(factory)
-        {
-        }
+        public GetPaginationTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         /* TO DO LATER
         [Fact]
@@ -68,13 +66,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             string host = SeedStaticValues.Host;
             int pageSize = 1;
             string fromDate = "13/01/2024";
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN).ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -93,13 +90,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             int pageSize = 1;
             string fromDate = "01/02/2024";
             string toDate = "01/03/2024";
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN).ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -116,12 +112,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             string host = SeedStaticValues.Host;
             int pageSize = 1;
-            string janBudgetGuid = Guid.NewGuid().ToString();
-            string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
+            Guid randomGuid = Guid.NewGuid();
+            string requestUri = $"{host}/api/Pagination/budget/{randomGuid}/payments?" +
                 $"pageSize={pageSize}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -139,13 +135,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             string host = SeedStaticValues.Host;
             int pageSize = -1;
             string fromDate = "13/01/2024";
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN).ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -166,13 +161,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             int pageSize = 1;
             string fromDate = "13/01/2024";
             string toDate = "13/01/2024";
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN).ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -192,13 +186,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             string host = SeedStaticValues.Host;
             int pageSize = 1;
             string fromDate = "10/01/2024";
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN).ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -217,13 +210,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             int pageSize = 1;
             string fromDate = "01/02/2024";
             string toDate = "01/03/2024";
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN).ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -240,12 +232,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             string host = SeedStaticValues.Host;
             int pageSize = 1;
-            string randomGuid = Guid.NewGuid().ToString();
+            Guid randomGuid = Guid.NewGuid();
             string requestUri = $"{host}/api/Pagination/budget/{randomGuid}/incomes?" +
                 $"pageSize={pageSize}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -263,13 +255,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             string host = SeedStaticValues.Host;
             int pageSize = -1;
             string fromDate = "10/01/2024";
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN).ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -290,13 +281,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             int pageSize = 1;
             string fromDate = "10/01/2024";
             string toDate = "10/01/2024";
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN).ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();

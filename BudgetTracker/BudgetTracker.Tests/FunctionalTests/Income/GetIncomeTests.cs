@@ -295,8 +295,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             var budgetsResponse = await response.GetIncomesDtoAsync();
             budgetsResponse.Should().NotBeNull();
             budgetsResponse?.ElementAt(0).Name.Should().Be("Nadwyżka");
-            budgetsResponse?.ElementAt(1).Name.Should().Be("Wypłata");
-            budgetsResponse?.ElementAt(2).Name.Should().Be("Oszczednosci");
+            budgetsResponse?.ElementAt(1).Name.Should().Be("Oszczednosci");
+            budgetsResponse?.ElementAt(2).Name.Should().Be("Wypłata");
         }
 
         [Fact]
