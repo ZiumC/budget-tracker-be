@@ -73,7 +73,7 @@ namespace BudgetTracker.DbContexts
                     Name = "Serwis motocykla",
                     Estimated = 254.01m,
                     RealPrice = 300.01m,
-                    DateUpdated = DateTime.Parse("02/01/2025"),
+                    DateUpdated = DateTime.Parse("01/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid
                 });
@@ -95,7 +95,7 @@ namespace BudgetTracker.DbContexts
                     Name = "Weterynarz",
                     Estimated = 400.00m,
                     RealPrice = 339.00m,
-                    DateUpdated = DateTime.Parse("02/01/2025"),
+                    DateUpdated = DateTime.Parse("03/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid
                 });
