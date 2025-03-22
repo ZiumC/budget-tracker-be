@@ -1,7 +1,6 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -19,9 +18,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnNotFound_WhenBudgetGuidNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             string randomGuid = Guid.NewGuid().ToString();
-            string requestUri = $"{host}/api/Budgets/{randomGuid}";
+            string requestUri = $"/api/Budgets/{randomGuid}";
             var budgetDto = new PutBudgetDto
             {
                 Name = "AAAA",
@@ -47,11 +45,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnUnprocessableEntity_WhenDatesAreInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string febBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(Utils.Seed.BudgetSeed.Month.FEB)
-                .ToString();
-            string requestUri = $"{host}/api/Budgets/{febBudgetGuid}";
+            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            string requestUri = $"/api/Budgets/{febBudgetGuid}";
             var budgetDto = new PutBudgetDto
             {
                 Name = "AAAA",
@@ -77,9 +72,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnNoContent_WhenBudgetDataIsValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid febBudgetGuid = DbSeed.Budget.FebGuid;
-            string requestUri = $"{host}/api/Budgets/{febBudgetGuid}";
+            string requestUri = $"/api/Budgets/{febBudgetGuid}";
             var budgetDto = new PutBudgetDto
             {
                 Name = "AAAA",

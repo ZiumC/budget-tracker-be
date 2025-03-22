@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -18,9 +17,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnNotFound_WhenIncomeGuidNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             string randomGuid = Guid.NewGuid().ToString();
-            string requestUri = $"{host}/api/Incomes/{randomGuid}";
+            string requestUri = $"/api/Incomes/{randomGuid}";
 
             //Act
             var response = await Client.DeleteAsync(requestUri);
@@ -40,9 +38,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnNoContent_WhenIncomeExist()
         {
             // Arrange
-            string host = SeedStaticValues.Host;
             Guid paycheckIncomeGuid = DbSeed.Income.PaycheckGuid;
-            string requestUri = $"{host}/api/Incomes/{paycheckIncomeGuid}";
+            string requestUri = $"/api/Incomes/{paycheckIncomeGuid}";
 
             //Act
             var response = await Client.DeleteAsync(requestUri);
@@ -56,9 +53,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnBadRequest_WhenIncomeGuidIsInvalid()
         {
             // Arrange
-            string host = SeedStaticValues.Host;
             string invalidGuid = "dupoaduopapaa";
-            ; string requestUri = $"{host}/api/Incomes/{invalidGuid}";
+            ; string requestUri = $"/api/Incomes/{invalidGuid}";
 
             //Act
             var response = await Client.DeleteAsync(requestUri);

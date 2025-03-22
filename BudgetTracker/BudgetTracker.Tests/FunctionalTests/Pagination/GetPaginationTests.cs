@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -63,11 +62,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         public async Task Should_ReturnOk_WhenPaymentsParamsAreValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             int pageSize = 1;
             string fromDate = "13/01/2024";
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
@@ -86,12 +84,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         public async Task Should_ReturnOk_PaymentsNotFound()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             int pageSize = 1;
             string fromDate = "01/02/2024";
             string toDate = "01/03/2024";
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
@@ -110,10 +107,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         public async Task Should_ReturnOk_WhenBudgetNotFound()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             int pageSize = 1;
             Guid randomGuid = Guid.NewGuid();
-            string requestUri = $"{host}/api/Pagination/budget/{randomGuid}/payments?" +
+            string requestUri = $"/api/Pagination/budget/{randomGuid}/payments?" +
                 $"pageSize={pageSize}";
 
             //Act
@@ -132,11 +128,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         public async Task Should_ReturnBadRequest_WhenPaymentPageSizeIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             int pageSize = -1;
             string fromDate = "13/01/2024";
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
@@ -157,12 +152,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         public async Task Should_ReturnBadRequest_WhenPaymentFromAndToDateAreInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             int pageSize = 1;
             string fromDate = "13/01/2024";
             string toDate = "13/01/2024";
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
@@ -183,11 +177,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         public async Task Should_ReturnOk_WhenIncomesParamsAreValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             int pageSize = 1;
             string fromDate = "10/01/2024";
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/incomes?" +
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
@@ -206,12 +199,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         public async Task Should_ReturnOk_IncomesNotFound()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             int pageSize = 1;
             string fromDate = "01/02/2024";
             string toDate = "01/03/2024";
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/incomes?" +
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
@@ -230,10 +222,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         public async Task Should_ReturnOk_WhenBudgetNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             int pageSize = 1;
             Guid randomGuid = Guid.NewGuid();
-            string requestUri = $"{host}/api/Pagination/budget/{randomGuid}/incomes?" +
+            string requestUri = $"/api/Pagination/budget/{randomGuid}/incomes?" +
                 $"pageSize={pageSize}";
 
             //Act
@@ -252,11 +243,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         public async Task Should_ReturnBadRequest_WhenIncomesPageSizeIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             int pageSize = -1;
             string fromDate = "10/01/2024";
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/incomes?" +
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
@@ -277,12 +267,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         public async Task Should_ReturnBadRequest_WhenIncomesFromAndToDateAreInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             int pageSize = 1;
             string fromDate = "10/01/2024";
             string toDate = "10/01/2024";
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            string requestUri = $"{host}/api/Pagination/budget/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act

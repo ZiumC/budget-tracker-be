@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -17,9 +16,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenPaymentGuidIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             string invalidGuid = "AAAAAAAaaaaa11111";
-            string requestUri = $"{host}/api/Payments/{invalidGuid}";
+            string requestUri = $"/api/Payments/{invalidGuid}";
 
             //Act
             var response = await Client.GetAsync(requestUri);
@@ -39,9 +37,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenPaymentGuidIsValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid randomGuid = Guid.NewGuid();
-            string requestUri = $"{host}/api/Payments/{randomGuid}";
+            string requestUri = $"/api/Payments/{randomGuid}";
 
             //Act
             var response = await Client.GetAsync(requestUri);
@@ -61,9 +58,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnPaymentDto_WhenPaymentGuidIsValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
-            string requestUri = $"{host}/api/Payments/{dogPaymentGuid}";
+            string requestUri = $"/api/Payments/{dogPaymentGuid}";
 
             //Act
             var response = await Client.GetAsync(requestUri);
@@ -82,11 +78,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             string invalidGuid = "AAAAAAAaaaaa11111";
             int page = 1;
             int pageSize = 10;
-            string requestUri = $"{host}/api/Budgets/{invalidGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{invalidGuid}/payments?" +
                 $"page={page}&pageSize={pageSize}";
 
             //Act
@@ -107,11 +102,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenBudgetGuidIsValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid randomGuid = Guid.NewGuid();
             int page = 1;
             int pageSize = 10;
-            string requestUri = $"{host}/api/Budgets/{randomGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{randomGuid}/payments?" +
                 $"page={page}&pageSize={pageSize}";
 
             //Act
@@ -132,11 +126,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenBudgetGuidIsValidAndPageNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int page = 100;
             int pageSize = 1;
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"page={page}&pageSize={pageSize}";
 
             //Act
@@ -157,11 +150,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenPageOrPageSizeAreWrong()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid randomGuid = Guid.NewGuid();
             int page = -1;
             int pageSize = -1;
-            string requestUri = $"{host}/api/Budgets/{randomGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{randomGuid}/payments?" +
                 $"page={page}&pageSize={pageSize}";
 
             //Act
@@ -183,11 +175,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenBudgetGuidIsValidAndHasPayments()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int page = 1;
             int pageSize = 15;
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"page={page}&pageSize={pageSize}";
 
             //Act
@@ -206,11 +197,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDateRangeQueryIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string fromDate = "null";
             string toDate = "123123123";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"fromDate={fromDate}&toDate={toDate}";
 
             //Act
@@ -231,11 +221,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDateToIsBeforeDateFrom()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string fromDate = "14/01/2024";
             string toDate = "12/01/2024";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"fromDate={fromDate}&toDate={toDate}";
 
             //Act
@@ -256,11 +245,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDateToEqualsToDateFrom()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string fromDate = "14/01/2024";
             string toDate = "14/01/2024";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"fromDate={fromDate}&toDate={toDate}";
 
             //Act
@@ -281,11 +269,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenDateQueryIsValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string fromDate = "12/01/2025";
             string toDate = "13/01/2025";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"fromDate={fromDate}&toDate={toDate}";
 
             //Act
@@ -304,10 +291,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOrderByQueryIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "ASCEdupa";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
@@ -328,10 +314,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOrderByQueryIsNotAllowed()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "wage";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
@@ -352,11 +337,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenAscOrderQueryIsNotAllowed()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "paidFirst";
             string order = "ASC";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}&order={order}";
 
             //Act
@@ -378,11 +362,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDescOrderQueryIsNotAllowed()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "paidFirst";
             string order = "DeSc";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}&order={order}";
 
             //Act
@@ -404,10 +387,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOnlyOrderQueryIsPresent()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string order = "DeSc";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"&order={order}";
 
             //Act
@@ -428,11 +410,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOrderQueryIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "refund";
             string order = "dupa";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}&order={order}";
 
             //Act
@@ -453,10 +434,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenDateUpdatedOrderByQueryDefault()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "dateUpdated";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
@@ -476,11 +456,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenDateUpdatedOrderByQueryAsc()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "dateUpdated";
             string order = "asc";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}&order={order}";
 
             //Act
@@ -500,10 +479,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenPricedOrderByQuery()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "price";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
@@ -523,10 +501,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenRefundOrderByQuery()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "refund";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
@@ -546,10 +523,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenPaidFirstOrderByQuery()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "paidFiRsT";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act

@@ -1,5 +1,4 @@
 ﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -16,9 +15,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             string invalidGuid = "AAAAAAA";
-            string requestUri = $"{host}/api/Budgets/{invalidGuid}";
+            string requestUri = $"/api/Budgets/{invalidGuid}";
 
             //Act
             var response = await Client.DeleteAsync(requestUri);
@@ -38,9 +36,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnBadRequest_WhenBudgetGuidNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             string randomGuid = Guid.NewGuid().ToString();
-            string requestUri = $"{host}/api/Budgets/{randomGuid}";
+            string requestUri = $"/api/Budgets/{randomGuid}";
 
             //Act
             var response = await Client.DeleteAsync(requestUri);

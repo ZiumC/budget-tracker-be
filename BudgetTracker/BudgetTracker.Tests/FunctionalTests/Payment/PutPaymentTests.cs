@@ -1,7 +1,6 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -18,9 +17,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
-            string requestUri = $"{host}/api/Payments/{dogPaymentGuid}";
+            string requestUri = $"/api/Payments/{dogPaymentGuid}";
             var paymentDto = new PutPaymentDto
             {
                 Name = "aaaaaaaaaa",
@@ -42,9 +40,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenPaymentGuidNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid randomGuid = Guid.NewGuid();
-            string requestUri = $"{host}/api/Payments/{randomGuid}";
+            string requestUri = $"/api/Payments/{randomGuid}";
             var paymentDto = new PutPaymentDto
             {
                 Name = "aaaaaaaaaa",
@@ -71,9 +68,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
-            string requestUri = $"{host}/api/Payments/{dogPaymentGuid}";
+            string requestUri = $"/api/Payments/{dogPaymentGuid}";
             var paymentDto = new PutPaymentDto
             {
                 Name = "",

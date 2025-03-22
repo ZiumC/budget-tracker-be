@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -17,9 +16,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnOk_WhenBudgetDateIsMarch()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             var validBudgetDate = DateTime.Parse("01.03.2025");
-            string requestUri = $"{host}/api/Budgets?" +
+            string requestUri = $"/api/Budgets?" +
                 $"budgetDate={validBudgetDate}";
 
             //Act
@@ -38,9 +36,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnBadRequest_WhenBudgetDateIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             var invalidBudgetDate = "azsddasasdsadasd";
-            string requestUri = $"{host}/api/Budgets?" +
+            string requestUri = $"/api/Budgets?" +
                 $"budgetDate={invalidBudgetDate}";
 
             //Act
@@ -61,9 +58,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnConflict_WhenBudgetAlreadyExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             DateTime validBudgetDate = DbSeed.BudgetDate.JanStartDate.Date;
-            string requestUri = $"{host}/api/Budgets?" +
+            string requestUri = $"/api/Budgets?" +
                 $"budgetDate={validBudgetDate}";
 
             //Act

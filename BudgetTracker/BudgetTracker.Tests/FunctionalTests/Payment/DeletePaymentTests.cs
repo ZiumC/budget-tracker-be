@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -17,9 +16,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenPaymentGuidNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid randomGuid = Guid.NewGuid();
-            string requestUri = $"{host}/api/Payments/{randomGuid}";
+            string requestUri = $"/api/Payments/{randomGuid}";
 
             //Act
             var response = await Client.DeleteAsync(requestUri);
@@ -39,9 +37,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNoContent_WhenPaymentExist()
         {
             // Arrange
-            string host = SeedStaticValues.Host;
             Guid secondPaymentGuid = DbSeed.Payment.FoodGuid;
-            string requestUri = $"{host}/api/Payments/{secondPaymentGuid}";
+            string requestUri = $"/api/Payments/{secondPaymentGuid}";
 
             //Act
             var response = await Client.DeleteAsync(requestUri);
@@ -55,9 +52,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenPaymentGuidIsInvalid()
         {
             // Arrange
-            string host = SeedStaticValues.Host;
             string invalidGuid = "dupoaduopapaa";
-            string requestUri = $"{host}/api/Payments/{invalidGuid}";
+            string requestUri = $"/api/Payments/{invalidGuid}";
 
             //Act
             var response = await Client.DeleteAsync(requestUri);

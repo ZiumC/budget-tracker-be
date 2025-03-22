@@ -1,7 +1,6 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
@@ -19,9 +18,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/income";
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/income";
             var incomeDto = new PostIncomeDto
             {
                 Name = "testIncome",
@@ -45,9 +43,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/income";
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/income";
             var incomeDto = new PostIncomeDto
             {
                 Name = "",
@@ -73,9 +70,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnNotFound_WhenBudgetNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             string randomGuid = Guid.NewGuid().ToString();
-            string requestUri = $"{host}/api/Budgets/{randomGuid}/income";
+            string requestUri = $"/api/Budgets/{randomGuid}/income";
             var incomeDto = new PostIncomeDto
             {
                 Name = "testtest",
