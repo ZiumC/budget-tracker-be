@@ -1,11 +1,10 @@
 ﻿using AutoMapper;
+using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.Mappers;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Tests.Utils;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using FluentAssertions;
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
@@ -36,18 +35,17 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid firstPaymentGuid = SeedStaticValues.PaymentsGuid
-                .GetValueOrDefault(PaymentSeed.Row.FIRST);
+            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
 
             //Act
             var result = await paymentBusinessService
-               .GetPaymentAsync(firstPaymentGuid);
+               .GetPaymentAsync(dogPaymentGuid);
 
             //Assert
             result.Should().NotBeNull();
             result?.Name.Should().NotBeNullOrEmpty();
-            result?.Price.Should().BeGreaterThanOrEqualTo(0);
-            result?.Refund.Should().BeGreaterThanOrEqualTo(0);
+            result?.Price.Should().Be(180.00m);
+            result?.Refund.Should().Be(95.00m);
             result?.DateUpdated.Should().NotBe(null);
         }
 
@@ -81,9 +79,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid firstPaymentGuid = SeedStaticValues.PaymentsGuid
-                .GetValueOrDefault(PaymentSeed.Row.FIRST);
-            var incomeDto = new PutPaymentDto
+            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            var paymentDto = new PutPaymentDto
             {
                 Name = "testrest",
                 Price = 1,
@@ -94,7 +91,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .UpdatePaymentAsync(firstPaymentGuid, incomeDto);
+                .UpdatePaymentAsync(dogPaymentGuid, paymentDto);
 
             //Assert
             result.Should().BeTrue();
@@ -158,12 +155,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid secondPaymentGuid = SeedStaticValues.PaymentsGuid
-                .GetValueOrDefault(PaymentSeed.Row.SECOND);
+            Guid foodPaymentGuid = DbSeed.Payment.FoodGuid;
 
             //Act
             var result = await paymentBusinessService
-                .DeletePaymentAsync(secondPaymentGuid);
+                .DeletePaymentAsync(foodPaymentGuid);
 
             //Assert
             result.Should().BeTrue();
@@ -179,8 +175,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid secondPaymentGuid = SeedStaticValues.PaymentsGuid
-                .GetValueOrDefault(PaymentSeed.Row.SECOND);
+            Guid foodPaymentGuid = DbSeed.Payment.FoodGuid;
             var paymentDto = new PatchPaymentDto
             {
                 IsPaid = false
@@ -188,7 +183,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .PatchPaymentAsync(secondPaymentGuid, paymentDto);
+                .PatchPaymentAsync(foodPaymentGuid, paymentDto);
 
             //Assert
             result.Should().BeTrue();

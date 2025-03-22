@@ -1,31 +1,25 @@
-﻿using BudgetTracker.Models.Dtos;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils.Seed;
-using BudgetTracker.Tests.Utils;
-using System.Net.Http.Json;
-using FluentAssertions;
-using System.Net;
 using BudgetTracker.Tests.Utils.Extensions;
+using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using System.Net;
+using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
-    public class PostPaymentTests : BaseFunctionalTest
+    public class PostPaymentTests : IntegrationTestBase
     {
-        public PostPaymentTests(FunctionalTestWebAppFactory factory) :
-            base(factory)
-        {
-        }
+        public PostPaymentTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
         public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payment";
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payment";
             var incomeDto = new PostPaymentDto
             {
                 Name = "testtest",
@@ -36,7 +30,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             };
 
             //Act
-            var response = await HttpClient.PostAsJsonAsync(requestUri, incomeDto);
+            var response = await Client.PostAsJsonAsync(requestUri, incomeDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -51,11 +45,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payment";
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payment";
             var incomeDto = new PostPaymentDto
             {
                 Name = "",
@@ -65,7 +56,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             };
 
             //Act
-            var response = await HttpClient.PostAsJsonAsync(requestUri, incomeDto);
+            var response = await Client.PostAsJsonAsync(requestUri, incomeDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -82,9 +73,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenBudgetNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string randomGuid = Guid.NewGuid().ToString();
-            string requestUri = $"{host}/api/Budgets/{randomGuid}/payment";
+            Guid randomGuid = Guid.NewGuid();
+            string requestUri = $"/api/Budgets/{randomGuid}/payment";
             var incomeDto = new PostIncomeDto
             {
                 Name = "testtest",
@@ -93,7 +83,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             };
 
             //Act
-            var response = await HttpClient.PostAsJsonAsync(requestUri, incomeDto);
+            var response = await Client.PostAsJsonAsync(requestUri, incomeDto);
 
             //Assert
             response.Should().NotBeNull();

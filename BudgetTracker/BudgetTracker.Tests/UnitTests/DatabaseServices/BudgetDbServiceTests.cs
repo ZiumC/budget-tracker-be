@@ -1,8 +1,7 @@
-﻿using BudgetTracker.Models.DatabaseModel;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
-using BudgetTracker.Tests.Utils;
-using BudgetTracker.Tests.Utils.Seed;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
@@ -16,8 +15,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            Guid janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN);
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
 
             //Act
             var result = await budgetDbService
@@ -55,7 +53,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            DateTime fromDate = DateTime.Parse("02.01.2024"); //dd.MM.yyyy
+            DateTime fromDate = DateTime.Parse("01.02.2025"); //dd.MM.yyyy
 
             //Act
             var result = await budgetDbService
@@ -63,7 +61,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().BeGreaterThanOrEqualTo(1);
+            result?.Count().Should().Be(1);
             result?.ElementAt(0)?.Id.Should().NotBeEmpty();
             result?.ElementAt(0)?.Name.Should().Be("February");
             result?.ElementAt(0)?.DateStart.Should().NotBe(null);
@@ -77,7 +75,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            DateTime toDate = DateTime.Parse("01.01.2024"); //dd.MM.yyyy
+            DateTime toDate = DateTime.Parse("01.01.2025"); //dd.MM.yyyy
 
             //Act
             var result = await budgetDbService
@@ -85,7 +83,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().BeGreaterThanOrEqualTo(1);
+            result?.Count().Should().Be(1);
             result?.ElementAt(0)?.Id.Should().NotBeEmpty();
             result?.ElementAt(0)?.Name.Should().Be("January");
             result?.ElementAt(0)?.DateStart.Should().NotBe(null);
@@ -211,7 +209,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            var budgetsSeed = SeedStaticValues.BudgetsGuid.Count();
 
             //Act
             var result = await budgetDbService.GetBudgetsCountAsync();
@@ -219,7 +216,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().NotBe(null);
             result.Should().NotBe(0);
-            result.Should().Be(budgetsSeed);
+            result.Should().Be(2);
         }
     }
 }

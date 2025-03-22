@@ -1,38 +1,32 @@
-﻿using BudgetTracker.Models.Dtos;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
-    public class PatchPaymentTests : BaseFunctionalTest
+    public class PatchPaymentTests : IntegrationTestBase
     {
-        public PatchPaymentTests(FunctionalTestWebAppFactory factory) :
-            base(factory)
-        {
-        }
+        public PatchPaymentTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
         public async Task Should_ReturnNoContent_WhenPayloadAndGuidAreValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string firtsPaymentGuid = SeedStaticValues.PaymentsGuid
-                .GetValueOrDefault(PaymentSeed.Row.FIRST)
-                .ToString();
-            string requestUri = $"{host}/api/Payments/{firtsPaymentGuid}/status";
+            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            string requestUri = $"/api/Payments/{dogPaymentGuid}/status";
             var paymentDto = new PatchPaymentDto
             {
                 IsPaid = true,
             };
 
             //Act
-            var response = await HttpClient.PatchAsJsonAsync(requestUri, paymentDto);
+            var response = await Client.PatchAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -43,16 +37,15 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenPaymentGuidNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string randomGuid = Guid.NewGuid().ToString();
-            string requestUri = $"{host}/api/Payments/{randomGuid}/status";
+            Guid randomGuid = Guid.NewGuid();
+            string requestUri = $"/api/Payments/{randomGuid}/status";
             var paymentDto = new PatchPaymentDto
             {
                 IsPaid = true,
             };
 
             //Act
-            var response = await HttpClient.PatchAsJsonAsync(requestUri, paymentDto);
+            var response = await Client.PatchAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -69,18 +62,15 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string firtsPaymentGuid = SeedStaticValues.PaymentsGuid
-                .GetValueOrDefault(PaymentSeed.Row.FIRST)
-                .ToString();
-            string requestUri = $"{host}/api/Payments/{firtsPaymentGuid}/status";
+            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            string requestUri = $"/api/Payments/{dogPaymentGuid}/status";
             var paymentDto = new
             {
                 IsPaid = "True",
             };
 
             //Act
-            var response = await HttpClient.PatchAsJsonAsync(requestUri, paymentDto);
+            var response = await Client.PatchAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();

@@ -1,4 +1,5 @@
-﻿using BudgetTracker.Models.DatabaseModel;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.DatabaseModels;
 using Microsoft.EntityFrameworkCore;
 
@@ -63,38 +64,38 @@ namespace BudgetTracker.DbContexts
                 p.Property(e => e.Comment).HasMaxLength(512);
             });
 
-            Guid budgetGuid = Guid.NewGuid();
+            Guid budgetGuid = DbSeed.Budget.JanGuid;
             modelBuilder.Entity<PlannedPayment>(p =>
             {
                 p.HasData(new PlannedPayment
                 {
-                    Id = Guid.NewGuid(),
+                    Id = DbSeed.PlannedPayment.MotobikeGuid,
                     Name = "Serwis motocykla",
                     Estimated = 254.01m,
                     RealPrice = 300.01m,
-                    DateUpdated = DateTime.Parse("02/01/2024"),
+                    DateUpdated = DateTime.Parse("01/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid
                 });
 
                 p.HasData(new PlannedPayment
                 {
-                    Id = Guid.NewGuid(),
+                    Id = DbSeed.PlannedPayment.HealtGuid,
                     Name = "Lekarz",
                     Estimated = 600.00m,
                     RealPrice = 200.00m,
-                    DateUpdated = DateTime.Parse("02/01/2024"),
+                    DateUpdated = DateTime.Parse("02/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid
                 });
 
                 p.HasData(new PlannedPayment
                 {
-                    Id = Guid.NewGuid(),
+                    Id = DbSeed.PlannedPayment.VetGuid,
                     Name = "Weterynarz",
                     Estimated = 400.00m,
                     RealPrice = 339.00m,
-                    DateUpdated = DateTime.Parse("02/01/2024"),
+                    DateUpdated = DateTime.Parse("03/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid
                 });
@@ -104,7 +105,7 @@ namespace BudgetTracker.DbContexts
             {
                 p.HasData(new Payment
                 {
-                    Id = Guid.NewGuid(),
+                    Id = DbSeed.Payment.DogGuid,
                     Name = "Nelka",
                     Price = 180.00m,
                     Refund = 95.00m,
@@ -115,7 +116,7 @@ namespace BudgetTracker.DbContexts
 
                 p.HasData(new Payment
                 {
-                    Id = Guid.NewGuid(),
+                    Id = DbSeed.Payment.FoodGuid,
                     Name = "Jedzenie",
                     Price = 210.00m,
                     Refund = 0.00m,
@@ -129,7 +130,7 @@ namespace BudgetTracker.DbContexts
             {
                 i.HasData(new Income
                 {
-                    Id = Guid.NewGuid(),
+                    Id = DbSeed.Income.SurplusGuid,
                     Name = "Nadwyżka",
                     Wage = 121.22m,
                     DateUpdated = DateTime.Parse("29/12/2024"),
@@ -138,16 +139,16 @@ namespace BudgetTracker.DbContexts
                 });
                 i.HasData(new Income
                 {
-                    Id = Guid.NewGuid(),
+                    Id = DbSeed.Income.PaycheckGuid,
                     Name = "Wypłata",
                     Wage = 2355,
-                    DateUpdated = DateTime.Parse("10/01/2025"),
+                    DateUpdated = DateTime.Parse("11/01/2025"),
                     IsSurplus = false,
                     IdBudget = budgetGuid
                 });
                 i.HasData(new Income
                 {
-                    Id = Guid.NewGuid(),
+                    Id = DbSeed.Income.SavingsGuid,
                     Name = "Oszczednosci",
                     Wage = 2055,
                     DateUpdated = DateTime.Parse("10/01/2025"),
@@ -161,9 +162,20 @@ namespace BudgetTracker.DbContexts
                 b.HasData(new Budget
                 {
                     Id = budgetGuid,
-                    Name = "Styczeń",
-                    DateStart = DateTime.Parse("01/01/2025"),
-                    DateEnd = DateTime.Parse("31/01/2025")
+                    Name = "January",
+                    DateStart = DbSeed.BudgetDate.JanStartDate,
+                    DateEnd = DbSeed.BudgetDate.JanEndDate
+                });
+            });
+
+            modelBuilder.Entity<Budget>(b =>
+            {
+                b.HasData(new Budget
+                {
+                    Id = DbSeed.Budget.FebGuid,
+                    Name = "February",
+                    DateStart = DbSeed.BudgetDate.FebStartDate,
+                    DateEnd = DbSeed.BudgetDate.FebEndDate
                 });
             });
         }

@@ -1,34 +1,27 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils.Seed;
-using BudgetTracker.Tests.Utils;
-using System.Net;
-using FluentAssertions;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
+using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
-    public class PostBudgetTests : BaseFunctionalTest
+    public class PostBudgetTests : IntegrationTestBase
     {
-        public PostBudgetTests(FunctionalTestWebAppFactory factory) : 
-            base(factory)
-        {
-        }
+        public PostBudgetTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenBudgetDateIsMarch() 
+        public async Task Should_ReturnOk_WhenBudgetDateIsMarch()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
-            var validBudgetDate = DateTime.Parse("01.03.2024");
-            string requestUri = $"{host}/api/Budgets?" +
+            var validBudgetDate = DateTime.Parse("01.03.2025");
+            string requestUri = $"/api/Budgets?" +
                 $"budgetDate={validBudgetDate}";
 
             //Act
-            var response = await HttpClient.PostAsync(requestUri, null);
+            var response = await Client.PostAsync(requestUri, null);
 
             //Assert
             response.Should().NotBeNull();
@@ -40,19 +33,15 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         }
 
         [Fact]
-        public async Task Should_ReturnBadRequest_WhenBudgetDateIsInvalid() 
+        public async Task Should_ReturnBadRequest_WhenBudgetDateIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
             var invalidBudgetDate = "azsddasasdsadasd";
-            string requestUri = $"{host}/api/Budgets?" +
+            string requestUri = $"/api/Budgets?" +
                 $"budgetDate={invalidBudgetDate}";
 
             //Act
-            var response = await HttpClient.PostAsync(requestUri, null);
+            var response = await Client.PostAsync(requestUri, null);
 
             //Assert
             response.Should().NotBeNull();
@@ -69,16 +58,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnConflict_WhenBudgetAlreadyExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
-            var validBudgetDate = DateTime.Parse("01.01.2024");
-            string requestUri = $"{host}/api/Budgets?" +
+            DateTime validBudgetDate = DbSeed.BudgetDate.JanStartDate.Date;
+            string requestUri = $"/api/Budgets?" +
                 $"budgetDate={validBudgetDate}";
 
             //Act
-            var response = await HttpClient.PostAsync(requestUri, null);
+            var response = await Client.PostAsync(requestUri, null);
 
             //Assert
             response.Should().NotBeNull();

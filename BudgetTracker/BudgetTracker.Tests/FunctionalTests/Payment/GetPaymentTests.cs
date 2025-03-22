@@ -1,30 +1,26 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions;
-using BudgetTracker.Tests.Utils;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
-using BudgetTracker.Tests.Utils.Seed;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
-    public class GetPaymentTests : BaseFunctionalTest
+    public class GetPaymentTests : IntegrationTestBase
     {
-        public GetPaymentTests(FunctionalTestWebAppFactory factory) : base(factory)
-        {
-        }
+        public GetPaymentTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
         public async Task Should_ReturnBadRequest_WhenPaymentGuidIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             string invalidGuid = "AAAAAAAaaaaa11111";
-            string requestUri = $"{host}/api/Payments/{invalidGuid}";
+            string requestUri = $"/api/Payments/{invalidGuid}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -41,12 +37,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenPaymentGuidIsValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string randomGuid = Guid.NewGuid().ToString();
-            string requestUri = $"{host}/api/Payments/{randomGuid}";
+            Guid randomGuid = Guid.NewGuid();
+            string requestUri = $"/api/Payments/{randomGuid}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -63,14 +58,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnPaymentDto_WhenPaymentGuidIsValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string paymentGuid = SeedStaticValues.PaymentsGuid
-                .GetValueOrDefault(PaymentSeed.Row.FIRST)
-                .ToString();
-            string requestUri = $"{host}/api/Payments/{paymentGuid}";
+            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            string requestUri = $"/api/Payments/{dogPaymentGuid}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -78,9 +70,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
 
             var responsePayment = await response.GetPaymentDtoAsync();
             responsePayment.Should().NotBeNull();
-            responsePayment?.Name.Should().NotBeNullOrEmpty();
-            responsePayment?.Price.Should().BeGreaterThanOrEqualTo(0);
-            responsePayment?.Refund.Should().BeGreaterThanOrEqualTo(0);
+            responsePayment?.Id.Should().Be(dogPaymentGuid);
             responsePayment?.DateUpdated.Should().NotBe(null);
         }
 
@@ -88,14 +78,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
             string invalidGuid = "AAAAAAAaaaaa11111";
             int page = 1;
             int pageSize = 10;
-            string requestUri = $"{host}/api/Budgets/{invalidGuid}/payments?page={page}&pageSize={pageSize}";
+            string requestUri = $"/api/Budgets/{invalidGuid}/payments?" +
+                $"page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -112,14 +102,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenBudgetGuidIsValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string randomGuid = Guid.NewGuid().ToString();
+            Guid randomGuid = Guid.NewGuid();
             int page = 1;
             int pageSize = 10;
-            string requestUri = $"{host}/api/Budgets/{randomGuid}/payments?page={page}&pageSize={pageSize}";
+            string requestUri = $"/api/Budgets/{randomGuid}/payments?" +
+                $"page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -136,16 +126,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenBudgetGuidIsValidAndPageNotExist()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int page = 100;
             int pageSize = 1;
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?page={page}&pageSize={pageSize}";
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
+                $"page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -162,14 +150,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenPageOrPageSizeAreWrong()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string randomGuid = Guid.NewGuid().ToString();
+            Guid randomGuid = Guid.NewGuid();
             int page = -1;
             int pageSize = -1;
-            string requestUri = $"{host}/api/Budgets/{randomGuid}/payments?page={page}&pageSize={pageSize}";
+            string requestUri = $"/api/Budgets/{randomGuid}/payments?" +
+                $"page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -187,16 +175,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenBudgetGuidIsValidAndHasPayments()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int page = 1;
             int pageSize = 15;
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?page={page}&pageSize={pageSize}";
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
+                $"page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -204,24 +190,21 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
 
             var paymentsResponse = await response.GetPaymentsDtoAsync();
             paymentsResponse.Should().NotBeNull();
-            paymentsResponse?.Count().Should().BeGreaterThan(0);
+            paymentsResponse?.Count().Should().Be(2);
         }
 
         [Fact]
         public async Task Should_ReturnBadRequest_WhenDateRangeQueryIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string fromDate = "null";
             string toDate = "123123123";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -238,17 +221,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDateToIsBeforeDateFrom()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string fromDate = "14/01/2024";
             string toDate = "12/01/2024";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -265,17 +245,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDateToEqualsToDateFrom()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string fromDate = "14/01/2024";
             string toDate = "14/01/2024";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -292,17 +269,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenDateQueryIsValid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
-            string fromDate = "12/01/2024";
-            string toDate = "13/01/2024";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            string fromDate = "12/01/2025";
+            string toDate = "13/01/2025";
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -310,23 +284,20 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
 
             var paymentsResponse = await response.GetPaymentsDtoAsync();
             paymentsResponse.Should().NotBeNull();
-            paymentsResponse?.Count().Should().BeGreaterThan(0);
+            paymentsResponse?.Count().Should().Be(2);
         }
 
         [Fact]
         public async Task Should_ReturnBadRequest_WhenOrderByQueryIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "ASCEdupa";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -343,16 +314,13 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOrderByQueryIsNotAllowed()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "wage";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -369,17 +337,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenAscOrderQueryIsNotAllowed()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "paidFirst";
             string order = "ASC";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}&order={order}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -397,17 +362,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDescOrderQueryIsNotAllowed()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "paidFirst";
             string order = "DeSc";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}&order={order}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -425,16 +387,13 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOnlyOrderQueryIsPresent()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string order = "DeSc";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"&order={order}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -451,17 +410,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOrderQueryIsInvalid()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "refund";
             string order = "dupa";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}&order={order}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -478,16 +434,13 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenDateUpdatedOrderByQueryDefault()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "dateUpdated";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -503,17 +456,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenDateUpdatedOrderByQueryAsc()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "dateUpdated";
             string order = "asc";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}&order={order}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -529,16 +479,13 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenPricedOrderByQuery()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "price";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -554,16 +501,13 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenRefundOrderByQuery()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "refund";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -579,16 +523,13 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenPaidFirstOrderByQuery()
         {
             //Arrange
-            string host = SeedStaticValues.Host;
-            string janBudgetGuid = SeedStaticValues.BudgetsGuid
-                .GetValueOrDefault(BudgetSeed.Month.JAN)
-                .ToString();
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             string orderBy = "paidFiRsT";
-            string requestUri = $"{host}/api/Budgets/{janBudgetGuid}/payments?" +
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await HttpClient.GetAsync(requestUri);
+            var response = await Client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
