@@ -1,30 +1,26 @@
-﻿using BudgetTracker.Models.Dtos;
-using BudgetTracker.Tests.FunctionalTests.Abstractions.PutFunctional;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
 namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
-    public class PutPaymentTests : BaseFunctionalPutTest
+    public class PutPaymentTests : IntegrationTestBase
     {
-        public PutPaymentTests(FunctionalPutTestWebAppFactory factory) :
-            base(factory)
-        {
-        }
+        public PutPaymentTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
         public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string firstPaymentGuid = SeedStaticValues.PaymentsGuid
-                .GetValueOrDefault(PaymentSeed.Row.FIRST)
-                .ToString();
-            string requestUri = $"{host}/api/Payments/{firstPaymentGuid}";
+            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            string requestUri = $"{host}/api/Payments/{dogPaymentGuid}";
             var paymentDto = new PutPaymentDto
             {
                 Name = "aaaaaaaaaa",
@@ -34,7 +30,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             };
 
             //Act
-            var response = await HttpClient.PutAsJsonAsync(requestUri, paymentDto);
+            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -47,7 +43,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string randomGuid = Guid.NewGuid().ToString();
+            Guid randomGuid = Guid.NewGuid();
             string requestUri = $"{host}/api/Payments/{randomGuid}";
             var paymentDto = new PutPaymentDto
             {
@@ -58,7 +54,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             };
 
             //Act
-            var response = await HttpClient.PutAsJsonAsync(requestUri, paymentDto);
+            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -76,10 +72,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string firstPaymentGuid = SeedStaticValues.PaymentsGuid
-                .GetValueOrDefault(PaymentSeed.Row.FIRST)
-                .ToString();
-            string requestUri = $"{host}/api/Payments/{firstPaymentGuid}";
+            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            string requestUri = $"{host}/api/Payments/{dogPaymentGuid}";
             var paymentDto = new PutPaymentDto
             {
                 Name = "",
@@ -89,7 +83,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             };
 
             //Act
-            var response = await HttpClient.PutAsJsonAsync(requestUri, paymentDto);
+            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();

@@ -1,30 +1,28 @@
-﻿using BudgetTracker.Tests.FunctionalTests.Abstractions.DeleteFunctional;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils;
 using BudgetTracker.Tests.Utils.Extensions;
-using BudgetTracker.Tests.Utils.Seed.DatabaseModelSeed;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
-    public class DeletePaymentTests : BaseFunctionalDeleteTest
+    public class DeletePaymentTests : IntegrationTestBase
     {
-        public DeletePaymentTests(FunctionalDeleteTestWebAppFactory factory) :
-            base(factory)
-        {
-        }
+        public DeletePaymentTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
         public async Task Should_ReturnNotFound_WhenPaymentGuidNotExist()
         {
             //Arrange
             string host = SeedStaticValues.Host;
-            string randomGuid = Guid.NewGuid().ToString();
+            Guid randomGuid = Guid.NewGuid();
             string requestUri = $"{host}/api/Payments/{randomGuid}";
 
             //Act
-            var response = await HttpClient.DeleteAsync(requestUri);
+            var response = await Client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -42,13 +40,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         {
             // Arrange
             string host = SeedStaticValues.Host;
-            string secondPaymentGuid = SeedStaticValues.PaymentsGuid
-                .GetValueOrDefault(PaymentSeed.Row.SECOND)
-                .ToString();
+            Guid secondPaymentGuid = DbSeed.Payment.FoodGuid;
             string requestUri = $"{host}/api/Payments/{secondPaymentGuid}";
 
             //Act
-            var response = await HttpClient.DeleteAsync(requestUri);
+            var response = await Client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -61,10 +57,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             // Arrange
             string host = SeedStaticValues.Host;
             string invalidGuid = "dupoaduopapaa";
-            ; string requestUri = $"{host}/api/Payments/{invalidGuid}";
+            string requestUri = $"{host}/api/Payments/{invalidGuid}";
 
             //Act
-            var response = await HttpClient.DeleteAsync(requestUri);
+            var response = await Client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
