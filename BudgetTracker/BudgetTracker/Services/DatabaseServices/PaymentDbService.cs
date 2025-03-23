@@ -185,5 +185,12 @@ namespace BudgetTracker.Services.DatabaseServices
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
+
+        public async Task<bool> UpdatPlannedPaymentEntityDataAsync(PlannedPayment plannedPayment)
+        {
+            _mainDbContext.PlannedPayment.Update(plannedPayment);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
+        }
     }
 }

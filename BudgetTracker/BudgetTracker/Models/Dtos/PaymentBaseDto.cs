@@ -39,9 +39,4 @@ namespace BudgetTracker.Models.Dtos
     {
 
     }
-
-    public class PatchPaymentDto
-    {
-        public bool IsPaid { get; set; }
-    }
 }

@@ -116,8 +116,10 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpPatch(ApiRoutesConfig.StatusPath)]
-        public async Task<IActionResult> ChangePaymentStauts(Guid guid, PatchPaymentDto paymentDto)
+        [HttpPatch(ApiRoutesConfig.PaymentStatusPath)]
+        public async Task<IActionResult> ChangePaymentStauts(
+            Guid guid,
+            PaymentStatusDto paymentDto)
         {
             bool? isPatched = await _paymentBusinessService
                 .PatchPaymentAsync(guid, paymentDto);
@@ -161,6 +163,17 @@ namespace BudgetTracker.Controllers
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(HttpContext.Request.Path));
             }
+
+            return NoContent();
+        }
+
+        [HttpPatch(ApiRoutesConfig.PlannedPaymentStatusPath)]
+        public async Task<IActionResult> ChangePlannedPaymentStaus(
+            Guid guid,
+            PaymentStatusDto plannedPaymentDto)
+        {
+            bool? isUpdated = await _paymentBusinessService
+                .PatchPlannedPaymentAsync(guid, plannedPaymentDto);
 
             return NoContent();
         }
