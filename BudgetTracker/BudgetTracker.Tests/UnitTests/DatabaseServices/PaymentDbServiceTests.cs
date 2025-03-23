@@ -484,5 +484,25 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().NotBeEmpty();
         }
+
+
+        [Fact]
+        public async Task DeletePlannedPayment_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+
+            //Act
+            var plannedPaymentEntity = await paymentDbService
+                .GetPlannedPaymentEntityAsync(vetPlannedPaymentGuid);
+            var result = await paymentDbService
+                .DeletePlannedPaymentEntity(plannedPaymentEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
     }
 }

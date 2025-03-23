@@ -34,7 +34,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_WhenBudgetGuidIsInvalid()
+        public async Task Should_ReturnNotFound_WhenPlannedPaymentNotExist()
         {
             //Arrange
             Guid randomGuid = Guid.NewGuid();

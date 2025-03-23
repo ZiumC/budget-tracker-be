@@ -169,5 +169,21 @@ namespace BudgetTracker.Services.DatabaseServices
 
             return await getBudgetPaymentsQuery.CountAsync();
         }
+
+        public async Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid)
+        {
+            var getPlannedPaymentQuery = _mainDbContext.PlannedPayment
+                .Where(p => p.Id == guid)
+                .FirstOrDefaultAsync();
+
+            return await getPlannedPaymentQuery;
+        }
+
+        public async Task<bool> DeletePlannedPaymentEntity(PlannedPayment plannedPayment)
+        {
+            _mainDbContext.PlannedPayment.Remove(plannedPayment);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
+        }
     }
 }
