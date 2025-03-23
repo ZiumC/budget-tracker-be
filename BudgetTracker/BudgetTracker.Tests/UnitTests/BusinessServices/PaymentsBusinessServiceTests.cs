@@ -252,5 +252,53 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Should().BeTrue();
         }
+
+        [Fact]
+        public async Task PatchPlannedPaymentAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentBusinessService = new PaymentBusinessService(
+                _mapper,
+                paymentDbService);
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            var paymentDto = new PaymentStatusDto
+            {
+                IsPaid = false
+            };
+
+            //Act
+            var result = await paymentBusinessService
+                .PatchPlannedPaymentAsync(vetPlannedPaymentGuid, paymentDto);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task PatchPlannedPaymentAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentBusinessService = new PaymentBusinessService(
+                _mapper,
+                paymentDbService);
+            Guid randomGuid = Guid.NewGuid();
+            var paymentDto = new PaymentStatusDto
+            {
+                IsPaid = false
+            };
+
+            //Act
+            var result = await paymentBusinessService
+                .PatchPlannedPaymentAsync(randomGuid, paymentDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
     }
 }
