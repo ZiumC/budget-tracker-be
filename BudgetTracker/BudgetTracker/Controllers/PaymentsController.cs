@@ -3,6 +3,7 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.BusinessServices;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -180,8 +181,20 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PaymentStatusDto plannedPaymentDto)
         {
-            bool? isUpdated = await _paymentBusinessService
+            bool? isPatched = await _paymentBusinessService
                 .PatchPlannedPaymentAsync(guid, plannedPaymentDto);
+
+            if (isPatched == null)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isPatched.HasValue && !isPatched.Value)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path));
+            }
 
             return NoContent();
         }
