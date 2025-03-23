@@ -176,7 +176,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 paymentDbService);
             Guid foodPaymentGuid = DbSeed.Payment.FoodGuid;
-            var paymentDto = new PatchPaymentDto
+            var paymentDto = new PaymentStatusDto
             {
                 IsPaid = false
             };
@@ -200,7 +200,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 paymentDbService);
             Guid randomGuid = Guid.NewGuid();
-            var paymentDto = new PatchPaymentDto
+            var paymentDto = new PaymentStatusDto
             {
                 IsPaid = false
             };
