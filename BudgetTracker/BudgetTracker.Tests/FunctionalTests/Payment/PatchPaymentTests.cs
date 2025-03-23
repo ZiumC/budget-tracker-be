@@ -20,7 +20,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             //Arrange
             Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
             string requestUri = $"/api/Payments/{dogPaymentGuid}/status";
-            var paymentDto = new PatchPaymentDto
+            var paymentDto = new PaymentStatusDto
             {
                 IsPaid = true,
             };
@@ -39,7 +39,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             //Arrange
             Guid randomGuid = Guid.NewGuid();
             string requestUri = $"/api/Payments/{randomGuid}/status";
-            var paymentDto = new PatchPaymentDto
+            var paymentDto = new PaymentStatusDto
             {
                 IsPaid = true,
             };

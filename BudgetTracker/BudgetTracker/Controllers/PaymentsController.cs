@@ -116,8 +116,10 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpPatch(ApiRoutesConfig.StatusPath)]
-        public async Task<IActionResult> ChangePaymentStauts(Guid guid, PatchPaymentDto paymentDto)
+        [HttpPatch(ApiRoutesConfig.PaymentStatusPath)]
+        public async Task<IActionResult> ChangePaymentStauts(
+            Guid guid,
+            PaymentStatusDto paymentDto)
         {
             bool? isPatched = await _paymentBusinessService
                 .PatchPaymentAsync(guid, paymentDto);
@@ -144,7 +146,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpDelete(ApiRoutesConfig.PlannedPaymentsPath)]
+        [HttpDelete(ApiRoutesConfig.PlannedPath)]
         public async Task<IActionResult> DeletePlannedPayment(Guid guid)
         {
             bool? isDeleted = await _paymentBusinessService
@@ -157,6 +159,37 @@ namespace BudgetTracker.Controllers
             }
 
             if (isDeleted.HasValue && !isDeleted.Value)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
+        }
+
+        /// <summary>
+        /// Patches planned payment status by guid
+        /// </summary>
+        /// <param name="guid">Planned payment guid.</param>
+        /// <param name="plannedPaymentDto">Payment status data.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [HttpPatch(ApiRoutesConfig.PlannedPaymentStatusPath)]
+        public async Task<IActionResult> ChangePlannedPaymentStaus(
+            Guid guid,
+            PaymentStatusDto plannedPaymentDto)
+        {
+            bool? isPatched = await _paymentBusinessService
+                .PatchPlannedPaymentAsync(guid, plannedPaymentDto);
+
+            if (isPatched == null)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isPatched.HasValue && !isPatched.Value)
             {
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(HttpContext.Request.Path));

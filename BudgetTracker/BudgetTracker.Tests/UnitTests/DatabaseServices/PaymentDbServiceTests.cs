@@ -233,7 +233,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task UpdatePaymendAsync_ReturnsSuccess()
+        public async Task UpdatePaymentAsync_ReturnsSuccess()
         {
             //Arrange
             var dbContext = new InMemoryContext()
@@ -500,6 +500,31 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetPlannedPaymentEntityAsync(vetPlannedPaymentGuid);
             var result = await paymentDbService
                 .DeletePlannedPaymentEntity(plannedPaymentEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task UpdatPlannedPaymentAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            var paymentEntity = new PlannedPayment
+            {
+                Name = "aaaaaa",
+                Estimated = 2m,
+                RealPrice = 0m,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+            };
+
+            //Act
+            var result = await paymentDbService
+                .UpdatPlannedPaymentEntityDataAsync(paymentEntity);
 
             //Assert
             result.Should().BeTrue();

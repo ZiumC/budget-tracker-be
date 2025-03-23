@@ -10,7 +10,11 @@ namespace BudgetTracker.Services.BusinessServices
             PutPaymentDto paymentDto);
         public Task<bool?> DeletePaymentAsync(Guid guid);
         public Task<bool?> DeletePlannedPaymentAsync(Guid guid);
-        public Task<bool?> PatchPaymentAsync(Guid guid,
-            PatchPaymentDto paymentDto);
+        public Task<bool?> PatchPaymentAsync(
+            Guid guid,
+            PaymentStatusDto paymentDto);
+        public Task<bool?> PatchPlannedPaymentAsync(
+            Guid guid,
+            PaymentStatusDto paymentDto);
     }
 }
