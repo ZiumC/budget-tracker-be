@@ -136,5 +136,26 @@ namespace BudgetTracker.Controllers
 
             return NoContent();
         }
+
+        [HttpDelete(ApiRoutesConfig.PlannedPaymentsPath)]
+        public async Task<IActionResult> DeletePlannedPayment(Guid guid)
+        {
+            bool? isDeleted = await _paymentBusinessService
+                .DeletePlannedPaymentAsync(guid);
+
+            if (isDeleted == null)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isDeleted.HasValue && !isDeleted.Value)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
+        }
     }
 }

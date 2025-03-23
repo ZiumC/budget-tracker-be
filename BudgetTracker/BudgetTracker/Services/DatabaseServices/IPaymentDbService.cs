@@ -6,6 +6,7 @@ namespace BudgetTracker.Services.DatabaseServices
     public interface IPaymentDbService
     {
         public Task<Payment?> GetPaymentEntityAsync(Guid guid);
+        public Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid);
         public Task<IEnumerable<Payment>?> GetBudgetPaymentEntitiesAsync(
             Guid guid,
             int page,
@@ -22,6 +23,7 @@ namespace BudgetTracker.Services.DatabaseServices
         public Task<Guid?> CreateBudgetPlannedPaymentEntityAsync(PlannedPayment newPlannedPayment);
         public Task<bool> UpdatPaymentEntityDataAsync(Payment payment);
         public Task<bool> DeletePaymentEntity(Payment payment);
+        public Task<bool> DeletePlannedPaymentEntity(PlannedPayment plannedPayment);
         public Task<int> GetBudgetPaymentsCountAsync(
             Guid guid,
             DateTime? fromDate,
