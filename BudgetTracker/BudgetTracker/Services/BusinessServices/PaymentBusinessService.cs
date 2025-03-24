@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices;
 
@@ -114,6 +115,30 @@ namespace BudgetTracker.Services.BusinessServices
 
             return await _paymentDbService
                 .UpdatPlannedPaymentEntityDataAsync(paymentEntity);
+        }
+
+        public async Task<bool?> UpdatePlannedPaymentAsync(
+            Guid guid,
+            PutPlannedPaymentDto plannedPaymentDto)
+        {
+            var plannedPaymentEntity = await _paymentDbService
+                .GetPlannedPaymentEntityAsync(guid);
+
+            if (plannedPaymentEntity == null)
+            {
+                return null;
+            }
+
+            PlannedPayment mappedPlannedPayment = _mapper.Map<PlannedPayment>(plannedPaymentDto);
+            plannedPaymentEntity.Name = mappedPlannedPayment.Name;
+            plannedPaymentEntity.Estimated = mappedPlannedPayment.Estimated;
+            plannedPaymentEntity.RealPrice = mappedPlannedPayment.RealPrice;
+            plannedPaymentEntity.IsPaid = mappedPlannedPayment.IsPaid;
+            plannedPaymentEntity.Comment = mappedPlannedPayment.Comment;
+            plannedPaymentEntity.DateUpdated = DateTime.Now;
+
+            return await _paymentDbService
+                .UpdatPlannedPaymentEntityDataAsync(plannedPaymentEntity);
         }
     }
 }
