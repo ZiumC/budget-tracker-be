@@ -129,12 +129,12 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
-            PlannedPayment mappedPayment = _mapper.Map<PlannedPayment>(plannedPaymentDto);
-            plannedPaymentEntity.Name = mappedPayment.Name;
-            plannedPaymentEntity.Estimated = mappedPayment.Estimated;
-            plannedPaymentEntity.RealPrice = mappedPayment.RealPrice;
-            plannedPaymentEntity.IsPaid = mappedPayment.IsPaid;
-            plannedPaymentEntity.Comment = mappedPayment.Comment;
+            PlannedPayment mappedPlannedPayment = _mapper.Map<PlannedPayment>(plannedPaymentDto);
+            plannedPaymentEntity.Name = mappedPlannedPayment.Name;
+            plannedPaymentEntity.Estimated = mappedPlannedPayment.Estimated;
+            plannedPaymentEntity.RealPrice = mappedPlannedPayment.RealPrice;
+            plannedPaymentEntity.IsPaid = mappedPlannedPayment.IsPaid;
+            plannedPaymentEntity.Comment = mappedPlannedPayment.Comment;
             plannedPaymentEntity.DateUpdated = DateTime.Now;
 
             return await _paymentDbService

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
+using BudgetTracker.Infrastructure.MapperProfiles;
 using BudgetTracker.Infrastructure.Mappers;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.BusinessServices;
@@ -19,6 +20,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 var mappingConfig = new MapperConfiguration(cfg =>
                 {
                     cfg.AddProfile(new PaymentMapperProfile());
+                    cfg.AddProfile(new PlannedPaymentMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
@@ -108,7 +110,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 paymentDbService);
             Guid randomGuid = Guid.NewGuid();
-            var incomeDto = new PutPaymentDto
+            var paymentDto = new PutPaymentDto
             {
                 Name = "testrest",
                 Price = 1,
@@ -119,7 +121,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .UpdatePaymentAsync(randomGuid, incomeDto);
+                .UpdatePaymentAsync(randomGuid, paymentDto);
 
             //Assert
             result.Should().BeNull();
@@ -299,6 +301,62 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task UpdatePlannedPaymentAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentBusinessService = new PaymentBusinessService(
+                _mapper,
+                paymentDbService);
+            Guid randomGuid = Guid.NewGuid();
+            var plannedPaymentDto = new PutPlannedPaymentDto
+            {
+                Name = "testrest",
+                Estimated = 1,
+                RealPrice = 0,
+                IsPaid = false,
+                Comment = ""
+            };
+
+            //Act
+            var result = await paymentBusinessService
+                .UpdatePlannedPaymentAsync(randomGuid, plannedPaymentDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task UpdatePlannedPaymentAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentBusinessService = new PaymentBusinessService(
+                _mapper,
+                paymentDbService);
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            var plannedPaymentDto = new PutPlannedPaymentDto
+            {
+                Name = "testrest",
+                Estimated = 1,
+                RealPrice = 0,
+                IsPaid = false,
+                Comment = ""
+            };
+
+            //Act
+            var result = await paymentBusinessService
+                .UpdatePlannedPaymentAsync(vetPlannedPaymentGuid, plannedPaymentDto);
+
+            //Assert
+            result.Should().BeTrue();
         }
     }
 }
