@@ -34,6 +34,9 @@ namespace BudgetTracker.Services.DatabaseServices
                     .Where(p => p.DateUpdated.Date <= toDate.Value.Date);
             }
 
+            var test = await getBudgetIncomesQuery.ToListAsync();
+            Console.WriteLine(test);
+
             return await getBudgetIncomesQuery.CountAsync();
         }
 
