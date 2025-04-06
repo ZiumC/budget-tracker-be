@@ -25,9 +25,5 @@ namespace BudgetTracker.Services.DatabaseServices
         public Task<bool> UpdatPlannedPaymentEntityDataAsync(PlannedPayment plannedPayment);
         public Task<bool> DeletePaymentEntity(Payment payment);
         public Task<bool> DeletePlannedPaymentEntity(PlannedPayment plannedPayment);
-        //public Task<int> GetBudgetPaymentsCountAsync(
-        //    Guid guid,
-        //    DateTime? fromDate,
-        //    DateTime? toDate);
     }
 }
