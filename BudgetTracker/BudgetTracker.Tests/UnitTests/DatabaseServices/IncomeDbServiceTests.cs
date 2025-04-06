@@ -280,11 +280,11 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var paginationDbService = new PaginationDbService(await dbContext);
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
 
             //Act
-            var paymentsCount = await incomeDbService
+            var paymentsCount = await paginationDbService
                 .GetBudgetIncomesCountAsync(janBudgetGuid, null, null);
 
             paymentsCount.Should().Be(3);
@@ -296,12 +296,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var paginationDbService = new PaginationDbService(await dbContext);
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             DateTime fromDate = DateTime.Parse("10/01/2025");
 
             //Act
-            var paymentsCount = await incomeDbService
+            var paymentsCount = await paginationDbService
                 .GetBudgetIncomesCountAsync(janBudgetGuid, fromDate, null);
 
             paymentsCount.Should().Be(2);
@@ -313,12 +313,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var paginationDbService = new PaginationDbService(await dbContext);
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             DateTime toDate = DateTime.Parse("09/01/2025");
 
             //Act
-            var incomesCount = await incomeDbService
+            var incomesCount = await paginationDbService
                 .GetBudgetIncomesCountAsync(janBudgetGuid, null, toDate);
 
             incomesCount.Should().Be(1);
@@ -330,11 +330,11 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var paginationDbService = new PaginationDbService(await dbContext);
             Guid febBudgetGuid = DbSeed.Budget.FebGuid;
 
             //Act
-            var paymentsCount = await incomeDbService
+            var paymentsCount = await paginationDbService
                 .GetBudgetIncomesCountAsync(febBudgetGuid, null, null);
 
             paymentsCount.Should().Be(0);

@@ -282,11 +282,11 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paginationDbService = new PaginationDbService(await dbContext);
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
 
             //Act
-            var paymentsCount = await paymentDbService
+            var paymentsCount = await paginationDbService
                 .GetBudgetPaymentsCountAsync(janBudgetGuid, null, null);
 
             //Assert
@@ -299,12 +299,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paginationDbService = new PaginationDbService(await dbContext);
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             DateTime fromDate = DateTime.Parse("13/01/2025");
 
             //Act
-            var paymentsCount = await paymentDbService
+            var paymentsCount = await paginationDbService
                 .GetBudgetPaymentsCountAsync(janBudgetGuid, fromDate, null);
 
             //Assert
@@ -317,12 +317,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paginationDbService = new PaginationDbService(await dbContext);
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             DateTime toDate = DateTime.Parse("12/01/2025");
 
             //Act
-            var paymentsCount = await paymentDbService
+            var paymentsCount = await paginationDbService
                 .GetBudgetPaymentsCountAsync(janBudgetGuid, null, toDate);
 
             //Assert
@@ -335,11 +335,11 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paginationDbService = new PaginationDbService(await dbContext);
             Guid febBudgetGuid = DbSeed.Budget.FebGuid;
 
             //Act
-            var paymentsCount = await paymentDbService
+            var paymentsCount = await paginationDbService
                 .GetBudgetPaymentsCountAsync(febBudgetGuid, null, null);
 
             //Assert

@@ -45,15 +45,5 @@ namespace BudgetTracker.Services.BusinessServices
             PutBudgetDto budgetDto);
         public Task<bool?> DeleteBudgetAsync(Guid guid);
         public Task<ReturnPageDto> GetBudgetPages(int pageSize);
-        public Task<ReturnPageDto> GetBudgetPaymentPagesAsync(
-            Guid guid,
-            int pageSize,
-            string? fromDate,
-            string? toDate);
-        public Task<ReturnPageDto> GetBudgetIncomesPagesAsync(
-            Guid guid,
-            int pageSize,
-            string? fromDate,
-            string? toDate);
     }
 }
