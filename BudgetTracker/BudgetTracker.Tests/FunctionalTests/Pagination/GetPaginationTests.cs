@@ -104,12 +104,33 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenBudgetNotFound()
+        public async Task Should_ReturnOk_WhenPaymentsNotFoundInBudget()
         {
             //Arrange
             int pageSize = 1;
-            Guid randomGuid = Guid.NewGuid();
-            string requestUri = $"/api/Pagination/budget/{randomGuid}/payments?" +
+            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            string requestUri = $"/api/Pagination/budget/{febBudgetGuid}/payments?" +
+                $"pageSize={pageSize}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var pageDto = await response.GetPageDtoAsync();
+            pageDto.Should().NotBeNull();
+            pageDto?.Pages.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIncomesNotFoundInBudget()
+        {
+            //Arrange
+            int pageSize = 1;
+            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            string requestUri = $"/api/Pagination/budget/{febBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}";
 
             //Act
@@ -286,6 +307,121 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid query (date)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenPlannedPaymentPageSizeIsInvalid()
+        {
+            //Arrange
+            int pageSize = -1;
+            string fromDate = "13/01/2024";
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments/planned?" +
+                $"pageSize={pageSize}&fromDate={fromDate}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (pagination)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenPlannedPaymentsFromAndToDateAreInvalid()
+        {
+            //Arrange
+            int pageSize = 1;
+            string fromDate = "13/01/2024";
+            string toDate = "13/01/2024";
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments/planned?" +
+                $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (date)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenPlannedPaymentsParamsAreValid()
+        {
+            //Arrange
+            int pageSize = 1;
+            string fromDate = "10/01/2024";
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments/planned?" +
+                $"pageSize={pageSize}&fromDate={fromDate}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var pageDto = await response.GetPageDtoAsync();
+            pageDto.Should().NotBeNull();
+            pageDto?.Pages.Should().BeGreaterThanOrEqualTo(2);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_PlannedPaymentsNotFound()
+        {
+            //Arrange
+            int pageSize = 1;
+            string fromDate = "01/02/2024";
+            string toDate = "01/03/2024";
+            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments/planned?" +
+                $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var pageDto = await response.GetPageDtoAsync();
+            pageDto.Should().NotBeNull();
+            pageDto?.Pages.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenPlannedPaymentsNotFoundInBudget()
+        {
+            //Arrange
+            int pageSize = 1;
+            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            string requestUri = $"/api/Pagination/budget/{febBudgetGuid}/payments/planned?" +
+                $"pageSize={pageSize}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var pageDto = await response.GetPageDtoAsync();
+            pageDto.Should().NotBeNull();
+            pageDto?.Pages.Should().Be(0);
         }
     }
 }
