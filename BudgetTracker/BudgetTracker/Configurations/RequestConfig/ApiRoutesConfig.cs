@@ -13,6 +13,7 @@
         public const string PaymentStatusPath = $"{GuidPath}/status";
         public const string PlannedPaymentStatusPath = $"{GuidPath}/planned/status";
         public const string PaginateBudgetPaymentsPath = $"budget/{GuidPath}/payments";
+        public const string PaginateBudgetPlannedPaymentsPath = $"budget/{GuidPath}/payments/planned";
         public const string PaginateBudgetIncomesPath = $"budget/{GuidPath}/incomes";
     }
 }

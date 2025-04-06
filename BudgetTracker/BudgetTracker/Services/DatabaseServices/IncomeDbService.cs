@@ -90,28 +90,28 @@ namespace BudgetTracker.Services.DatabaseServices
             return true;
         }
 
-        public async Task<int> GetBudgetIncomesCountAsync(
-            Guid guid,
-            DateTime? fromDate,
-            DateTime? toDate)
-        {
-            var getBudgetIncomesQuery = _mainDbContext.Income
-                .Where(p => p.IdBudget == guid)
-                .AsQueryable();
+        //public async Task<int> GetBudgetIncomesCountAsync(
+        //    Guid guid,
+        //    DateTime? fromDate,
+        //    DateTime? toDate)
+        //{
+        //    var getBudgetIncomesQuery = _mainDbContext.Income
+        //        .Where(p => p.IdBudget == guid)
+        //        .AsQueryable();
 
-            if (fromDate.HasValue)
-            {
-                getBudgetIncomesQuery = getBudgetIncomesQuery
-                    .Where(p => p.DateUpdated.Date >= fromDate.Value.Date);
-            }
+        //    if (fromDate.HasValue)
+        //    {
+        //        getBudgetIncomesQuery = getBudgetIncomesQuery
+        //            .Where(p => p.DateUpdated.Date >= fromDate.Value.Date);
+        //    }
 
-            if (toDate.HasValue)
-            {
-                getBudgetIncomesQuery = getBudgetIncomesQuery
-                    .Where(p => p.DateUpdated.Date <= toDate.Value.Date);
-            }
+        //    if (toDate.HasValue)
+        //    {
+        //        getBudgetIncomesQuery = getBudgetIncomesQuery
+        //            .Where(p => p.DateUpdated.Date <= toDate.Value.Date);
+        //    }
 
-            return await getBudgetIncomesQuery.CountAsync();
-        }
+        //    return await getBudgetIncomesQuery.CountAsync();
+        //}
     }
 }

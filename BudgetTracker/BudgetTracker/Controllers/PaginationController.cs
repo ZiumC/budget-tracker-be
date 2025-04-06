@@ -12,11 +12,11 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class PaginationController : ControllerBase
     {
-        private readonly IBudgetBusinessService _budgetBusinessService;
+        private readonly IPaginationBusinessService _paginationBusinessService;
 
-        public PaginationController(IBudgetBusinessService budgetBusinessService)
+        public PaginationController(IPaginationBusinessService paginationBusinessService)
         {
-            _budgetBusinessService = budgetBusinessService;
+            _paginationBusinessService = paginationBusinessService;
         }
 
         /* TO DO later
@@ -51,8 +51,8 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate)
         {
-            var pageDto = await _budgetBusinessService
-                .GetBudgetPaymentPagesAsync(
+            var pageDto = await _paginationBusinessService
+                .GetBudgetPaymentsPagesAsync(
                     guid,
                     pageSize,
                     fromDate,
@@ -77,8 +77,25 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate)
         {
-            var pageDto = await _budgetBusinessService
+            var pageDto = await _paginationBusinessService
                 .GetBudgetIncomesPagesAsync(
+                    guid,
+                    pageSize,
+                    fromDate,
+                    toDate);
+
+            return Ok(pageDto);
+        }
+
+        [HttpGet(ApiRoutesConfig.PaginateBudgetPlannedPaymentsPath)]
+        public async Task<IActionResult> GetBudgetPlannedPaymentsPages(
+            Guid guid,
+            [Required] int pageSize,
+            string? fromDate,
+            string? toDate)
+        {
+            var pageDto = await _paginationBusinessService
+                .GetBudgetPlannedPaymentsPagesAsync(
                     guid,
                     pageSize,
                     fromDate,

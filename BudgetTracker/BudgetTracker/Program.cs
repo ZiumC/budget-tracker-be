@@ -16,9 +16,11 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 builder.Services.AddTransient<IBudgetDbService, BudgetDbService>();
 builder.Services.AddTransient<IPaymentDbService, PaymentDbService>();
 builder.Services.AddTransient<IIncomeDbService, IncomeDbService>();
+builder.Services.AddTransient<IPaginationDbService, PaginationDbService>();
 builder.Services.AddTransient<IBudgetBusinessService, BudgetBusinessService>();
 builder.Services.AddTransient<IIncomeBusinessService, IncomeBusinessService>();
 builder.Services.AddTransient<IPaymentBusinessService, PaymentBusinessService>();
+builder.Services.AddTransient<IPaginationBusinessService, PaginationBusinessService>();
 builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:LocalDB"));
 builder.Services.AddControllers();
 builder.Services.Configure<ApiBehaviorOptions>(opt =>

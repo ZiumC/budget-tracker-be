@@ -146,29 +146,29 @@ namespace BudgetTracker.Services.DatabaseServices
             return true;
         }
 
-        public async Task<int> GetBudgetPaymentsCountAsync(
-            Guid guid,
-            DateTime? fromDate,
-            DateTime? toDate)
-        {
-            var getBudgetPaymentsQuery = _mainDbContext.Payment
-                .Where(p => p.IdBudget == guid)
-                .AsQueryable();
+        //public async Task<int> GetBudgetPaymentsCountAsync(
+        //    Guid guid,
+        //    DateTime? fromDate,
+        //    DateTime? toDate)
+        //{
+        //    var getBudgetPaymentsQuery = _mainDbContext.Payment
+        //        .Where(p => p.IdBudget == guid)
+        //        .AsQueryable();
 
-            if (fromDate.HasValue)
-            {
-                getBudgetPaymentsQuery = getBudgetPaymentsQuery
-                    .Where(p => p.DateUpdated.Date >= fromDate.Value.Date);
-            }
+        //    if (fromDate.HasValue)
+        //    {
+        //        getBudgetPaymentsQuery = getBudgetPaymentsQuery
+        //            .Where(p => p.DateUpdated.Date >= fromDate.Value.Date);
+        //    }
 
-            if (toDate.HasValue)
-            {
-                getBudgetPaymentsQuery = getBudgetPaymentsQuery
-                    .Where(p => p.DateUpdated.Date <= toDate.Value.Date);
-            }
+        //    if (toDate.HasValue)
+        //    {
+        //        getBudgetPaymentsQuery = getBudgetPaymentsQuery
+        //            .Where(p => p.DateUpdated.Date <= toDate.Value.Date);
+        //    }
 
-            return await getBudgetPaymentsQuery.CountAsync();
-        }
+        //    return await getBudgetPaymentsQuery.CountAsync();
+        //}
 
         public async Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid)
         {

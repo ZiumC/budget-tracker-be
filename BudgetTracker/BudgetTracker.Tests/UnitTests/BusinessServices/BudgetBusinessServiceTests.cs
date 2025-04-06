@@ -618,17 +618,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaginationDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int pageSize = 1;
 
             //Act
-            var result = await budgetBusinessService
-                .GetBudgetPaymentPagesAsync(randomGuid, pageSize, null, null);
+            var result = await paginationBusinessService
+                .GetBudgetPaymentsPagesAsync(randomGuid, pageSize, null, null);
 
             //Assert
             result.Should().NotBeNull();
@@ -641,17 +639,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaginationDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int pageSize = 3;
 
             //Act
-            var result = await budgetBusinessService
-                .GetBudgetPaymentPagesAsync(janBudgetGuid, pageSize, null, null);
+            var result = await paginationBusinessService
+                .GetBudgetPaymentsPagesAsync(janBudgetGuid, pageSize, null, null);
 
             //Assert
             result.Should().NotBeNull();
@@ -664,17 +660,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaginationDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int pageSize = 1;
 
             //Act
-            var result = await budgetBusinessService
-                .GetBudgetPaymentPagesAsync(janBudgetGuid, pageSize, null, null);
+            var result = await paginationBusinessService
+                .GetBudgetPaymentsPagesAsync(janBudgetGuid, pageSize, null, null);
 
             //Assert
             result.Should().NotBeNull();
@@ -687,16 +681,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaginationDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int pageSize = 1;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await paginationBusinessService
                 .GetBudgetIncomesPagesAsync(randomGuid, pageSize, null, null);
 
             //Assert
@@ -710,16 +702,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaginationDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int pageSize = 3;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await paginationBusinessService
                 .GetBudgetIncomesPagesAsync(janBudgetGuid, pageSize, null, null);
 
             //Assert
@@ -733,16 +723,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaginationDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.JanGuid;
             int pageSize = 2;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await paginationBusinessService
                 .GetBudgetIncomesPagesAsync(janBudgetGuid, pageSize, null, null);
 
             //Assert
