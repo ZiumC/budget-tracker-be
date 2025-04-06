@@ -23,7 +23,6 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     cfg.AddProfile(new BudgetMapperProfile());
                     cfg.AddProfile(new IncomeMapperProfile());
                     cfg.AddProfile(new PaymentMapperProfile());
-                    cfg.AddProfile(new PageMapperProfile());
                     cfg.AddProfile(new PlannedPaymentMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
@@ -612,131 +611,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         //    result.Pages.Should().Be(1);
         //}
 
-        [Fact]
-        public async Task GetBudgetPaymentPagesAsync_ReturnsTotalZeroPages()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
-                _mapper,
-                new PaginationDbService(dbContext));
-            Guid randomGuid = Guid.NewGuid();
-            int pageSize = 1;
 
-            //Act
-            var result = await paginationBusinessService
-                .GetBudgetPaymentsPagesAsync(randomGuid, pageSize, null, null);
-
-            //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(0);
-        }
-
-        [Fact]
-        public async Task GetBudgetPaymentPagesAsync_ReturnsTotalOnePages()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
-                _mapper,
-                new PaginationDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            int pageSize = 3;
-
-            //Act
-            var result = await paginationBusinessService
-                .GetBudgetPaymentsPagesAsync(janBudgetGuid, pageSize, null, null);
-
-            //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(1);
-        }
-
-        [Fact]
-        public async Task GetBudgetPaymentPagesAsync_ReturnsTotalTwoPages()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
-                _mapper,
-                new PaginationDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            int pageSize = 1;
-
-            //Act
-            var result = await paginationBusinessService
-                .GetBudgetPaymentsPagesAsync(janBudgetGuid, pageSize, null, null);
-
-            //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(2);
-        }
-
-        [Fact]
-        public async Task GetBudgetIncomesPagesAsync_ReturnsTotalZeroPages()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
-                _mapper,
-                new PaginationDbService(dbContext));
-            Guid randomGuid = Guid.NewGuid();
-            int pageSize = 1;
-
-            //Act
-            var result = await paginationBusinessService
-                .GetBudgetIncomesPagesAsync(randomGuid, pageSize, null, null);
-
-            //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(0);
-        }
-
-        [Fact]
-        public async Task GetBudgetIncomesPagesAsync_ReturnsTotalOnePages()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
-                _mapper,
-                new PaginationDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            int pageSize = 3;
-
-            //Act
-            var result = await paginationBusinessService
-                .GetBudgetIncomesPagesAsync(janBudgetGuid, pageSize, null, null);
-
-            //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(1);
-        }
-
-        [Fact]
-        public async Task GetBudgetIncomesPagesAsync_ReturnsTotalTwoPages()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
-                _mapper,
-                new PaginationDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
-            int pageSize = 2;
-
-            //Act
-            var result = await paginationBusinessService
-                .GetBudgetIncomesPagesAsync(janBudgetGuid, pageSize, null, null);
-
-            //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(2);
-        }
 
         [Fact]
         public async Task GetBudgetPlannedPaymentsAsync_ReturnsPlannedPayments()
