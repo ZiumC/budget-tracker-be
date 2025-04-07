@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20250322183639_Task-75_MigrationFix_CreatedPlannedPaymentsTableAndDbSeed")]
-    partial class Task75_MigrationFix_CreatedPlannedPaymentsTableAndDbSeed
+    [Migration("20250407172212_Task-84_ChangedModelToPaymentBase")]
+    partial class Task84_ChangedModelToPaymentBase
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -122,7 +122,7 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.Payment", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.PaymentBase", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -135,6 +135,11 @@ namespace BudgetTracker.Migrations
                     b.Property<DateTime>("DateUpdated")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("nvarchar(21)");
+
                     b.Property<Guid>("IdBudget")
                         .HasColumnType("uniqueidentifier");
 
@@ -146,17 +151,28 @@ namespace BudgetTracker.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdBudget");
+
+                    b.ToTable("Payments");
+
+                    b.HasDiscriminator().HasValue("PaymentBase");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.Payment", b =>
+                {
+                    b.HasBaseType("BudgetTracker.Models.DatabaseModel.PaymentBase");
+
                     b.Property<decimal>("Price")
                         .HasColumnType("money");
 
                     b.Property<decimal>("Refund")
                         .HasColumnType("money");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdBudget");
-
-                    b.ToTable("Payment");
+                    b.HasDiscriminator().HasValue("Payment");
 
                     b.HasData(
                         new
@@ -181,71 +197,47 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.PlannedPayment", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.PlannedPayment", b =>
                 {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("Comment")
-                        .HasMaxLength(512)
-                        .HasColumnType("nvarchar(512)");
-
-                    b.Property<DateTime>("DateUpdated")
-                        .HasColumnType("datetime2");
+                    b.HasBaseType("BudgetTracker.Models.DatabaseModel.PaymentBase");
 
                     b.Property<decimal>("Estimated")
                         .HasColumnType("money");
 
-                    b.Property<Guid>("IdBudget")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("IsPaid")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
                     b.Property<decimal>("RealPrice")
                         .HasColumnType("money");
 
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdBudget");
-
-                    b.ToTable("PlannedPayment");
+                    b.HasDiscriminator().HasValue("PlannedPayment");
 
                     b.HasData(
                         new
                         {
                             Id = new Guid("0873b71e-9d58-4b14-94af-4e819b431031"),
                             DateUpdated = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Estimated = 254.01m,
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsPaid = false,
                             Name = "Serwis motocykla",
+                            Estimated = 254.01m,
                             RealPrice = 300.01m
                         },
                         new
                         {
                             Id = new Guid("304e0db6-a457-47b2-b025-7c54dc31e563"),
                             DateUpdated = new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Estimated = 600.00m,
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsPaid = false,
                             Name = "Lekarz",
+                            Estimated = 600.00m,
                             RealPrice = 200.00m
                         },
                         new
                         {
                             Id = new Guid("10ba844d-0cc5-4eec-9412-7a9b8b16623d"),
                             DateUpdated = new DateTime(2025, 1, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Estimated = 400.00m,
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsPaid = true,
                             Name = "Weterynarz",
+                            Estimated = 400.00m,
                             RealPrice = 339.00m
                         });
                 });
@@ -261,21 +253,10 @@ namespace BudgetTracker.Migrations
                     b.Navigation("Budget");
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.Payment", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.PaymentBase", b =>
                 {
                     b.HasOne("BudgetTracker.Models.DatabaseModel.Budget", "Budget")
                         .WithMany("Payments")
-                        .HasForeignKey("IdBudget")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Budget");
-                });
-
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.PlannedPayment", b =>
-                {
-                    b.HasOne("BudgetTracker.Models.DatabaseModel.Budget", "Budget")
-                        .WithMany("PlannedPayments")
                         .HasForeignKey("IdBudget")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -288,8 +269,6 @@ namespace BudgetTracker.Migrations
                     b.Navigation("Incomes");
 
                     b.Navigation("Payments");
-
-                    b.Navigation("PlannedPayments");
                 });
 #pragma warning restore 612, 618
         }

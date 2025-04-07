@@ -1,5 +1,6 @@
 ﻿
 using BudgetTracker.DbContexts;
+using BudgetTracker.Models.DatabaseModel;
 using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.Services.DatabaseServices
@@ -45,7 +46,8 @@ namespace BudgetTracker.Services.DatabaseServices
             DateTime? fromDate,
             DateTime? toDate)
         {
-            var getBudgetPaymentsQuery = _mainDbContext.Payment
+            var getBudgetPaymentsQuery = _mainDbContext.Payments
+                .OfType<Payment>()
                 .Where(p => p.IdBudget == guid)
                 .AsQueryable();
 
@@ -69,7 +71,8 @@ namespace BudgetTracker.Services.DatabaseServices
             DateTime? fromDate,
             DateTime? toDate)
         {
-            var getBudgetPaymentsQuery = _mainDbContext.PlannedPayment
+            var getBudgetPaymentsQuery = _mainDbContext.Payments
+                .OfType<PlannedPayment>()
                 .Where(p => p.IdBudget == guid)
                 .AsQueryable();
 

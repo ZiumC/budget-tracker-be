@@ -121,7 +121,7 @@ namespace BudgetTracker.Services.DatabaseServices
                     .Where(b => b.Id == budgetId)
                     .FirstOrDefaultAsync();
 
-                var paymentEntities = await _mainDbContext.Payment
+                var paymentEntities = await _mainDbContext.Payments
                     .Where(p => p.IdBudget == budgetId)
                     .ToListAsync();
 
@@ -130,7 +130,7 @@ namespace BudgetTracker.Services.DatabaseServices
                     .ToListAsync();
 
                 _mainDbContext.Income.RemoveRange(incomeEntities);
-                _mainDbContext.Payment.RemoveRange(paymentEntities);
+                _mainDbContext.Payments.RemoveRange(paymentEntities);
                 _mainDbContext.Budget.Remove(budget);
                 await _mainDbContext.SaveChangesAsync();
                 await transaction.CommitAsync();

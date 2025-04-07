@@ -8,6 +8,9 @@ namespace BudgetTracker.Infrastructure.Mappers
     {
         public PaymentMapperProfile()
         {
+
+
+
             CreateMap<Payment, GetPaymentDto>();
             CreateMap<Payment[], GetPaymentDto[]>();
             CreateMap<PostPaymentDto, Payment>();

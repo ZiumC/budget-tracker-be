@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;

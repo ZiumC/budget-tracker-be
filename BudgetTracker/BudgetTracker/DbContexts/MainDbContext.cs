@@ -1,6 +1,5 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Models.DatabaseModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.DbContexts
@@ -42,26 +41,25 @@ namespace BudgetTracker.DbContexts
                 i.Property(e => e.IsSurplus).IsRequired().HasColumnType("bit");
             });
 
-            modelBuilder.Entity<Payment>(p =>
+            modelBuilder.Entity<PaymentBase>(p =>
             {
                 p.HasKey(e => e.Id);
                 p.Property(e => e.Name).IsRequired().HasMaxLength(150);
-                p.Property(e => e.Price).IsRequired().HasColumnType("money");
-                p.Property(e => e.Refund).IsRequired().HasColumnType("money");
                 p.Property(e => e.DateUpdated).IsRequired();
                 p.Property(e => e.IsPaid).IsRequired().HasColumnType("bit");
                 p.Property(e => e.Comment).HasMaxLength(512);
             });
 
+            modelBuilder.Entity<Payment>(p =>
+            {
+                p.Property(e => e.Price).IsRequired().HasColumnType("money");
+                p.Property(e => e.Refund).IsRequired().HasColumnType("money");
+            });
+
             modelBuilder.Entity<PlannedPayment>(p =>
             {
-                p.HasKey(e => e.Id);
-                p.Property(e => e.Name).IsRequired().HasMaxLength(150);
                 p.Property(e => e.Estimated).IsRequired().HasColumnType("money");
                 p.Property(e => e.RealPrice).IsRequired().HasColumnType("money");
-                p.Property(e => e.DateUpdated).IsRequired();
-                p.Property(e => e.IsPaid).IsRequired().HasColumnType("bit");
-                p.Property(e => e.Comment).HasMaxLength(512);
             });
 
             Guid budgetGuid = DbSeed.Budget.JanGuid;
@@ -182,7 +180,6 @@ namespace BudgetTracker.DbContexts
 
         public DbSet<Budget> Budget { get; set; }
         public DbSet<Income> Income { get; set; }
-        public DbSet<Payment> Payment { get; set; }
-        public DbSet<PlannedPayment> PlannedPayment { get; set; }
+        public DbSet<PaymentBase> Payments { get; set; }
     }
 }
