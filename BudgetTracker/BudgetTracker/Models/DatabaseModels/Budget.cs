@@ -1,6 +1,4 @@
-﻿using BudgetTracker.Models.DatabaseModels;
-
-namespace BudgetTracker.Models.DatabaseModel
+﻿namespace BudgetTracker.Models.DatabaseModel
 {
     public class Budget
     {
@@ -10,7 +8,6 @@ namespace BudgetTracker.Models.DatabaseModel
         public DateTime DateEnd { get; set; }
 
         public virtual ICollection<Income>? Incomes { get; set; }
-        public virtual ICollection<Payment>? Payments { get; set; }
-        public virtual ICollection<PlannedPayment>? PlannedPayments { get; set; }
+        public virtual ICollection<PaymentBase>? Payments { get; set; }
     }
 }

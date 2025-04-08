@@ -1,7 +1,6 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Models.DatabaseModels;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -10,13 +9,13 @@ namespace BudgetTracker.Services.DatabaseServices
     public class PaymentDbService : IPaymentDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly Dictionary<string, Expression<Func<Payment, object>>> _orderPaymentSelectors;
+        private readonly Dictionary<string, Expression<Func<Payment, object>>> _orderReguralPaymentSelectors;
         private readonly Dictionary<string, Expression<Func<PlannedPayment, object>>> _orderPlannedPaymentSelectors;
 
         public PaymentDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
-            _orderPaymentSelectors = new Dictionary<string, Expression<Func<Payment, object>>>
+            _orderReguralPaymentSelectors = new Dictionary<string, Expression<Func<Payment, object>>>
             {
                 { DbServiceConfig.DateUpdated.ToLower(), p => p.DateUpdated },
                 { DbServiceConfig.Price.ToLower(), p => p.Price },
@@ -40,7 +39,8 @@ namespace BudgetTracker.Services.DatabaseServices
             string? orderBy,
             string? order)
         {
-            var getBudgetPaymentsQuery = _mainDbContext.Payment
+            var getBudgetPaymentsQuery = _mainDbContext.Payments
+                .OfType<Payment>()
                 .Where(p => p.IdBudget == guid)
                 .AsQueryable();
 
@@ -52,7 +52,7 @@ namespace BudgetTracker.Services.DatabaseServices
                     isDescOrder = false;
                 }
 
-                if (_orderPaymentSelectors.TryGetValue(orderBy.ToLower(), out var orderSelector))
+                if (_orderReguralPaymentSelectors.TryGetValue(orderBy.ToLower(), out var orderSelector))
                 {
                     getBudgetPaymentsQuery = isDescOrder ?
                         getBudgetPaymentsQuery.OrderByDescending(orderSelector) :
@@ -73,7 +73,8 @@ namespace BudgetTracker.Services.DatabaseServices
 
         public async Task<Payment?> GetPaymentEntityAsync(Guid guid)
         {
-            var getPaymentQuery = _mainDbContext.Payment
+            var getPaymentQuery = _mainDbContext.Payments
+                .OfType<Payment>()
                 .Where(p => p.Id == guid)
                 .FirstOrDefaultAsync();
 
@@ -87,7 +88,8 @@ namespace BudgetTracker.Services.DatabaseServices
             string? orderBy,
             string? order)
         {
-            var getBudgetPlannedPaymentsQuery = _mainDbContext.PlannedPayment
+            var getBudgetPlannedPaymentsQuery = _mainDbContext.Payments
+                .OfType<PlannedPayment>()
                 .Where(p => p.IdBudget == guid)
                 .AsQueryable();
 
@@ -120,53 +122,40 @@ namespace BudgetTracker.Services.DatabaseServices
 
         public async Task<Guid?> CreateBudgetPaymentEntityAsync(Payment newPayment)
         {
-            _mainDbContext.Payment.Add(newPayment);
+            _mainDbContext.Payments.Add(newPayment);
             await _mainDbContext.SaveChangesAsync();
             return newPayment.Id;
         }
 
         public async Task<Guid?> CreateBudgetPlannedPaymentEntityAsync(PlannedPayment newPlannedPayment)
         {
-            _mainDbContext.PlannedPayment.Add(newPlannedPayment);
+            _mainDbContext.Payments.Add(newPlannedPayment);
             await _mainDbContext.SaveChangesAsync();
             return newPlannedPayment.Id;
         }
 
-        public async Task<bool> UpdatPaymentEntityDataAsync(Payment payment)
+        public async Task<bool> UpdatPaymentBaseEntityDataAsync(PaymentBase payment)
         {
-            _mainDbContext.Payment.Update(payment);
+            _mainDbContext.Payments.Update(payment);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
 
-        public async Task<bool> DeletePaymentEntity(Payment payment)
+        public async Task<bool> DeletePaymentBaseEntity(PaymentBase payment)
         {
-            _mainDbContext.Payment.Remove(payment);
+            _mainDbContext.Payments.Remove(payment);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
 
         public async Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid)
         {
-            var getPlannedPaymentQuery = _mainDbContext.PlannedPayment
+            var getPlannedPaymentQuery = _mainDbContext.Payments
+                .OfType<PlannedPayment>()
                 .Where(p => p.Id == guid)
                 .FirstOrDefaultAsync();
 
             return await getPlannedPaymentQuery;
-        }
-
-        public async Task<bool> DeletePlannedPaymentEntity(PlannedPayment plannedPayment)
-        {
-            _mainDbContext.PlannedPayment.Remove(plannedPayment);
-            await _mainDbContext.SaveChangesAsync();
-            return true;
-        }
-
-        public async Task<bool> UpdatPlannedPaymentEntityDataAsync(PlannedPayment plannedPayment)
-        {
-            _mainDbContext.PlannedPayment.Update(plannedPayment);
-            await _mainDbContext.SaveChangesAsync();
-            return true;
         }
     }
 }

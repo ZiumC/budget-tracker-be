@@ -34,6 +34,27 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
         }
 
         [Fact]
+        public async Task Should_ReturnNotFound_WhenEpForPlannedPaymentAndGuidIsPayment()
+        {
+            //Arrange
+            Guid paymentGuid = DbSeed.Payment.DogGuid;
+            string requestUri = $"/api/Payments/{paymentGuid}/planned";
+
+            //Act
+            var response = await Client.DeleteAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
         public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()
         {
             //Arrange
