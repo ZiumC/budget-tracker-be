@@ -91,7 +91,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> DeletePayment(Guid guid)
         {
             bool? isDeleted = await _paymentBusinessService
-                .DeletePaymentAsync(guid);
+                .DeletePaymentBaseAsync(guid, false);
 
             if (isDeleted == null)
             {
@@ -122,7 +122,7 @@ namespace BudgetTracker.Controllers
             PaymentStatusDto paymentDto)
         {
             bool? isPatched = await _paymentBusinessService
-                .PatchPaymentsStatusAsync(guid, paymentDto, false);
+                .PatchPaymentBaseStatusAsync(guid, paymentDto, false);
 
             if (isPatched == null)
             {
@@ -150,7 +150,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> DeletePlannedPayment(Guid guid)
         {
             bool? isDeleted = await _paymentBusinessService
-                .DeletePlannedPaymentAsync(guid);
+                .DeletePaymentBaseAsync(guid, true);
 
             if (isDeleted == null)
             {
@@ -181,7 +181,7 @@ namespace BudgetTracker.Controllers
             PaymentStatusDto plannedPaymentDto)
         {
             bool? isPatched = await _paymentBusinessService
-                .PatchPlannedPaymentAsync(guid, plannedPaymentDto);
+                .PatchPaymentBaseStatusAsync(guid, plannedPaymentDto, true);
 
             if (isPatched == null)
             {

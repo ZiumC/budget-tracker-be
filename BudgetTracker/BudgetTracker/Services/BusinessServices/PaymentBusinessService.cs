@@ -30,6 +30,7 @@ namespace BudgetTracker.Services.BusinessServices
             Guid guid,
             PutPaymentDto paymentDto)
         {
+
             var paymentEntity = await _paymentDbService
                 .GetPaymentEntityAsync(guid);
 
@@ -50,21 +51,32 @@ namespace BudgetTracker.Services.BusinessServices
                 .UpdatPaymentBaseEntityDataAsync(paymentEntity);
         }
 
-        public async Task<bool?> DeletePaymentAsync(Guid guid)
+        public async Task<bool?> DeletePaymentBaseAsync(
+            Guid guid,
+            bool isPlanned)
         {
-            var paymentEntity = await _paymentDbService
-                .GetPaymentEntityAsync(guid);
+            PaymentBase? paymentBaseEntity = null;
+            if (isPlanned)
+            {
+                paymentBaseEntity = await _paymentDbService
+                    .GetPlannedPaymentEntityAsync(guid);
+            }
+            else
+            {
+                paymentBaseEntity = await _paymentDbService
+                    .GetPaymentEntityAsync(guid);
+            }
 
-            if (paymentEntity == null)
+            if (paymentBaseEntity == null)
             {
                 return null;
             }
 
             return await _paymentDbService
-                .DeletePaymentEntity(paymentEntity);
+                .DeletePaymentBaseEntity(paymentBaseEntity);
         }
 
-        public async Task<bool?> PatchPaymentsStatusAsync(
+        public async Task<bool?> PatchPaymentBaseStatusAsync(
             Guid guid,
             PaymentStatusDto paymentDto,
             bool isPlanned)
@@ -91,39 +103,6 @@ namespace BudgetTracker.Services.BusinessServices
 
             return await _paymentDbService
                 .UpdatPaymentBaseEntityDataAsync(paymentBaseEntity);
-        }
-
-        public async Task<bool?> DeletePlannedPaymentAsync(Guid guid)
-        {
-            var plannedPaymentEntity = await _paymentDbService
-                .GetPlannedPaymentEntityAsync(guid);
-
-            if (plannedPaymentEntity == null)
-            {
-                return null;
-            }
-
-            return await _paymentDbService
-                .DeletePlannedPaymentEntity(plannedPaymentEntity);
-        }
-
-        public async Task<bool?> PatchPlannedPaymentAsync(
-            Guid guid,
-            PaymentStatusDto paymentDto)
-        {
-            var paymentEntity = await _paymentDbService
-                .GetPlannedPaymentEntityAsync(guid);
-
-            if (paymentEntity == null)
-            {
-                return null;
-            }
-
-            paymentEntity.IsPaid = _mapper.Map<PaymentStatusDto>(paymentDto).IsPaid;
-            paymentEntity.DateUpdated = DateTime.Now;
-
-            return await _paymentDbService
-                .UpdatPlannedPaymentEntityDataAsync(paymentEntity);
         }
 
         public async Task<bool?> UpdatePlannedPaymentAsync(

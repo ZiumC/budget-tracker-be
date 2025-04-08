@@ -269,7 +269,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentEntity = await paymentDbService
                 .GetPaymentEntityAsync(foodPaymentGuid);
             var result = await paymentDbService
-                .DeletePaymentEntity(paymentEntity);
+                .DeletePaymentBaseEntity(paymentEntity);
 
             //Assert
             result.Should().BeTrue();
