@@ -250,7 +250,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentDbService
-                .UpdatPaymentEntityDataAsync(paymentEntity);
+                .UpdatPaymentBaseEntityDataAsync(paymentEntity);
 
             //Assert
             result.Should().BeTrue();

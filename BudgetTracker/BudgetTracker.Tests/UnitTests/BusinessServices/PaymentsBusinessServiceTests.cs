@@ -183,7 +183,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .PatchPaymentAsync(foodPaymentGuid, paymentDto);
+                .PatchPaymentsStatusAsync(foodPaymentGuid, paymentDto, false);
 
             //Assert
             result.Should().BeTrue();
@@ -207,7 +207,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .PatchPaymentAsync(randomGuid, paymentDto);
+                .PatchPaymentsStatusAsync(randomGuid, paymentDto, false);
 
             //Assert
             result.Should().BeNull();

@@ -122,7 +122,7 @@ namespace BudgetTracker.Controllers
             PaymentStatusDto paymentDto)
         {
             bool? isPatched = await _paymentBusinessService
-                .PatchPaymentAsync(guid, paymentDto);
+                .PatchPaymentsStatusAsync(guid, paymentDto, false);
 
             if (isPatched == null)
             {
