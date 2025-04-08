@@ -2,7 +2,7 @@
 
 namespace BudgetTracker.Models.Dtos
 {
-    public class PaymentsBaseDto
+    public class PaymentBaseDto
     {
         [Required(ErrorMessage = "Field is required.")]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
@@ -16,7 +16,7 @@ namespace BudgetTracker.Models.Dtos
         public string? Comment { get; set; }
     }
 
-    public class PaymentBaseDto : PaymentsBaseDto
+    public class ReguralPaymentBaseDto : PaymentBaseDto
     {
         [Required(ErrorMessage = "Field is required.")]
         [Range(0.0, Double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
@@ -27,21 +27,21 @@ namespace BudgetTracker.Models.Dtos
         public decimal Refund { get; set; }
     }
 
-    public class GetPaymentDto : PaymentBaseDto
+    public class GetPaymentDto : ReguralPaymentBaseDto
     {
         public Guid Id { get; set; }
         public DateTime DateUpdated { get; set; }
     }
 
-    public class PostPaymentDto : PaymentBaseDto
+    public class PostPaymentDto : ReguralPaymentBaseDto
     {
     }
 
-    public class PutPaymentDto : PaymentBaseDto
+    public class PutPaymentDto : ReguralPaymentBaseDto
     {
     }
 
-    public class PlannedPaymentBaseDto : PaymentsBaseDto
+    public class PlannedPaymentBaseDto : PaymentBaseDto
     {
         [Required(ErrorMessage = "Field is required.")]
         [Range(0.0, Double.MaxValue, ErrorMessage = "Must be greater than {1}.")]

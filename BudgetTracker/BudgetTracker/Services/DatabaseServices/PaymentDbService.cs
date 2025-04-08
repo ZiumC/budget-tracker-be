@@ -9,13 +9,13 @@ namespace BudgetTracker.Services.DatabaseServices
     public class PaymentDbService : IPaymentDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly Dictionary<string, Expression<Func<Payment, object>>> _orderPaymentSelectors;
+        private readonly Dictionary<string, Expression<Func<Payment, object>>> _orderReguralPaymentSelectors;
         private readonly Dictionary<string, Expression<Func<PlannedPayment, object>>> _orderPlannedPaymentSelectors;
 
         public PaymentDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
-            _orderPaymentSelectors = new Dictionary<string, Expression<Func<Payment, object>>>
+            _orderReguralPaymentSelectors = new Dictionary<string, Expression<Func<Payment, object>>>
             {
                 { DbServiceConfig.DateUpdated.ToLower(), p => p.DateUpdated },
                 { DbServiceConfig.Price.ToLower(), p => p.Price },
@@ -52,7 +52,7 @@ namespace BudgetTracker.Services.DatabaseServices
                     isDescOrder = false;
                 }
 
-                if (_orderPaymentSelectors.TryGetValue(orderBy.ToLower(), out var orderSelector))
+                if (_orderReguralPaymentSelectors.TryGetValue(orderBy.ToLower(), out var orderSelector))
                 {
                     getBudgetPaymentsQuery = isDescOrder ?
                         getBudgetPaymentsQuery.OrderByDescending(orderSelector) :
@@ -156,20 +156,6 @@ namespace BudgetTracker.Services.DatabaseServices
                 .FirstOrDefaultAsync();
 
             return await getPlannedPaymentQuery;
-        }
-
-        public async Task<bool> DeletePlannedPaymentEntity(PlannedPayment plannedPayment)
-        {
-            _mainDbContext.Payments.Remove(plannedPayment);
-            await _mainDbContext.SaveChangesAsync();
-            return true;
-        }
-
-        public async Task<bool> UpdatPlannedPaymentEntityDataAsync(PlannedPayment plannedPayment)
-        {
-            _mainDbContext.Payments.Update(plannedPayment);
-            await _mainDbContext.SaveChangesAsync();
-            return true;
         }
     }
 }

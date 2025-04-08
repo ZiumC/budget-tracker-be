@@ -126,7 +126,7 @@ namespace BudgetTracker.Services.BusinessServices
             plannedPaymentEntity.DateUpdated = DateTime.Now;
 
             return await _paymentDbService
-                .UpdatPlannedPaymentEntityDataAsync(plannedPaymentEntity);
+                .UpdatPaymentBaseEntityDataAsync(plannedPaymentEntity);
         }
     }
 }
