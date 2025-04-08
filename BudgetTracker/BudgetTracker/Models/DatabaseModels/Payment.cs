@@ -2,8 +2,6 @@
 
 namespace BudgetTracker.Models.DatabaseModel
 {
-
-
     public class PaymentBase
     {
         public Guid Id { get; set; }

@@ -1,5 +1,4 @@
 ﻿using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Models.DatabaseModels;
 
 namespace BudgetTracker.Services.DatabaseServices
 {
