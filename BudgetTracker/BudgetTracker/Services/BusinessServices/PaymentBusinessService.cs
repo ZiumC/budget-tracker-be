@@ -18,17 +18,17 @@ namespace BudgetTracker.Services.BusinessServices
             _paymentDbService = paymentDbService;
         }
 
-        public async Task<GetPaymentDto?> GetPaymentAsync(Guid guid)
+        public async Task<GetReguralPaymentDto?> GetPaymentAsync(Guid guid)
         {
             var paymentEntity = await _paymentDbService
                 .GetPaymentEntityAsync(guid);
 
-            return _mapper.Map<GetPaymentDto?>(paymentEntity);
+            return _mapper.Map<GetReguralPaymentDto?>(paymentEntity);
         }
 
         public async Task<bool?> UpdatePaymentAsync(
             Guid guid,
-            PutPaymentDto paymentDto)
+            PutReguralPaymentDto paymentDto)
         {
 
             var paymentEntity = await _paymentDbService

@@ -100,7 +100,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 paymentDbService);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
-            var paymentDto = new PutPaymentDto
+            var paymentDto = new PutReguralPaymentDto
             {
                 Name = "testrest",
                 Price = 1,
@@ -130,7 +130,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 paymentDbService);
             Guid randomGuid = Guid.NewGuid();
-            var paymentDto = new PutPaymentDto
+            var paymentDto = new PutReguralPaymentDto
             {
                 Name = "testrest",
                 Price = 1,

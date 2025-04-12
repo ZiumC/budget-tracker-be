@@ -126,7 +126,7 @@ namespace BudgetTracker.Services.BusinessServices
                 .CreateBudgetIncomeEntityAsync(mappedIncome);
         }
 
-        public async Task<IEnumerable<GetPaymentDto>?> GetBudgetPaymentsAsync(
+        public async Task<IEnumerable<GetReguralPaymentDto>?> GetBudgetPaymentsAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -141,12 +141,12 @@ namespace BudgetTracker.Services.BusinessServices
                     orderBy,
                     order);
 
-            return _mapper.Map<GetPaymentDto[]?>(budgetPaymentEntities);
+            return _mapper.Map<GetReguralPaymentDto[]?>(budgetPaymentEntities);
         }
 
         public async Task<Guid?> CreateBudgetPaymentAsync(
             Guid guid,
-            PostPaymentDto newPaymentDto)
+            PostReguralPaymentDto newPaymentDto)
         {
             var budgetEntity = await _budgetDbService
                 .GetBudgetEntityAsync(guid);

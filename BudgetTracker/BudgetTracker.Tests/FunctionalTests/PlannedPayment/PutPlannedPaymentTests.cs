@@ -71,7 +71,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             //Arrange
             Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
             string requestUri = $"/api/Payments/{vetPlannedPaymentGuid}/planned";
-            var paymentDto = new PutPaymentDto
+            var paymentDto = new PutReguralPaymentDto
             {
                 Name = "",
                 Price = -133.00m,

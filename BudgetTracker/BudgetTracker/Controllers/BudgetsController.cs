@@ -55,7 +55,7 @@ namespace BudgetTracker.Controllers
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">Page size (optional).</param>
         /// <returns>A budget payment object list.</returns>
-        [SwaggerResponse(200, "Ok", typeof(GetPaymentDto[]))]
+        [SwaggerResponse(200, "Ok", typeof(GetReguralPaymentDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.PaymentsPath)]
@@ -297,7 +297,7 @@ namespace BudgetTracker.Controllers
         [HttpPost(ApiRoutesConfig.PaymentPath)]
         public async Task<IActionResult> CreateBudgetPayment(
             Guid guid,
-            PostPaymentDto paymentDto)
+            PostReguralPaymentDto paymentDto)
         {
             Guid? createdPaymentId = await _budgetBusinessService
                 .CreateBudgetPaymentAsync(guid, paymentDto);

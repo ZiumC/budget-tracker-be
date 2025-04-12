@@ -320,7 +320,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
-            var paymentDto = new PostPaymentDto
+            var paymentDto = new PostReguralPaymentDto
             {
                 Name = "aaatest",
                 Price = 1,
@@ -409,7 +409,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
-            var paymentDto = new PostPaymentDto
+            var paymentDto = new PostReguralPaymentDto
             {
                 Name = "aaatest",
                 Price = 1,

@@ -13,10 +13,10 @@ namespace BudgetTracker.Infrastructure.Mappers
             CreateMap<PostPlannedPaymentDto, PlannedPayment>();
             CreateMap<PutPlannedPaymentDto, PlannedPayment>();
 
-            CreateMap<Payment, GetPaymentDto>();
-            CreateMap<Payment[], GetPaymentDto[]>();
-            CreateMap<PostPaymentDto, Payment>();
-            CreateMap<PutPaymentDto, Payment>();
+            CreateMap<Payment, GetReguralPaymentDto>();
+            CreateMap<Payment[], GetReguralPaymentDto[]>();
+            CreateMap<PostReguralPaymentDto, Payment>();
+            CreateMap<PutReguralPaymentDto, Payment>();
 
             CreateMap<PaymentStatusDto, bool>();
         }

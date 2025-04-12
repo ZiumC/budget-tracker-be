@@ -4,10 +4,10 @@ namespace BudgetTracker.Services.BusinessServices
 {
     public interface IPaymentBusinessService
     {
-        public Task<GetPaymentDto?> GetPaymentAsync(Guid guid);
+        public Task<GetReguralPaymentDto?> GetPaymentAsync(Guid guid);
         public Task<bool?> UpdatePaymentAsync(
             Guid guid,
-            PutPaymentDto paymentDto);
+            PutReguralPaymentDto paymentDto);
         public Task<bool?> UpdatePlannedPaymentAsync(
             Guid guid,
             PutPlannedPaymentDto plannedPaymentDto);

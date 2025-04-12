@@ -22,7 +22,7 @@ namespace BudgetTracker.Services.BusinessServices
         public Task<Guid?> CreateBudgetIncomeAsync(
             Guid guid,
             PostIncomeDto newIncomeDto);
-        public Task<IEnumerable<GetPaymentDto>?> GetBudgetPaymentsAsync(
+        public Task<IEnumerable<GetReguralPaymentDto>?> GetBudgetPaymentsAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -36,7 +36,7 @@ namespace BudgetTracker.Services.BusinessServices
             string? order);
         public Task<Guid?> CreateBudgetPaymentAsync(
             Guid guid,
-            PostPaymentDto newPaymentDto);
+            PostReguralPaymentDto newPaymentDto);
         public Task<Guid?> CreateBudgetPlannedPaymentAsync(
             Guid guid,
             PostPlannedPaymentDto newPlannedPaymentDto);

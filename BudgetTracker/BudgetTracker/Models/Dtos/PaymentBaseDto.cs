@@ -27,17 +27,17 @@ namespace BudgetTracker.Models.Dtos
         public decimal Refund { get; set; }
     }
 
-    public class GetPaymentDto : ReguralPaymentBaseDto
+    public class GetReguralPaymentDto : ReguralPaymentBaseDto
     {
         public Guid Id { get; set; }
         public DateTime DateUpdated { get; set; }
     }
 
-    public class PostPaymentDto : ReguralPaymentBaseDto
+    public class PostReguralPaymentDto : ReguralPaymentBaseDto
     {
     }
 
-    public class PutPaymentDto : ReguralPaymentBaseDto
+    public class PutReguralPaymentDto : ReguralPaymentBaseDto
     {
     }
 

@@ -19,7 +19,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             //Arrange
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             string requestUri = $"/api/Payments/{dogPaymentGuid}";
-            var paymentDto = new PutPaymentDto
+            var paymentDto = new PutReguralPaymentDto
             {
                 Name = "aaaaaaaaaa",
                 Price = 133.00m,
@@ -42,7 +42,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             //Arrange
             Guid randomGuid = Guid.NewGuid();
             string requestUri = $"/api/Payments/{randomGuid}";
-            var paymentDto = new PutPaymentDto
+            var paymentDto = new PutReguralPaymentDto
             {
                 Name = "aaaaaaaaaa",
                 Price = 133.00m,
@@ -70,7 +70,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             //Arrange
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             string requestUri = $"/api/Payments/{dogPaymentGuid}";
-            var paymentDto = new PutPaymentDto
+            var paymentDto = new PutReguralPaymentDto
             {
                 Name = "",
                 Price = -133.00m,

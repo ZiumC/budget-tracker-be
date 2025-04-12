@@ -20,7 +20,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             //Arrange
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payment";
-            var incomeDto = new PostPaymentDto
+            var incomeDto = new PostReguralPaymentDto
             {
                 Name = "testtest",
                 Price = 133.00m,
@@ -47,7 +47,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             //Arrange
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payment";
-            var incomeDto = new PostPaymentDto
+            var incomeDto = new PostReguralPaymentDto
             {
                 Name = "",
                 Price = 133.00m,
