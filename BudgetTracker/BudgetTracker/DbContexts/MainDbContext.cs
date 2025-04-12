@@ -153,7 +153,6 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.PaymentCategoryAssignment.Motorization,
                     DateUpdated = DateTime.Parse("01/01/2025"),
                     Comment = "Serwis",
-                    IdPaymentBase = DbSeed.PlannedPayment.Motobike,
                     IdPaymentCategory = DbSeed.PaymentCategory.Motorization
                 });
 
@@ -162,7 +161,6 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.PaymentCategoryAssignment.Health,
                     DateUpdated = DateTime.Parse("01/01/2025"),
                     Comment = "Wizyta",
-                    IdPaymentBase = DbSeed.PlannedPayment.Healt,
                     IdPaymentCategory = DbSeed.PaymentCategory.Health
                 });
 
@@ -171,7 +169,6 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.PaymentCategoryAssignment.Vet,
                     DateUpdated = DateTime.Parse("03/01/2025"),
                     Comment = "Wizyta u psiego ortopedy",
-                    IdPaymentBase = DbSeed.PlannedPayment.Vet,
                     IdPaymentCategory = DbSeed.PaymentCategory.Vet
                 });
 
@@ -180,7 +177,6 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.PaymentCategoryAssignment.DogsFood,
                     DateUpdated = DateTime.Parse("12/01/2025"),
                     Comment = "Psie puchy",
-                    IdPaymentBase = DbSeed.Payment.DogsFood,
                     IdPaymentCategory = DbSeed.PaymentCategory.Vet
                 });
 
@@ -189,7 +185,6 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.PaymentCategoryAssignment.Food,
                     DateUpdated = DateTime.Parse("13/01/2025"),
                     Comment = "",
-                    IdPaymentBase = DbSeed.Payment.Food,
                     IdPaymentCategory = DbSeed.PaymentCategory.Food
                 });
             });
@@ -205,6 +200,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("01/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid,
+                    IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.Motorization
                 });
 
                 p.HasData(new PlannedPayment
@@ -216,6 +212,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("02/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid,
+                    IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.Health
                 });
 
                 p.HasData(new PlannedPayment
@@ -227,6 +224,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("03/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid,
+                    IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.Vet
                 });
             });
 
@@ -241,6 +239,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("12/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid,
+                    IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.DogsFood
                 });
 
                 p.HasData(new Payment
@@ -252,6 +251,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("13/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid,
+                    IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.Food
                 });
             });
 

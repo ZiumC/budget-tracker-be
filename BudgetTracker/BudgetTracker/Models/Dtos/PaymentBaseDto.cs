@@ -30,15 +30,20 @@ namespace BudgetTracker.Models.Dtos
     public class GetReguralPaymentDto : ReguralPaymentBaseDto
     {
         public Guid Id { get; set; }
+        public Guid IdCategoryAssignment { get; set; }
         public DateTime DateUpdated { get; set; }
     }
 
     public class PostReguralPaymentDto : ReguralPaymentBaseDto
     {
+        [Required(ErrorMessage = "Field is required.")]
+        public Guid IdPaymentCategory { get; set; }
     }
 
     public class PutReguralPaymentDto : ReguralPaymentBaseDto
     {
+        [Required(ErrorMessage = "Field is required.")]
+        public Guid IdPaymentCategory { get; set; }
     }
 
     public class PlannedPaymentBaseDto : PaymentBaseDto
@@ -55,15 +60,20 @@ namespace BudgetTracker.Models.Dtos
     public class GetPlannedPaymentDto : PlannedPaymentBaseDto
     {
         public Guid Id { get; set; }
+        public Guid IdCategoryAssignment { get; set; }
         public DateTime DateUpdated { get; set; }
     }
 
     public class PostPlannedPaymentDto : PlannedPaymentBaseDto
     {
+        [Required(ErrorMessage = "Field is required.")]
+        public Guid IdPaymentCategory { get; set; }
     }
 
     public class PutPlannedPaymentDto : PlannedPaymentBaseDto
     {
+        [Required(ErrorMessage = "Field is required.")]
+        public Guid IdPaymentCategory { get; set; }
     }
 
     public class PaymentStatusDto
