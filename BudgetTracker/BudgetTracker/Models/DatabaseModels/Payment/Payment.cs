@@ -11,11 +11,11 @@ namespace BudgetTracker.Models.DatabaseModels.Payment
         public bool IsPaid { get; set; }
         public string? Comment { get; set; }
 
-        public required Guid IdBudget { get; set; }
+        public Guid IdBudget { get; set; }
         [ForeignKey(nameof(IdBudget))]
         public virtual Budget? Budget { get; set; }
 
-        public required Guid IdCategoryAssignment { get; set; }
+        public Guid IdCategoryAssignment { get; set; }
         [ForeignKey(nameof(IdCategoryAssignment))]
         public virtual PaymentCategoryAssignment? CategoryAssignment { get; set; }
 

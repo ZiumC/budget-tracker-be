@@ -120,17 +120,69 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
 
-        public async Task<Guid?> CreateBudgetPaymentEntityAsync(Payment newPayment)
+        public async Task<Guid?> CreateBudgetPaymentEntityAsync(
+            Payment newPayment,
+            Guid idPaymentCategory,
+            string? comment)
         {
-            _mainDbContext.Payments.Add(newPayment);
-            await _mainDbContext.SaveChangesAsync();
+            await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var categoryAssignment = new PaymentCategoryAssignment
+                {
+                    DateUpdated = DateTime.Now,
+                    Comment = comment,
+                    IdPaymentCategory = idPaymentCategory
+                };
+
+                _mainDbContext.PaymentCategoryAssignments.Add(categoryAssignment);
+                await _mainDbContext.SaveChangesAsync();
+
+                newPayment.IdCategoryAssignment = categoryAssignment.Id;
+                _mainDbContext.Payments.Add(newPayment);
+                await _mainDbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+            }
+
             return newPayment.Id;
         }
 
-        public async Task<Guid?> CreateBudgetPlannedPaymentEntityAsync(PlannedPayment newPlannedPayment)
+        public async Task<Guid?> CreateBudgetPlannedPaymentEntityAsync(
+            PlannedPayment newPlannedPayment,
+            Guid idPaymentCategory,
+            string? comment)
         {
-            _mainDbContext.Payments.Add(newPlannedPayment);
-            await _mainDbContext.SaveChangesAsync();
+            await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var categoryAssignment = new PaymentCategoryAssignment
+                {
+                    DateUpdated = DateTime.Now,
+                    Comment = comment,
+                    IdPaymentCategory = idPaymentCategory
+                };
+
+                _mainDbContext.PaymentCategoryAssignments.Add(categoryAssignment);
+                await _mainDbContext.SaveChangesAsync();
+
+                newPlannedPayment.IdCategoryAssignment = categoryAssignment.Id;
+                _mainDbContext.Payments.Add(newPlannedPayment);
+                await _mainDbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+            }
+
             return newPlannedPayment.Id;
         }
 

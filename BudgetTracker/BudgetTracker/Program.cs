@@ -16,6 +16,7 @@ builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 builder.Services.AddTransient<IBudgetDbService, BudgetDbService>();
 builder.Services.AddTransient<IPaymentDbService, PaymentDbService>();
 builder.Services.AddTransient<IIncomeDbService, IncomeDbService>();
+builder.Services.AddTransient<ICategoryDbService, CategoryDbService>();
 builder.Services.AddTransient<IPaginationDbService, PaginationDbService>();
 builder.Services.AddTransient<IBudgetBusinessService, BudgetBusinessService>();
 builder.Services.AddTransient<IIncomeBusinessService, IncomeBusinessService>();

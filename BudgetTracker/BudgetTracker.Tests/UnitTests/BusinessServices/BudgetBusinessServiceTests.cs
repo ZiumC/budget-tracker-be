@@ -23,6 +23,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     cfg.AddProfile(new BudgetMapperProfile());
                     cfg.AddProfile(new IncomeMapperProfile());
                     cfg.AddProfile(new PaymentBaseMapperProfile());
+                    cfg.AddProfile(new PageMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
@@ -39,7 +40,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
 
             //Act
@@ -60,7 +62,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
 
             //Act
@@ -82,7 +85,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
 
             //Act
             var result = await budgetBusinessService
@@ -102,7 +106,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             int page = 1;
             int pageSize = 50;
 
@@ -125,7 +130,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 50;
@@ -154,7 +160,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext)); ;
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int page = 1;
             int pageSize = 50;
@@ -182,7 +189,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             var budgetDate = DateTime.Parse("01.01.2025");
 
             //Act
@@ -203,7 +211,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             var incomeDto = new PostIncomeDto
             {
@@ -232,7 +241,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var incomeDto = new PostIncomeDto
             {
@@ -261,7 +271,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int page = 1;
             int pageSize = 100;
@@ -289,7 +300,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 100;
@@ -318,7 +330,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var paymentDto = new PostReguralPaymentDto
             {
@@ -349,7 +362,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             var plannedPaymentDto = new PostPlannedPaymentDto
             {
@@ -357,7 +371,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 Estimated = 10m,
                 RealPrice = 10m,
                 IsPaid = false,
-                Comment = ""
+                Comment = "",
+                IdPaymentCategory = DbSeed.PaymentCategoryAssignment.DogsFood
             };
 
             //Act
@@ -369,7 +384,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsNull()
+        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsNull_WhenBudgetGuidNotExist()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -378,7 +393,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var plannedPaymentDto = new PostPlannedPaymentDto
             {
@@ -386,12 +402,44 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 Estimated = 10m,
                 RealPrice = 10m,
                 IsPaid = false,
-                Comment = ""
+                Comment = "",
+                IdPaymentCategory = DbSeed.PaymentCategoryAssignment.DogsFood
             };
 
             //Act
             var result = await budgetBusinessService
                 .CreateBudgetPlannedPaymentAsync(randomGuid, plannedPaymentDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsNull_WhenCategoryGuidNotExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
+            var plannedPaymentDto = new PostPlannedPaymentDto
+            {
+                Name = "Test",
+                Estimated = 10m,
+                RealPrice = 10m,
+                IsPaid = false,
+                Comment = "",
+                IdPaymentCategory = Guid.NewGuid()
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetPlannedPaymentAsync(janBudgetGuid, plannedPaymentDto);
 
             //Assert
             result.Should().BeNull();
@@ -407,7 +455,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             var paymentDto = new PostReguralPaymentDto
             {
@@ -415,7 +464,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 Price = 1,
                 Refund = 1,
                 IsPaid = false,
-                Comment = "aaa"
+                Comment = "aaa",
+                IdPaymentCategory = DbSeed.PaymentCategory.Food
             };
 
             //Act
@@ -438,7 +488,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             var budgetDto = new PutBudgetDto
             {
@@ -467,7 +518,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             var budgetDto = new PutBudgetDto
             {
@@ -497,7 +549,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var budgetDto = new PutBudgetDto
             {
@@ -526,7 +579,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             var budgetDto = new PutBudgetDto
             {
@@ -555,7 +609,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
 
             //Act
@@ -566,49 +621,51 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result.Should().BeNull();
         }
 
-        //[Fact]
-        //public async Task GetBudgetPagesAsync_Returns2PagesWhenPageSizeIs1()
-        //{
-        //    //Arrange
-        //    var dbContext = await new InMemoryContext()
-        //        .GetDatabaseContextAsync();
-        //    var budgetBusinessService = new BudgetBusinessService(
-        //        _mapper,
-        //        new BudgetDbService(dbContext),
-        //        new IncomeDbService(dbContext),
-        //        new PaymentDbService(dbContext));
-        //    int pageSize = 1;
+        [Fact]
+        public async Task GetBudgetPagesAsync_Returns2PagesWhenPageSizeIs1()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
+            int pageSize = 1;
 
-        //    //Act
-        //    var result = await budgetBusinessService
-        //        .GetBudgetPages(pageSize);
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetPages(pageSize);
 
-        //    //Assert
-        //    result.Should().NotBeNull();
-        //    result.Pages.Should().Be(2);
-        //}
+            //Assert
+            result.Should().NotBeNull();
+            result.Pages.Should().Be(2);
+        }
 
-        //[Fact]
-        //public async Task GetBudgetPagesAsync_Returns1PageWhenPageSizeIs5()
-        //{
-        //    //Arrange
-        //    var dbContext = await new InMemoryContext()
-        //        .GetDatabaseContextAsync();
-        //    var budgetBusinessService = new BudgetBusinessService(
-        //        _mapper,
-        //        new BudgetDbService(dbContext),
-        //        new IncomeDbService(dbContext),
-        //        new PaymentDbService(dbContext));
-        //    int pageSize = 5;
+        [Fact]
+        public async Task GetBudgetPagesAsync_Returns1PageWhenPageSizeIs5()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
+            int pageSize = 5;
 
-        //    //Act
-        //    var result = await budgetBusinessService
-        //        .GetBudgetPages(pageSize);
+            //Act
+            var result = await budgetBusinessService
+                .GetBudgetPages(pageSize);
 
-        //    //Assert
-        //    result.Should().NotBeNull();
-        //    result.Pages.Should().Be(1);
-        //}
+            //Assert
+            result.Should().NotBeNull();
+            result.Pages.Should().Be(1);
+        }
 
 
 
@@ -622,7 +679,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 5;
@@ -646,7 +704,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext));
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 100;
             int pageSize = 5;

@@ -245,6 +245,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         //        Refund = 0m,
         //        DateUpdated = DateTime.Now,
         //        IsPaid = false,
+        //        IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.DogsFood
         //    };
 
         //    //Act

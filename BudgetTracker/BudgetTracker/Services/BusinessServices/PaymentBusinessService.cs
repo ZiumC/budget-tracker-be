@@ -45,6 +45,7 @@ namespace BudgetTracker.Services.BusinessServices
             paymentEntity.Refund = mappedPayment.Refund;
             paymentEntity.IsPaid = mappedPayment.IsPaid;
             paymentEntity.Comment = mappedPayment.Comment;
+            paymentEntity.IdCategoryAssignment = mappedPayment.IdCategoryAssignment;
             paymentEntity.DateUpdated = DateTime.Now;
 
             return await _paymentDbService
@@ -123,6 +124,7 @@ namespace BudgetTracker.Services.BusinessServices
             plannedPaymentEntity.RealPrice = mappedPlannedPayment.RealPrice;
             plannedPaymentEntity.IsPaid = mappedPlannedPayment.IsPaid;
             plannedPaymentEntity.Comment = mappedPlannedPayment.Comment;
+            plannedPaymentEntity.IdCategoryAssignment = mappedPlannedPayment.IdCategoryAssignment;
             plannedPaymentEntity.DateUpdated = DateTime.Now;
 
             return await _paymentDbService

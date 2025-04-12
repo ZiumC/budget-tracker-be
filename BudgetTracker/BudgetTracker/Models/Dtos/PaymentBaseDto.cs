@@ -38,12 +38,16 @@ namespace BudgetTracker.Models.Dtos
     {
         [Required(ErrorMessage = "Field is required.")]
         public Guid IdPaymentCategory { get; set; }
+        [MaxLength(255, ErrorMessage = "Maximum length is {1}.")]
+        public string? AssignmentComment { get; set; }
     }
 
     public class PutReguralPaymentDto : ReguralPaymentBaseDto
     {
         [Required(ErrorMessage = "Field is required.")]
         public Guid IdPaymentCategory { get; set; }
+        [MaxLength(255, ErrorMessage = "Maximum length is {1}.")]
+        public string? AssignmentComment { get; set; }
     }
 
     public class PlannedPaymentBaseDto : PaymentBaseDto
@@ -68,12 +72,16 @@ namespace BudgetTracker.Models.Dtos
     {
         [Required(ErrorMessage = "Field is required.")]
         public Guid IdPaymentCategory { get; set; }
+        [MaxLength(255, ErrorMessage = "Maximum length is {1}.")]
+        public string? AssignmentComment { get; set; }
     }
 
     public class PutPlannedPaymentDto : PlannedPaymentBaseDto
     {
         [Required(ErrorMessage = "Field is required.")]
         public Guid IdPaymentCategory { get; set; }
+        [MaxLength(255, ErrorMessage = "Maximum length is {1}.")]
+        public string? AssignmentComment { get; set; }
     }
 
     public class PaymentStatusDto
