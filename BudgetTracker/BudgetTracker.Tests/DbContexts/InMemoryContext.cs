@@ -1,5 +1,6 @@
 ﻿using BudgetTracker.DbContexts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace BudgetTracker.Tests.DbContexts
 {
@@ -9,6 +10,7 @@ namespace BudgetTracker.Tests.DbContexts
         {
             var options = new DbContextOptionsBuilder<MainDbContext>()
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+                .ConfigureWarnings(x => x.Ignore(InMemoryEventId.TransactionIgnoredWarning))
                 .Options;
 
             var db = new MainDbContext(options);

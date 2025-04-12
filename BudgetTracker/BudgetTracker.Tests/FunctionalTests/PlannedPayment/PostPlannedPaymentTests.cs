@@ -26,7 +26,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
                 Estimated = 120m,
                 RealPrice = 11.22m,
                 Comment = "",
-                IsPaid = false
+                IsPaid = false,
+                IdPaymentCategory = DbSeed.PaymentCategory.Savings
             };
 
             //Act

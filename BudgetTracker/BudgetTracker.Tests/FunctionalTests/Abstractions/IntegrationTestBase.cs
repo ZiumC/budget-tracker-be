@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.DbContexts;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 namespace BudgetTracker.Tests.FunctionalTests.Abstractions
 {
@@ -32,6 +33,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions
                     services.AddDbContext<MainDbContext>(options =>
                     {
                         options.UseInMemoryDatabase(_dbName);
+                        options.ConfigureWarnings(x => x.Ignore(InMemoryEventId.TransactionIgnoredWarning));
                     });
                 });
             });

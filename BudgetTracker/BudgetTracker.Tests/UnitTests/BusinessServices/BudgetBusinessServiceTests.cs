@@ -321,7 +321,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task CreateBudgetPaymentAsync_ReturnsEmptyGuid()
+        public async Task CreateBudgetPaymentAsync_ReturnsNull_WhenBudgetGuidNotExist()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -339,7 +339,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 Price = 1,
                 Refund = 1,
                 IsPaid = false,
-                Comment = "aaa"
+                Comment = "aaa",
+                IdPaymentCategory = DbSeed.PaymentCategory.Savings
             };
 
             //Act
@@ -351,6 +352,40 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Should().BeNull();
         }
+
+        [Fact]
+        public async Task CreateBudgetPaymentAsync_ReturnsNull_WhenCategoryGuidNotExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetBusinessService = new BudgetBusinessService(
+                _mapper,
+                new BudgetDbService(dbContext),
+                new IncomeDbService(dbContext),
+                new PaymentDbService(dbContext),
+                new CategoryDbService(dbContext));
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
+            var paymentDto = new PostReguralPaymentDto
+            {
+                Name = "aaatest",
+                Price = 1,
+                Refund = 1,
+                IsPaid = false,
+                Comment = "aaa",
+                IdPaymentCategory = Guid.NewGuid()
+            };
+
+            //Act
+            var result = await budgetBusinessService
+                .CreateBudgetPaymentAsync(
+                    janBudgetGuid,
+                    paymentDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
 
         [Fact]
         public async Task CreateBudgetPlannedPaymentsAsync_ReturnsGuid()
@@ -372,7 +407,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 RealPrice = 10m,
                 IsPaid = false,
                 Comment = "",
-                IdPaymentCategory = DbSeed.PaymentCategoryAssignment.DogsFood
+                IdPaymentCategory = DbSeed.PaymentCategory.Vet
             };
 
             //Act
