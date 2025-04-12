@@ -1,5 +1,4 @@
-﻿using System;
-using Microsoft.EntityFrameworkCore.Migrations;
+﻿using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -8,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations
 {
     /// <inheritdoc />
-    public partial class Task84_ChangedModelToPaymentBase : Migration
+    public partial class Task91_ImplementedPaymentCategoryAssignment : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -25,6 +24,24 @@ namespace BudgetTracker.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Budget", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Categories",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    DateUpdated = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Discriminator = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
+                    IsNeeds = table.Column<bool>(type: "bit", nullable: true),
+                    IsWants = table.Column<bool>(type: "bit", nullable: true),
+                    IsSavings = table.Column<bool>(type: "bit", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Categories", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -76,6 +93,33 @@ namespace BudgetTracker.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "PaymentCategoryAssignments",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Comment = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
+                    DateUpdated = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IdPaymentBase = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    IdPaymentCategory = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_PaymentCategoryAssignments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_PaymentCategoryAssignments_Categories_IdPaymentCategory",
+                        column: x => x.IdPaymentCategory,
+                        principalTable: "Categories",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_PaymentCategoryAssignments_Payments_IdPaymentBase",
+                        column: x => x.IdPaymentBase,
+                        principalTable: "Payments",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.InsertData(
                 table: "Budget",
                 columns: new[] { "Id", "DateEnd", "DateStart", "Name" },
@@ -83,6 +127,18 @@ namespace BudgetTracker.Migrations
                 {
                     { new Guid("11d270ff-d7af-4c73-a333-8266bc930f2f"), new DateTime(2025, 2, 28, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2025, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "February" },
                     { new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), new DateTime(2025, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "January" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "Categories",
+                columns: new[] { "Id", "DateUpdated", "Description", "Discriminator", "IsNeeds", "IsSavings", "IsWants", "Name" },
+                values: new object[,]
+                {
+                    { new Guid("2d3a97d3-71da-40a7-ade3-a318493bdc8a"), new DateTime(2024, 3, 2, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: akumulator, płyny do felg, serwis, chemikalia, wycieraczki itp.", "PaymentCategory", false, false, true, "Motoryzacja" },
+                    { new Guid("58e9abad-a47f-4720-bd11-2c2e8c029074"), new DateTime(2024, 3, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: reguralne oszczędzanie, dedykowane przelewy.", "PaymentCategory", false, true, false, "Oszczędności" },
+                    { new Guid("62b08de2-80a2-4a26-a007-5677e7dfa169"), new DateTime(2024, 3, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: prywatne wizyty u lekarza, zdrowie psychiczne/fizyczne.", "PaymentCategory", true, false, false, "Zdrowie" },
+                    { new Guid("879edba8-a5c1-425b-975e-18e852ba5688"), new DateTime(2024, 3, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: jedzenie.", "PaymentCategory", true, false, false, "Jedzenie" },
+                    { new Guid("97630417-7450-45be-bcbd-a7f8ee11ec93"), new DateTime(2024, 3, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: wizyty u weterynarza, operacje, leki dla zwierząt, jedzenie.", "PaymentCategory", true, false, false, "Weterynarz" }
                 });
 
             migrationBuilder.InsertData(
@@ -114,10 +170,34 @@ namespace BudgetTracker.Migrations
                     { new Guid("c0d3e2cb-ed22-44b9-92d8-1b14998de4c2"), null, new DateTime(2025, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), "Payment", new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Nelka", 180.00m, 95.00m }
                 });
 
+            migrationBuilder.InsertData(
+                table: "PaymentCategoryAssignments",
+                columns: new[] { "Id", "Comment", "DateUpdated", "IdPaymentBase", "IdPaymentCategory" },
+                values: new object[,]
+                {
+                    { new Guid("00038589-86f5-4a5a-9ec7-7ae2fce2d906"), "Psie puchy", new DateTime(2025, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("c0d3e2cb-ed22-44b9-92d8-1b14998de4c2"), new Guid("97630417-7450-45be-bcbd-a7f8ee11ec93") },
+                    { new Guid("0f761e4a-4322-41fe-90b8-b7db8f83b722"), "Serwis", new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("0873b71e-9d58-4b14-94af-4e819b431031"), new Guid("2d3a97d3-71da-40a7-ade3-a318493bdc8a") },
+                    { new Guid("3accf8d4-b37b-4178-b418-b424d05757c5"), "Wizyta", new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("304e0db6-a457-47b2-b025-7c54dc31e563"), new Guid("62b08de2-80a2-4a26-a007-5677e7dfa169") },
+                    { new Guid("4adeffbe-cf25-4318-8c61-0820a94ad25d"), "", new DateTime(2025, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb"), new Guid("879edba8-a5c1-425b-975e-18e852ba5688") },
+                    { new Guid("56c2544e-a4b7-43ad-bb4b-c7b57a87a29a"), "Wizyta u psiego ortopedy", new DateTime(2025, 1, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("10ba844d-0cc5-4eec-9412-7a9b8b16623d"), new Guid("97630417-7450-45be-bcbd-a7f8ee11ec93") }
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_Income_IdBudget",
                 table: "Income",
                 column: "IdBudget");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PaymentCategoryAssignments_IdPaymentBase",
+                table: "PaymentCategoryAssignments",
+                column: "IdPaymentBase",
+                unique: false);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_PaymentCategoryAssignments_IdPaymentCategory",
+                table: "PaymentCategoryAssignments",
+                column: "IdPaymentCategory",
+                unique: false);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Payments_IdBudget",
@@ -130,6 +210,12 @@ namespace BudgetTracker.Migrations
         {
             migrationBuilder.DropTable(
                 name: "Income");
+
+            migrationBuilder.DropTable(
+                name: "PaymentCategoryAssignments");
+
+            migrationBuilder.DropTable(
+                name: "Categories");
 
             migrationBuilder.DropTable(
                 name: "Payments");
