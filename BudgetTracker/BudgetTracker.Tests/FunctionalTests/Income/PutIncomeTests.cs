@@ -18,7 +18,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
         {
             //Arrange
-            Guid surplusIncomeGuid = DbSeed.Income.SurplusGuid;
+            Guid surplusIncomeGuid = DbSeed.Income.Surplus;
             string requestUri = $"/api/Incomes/{surplusIncomeGuid}";
             var paymentDto = new PutIncomeDto
             {
@@ -66,7 +66,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid()
         {
             //Arrange
-            Guid surplusIncomeGuid = DbSeed.Income.SurplusGuid;
+            Guid surplusIncomeGuid = DbSeed.Income.Surplus;
             string requestUri = $"/api/Payments/{surplusIncomeGuid}";
             var incomeDto = new PutIncomeDto
             {

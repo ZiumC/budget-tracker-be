@@ -36,7 +36,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var incomeBusinessService = new IncomeBusinessService(
                 _mapper,
                 incomeDbService);
-            Guid surplusIncomeGuid = DbSeed.Income.SurplusGuid;
+            Guid surplusIncomeGuid = DbSeed.Income.Surplus;
 
             //Act
             var result = await incomeBusinessService
@@ -106,7 +106,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var incomeBusinessService = new IncomeBusinessService(
                 _mapper,
                 incomeDbService);
-            Guid surplusIncomeGuid = DbSeed.Income.SurplusGuid;
+            Guid surplusIncomeGuid = DbSeed.Income.Surplus;
             var incomeDto = new PutIncomeDto
             {
                 Name = "testrest",
@@ -150,7 +150,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var incomeBusinessService = new IncomeBusinessService(
                 _mapper,
                 new IncomeDbService(await dbContext));
-            Guid savingIncomeGuid = DbSeed.Income.SavingsGuid;
+            Guid savingIncomeGuid = DbSeed.Income.Savings;
 
             //Act
             var result = await incomeBusinessService

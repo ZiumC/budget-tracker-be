@@ -64,7 +64,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             int pageSize = 1;
             string fromDate = "13/01/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
@@ -87,7 +87,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             int pageSize = 1;
             string fromDate = "01/02/2024";
             string toDate = "01/03/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
@@ -108,7 +108,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         {
             //Arrange
             int pageSize = 1;
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             string requestUri = $"/api/Pagination/budget/{febBudgetGuid}/payments?" +
                 $"pageSize={pageSize}";
 
@@ -129,7 +129,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         {
             //Arrange
             int pageSize = 1;
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             string requestUri = $"/api/Pagination/budget/{febBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}";
 
@@ -151,7 +151,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             int pageSize = -1;
             string fromDate = "13/01/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
@@ -176,7 +176,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             int pageSize = 1;
             string fromDate = "13/01/2024";
             string toDate = "13/01/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
@@ -200,7 +200,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             int pageSize = 1;
             string fromDate = "10/01/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
@@ -223,7 +223,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             int pageSize = 1;
             string fromDate = "01/02/2024";
             string toDate = "01/03/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
@@ -266,7 +266,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             int pageSize = -1;
             string fromDate = "10/01/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/incomes?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
@@ -291,7 +291,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             int pageSize = 1;
             string fromDate = "10/01/2024";
             string toDate = "10/01/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
@@ -315,7 +315,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             int pageSize = -1;
             string fromDate = "13/01/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments/planned?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
@@ -340,7 +340,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             int pageSize = 1;
             string fromDate = "13/01/2024";
             string toDate = "13/01/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments/planned?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
@@ -364,7 +364,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             int pageSize = 1;
             string fromDate = "10/01/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments/planned?" +
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
@@ -387,7 +387,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             int pageSize = 1;
             string fromDate = "01/02/2024";
             string toDate = "01/03/2024";
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Pagination/budget/{janBudgetGuid}/payments/planned?" +
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
@@ -408,7 +408,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
         {
             //Arrange
             int pageSize = 1;
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             string requestUri = $"/api/Pagination/budget/{febBudgetGuid}/payments/planned?" +
                 $"pageSize={pageSize}";
 

@@ -1,6 +1,6 @@
 ﻿
 using BudgetTracker.DbContexts;
-using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels.Payment;
 using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.Services.DatabaseServices

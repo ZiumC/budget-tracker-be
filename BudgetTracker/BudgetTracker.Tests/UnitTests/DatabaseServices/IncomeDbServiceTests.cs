@@ -15,7 +15,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 1;
 
@@ -41,7 +41,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 10;
 
@@ -66,7 +66,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 4;
             int pageSize = 1;
 
@@ -91,7 +91,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             int page = 1;
             int pageSize = 10;
 
@@ -116,7 +116,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid surplusIncomeGuid = DbSeed.Income.SurplusGuid;
+            Guid surplusIncomeGuid = DbSeed.Income.Surplus;
 
             //Act
             var result = await incomeDbService
@@ -155,7 +155,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 12;
             string order = "DESC";
@@ -184,7 +184,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 12;
             string orderBy = "DateUpdated";
@@ -214,7 +214,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             var incomeEntity = new Income
             {
                 Name = "test",
@@ -262,7 +262,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            Guid savingIncomeGuid = DbSeed.Income.SavingsGuid;
+            Guid savingIncomeGuid = DbSeed.Income.Savings;
 
             //Act
             var incomeEntity = await incomeDbService
@@ -281,7 +281,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paginationDbService = new PaginationDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
 
             //Act
             var paymentsCount = await paginationDbService
@@ -297,7 +297,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paginationDbService = new PaginationDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime fromDate = DateTime.Parse("10/01/2025");
 
             //Act
@@ -314,7 +314,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paginationDbService = new PaginationDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime toDate = DateTime.Parse("09/01/2025");
 
             //Act
@@ -331,7 +331,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paginationDbService = new PaginationDbService(await dbContext);
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
 
             //Act
             var paymentsCount = await paginationDbService

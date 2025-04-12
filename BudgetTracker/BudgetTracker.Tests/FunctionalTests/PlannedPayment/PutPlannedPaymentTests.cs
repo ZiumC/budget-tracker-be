@@ -18,7 +18,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
         public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
         {
             //Arrange
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
             string requestUri = $"/api/Payments/{vetPlannedPaymentGuid}/planned";
             var paymentDto = new PutPlannedPaymentDto
             {
@@ -69,7 +69,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
         public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid()
         {
             //Arrange
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
             string requestUri = $"/api/Payments/{vetPlannedPaymentGuid}/planned";
             var paymentDto = new PutPaymentDto
             {

@@ -35,7 +35,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
 
             //Act
             var result = await paymentBusinessService
@@ -79,7 +79,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid plannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            Guid plannedPaymentGuid = DbSeed.PlannedPayment.Vet;
 
             //Act
             var result = await paymentBusinessService
@@ -99,7 +99,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             var paymentDto = new PutPaymentDto
             {
                 Name = "testrest",
@@ -203,7 +203,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid plannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            Guid plannedPaymentGuid = DbSeed.PlannedPayment.Vet;
 
             //Act
             var result = await paymentBusinessService
@@ -225,7 +225,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid paymentGuid = DbSeed.Payment.FoodGuid;
+            Guid paymentGuid = DbSeed.Payment.Food;
 
             //Act
             var result = await paymentBusinessService
@@ -247,7 +247,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid foodPaymentGuid = DbSeed.Payment.FoodGuid;
+            Guid foodPaymentGuid = DbSeed.Payment.Food;
 
             //Act
             var result = await paymentBusinessService
@@ -269,7 +269,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
 
             //Act
             var result = await paymentBusinessService
@@ -291,7 +291,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid foodPaymentGuid = DbSeed.Payment.FoodGuid;
+            Guid foodPaymentGuid = DbSeed.Payment.Food;
             var paymentDto = new PaymentStatusDto
             {
                 IsPaid = false
@@ -345,7 +345,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
 
             //Act
             var result = await paymentBusinessService
@@ -367,7 +367,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
             var paymentDto = new PaymentStatusDto
             {
                 IsPaid = false
@@ -449,7 +449,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService);
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
             var plannedPaymentDto = new PutPlannedPaymentDto
             {
                 Name = "testrest",

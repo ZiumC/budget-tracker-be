@@ -61,7 +61,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
 
             //Act
             var result = await budgetBusinessService
@@ -126,7 +126,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 50;
 
@@ -204,7 +204,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
@@ -290,7 +290,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 100;
 
@@ -350,7 +350,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             var plannedPaymentDto = new PostPlannedPaymentDto
             {
                 Name = "Test",
@@ -408,7 +408,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             var paymentDto = new PostPaymentDto
             {
                 Name = "aaatest",
@@ -439,7 +439,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             var budgetDto = new PutBudgetDto
             {
                 Name = "aaatest",
@@ -468,7 +468,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             var budgetDto = new PutBudgetDto
             {
                 Name = "aaatest",
@@ -527,7 +527,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             var budgetDto = new PutBudgetDto
             {
                 Name = "aaatest",
@@ -623,7 +623,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 5;
 
@@ -647,7 +647,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 new BudgetDbService(dbContext),
                 new IncomeDbService(dbContext),
                 new PaymentDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 100;
             int pageSize = 5;
 

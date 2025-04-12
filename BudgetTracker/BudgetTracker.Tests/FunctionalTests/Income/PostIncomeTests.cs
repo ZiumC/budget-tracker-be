@@ -18,7 +18,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Budgets/{janBudgetGuid}/income";
             var incomeDto = new PostIncomeDto
             {
@@ -43,7 +43,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string requestUri = $"/api/Budgets/{janBudgetGuid}/income";
             var incomeDto = new PostIncomeDto
             {

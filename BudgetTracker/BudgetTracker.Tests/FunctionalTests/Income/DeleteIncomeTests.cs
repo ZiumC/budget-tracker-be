@@ -38,7 +38,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
         public async Task Should_ReturnNoContent_WhenIncomeExist()
         {
             // Arrange
-            Guid paycheckIncomeGuid = DbSeed.Income.PaycheckGuid;
+            Guid paycheckIncomeGuid = DbSeed.Income.Paycheck;
             string requestUri = $"/api/Incomes/{paycheckIncomeGuid}";
 
             //Act
