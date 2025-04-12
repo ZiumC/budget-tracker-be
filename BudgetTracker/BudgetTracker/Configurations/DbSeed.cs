@@ -19,7 +19,7 @@
         public class PlannedPaymentSeed
         {
             public Guid Motobike = new Guid("0873b71e-9d58-4b14-94af-4e819b431031");
-            public Guid Healt = new Guid("304e0db6-a457-47b2-b025-7c54dc31e563");
+            public Guid Health = new Guid("304e0db6-a457-47b2-b025-7c54dc31e563");
             public Guid Vet = new Guid("10ba844d-0cc5-4eec-9412-7a9b8b16623d");
         }
 

@@ -392,7 +392,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             plannedPaymentsEntities?.Count().Should().Be(3);
             plannedPaymentsEntities?.ElementAt(0)
-                .Id.Should().Be(DbSeed.PlannedPayment.Healt);
+                .Id.Should().Be(DbSeed.PlannedPayment.Health);
             plannedPaymentsEntities?.ElementAt(1)
                 .Id.Should().Be(DbSeed.PlannedPayment.Vet);
             plannedPaymentsEntities?.ElementAt(2)
@@ -428,7 +428,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             plannedPaymentsEntities?.ElementAt(1)
                 .Id.Should().Be(DbSeed.PlannedPayment.Vet);
             plannedPaymentsEntities?.ElementAt(2)
-                .Id.Should().Be(DbSeed.PlannedPayment.Healt);
+                .Id.Should().Be(DbSeed.PlannedPayment.Health);
         }
 
         [Fact]

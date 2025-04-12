@@ -205,7 +205,7 @@ namespace BudgetTracker.DbContexts
 
                 p.HasData(new PlannedPayment
                 {
-                    Id = DbSeed.PlannedPayment.Healt,
+                    Id = DbSeed.PlannedPayment.Health,
                     Name = "Lekarz",
                     Estimated = 600.00m,
                     RealPrice = 200.00m,
