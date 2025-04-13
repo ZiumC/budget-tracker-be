@@ -45,21 +45,34 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
+            var categoryAssignment = await _categoryDbService
+                .GetPaymentCategoryAssignmentEntityAsync(
+                    paymentEntity.IdCategoryAssignment);
+
             Payment mappedPayment = _mapper.Map<Payment>(paymentDto);
             paymentEntity.Name = mappedPayment.Name;
             paymentEntity.Price = mappedPayment.Price;
             paymentEntity.Refund = mappedPayment.Refund;
-            paymentEntity.IsPaid = mappedPayment.IsPaid;
             paymentEntity.Comment = mappedPayment.Comment;
+            paymentEntity.IsPaid = mappedPayment.IsPaid;
             paymentEntity.DateUpdated = DateTime.Now;
 
-            string? comment = _mapper.Map<string?>(paymentDto);
+            string? assignmentComment = _mapper.Map<string?>(paymentDto);
 
-            return await _paymentDbService
-                .UpdatPaymentBaseEntityDataWithAssignmentAsync(
-                    paymentEntity,
-                    idPaymentCategory,
-                    comment);
+            if (idPaymentCategory != categoryAssignment!.IdPaymentCategory ||
+                !assignmentComment!.Equals(categoryAssignment?.Comment))
+            {
+                return await _paymentDbService
+                    .UpdatPaymentBaseEntityDataWithAssignmentAsync(
+                        paymentEntity,
+                        idPaymentCategory,
+                        assignmentComment);
+            }
+            else
+            {
+                return await _paymentDbService.UpdatPaymentBaseEntityDataAsync(
+                    paymentEntity);
+            }
         }
 
         public async Task<bool?> DeletePaymentBaseAsync(

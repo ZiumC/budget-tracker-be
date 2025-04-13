@@ -13,6 +13,14 @@ namespace BudgetTracker.Services.DatabaseServices
             _mainDbContext = mainDbContext;
         }
 
+        public async Task<PaymentCategoryAssignment?> GetPaymentCategoryAssignmentEntityAsync(
+            Guid id)
+        {
+            return await _mainDbContext.PaymentCategoryAssignments
+                .Where(pca => pca.Id == id)
+                .FirstOrDefaultAsync();
+        }
+
         public async Task<PaymentCategory?> GetPaymentCategoryEntityAsync(Guid id)
         {
             return await _mainDbContext.Categories
