@@ -10,9 +10,14 @@ namespace BudgetTracker.Models.DatabaseModels.Payment
 
         /*
          * To disable unique constraint on columns IdPaymentBase and IdPaymentCategory,
-         * need modify migration - set unique=false on indexes:
+         * need modify migration - set unique=false on indexe:
          *  - 'IX_PaymentCategoryAssignments_IdPaymentCategory'
-         * Those indexes are in method 'migrationBuilder.CreateIndex'.
+         * This index is in method 'migrationBuilder.CreateIndex'.
+         * 
+         * To disable cascade delete between tables Payment-PaymentCategoryAssignment,
+         * need modify migration - set onDelete=ReferentialAction.NoAction on index:
+         *  - 'FK_Payments_PaymentCategoryAssignments_IdCategoryAssignment'
+         * This index is in method 'migrationBuilder.CreateIndex'.
          */
         public virtual PaymentBase? Payment { get; set; }
         public Guid IdPaymentCategory { get; set; }

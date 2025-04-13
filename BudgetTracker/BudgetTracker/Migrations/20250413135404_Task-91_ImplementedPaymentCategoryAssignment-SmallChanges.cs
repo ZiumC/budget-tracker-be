@@ -7,7 +7,7 @@
 namespace BudgetTracker.Migrations
 {
     /// <inheritdoc />
-    public partial class Task91_ImplementedPaymentCategoryAssignment : Migration
+    public partial class Task91_ImplementedPaymentCategoryAssignmentSmallChanges : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -117,7 +117,7 @@ namespace BudgetTracker.Migrations
                         column: x => x.IdCategoryAssignment,
                         principalTable: "PaymentCategoryAssignments",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.InsertData(
