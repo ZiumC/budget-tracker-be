@@ -1,6 +1,5 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
-using BudgetTracker.Infrastructure.Mappers;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;

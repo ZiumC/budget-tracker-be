@@ -186,32 +186,18 @@ namespace BudgetTracker.Services.DatabaseServices
             return newPlannedPayment.Id;
         }
 
-        public async Task<bool> UpdatPaymentBaseEntityDataWithAssignmentAsync(
-            PaymentBase payment,
-            Guid idPaymentCategory,
-            string? comment)
+        public async Task<bool> UpdatPaymentBaseEntityAsync(
+            PaymentBase newPaymentData,
+            PaymentCategoryAssignment newCategoryAssignmentData)
         {
             await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
 
             try
             {
-                var oldCategoryAssignment = await _mainDbContext.PaymentCategoryAssignments
-                    .Where(pca => pca.Id == payment.IdCategoryAssignment)
-                    .FirstAsync();
-                _mainDbContext.PaymentCategoryAssignments.Remove(oldCategoryAssignment);
+                _mainDbContext.PaymentCategoryAssignments.Update(newCategoryAssignmentData);
                 await _mainDbContext.SaveChangesAsync();
 
-                var newCategoryAssignment = new PaymentCategoryAssignment
-                {
-                    DateUpdated = DateTime.Now,
-                    Comment = comment,
-                    IdPaymentCategory = idPaymentCategory
-                };
-                _mainDbContext.PaymentCategoryAssignments.Add(newCategoryAssignment);
-                await _mainDbContext.SaveChangesAsync();
-
-                payment.IdCategoryAssignment = newCategoryAssignment.Id;
-                _mainDbContext.Payments.Add(payment);
+                _mainDbContext.Payments.Update(newPaymentData);
                 await _mainDbContext.SaveChangesAsync();
 
                 await transaction.CommitAsync();
@@ -241,7 +227,7 @@ namespace BudgetTracker.Services.DatabaseServices
             return await getPlannedPaymentQuery;
         }
 
-        public async Task<bool> UpdatPaymentBaseEntityDataAsync(PaymentBase payment)
+        public async Task<bool> UpdatPaymentStatusEntityAsync(PaymentBase payment)
         {
             _mainDbContext.Payments.Update(payment);
             await _mainDbContext.SaveChangesAsync();

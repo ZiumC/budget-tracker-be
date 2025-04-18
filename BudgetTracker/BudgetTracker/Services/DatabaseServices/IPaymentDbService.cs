@@ -26,11 +26,10 @@ namespace BudgetTracker.Services.DatabaseServices
             PlannedPayment newPlannedPayment,
             Guid idPaymentCategory,
             string? comment);
-        public Task<bool> UpdatPaymentBaseEntityDataWithAssignmentAsync(
+        public Task<bool> UpdatPaymentBaseEntityAsync(
             PaymentBase payment,
-            Guid idPaymentCategory,
-            string? comment);
-        public Task<bool> UpdatPaymentBaseEntityDataAsync(PaymentBase payment);
+            PaymentCategoryAssignment newCategoryAssignmentData);
+        public Task<bool> UpdatPaymentStatusEntityAsync(PaymentBase payment);
         public Task<bool> DeletePaymentBaseEntity(PaymentBase payment);
     }
 }

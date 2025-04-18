@@ -45,34 +45,26 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
-            var categoryAssignment = await _categoryDbService
-                .GetPaymentCategoryAssignmentEntityAsync(
+            var categoryAssignmentEntity = await _categoryDbService
+                .GetPaymentAssignmentEntityAsync(
                     paymentEntity.IdCategoryAssignment);
 
-            Payment mappedPayment = _mapper.Map<Payment>(paymentDto);
-            paymentEntity.Name = mappedPayment.Name;
-            paymentEntity.Price = mappedPayment.Price;
-            paymentEntity.Refund = mappedPayment.Refund;
-            paymentEntity.Comment = mappedPayment.Comment;
-            paymentEntity.IsPaid = mappedPayment.IsPaid;
+            categoryAssignmentEntity.Comment = _mapper.Map<string?>(paymentDto);
+            categoryAssignmentEntity.IdPaymentCategory = idPaymentCategory;
+            categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
+
+            Payment mappedPaymentDto = _mapper.Map<Payment>(paymentDto);
+            paymentEntity.Name = mappedPaymentDto.Name;
+            paymentEntity.Price = mappedPaymentDto.Price;
+            paymentEntity.Refund = mappedPaymentDto.Refund;
+            paymentEntity.Comment = mappedPaymentDto.Comment;
+            paymentEntity.IsPaid = mappedPaymentDto.IsPaid;
             paymentEntity.DateUpdated = DateTime.Now;
 
-            string? assignmentComment = _mapper.Map<string?>(paymentDto);
-
-            if (idPaymentCategory != categoryAssignment!.IdPaymentCategory ||
-                !assignmentComment!.Equals(categoryAssignment?.Comment))
-            {
-                return await _paymentDbService
-                    .UpdatPaymentBaseEntityDataWithAssignmentAsync(
-                        paymentEntity,
-                        idPaymentCategory,
-                        assignmentComment);
-            }
-            else
-            {
-                return await _paymentDbService.UpdatPaymentBaseEntityDataAsync(
-                    paymentEntity);
-            }
+            return await _paymentDbService
+                .UpdatPaymentBaseEntityAsync(
+                    paymentEntity,
+                    categoryAssignmentEntity);
         }
 
         public async Task<bool?> DeletePaymentBaseAsync(
@@ -126,7 +118,7 @@ namespace BudgetTracker.Services.BusinessServices
             paymentBaseEntity.DateUpdated = DateTime.Now;
 
             return await _paymentDbService
-                .UpdatPaymentBaseEntityDataAsync(paymentBaseEntity);
+                .UpdatPaymentStatusEntityAsync(paymentBaseEntity);
         }
 
         public async Task<bool?> UpdatePlannedPaymentAsync(
@@ -145,6 +137,14 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
+            var categoryAssignmentEntity = await _categoryDbService
+                .GetPaymentAssignmentEntityAsync(
+                    plannedPaymentEntity.IdCategoryAssignment);
+
+            categoryAssignmentEntity.Comment = _mapper.Map<string?>(plannedPaymentDto);
+            categoryAssignmentEntity.IdPaymentCategory = idPaymentCategory;
+            categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
+
             PlannedPayment mappedPlannedPayment = _mapper.Map<PlannedPayment>(plannedPaymentDto);
             plannedPaymentEntity.Name = mappedPlannedPayment.Name;
             plannedPaymentEntity.Estimated = mappedPlannedPayment.Estimated;
@@ -153,13 +153,10 @@ namespace BudgetTracker.Services.BusinessServices
             plannedPaymentEntity.Comment = mappedPlannedPayment.Comment;
             plannedPaymentEntity.DateUpdated = DateTime.Now;
 
-            string? comment = _mapper.Map<string?>(plannedPaymentDto);
-
             return await _paymentDbService
-                .UpdatPaymentBaseEntityDataWithAssignmentAsync(
+                .UpdatPaymentBaseEntityAsync(
                     plannedPaymentEntity,
-                    idPaymentCategory,
-                    comment);
+                    categoryAssignmentEntity);
         }
     }
 }

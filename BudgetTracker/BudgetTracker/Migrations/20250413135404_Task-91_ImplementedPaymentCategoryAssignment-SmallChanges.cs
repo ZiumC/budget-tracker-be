@@ -117,7 +117,7 @@ namespace BudgetTracker.Migrations
                         column: x => x.IdCategoryAssignment,
                         principalTable: "PaymentCategoryAssignments",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.NoAction);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.InsertData(

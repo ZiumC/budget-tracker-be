@@ -1,0 +1,28 @@
+﻿using AutoMapper;
+using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.Dtos;
+
+namespace BudgetTracker.Infrastructure.MapperProfiles.Payments
+{
+    public class PlannedPaymentProfile : Profile
+    {
+        public PlannedPaymentProfile()
+        {
+            CreateMap<PlannedPayment, GetPlannedPaymentDto>();
+            CreateMap<PlannedPayment[], GetPlannedPaymentDto[]>();
+
+            CreateMap<PostPlannedPaymentDto, PlannedPayment>();
+
+            CreateMap<PutPlannedPaymentDto, PlannedPayment>();
+
+            CreateMap<PostPlannedPaymentDto, string?>()
+                .ConstructUsing(src => src.AssignmentComment);
+            CreateMap<PostPlannedPaymentDto, Guid>()
+                .ConstructUsing(src => src.IdPaymentCategory);
+            CreateMap<PutPlannedPaymentDto, string?>()
+                .ConstructUsing(src => src.AssignmentComment);
+            CreateMap<PutPlannedPaymentDto, Guid>()
+                .ConstructUsing(src => src.IdPaymentCategory);
+        }
+    }
+}
