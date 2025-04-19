@@ -1,5 +1,4 @@
-﻿
-using BudgetTracker.DbContexts;
+﻿using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using Microsoft.EntityFrameworkCore;
 

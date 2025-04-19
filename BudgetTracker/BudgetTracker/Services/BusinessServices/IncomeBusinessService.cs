@@ -11,7 +11,7 @@ namespace BudgetTracker.Services.BusinessServices
         private readonly IIncomeDbService _incomeDbService;
 
         public IncomeBusinessService(
-            IMapper mapper, 
+            IMapper mapper,
             IIncomeDbService incomeDbService)
         {
             _mapper = mapper;
@@ -27,7 +27,7 @@ namespace BudgetTracker.Services.BusinessServices
         }
 
         public async Task<bool?> UpdateIncomeAsync(
-            Guid guid, 
+            Guid guid,
             PutIncomeDto incomeDto)
         {
             var incomeEntity = await _incomeDbService

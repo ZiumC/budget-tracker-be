@@ -67,7 +67,7 @@ namespace BudgetTracker.Services.BusinessServices
                     categoryAssignmentEntity);
         }
 
-        public async Task<bool?> DeletePaymentBaseAsync(
+        public async Task<bool?> DeletePaymentBaseWithAssignmentAsync(
             Guid guid,
             bool isPlanned)
         {
@@ -88,8 +88,13 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
+            PaymentCategoryAssignment paymentAssignmentEntity =
+                await _categoryDbService.GetPaymentAssignmentEntityAsync(
+                    paymentBaseEntity.IdCategoryAssignment);
+
             return await _paymentDbService
-                .DeletePaymentBaseEntity(paymentBaseEntity);
+                .DeletePaymentBaseAsync(
+                    paymentAssignmentEntity);
         }
 
         public async Task<bool?> PatchPaymentBaseStatusAsync(
@@ -118,7 +123,8 @@ namespace BudgetTracker.Services.BusinessServices
             paymentBaseEntity.DateUpdated = DateTime.Now;
 
             return await _paymentDbService
-                .UpdatPaymentStatusEntityAsync(paymentBaseEntity);
+                .UpdatPaymentStatusEntityAsync(
+                    paymentBaseEntity);
         }
 
         public async Task<bool?> UpdatePlannedPaymentAsync(

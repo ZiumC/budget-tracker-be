@@ -6,7 +6,7 @@ namespace BudgetTracker.Services.BusinessServices
     {
         public Task<GetIncomeDto?> GetIncomeAsync(Guid guid);
         public Task<bool?> UpdateIncomeAsync(
-            Guid guid, 
+            Guid guid,
             PutIncomeDto incomeDto);
         public Task<bool?> DeleteIncomeAsync(Guid guid);
     }

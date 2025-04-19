@@ -30,6 +30,15 @@ namespace BudgetTracker.Services.DatabaseServices
             PaymentBase payment,
             PaymentCategoryAssignment newCategoryAssignmentData);
         public Task<bool> UpdatPaymentStatusEntityAsync(PaymentBase payment);
-        public Task<bool> DeletePaymentBaseEntity(PaymentBase payment);
+
+        /// <summary>
+        /// Accepts PaymentCategoryAssignment not PaymentBase because between 
+        /// objects is relation PaymentBase<-PaymentCategoryAssignment. This 
+        /// relation has CASCADE deleting when PaymentCategoryAssignment is deleted.
+        /// </summary>
+        /// <param name="categorytAssignment">PaymentCategoryAssignment</param>
+        /// <returns>bool</returns>
+        public Task<bool> DeletePaymentBaseAsync(
+            PaymentCategoryAssignment categorytAssignment);
     }
 }

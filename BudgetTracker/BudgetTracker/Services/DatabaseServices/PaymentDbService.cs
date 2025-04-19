@@ -210,9 +210,16 @@ namespace BudgetTracker.Services.DatabaseServices
             }
         }
 
-        public async Task<bool> DeletePaymentBaseEntity(PaymentBase payment)
+        /// <summary>
+        /// Accepts PaymentCategoryAssignment not PaymentBase because between 
+        /// objects is relation PaymentBase<-PaymentCategoryAssignment. This 
+        /// relation has CASCADE deleting when PaymentCategoryAssignment is deleted.
+        /// </summary>
+        /// <param name="categorytAssignment">PaymentCategoryAssignment</param>
+        /// <returns>bool</returns>
+        public async Task<bool> DeletePaymentBaseAsync(PaymentCategoryAssignment categorytAssignment)
         {
-            _mainDbContext.Payments.Remove(payment);
+            _mainDbContext.PaymentCategoryAssignments.Remove(categorytAssignment);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }

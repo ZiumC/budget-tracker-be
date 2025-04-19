@@ -162,7 +162,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .DeletePaymentBaseAsync(
+                .DeletePaymentBaseWithAssignmentAsync(
                     randomGuid,
                     false);
 
@@ -184,7 +184,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .DeletePaymentBaseAsync(
+                .DeletePaymentBaseWithAssignmentAsync(
                     randomGuid,
                     true);
 
@@ -206,7 +206,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .DeletePaymentBaseAsync(
+                .DeletePaymentBaseWithAssignmentAsync(
                     plannedPaymentGuid,
                     false);
 
@@ -228,7 +228,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .DeletePaymentBaseAsync(
+                .DeletePaymentBaseWithAssignmentAsync(
                     paymentGuid,
                     true);
 
@@ -250,7 +250,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .DeletePaymentBaseAsync(
+                .DeletePaymentBaseWithAssignmentAsync(
                     foodPaymentGuid,
                     false);
 
@@ -272,7 +272,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .DeletePaymentBaseAsync(
+                .DeletePaymentBaseWithAssignmentAsync(
                     vetPlannedPaymentGuid,
                     true);
 
@@ -348,7 +348,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentBusinessService
-                .DeletePaymentBaseAsync(
+                .DeletePaymentBaseWithAssignmentAsync(
                     vetPlannedPaymentGuid,
                     true);
 

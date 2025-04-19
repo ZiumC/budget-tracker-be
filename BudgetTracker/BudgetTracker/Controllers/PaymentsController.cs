@@ -91,7 +91,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> DeletePayment(Guid guid)
         {
             bool? isDeleted = await _paymentBusinessService
-                .DeletePaymentBaseAsync(guid, false);
+                .DeletePaymentBaseWithAssignmentAsync(guid, false);
 
             if (isDeleted == null)
             {
@@ -150,7 +150,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> DeletePlannedPayment(Guid guid)
         {
             bool? isDeleted = await _paymentBusinessService
-                .DeletePaymentBaseAsync(guid, true);
+                .DeletePaymentBaseWithAssignmentAsync(guid, true);
 
             if (isDeleted == null)
             {
