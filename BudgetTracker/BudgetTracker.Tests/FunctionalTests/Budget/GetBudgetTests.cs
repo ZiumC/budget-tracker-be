@@ -58,7 +58,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnOk_WhenBudgetGuidIsValid()
         {
             //Arrange
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             string requestUri = $"/api/Budgets/{febBudgetGuid}";
 
             //Act
@@ -262,9 +262,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             budgetsResponse.Should().NotBeNull();
             budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
             budgetsResponse?.ElementAt(0)
-                .Id.Should().Be(DbSeed.Budget.JanGuid);
+                .Id.Should().Be(DbSeed.Budget.Jan);
             budgetsResponse?.ElementAt(1)
-                .Id.Should().Be(DbSeed.Budget.FebGuid);
+                .Id.Should().Be(DbSeed.Budget.Feb);
         }
 
         [Fact]
@@ -289,9 +289,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             budgetsResponse.Should().NotBeNull();
             budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
             budgetsResponse?.ElementAt(0)
-                .Id.Should().Be(DbSeed.Budget.FebGuid);
+                .Id.Should().Be(DbSeed.Budget.Feb);
             budgetsResponse?.ElementAt(1)
-                .Id.Should().Be(DbSeed.Budget.JanGuid);
+                .Id.Should().Be(DbSeed.Budget.Jan);
         }
 
         [Fact]

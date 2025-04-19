@@ -45,7 +45,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnUnprocessableEntity_WhenDatesAreInvalid()
         {
             //Arrange
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             string requestUri = $"/api/Budgets/{febBudgetGuid}";
             var budgetDto = new PutBudgetDto
             {
@@ -72,7 +72,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnNoContent_WhenBudgetDataIsValid()
         {
             //Arrange
-            Guid febBudgetGuid = DbSeed.Budget.FebGuid;
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
             string requestUri = $"/api/Budgets/{febBudgetGuid}";
             var budgetDto = new PutBudgetDto
             {

@@ -1,6 +1,6 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
-using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels.Payment;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -120,30 +120,84 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
 
-        public async Task<Guid?> CreateBudgetPaymentEntityAsync(Payment newPayment)
+        public async Task<Guid?> CreateBudgetPaymentBaseEntityAsync(
+            PaymentBase newPaymentBase,
+            Guid idPaymentCategory,
+            string? comment)
         {
-            _mainDbContext.Payments.Add(newPayment);
-            await _mainDbContext.SaveChangesAsync();
-            return newPayment.Id;
+            await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var paymentCategoryEntity = await _mainDbContext.Categories
+                    .Where(c => c.Id == idPaymentCategory)
+                    .FirstOrDefaultAsync();
+
+                if (paymentCategoryEntity == null)
+                {
+                    await transaction.RollbackAsync();
+                    return null;
+                }
+
+                var categoryAssignment = new PaymentCategoryAssignment
+                {
+                    DateUpdated = DateTime.Now,
+                    Comment = comment,
+                    IdPaymentCategory = idPaymentCategory
+                };
+
+                _mainDbContext.PaymentCategoryAssignments.Add(categoryAssignment);
+                await _mainDbContext.SaveChangesAsync();
+
+                newPaymentBase.IdCategoryAssignment = categoryAssignment.Id;
+                _mainDbContext.Payments.Add(newPaymentBase);
+                await _mainDbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return null;
+            }
+
+            return newPaymentBase.Id;
         }
 
-        public async Task<Guid?> CreateBudgetPlannedPaymentEntityAsync(PlannedPayment newPlannedPayment)
+        public async Task<bool> UpdatPaymentBaseEntityAsync(
+            PaymentBase newPaymentData,
+            PaymentCategoryAssignment newCategoryAssignmentData)
         {
-            _mainDbContext.Payments.Add(newPlannedPayment);
-            await _mainDbContext.SaveChangesAsync();
-            return newPlannedPayment.Id;
+            await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                _mainDbContext.PaymentCategoryAssignments.Update(newCategoryAssignmentData);
+                await _mainDbContext.SaveChangesAsync();
+
+                _mainDbContext.Payments.Update(newPaymentData);
+                await _mainDbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return false;
+            }
         }
 
-        public async Task<bool> UpdatPaymentBaseEntityDataAsync(PaymentBase payment)
+        /// <summary>
+        /// Accepts PaymentCategoryAssignment not PaymentBase because between 
+        /// objects is relation PaymentBase<-PaymentCategoryAssignment. This 
+        /// relation has CASCADE deleting when PaymentCategoryAssignment is deleted.
+        /// </summary>
+        /// <param name="categorytAssignment">PaymentCategoryAssignment</param>
+        /// <returns>bool</returns>
+        public async Task<bool> DeletePaymentBaseAsync(PaymentCategoryAssignment categorytAssignment)
         {
-            _mainDbContext.Payments.Update(payment);
-            await _mainDbContext.SaveChangesAsync();
-            return true;
-        }
-
-        public async Task<bool> DeletePaymentBaseEntity(PaymentBase payment)
-        {
-            _mainDbContext.Payments.Remove(payment);
+            _mainDbContext.PaymentCategoryAssignments.Remove(categorytAssignment);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
@@ -156,6 +210,13 @@ namespace BudgetTracker.Services.DatabaseServices
                 .FirstOrDefaultAsync();
 
             return await getPlannedPaymentQuery;
+        }
+
+        public async Task<bool> UpdatPaymentStatusEntityAsync(PaymentBase payment)
+        {
+            _mainDbContext.Payments.Update(payment);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
         }
     }
 }

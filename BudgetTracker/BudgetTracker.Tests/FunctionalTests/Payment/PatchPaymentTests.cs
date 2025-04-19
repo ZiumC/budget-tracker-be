@@ -18,7 +18,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNoContent_WhenPayloadAndGuidAreValid()
         {
             //Arrange
-            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             string requestUri = $"/api/Payments/{dogPaymentGuid}/status";
             var paymentDto = new PaymentStatusDto
             {
@@ -62,7 +62,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenEpForPaymentAndGuidIsPlannedPayment()
         {
             //Arrange
-            Guid plannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            Guid plannedPaymentGuid = DbSeed.PlannedPayment.Vet;
             string requestUri = $"/api/Payments/{plannedPaymentGuid}/status";
             var paymentDto = new PaymentStatusDto
             {
@@ -87,7 +87,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid()
         {
             //Arrange
-            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
+            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             string requestUri = $"/api/Payments/{dogPaymentGuid}/status";
             var paymentDto = new
             {

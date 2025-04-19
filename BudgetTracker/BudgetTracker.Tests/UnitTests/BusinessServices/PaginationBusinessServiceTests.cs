@@ -59,7 +59,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
                 new PaginationDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 3;
 
             //Act
@@ -84,7 +84,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
                 new PaginationDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 1;
 
             //Act
@@ -134,7 +134,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
                 new PaginationDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 3;
 
             //Act
@@ -159,7 +159,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
                 new PaginationDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 2;
 
             //Act
@@ -209,7 +209,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
                 new PaginationDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 3;
 
             //Act
@@ -234,7 +234,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var paginationBusinessService = new PaginationBusinessService(
                 _mapper,
                 new PaginationDbService(dbContext));
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 1;
 
             //Act

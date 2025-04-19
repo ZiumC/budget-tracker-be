@@ -1,11 +1,12 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using BudgetTracker.Models.DatabaseModel;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace BudgetTracker.Models.DatabaseModel
+namespace BudgetTracker.Models.DatabaseModels.Payment
 {
     public class PaymentBase
     {
         public Guid Id { get; set; }
-        public string Name { get; set; }
+        public required string Name { get; set; }
         public DateTime DateUpdated { get; set; }
         public bool IsPaid { get; set; }
         public string? Comment { get; set; }
@@ -13,6 +14,11 @@ namespace BudgetTracker.Models.DatabaseModel
         public Guid IdBudget { get; set; }
         [ForeignKey(nameof(IdBudget))]
         public virtual Budget? Budget { get; set; }
+
+        public Guid IdCategoryAssignment { get; set; }
+        [ForeignKey(nameof(IdCategoryAssignment))]
+        public virtual PaymentCategoryAssignment? CategoryAssignment { get; set; }
+
     }
 
     public class Payment : PaymentBase

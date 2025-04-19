@@ -58,8 +58,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnPaymentDto_WhenPaymentGuidIsValid()
         {
             //Arrange
-            Guid dogPaymentGuid = DbSeed.Payment.DogGuid;
-            string requestUri = $"/api/Payments/{dogPaymentGuid}";
+            Guid foodPaymentGuid = DbSeed.Payment.Food;
+            string requestUri = $"/api/Payments/{foodPaymentGuid}";
 
             //Act
             var response = await Client.GetAsync(requestUri);
@@ -70,8 +70,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
 
             var responsePayment = await response.GetPaymentDtoAsync();
             responsePayment.Should().NotBeNull();
-            responsePayment?.Id.Should().Be(dogPaymentGuid);
+            responsePayment?.Id.Should().Be(foodPaymentGuid);
             responsePayment?.DateUpdated.Should().NotBe(null);
+            responsePayment?.IdCategoryAssignment.Should().NotBeEmpty();
         }
 
         [Fact]
@@ -126,7 +127,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenBudgetGuidIsValidAndPageNotExist()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 100;
             int pageSize = 1;
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
@@ -175,7 +176,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenBudgetGuidIsValidAndHasPayments()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 15;
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
@@ -197,7 +198,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDateRangeQueryIsInvalid()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string fromDate = "null";
             string toDate = "123123123";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
@@ -221,7 +222,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDateToIsBeforeDateFrom()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string fromDate = "14/01/2024";
             string toDate = "12/01/2024";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
@@ -245,7 +246,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDateToEqualsToDateFrom()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string fromDate = "14/01/2024";
             string toDate = "14/01/2024";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
@@ -269,7 +270,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenDateQueryIsValid()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string fromDate = "12/01/2025";
             string toDate = "13/01/2025";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
@@ -291,7 +292,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOrderByQueryIsInvalid()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string orderBy = "ASCEdupa";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
@@ -314,7 +315,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOrderByQueryIsNotAllowed()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string orderBy = "wage";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
@@ -337,7 +338,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenAscOrderQueryIsNotAllowed()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string orderBy = "paidFirst";
             string order = "ASC";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
@@ -362,7 +363,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenDescOrderQueryIsNotAllowed()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string orderBy = "paidFirst";
             string order = "DeSc";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
@@ -387,7 +388,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOnlyOrderQueryIsPresent()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string order = "DeSc";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"&order={order}";
@@ -410,7 +411,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnBadRequest_WhenOrderQueryIsInvalid()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string orderBy = "refund";
             string order = "dupa";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
@@ -434,7 +435,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnOk_WhenDateUpdatedOrderByQueryDefault()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string orderBy = "dateUpdated";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
@@ -449,14 +450,18 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             var paymentResponse = await response.GetPaymentsDtoAsync();
             paymentResponse.Should().NotBeNull();
             paymentResponse?.ElementAt(0).Name.Should().Be("Jedzenie");
+            paymentResponse?.ElementAt(0)
+                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Food);
             paymentResponse?.ElementAt(1).Name.Should().Be("Nelka");
+            paymentResponse?.ElementAt(1)
+                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
         }
 
         [Fact]
         public async Task Should_ReturnOk_WhenDateUpdatedOrderByQueryAsc()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string orderBy = "dateUpdated";
             string order = "asc";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
@@ -472,14 +477,18 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             var paymentResponse = await response.GetPaymentsDtoAsync();
             paymentResponse.Should().NotBeNull();
             paymentResponse?.ElementAt(0).Name.Should().Be("Nelka");
+            paymentResponse?.ElementAt(0)
+                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
             paymentResponse?.ElementAt(1).Name.Should().Be("Jedzenie");
+            paymentResponse?.ElementAt(1)
+                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Food);
         }
 
         [Fact]
         public async Task Should_ReturnOk_WhenPricedOrderByQuery()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string orderBy = "price";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
@@ -494,14 +503,18 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             var paymentResponse = await response.GetPaymentsDtoAsync();
             paymentResponse.Should().NotBeNull();
             paymentResponse?.ElementAt(0).Name.Should().Be("Jedzenie");
+            paymentResponse?.ElementAt(0)
+                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Food);
             paymentResponse?.ElementAt(1).Name.Should().Be("Nelka");
+            paymentResponse?.ElementAt(1)
+                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
         }
 
         [Fact]
         public async Task Should_ReturnOk_WhenRefundOrderByQuery()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string orderBy = "refund";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
@@ -516,14 +529,18 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             var paymentResponse = await response.GetPaymentsDtoAsync();
             paymentResponse.Should().NotBeNull();
             paymentResponse?.ElementAt(0).Name.Should().Be("Nelka");
+            paymentResponse?.ElementAt(0)
+                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
             paymentResponse?.ElementAt(1).Name.Should().Be("Jedzenie");
+            paymentResponse?.ElementAt(1)
+                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Food);
         }
 
         [Fact]
         public async Task Should_ReturnOk_WhenPaidFirstOrderByQuery()
         {
             //Arrange
-            Guid janBudgetGuid = DbSeed.Budget.JanGuid;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
             string orderBy = "paidFiRsT";
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments?" +
                 $"orderBy={orderBy}";
@@ -538,7 +555,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             var paymentResponse = await response.GetPaymentsDtoAsync();
             paymentResponse.Should().NotBeNull();
             paymentResponse?.ElementAt(0).Name.Should().Be("Jedzenie");
+            paymentResponse?.ElementAt(0)
+                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Food);
             paymentResponse?.ElementAt(1).Name.Should().Be("Nelka");
+            paymentResponse?.ElementAt(1)
+                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
         }
     }
 }

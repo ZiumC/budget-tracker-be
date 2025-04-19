@@ -41,7 +41,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
             return null;
         }
 
-        internal static async Task<GetPaymentDto?> GetPaymentDtoAsync(
+        internal static async Task<GetReguralPaymentDto?> GetPaymentDtoAsync(
             this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -57,10 +57,10 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<GetPaymentDto>(responseBody);
+            return JsonConvert.DeserializeObject<GetReguralPaymentDto>(responseBody);
         }
 
-        internal static async Task<GetPaymentDto[]?> GetPaymentsDtoAsync(
+        internal static async Task<GetReguralPaymentDto[]?> GetPaymentsDtoAsync(
             this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -76,7 +76,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<GetPaymentDto[]>(responseBody);
+            return JsonConvert.DeserializeObject<GetReguralPaymentDto[]>(responseBody);
         }
 
         internal static async Task<GetPlannedPaymentDto[]?> GetPlannedPaymentsDtoAsync(

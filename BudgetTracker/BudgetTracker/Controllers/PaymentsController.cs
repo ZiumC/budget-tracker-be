@@ -30,7 +30,7 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
         /// <returns>A payment object.</returns>
-        [SwaggerResponse(200, "Ok", typeof(GetPaymentDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetReguralPaymentDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.GuidPath)]
@@ -57,7 +57,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPut(ApiRoutesConfig.GuidPath)]
-        public async Task<IActionResult> UpdatePayment(Guid guid, PutPaymentDto paymentDto)
+        public async Task<IActionResult> UpdatePayment(Guid guid, PutReguralPaymentDto paymentDto)
         {
             bool? isUpdated = await _paymentBusinessService
                 .UpdatePaymentAsync(guid, paymentDto);
@@ -91,7 +91,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> DeletePayment(Guid guid)
         {
             bool? isDeleted = await _paymentBusinessService
-                .DeletePaymentBaseAsync(guid, false);
+                .DeletePaymentBaseWithAssignmentAsync(guid, false);
 
             if (isDeleted == null)
             {
@@ -150,7 +150,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> DeletePlannedPayment(Guid guid)
         {
             bool? isDeleted = await _paymentBusinessService
-                .DeletePaymentBaseAsync(guid, true);
+                .DeletePaymentBaseWithAssignmentAsync(guid, true);
 
             if (isDeleted == null)
             {

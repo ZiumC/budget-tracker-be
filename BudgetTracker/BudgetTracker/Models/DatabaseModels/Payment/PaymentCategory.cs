@@ -1,0 +1,11 @@
+﻿namespace BudgetTracker.Models.DatabaseModels.Payment
+{
+    public class PaymentCategory : CategoryBase
+    {
+        public bool IsNeeds { get; set; }
+        public bool IsWants { get; set; }
+        public bool IsSavings { get; set; }
+
+        public virtual PaymentCategoryAssignment? PaymentAssignment { get; set; }
+    }
+}

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices;
 using System.Globalization;
@@ -13,17 +14,20 @@ namespace BudgetTracker.Services.BusinessServices
         private readonly IBudgetDbService _budgetDbService;
         private readonly IIncomeDbService _incomeDbService;
         private readonly IPaymentDbService _paymentDbService;
+        private readonly ICategoryDbService _categoryDbService;
 
         public BudgetBusinessService(
             IMapper mapper,
             IBudgetDbService budgetDbService,
             IIncomeDbService incomeDbService,
-            IPaymentDbService paymentDbService)
+            IPaymentDbService paymentDbService,
+            ICategoryDbService categoryDbService)
         {
             _mapper = mapper;
             _incomeDbService = incomeDbService;
             _budgetDbService = budgetDbService;
             _paymentDbService = paymentDbService;
+            _categoryDbService = categoryDbService;
         }
 
         public async Task<GetBudgetDto?> GetBudgetAsync(Guid guid)
@@ -125,7 +129,7 @@ namespace BudgetTracker.Services.BusinessServices
                 .CreateBudgetIncomeEntityAsync(mappedIncome);
         }
 
-        public async Task<IEnumerable<GetPaymentDto>?> GetBudgetPaymentsAsync(
+        public async Task<IEnumerable<GetReguralPaymentDto>?> GetBudgetPaymentsAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -140,16 +144,21 @@ namespace BudgetTracker.Services.BusinessServices
                     orderBy,
                     order);
 
-            return _mapper.Map<GetPaymentDto[]?>(budgetPaymentEntities);
+            return _mapper.Map<GetReguralPaymentDto[]?>(budgetPaymentEntities);
         }
 
         public async Task<Guid?> CreateBudgetPaymentAsync(
             Guid guid,
-            PostPaymentDto newPaymentDto)
+            PostReguralPaymentDto newPaymentDto)
         {
             var budgetEntity = await _budgetDbService
                 .GetBudgetEntityAsync(guid);
-            if (budgetEntity == null)
+
+            Guid idPaymentCategory = _mapper.Map<Guid>(newPaymentDto);
+            var categoryEntity = await _categoryDbService
+                .GetPaymentCategoryEntityAsync(idPaymentCategory);
+
+            if (budgetEntity == null || categoryEntity == null)
             {
                 return null;
             }
@@ -158,8 +167,13 @@ namespace BudgetTracker.Services.BusinessServices
             mappedPayment.DateUpdated = DateTime.Now;
             mappedPayment.Budget = budgetEntity;
 
+            string? assignmentComment = _mapper.Map<string?>(newPaymentDto);
+
             return await _paymentDbService
-                .CreateBudgetPaymentEntityAsync(mappedPayment);
+                .CreateBudgetPaymentBaseEntityAsync(
+                    mappedPayment,
+                    idPaymentCategory,
+                    assignmentComment);
         }
 
         public async Task<Guid?> CreateBudgetPlannedPaymentAsync(
@@ -168,7 +182,12 @@ namespace BudgetTracker.Services.BusinessServices
         {
             var budgetEntity = await _budgetDbService
                 .GetBudgetEntityAsync(guid);
-            if (budgetEntity == null)
+
+            Guid idPaymentCategory = _mapper.Map<Guid>(newPlannedPaymentDto);
+            var categoryEntity = await _categoryDbService
+                .GetPaymentCategoryEntityAsync(idPaymentCategory);
+
+            if (budgetEntity == null || categoryEntity == null)
             {
                 return null;
             }
@@ -177,8 +196,13 @@ namespace BudgetTracker.Services.BusinessServices
             mappedPayment.DateUpdated = DateTime.Now;
             mappedPayment.Budget = budgetEntity;
 
+            string? assignmentComment = _mapper.Map<string?>(newPlannedPaymentDto);
+
             return await _paymentDbService
-                .CreateBudgetPlannedPaymentEntityAsync(mappedPayment);
+                .CreateBudgetPaymentBaseEntityAsync(
+                    mappedPayment,
+                    idPaymentCategory,
+                    newPlannedPaymentDto.AssignmentComment);
         }
 
         public async Task<IEnumerable<GetPlannedPaymentDto>?> GetBudgetPlannedPaymentsAsync(

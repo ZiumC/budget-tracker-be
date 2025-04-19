@@ -37,7 +37,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNotFound_WhenEpForPaymentAndGuidIsPlannedPayment()
         {
             //Arrange
-            Guid plannedPaymentGuid = DbSeed.PlannedPayment.VetGuid;
+            Guid plannedPaymentGuid = DbSeed.PlannedPayment.Vet;
             string requestUri = $"/api/Payments/{plannedPaymentGuid}";
 
             //Act
@@ -58,7 +58,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnNoContent_WhenPaymentExist()
         {
             // Arrange
-            Guid secondPaymentGuid = DbSeed.Payment.FoodGuid;
+            Guid secondPaymentGuid = DbSeed.Payment.Food;
             string requestUri = $"/api/Payments/{secondPaymentGuid}";
 
             //Act
