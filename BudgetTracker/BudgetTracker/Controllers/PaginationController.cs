@@ -44,7 +44,7 @@ namespace BudgetTracker.Controllers
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PaginateBudgetPaymentsPath)]
+        [HttpGet(ApiRoutesConfig.PaginateBudgetGuidPayments)]
         public async Task<IActionResult> GetBudgetPaymentsPages(
             Guid guid,
             [Required] int pageSize,
@@ -70,7 +70,7 @@ namespace BudgetTracker.Controllers
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PaginateBudgetIncomesPath)]
+        [HttpGet(ApiRoutesConfig.PaginateBudgetGuidIncomes)]
         public async Task<IActionResult> GetBudgetIncomesPages(
             Guid guid,
             [Required] int pageSize,
@@ -96,7 +96,7 @@ namespace BudgetTracker.Controllers
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PaginateBudgetPlannedPaymentsPath)]
+        [HttpGet(ApiRoutesConfig.PaginateBudgetGuidPaymentsPlanned)]
         public async Task<IActionResult> GetBudgetPlannedPaymentsPages(
             Guid guid,
             [Required] int pageSize,
