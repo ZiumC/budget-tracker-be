@@ -170,7 +170,7 @@ namespace BudgetTracker.Services.BusinessServices
             string? assignmentComment = _mapper.Map<string?>(newPaymentDto);
 
             return await _paymentDbService
-                .CreateBudgetPaymentEntityAsync(
+                .CreateBudgetPaymentBaseEntityAsync(
                     mappedPayment,
                     idPaymentCategory,
                     assignmentComment);
@@ -199,7 +199,7 @@ namespace BudgetTracker.Services.BusinessServices
             string? assignmentComment = _mapper.Map<string?>(newPlannedPaymentDto);
 
             return await _paymentDbService
-                .CreateBudgetPlannedPaymentEntityAsync(
+                .CreateBudgetPaymentBaseEntityAsync(
                     mappedPayment,
                     idPaymentCategory,
                     newPlannedPaymentDto.AssignmentComment);

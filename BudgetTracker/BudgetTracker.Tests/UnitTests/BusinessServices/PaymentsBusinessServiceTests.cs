@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
+using BudgetTracker.Infrastructure.MapperProfiles.Payments;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;
@@ -17,7 +18,9 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             {
                 var mappingConfig = new MapperConfiguration(cfg =>
                 {
-                    cfg.AddProfile(new PaymentBaseMapperProfile());
+                    cfg.AddProfile(new PaymentStatusProfile());
+                    cfg.AddProfile(new PlannedPaymentProfile());
+                    cfg.AddProfile(new ReguralPaymentProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
@@ -31,9 +34,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
 
             //Act
@@ -55,9 +60,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid randomGuid = Guid.NewGuid();
 
             //Act
@@ -75,9 +82,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid plannedPaymentGuid = DbSeed.PlannedPayment.Vet;
 
             //Act
@@ -95,9 +104,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             var paymentDto = new PutReguralPaymentDto
             {
@@ -125,9 +136,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid randomGuid = Guid.NewGuid();
             var paymentDto = new PutReguralPaymentDto
             {
@@ -155,9 +168,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid randomGuid = Guid.NewGuid();
 
             //Act
@@ -177,9 +192,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid randomGuid = Guid.NewGuid();
 
             //Act
@@ -199,9 +216,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid plannedPaymentGuid = DbSeed.PlannedPayment.Vet;
 
             //Act
@@ -221,9 +240,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid paymentGuid = DbSeed.Payment.Food;
 
             //Act
@@ -243,9 +264,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid foodPaymentGuid = DbSeed.Payment.Food;
 
             //Act
@@ -265,9 +288,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
 
             //Act
@@ -287,9 +312,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid foodPaymentGuid = DbSeed.Payment.Food;
             var paymentDto = new PaymentStatusDto
             {
@@ -314,9 +341,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid randomGuid = Guid.NewGuid();
             var paymentDto = new PaymentStatusDto
             {
@@ -341,9 +370,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
 
             //Act
@@ -363,9 +394,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
             var paymentDto = new PaymentStatusDto
             {
@@ -390,9 +423,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid randomGuid = Guid.NewGuid();
             var paymentDto = new PaymentStatusDto
             {
@@ -417,9 +452,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService); ;
             Guid randomGuid = Guid.NewGuid();
             var plannedPaymentDto = new PutPlannedPaymentDto
             {
@@ -445,9 +482,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
-                paymentDbService);
+                paymentDbService,
+                categoryDbService);
             Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
             var plannedPaymentDto = new PutPlannedPaymentDto
             {

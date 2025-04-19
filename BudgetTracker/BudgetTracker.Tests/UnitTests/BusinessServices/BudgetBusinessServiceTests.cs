@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Infrastructure.MapperProfiles.Payments;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;
@@ -21,7 +22,9 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 {
                     cfg.AddProfile(new BudgetMapperProfile());
                     cfg.AddProfile(new IncomeMapperProfile());
-                    cfg.AddProfile(new PaymentBaseMapperProfile());
+                    cfg.AddProfile(new PaymentStatusProfile());
+                    cfg.AddProfile(new ReguralPaymentProfile());
+                    cfg.AddProfile(new PlannedPaymentProfile());
                     cfg.AddProfile(new PageMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();

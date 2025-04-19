@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
@@ -203,58 +204,164 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result?.ElementAt(1).Name.Should().Be("Nelka");
         }
 
-        //[Fact]
-        //public async Task CreateBudgetPaymentAsync_ReturnsCreatedPaymentGuid()
-        //{
-        //    //Arrange
-        //    var dbContext = new InMemoryContext()
-        //        .GetDatabaseContextAsync();
-        //    var paymentDbService = new PaymentDbService(await dbContext);
-        //    Guid janBudgetGuid = DbSeed.Budget.Jan;
-        //    var paymentEntity = new Payment
-        //    {
-        //        Name = "test",
-        //        Price = 2m,
-        //        Refund = 0m,
-        //        DateUpdated = DateTime.Now,
-        //        IsPaid = false,
-        //        IdBudget = janBudgetGuid
-        //    };
+        [Fact]
+        public async Task CreateBudgetPaymentAsync_ReturnsCreatedPaymentGuid()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
+            Guid categoryGuid = DbSeed.PaymentCategory.Food;
+            var paymentEntity = new Payment
+            {
+                Name = "test",
+                Price = 2m,
+                Refund = 0m,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+                IdBudget = janBudgetGuid
+            };
 
-        //    //Act
-        //    var result = await paymentDbService
-        //        .CreateBudgetPaymentEntityAsync(
-        //            paymentEntity);
+            //Act
+            var result = await paymentDbService
+                .CreateBudgetPaymentBaseEntityAsync(
+                    paymentEntity,
+                    categoryGuid,
+                    "");
 
-        //    //Assert
-        //    result.Should().NotBeEmpty();
-        //}
+            //Assert
+            result.Should().NotBeEmpty();
+        }
 
-        //[Fact]
-        //public async Task UpdatePaymentAsync_ReturnsSuccess()
-        //{
-        //    //Arrange
-        //    var dbContext = new InMemoryContext()
-        //        .GetDatabaseContextAsync();
-        //    var paymentDbService = new PaymentDbService(await dbContext);
-        //    Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
-        //    var paymentEntity = new Payment
-        //    {
-        //        Name = "aaaaaa",
-        //        Price = 2m,
-        //        Refund = 0m,
-        //        DateUpdated = DateTime.Now,
-        //        IsPaid = false,
-        //        IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.DogsFood
-        //    };
+        [Fact]
+        public async Task CreateBudgetPaymentAsync_ReturnsNull_WhenIdCategoryNotFound()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
+            Guid randomCategoryGuid = Guid.NewGuid();
+            var paymentEntity = new Payment
+            {
+                Name = "test",
+                Price = 2m,
+                Refund = 0m,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+                IdBudget = janBudgetGuid
+            };
 
-        //    //Act
-        //    var result = await paymentDbService
-        //        .UpdatPaymentBaseEntityDataAsync(paymentEntity);
+            //Act
+            var result = await paymentDbService
+                .CreateBudgetPaymentBaseEntityAsync(
+                    paymentEntity,
+                    randomCategoryGuid,
+                    "");
 
-        //    //Assert
-        //    result.Should().BeTrue();
-        //}
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task UpdatePaymentAsync_ReturnsSuccess_WhenOnlyPaymentData()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
+            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
+            Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
+            var paymentEntity = new Payment
+            {
+                Name = "aaaaaa",
+                Price = 2m,
+                Refund = 0m,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+                IdCategoryAssignment = categoryAssignmentGuid
+            };
+            var paymentAssignmentEntity = await categoryDbService
+                .GetPaymentAssignmentEntityAsync(categoryAssignmentGuid);
+
+            //Act
+            var result = await paymentDbService
+                .UpdatPaymentBaseEntityAsync(
+                    paymentEntity,
+                    paymentAssignmentEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task UpdatePaymentAsync_ReturnsSuccess_WhenOnlyPaymentAssignmentData()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
+            Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
+            Guid categorySavingsGuid = DbSeed.PaymentCategory.Savings;
+            var paymentEntity = await paymentDbService
+                .GetPaymentEntityAsync(dogPaymentGuid);
+            var paymentCategoryEntity = new PaymentCategoryAssignment
+            {
+                Id = categoryAssignmentGuid,
+                Comment = "AAAAAAA",
+                DateUpdated = DateTime.Now,
+                IdPaymentCategory = categorySavingsGuid
+            };
+
+            //Act
+            var result = await paymentDbService
+                .UpdatPaymentBaseEntityAsync(
+                    paymentEntity!,
+                    paymentCategoryEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task UpdatePaymentAsync_ReturnsSuccess_WhenFullPaymentData()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
+            Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
+            Guid categorySavingsGuid = DbSeed.PaymentCategory.Savings;
+            var paymentEntity = new Payment
+            {
+                Name = "aaaaaa",
+                Price = 2m,
+                Refund = 0m,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+                IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.DogsFood
+            };
+            var paymentCategoryEntity = new PaymentCategoryAssignment
+            {
+                Id = categoryAssignmentGuid,
+                Comment = "AAAAAAA",
+                DateUpdated = DateTime.Now,
+                IdPaymentCategory = categorySavingsGuid
+            };
+
+            //Act
+            var result = await paymentDbService
+                .UpdatPaymentBaseEntityAsync(
+                    paymentEntity,
+                    paymentCategoryEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
 
         [Fact]
         public async Task DeletePaymentAsync_ReturnsSuccess()
@@ -263,13 +370,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
             Guid foodPaymentGuid = DbSeed.Payment.Food;
 
             //Act
             var paymentEntity = await paymentDbService
                 .GetPaymentEntityAsync(foodPaymentGuid);
+            var paymentAssignmentEntity = await categoryDbService
+                .GetPaymentAssignmentEntityAsync(paymentEntity!.IdCategoryAssignment);
             var result = await paymentDbService
-                .DeletePaymentBaseWithAssignmentAsync(paymentEntity);
+                .DeletePaymentBaseAsync(paymentAssignmentEntity);
 
             //Assert
             result.Should().BeTrue();
@@ -460,73 +570,185 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .Id.Should().Be(DbSeed.PlannedPayment.Motobike);
         }
 
-        //[Fact]
-        //public async Task CreatePlannedPaymentEntityAsync_ReturnsEntityGuid()
-        //{
-        //    //Arrange
-        //    var dbContext = new InMemoryContext()
-        //        .GetDatabaseContextAsync();
-        //    var paymentDbService = new PaymentDbService(await dbContext);
-        //    var plannedPaymentData = new PlannedPayment
-        //    {
-        //        Name = "Test",
-        //        Estimated = 120m,
-        //        RealPrice = 200m,
-        //        IsPaid = true,
-        //        Comment = null
-        //    };
-
-        //    //Act
-        //    var result = await paymentDbService
-        //        .CreateBudgetPlannedPaymentEntityAsync(plannedPaymentData);
-
-        //    //Assert
-        //    result.Should().NotBeEmpty();
-        //}
-
-
         [Fact]
-        public async Task DeletePlannedPayment_ReturnsTrue()
+        public async Task CreateBudgetPlannedPaymentAsync_ReturnsCreatedPaymentGuid()
         {
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
+            Guid categoryGuid = DbSeed.PaymentCategory.Food;
+            var plannedPaymentEntity = new PlannedPayment
+            {
+                Name = "test",
+                Estimated = 212m,
+                RealPrice = 0,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+                IdBudget = janBudgetGuid
+            };
 
             //Act
-            var plannedPaymentEntity = await paymentDbService
-                .GetPlannedPaymentEntityAsync(vetPlannedPaymentGuid);
             var result = await paymentDbService
-                .DeletePaymentBaseWithAssignmentAsync(plannedPaymentEntity);
+                .CreateBudgetPaymentBaseEntityAsync(
+                    plannedPaymentEntity,
+                    categoryGuid,
+                    "");
+
+            //Assert
+            result.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public async Task CreateBudgetPlannedPaymentAsync_ReturnsNull_WhenIdCategoryNotFound()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
+            Guid randomCategoryGuid = Guid.NewGuid();
+            var plannedPaymentEntity = new PlannedPayment
+            {
+                Name = "test",
+                Estimated = 212m,
+                RealPrice = 0,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+                IdBudget = janBudgetGuid
+            };
+
+            //Act
+            var result = await paymentDbService
+                .CreateBudgetPaymentBaseEntityAsync(
+                    plannedPaymentEntity,
+                    randomCategoryGuid,
+                    "");
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task UpdatePlannedPaymentAsync_ReturnsSuccess_WhenOnlyPaymentData()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
+            Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
+            Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.Motorization;
+            var plannedPaymentEntity = new PlannedPayment
+            {
+                Name = "test",
+                Estimated = 212m,
+                RealPrice = 0,
+                DateUpdated = DateTime.Now,
+                IsPaid = true,
+                IdCategoryAssignment = categoryAssignmentGuid
+            };
+            var paymentAssignmentEntity = await categoryDbService
+                .GetPaymentAssignmentEntityAsync(categoryAssignmentGuid);
+
+            //Act
+            var result = await paymentDbService
+                .UpdatPaymentBaseEntityAsync(
+                    plannedPaymentEntity,
+                    paymentAssignmentEntity);
 
             //Assert
             result.Should().BeTrue();
         }
 
-        //[Fact]
-        //public async Task UpdatPlannedPaymentAsync_ReturnsTrue()
-        //{
-        //    //Arrange
-        //    var dbContext = new InMemoryContext()
-        //        .GetDatabaseContextAsync();
-        //    var paymentDbService = new PaymentDbService(await dbContext);
-        //    Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
-        //    var paymentEntity = new PlannedPayment
-        //    {
-        //        Name = "aaaaaa",
-        //        Estimated = 2m,
-        //        RealPrice = 0m,
-        //        DateUpdated = DateTime.Now,
-        //        IsPaid = false,
-        //    };
+        [Fact]
+        public async Task UpdatePlannedPaymentAsync_ReturnsSuccess_WhenOnlyPaymentAssignmentData()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
+            Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
+            Guid categoryMotorizationGuid = DbSeed.PaymentCategory.Motorization;
+            var plannedPaymentEntity = await paymentDbService
+                .GetPlannedPaymentEntityAsync(motobikePaymentGuid);
+            var paymentCategoryEntity = new PaymentCategoryAssignment
+            {
+                Id = categoryAssignmentGuid,
+                Comment = "AAAAAAA",
+                DateUpdated = DateTime.Now,
+                IdPaymentCategory = categoryMotorizationGuid
+            };
 
-        //    //Act
-        //    var result = await paymentDbService
-        //        .UpdatPaymentBaseEntityDataAsync(paymentEntity);
+            //Act
+            var result = await paymentDbService
+                .UpdatPaymentBaseEntityAsync(
+                    plannedPaymentEntity!,
+                    paymentCategoryEntity);
 
-        //    //Assert
-        //    result.Should().BeTrue();
-        //}
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task UpdatePlannedPaymentAsync_ReturnsSuccess_WhenFullPaymentData()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
+            Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
+            Guid categoryMotorizationGuid = DbSeed.PaymentCategory.Motorization;
+            var plannedPaymentEntity = new PlannedPayment
+            {
+                Name = "test",
+                Estimated = 212m,
+                RealPrice = 0,
+                DateUpdated = DateTime.Now,
+                IsPaid = true,
+                IdCategoryAssignment = categoryAssignmentGuid
+            };
+            var paymentCategoryEntity = new PaymentCategoryAssignment
+            {
+                Id = categoryAssignmentGuid,
+                Comment = "AAAAAAA",
+                DateUpdated = DateTime.Now,
+                IdPaymentCategory = categoryMotorizationGuid
+            };
+
+            //Act
+            var result = await paymentDbService
+                .UpdatPaymentBaseEntityAsync(
+                    plannedPaymentEntity,
+                    paymentCategoryEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task DeletePlannedPaymentAsync_ReturnsSuccess()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentDbService = new PaymentDbService(await dbContext);
+            var categoryDbService = new CategoryDbService(await dbContext);
+            Guid vetPaymentGuid = DbSeed.PlannedPayment.Motobike;
+
+            //Act
+            var plannedPaymentEntity = await paymentDbService
+                .GetPlannedPaymentEntityAsync(vetPaymentGuid);
+            var paymentAssignmentEntity = await categoryDbService
+                .GetPaymentAssignmentEntityAsync(plannedPaymentEntity!.IdCategoryAssignment);
+            var result = await paymentDbService
+                .DeletePaymentBaseAsync(paymentAssignmentEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
     }
 }
