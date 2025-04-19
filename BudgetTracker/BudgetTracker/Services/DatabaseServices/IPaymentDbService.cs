@@ -18,10 +18,6 @@ namespace BudgetTracker.Services.DatabaseServices
             int pageSize,
             string? orderBy,
             string? order);
-        //public Task<Guid?> CreateBudgetPaymentEntityAsync(
-        //    Payment newPayment,
-        //    Guid idPaymentCategory,
-        //    string? comment);
         public Task<Guid?> CreateBudgetPaymentBaseEntityAsync(
             PaymentBase newPaymentBase,
             Guid idPaymentCategory,
