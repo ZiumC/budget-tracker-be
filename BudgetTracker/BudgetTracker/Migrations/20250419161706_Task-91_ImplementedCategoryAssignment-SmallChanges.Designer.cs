@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20250413135404_Task-91_ImplementedPaymentCategoryAssignment-SmallChanges")]
-    partial class Task91_ImplementedPaymentCategoryAssignmentSmallChanges
+    [Migration("20250419161706_Task-91_ImplementedCategoryAssignment-SmallChanges")]
+    partial class Task91_ImplementedCategoryAssignmentSmallChanges
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -219,8 +219,7 @@ namespace BudgetTracker.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IdPaymentCategory")
-                        .IsUnique();
+                    b.HasIndex("IdPaymentCategory");
 
                     b.ToTable("PaymentCategoryAssignments");
 

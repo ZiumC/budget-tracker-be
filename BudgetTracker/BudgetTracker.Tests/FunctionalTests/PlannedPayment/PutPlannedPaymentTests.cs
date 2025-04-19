@@ -15,17 +15,67 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
         public PutPlannedPaymentTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
+        public async Task Should_NoContent_WhenOnlyPaymentPayloadValid()
         {
             //Arrange
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
-            string requestUri = $"/api/Payments/{vetPlannedPaymentGuid}/planned";
+            Guid healthPlannedPaymentGuid = DbSeed.PlannedPayment.Health;
+            string requestUri = $"/api/Payments/{healthPlannedPaymentGuid}/planned";
             var paymentDto = new PutPlannedPaymentDto
             {
                 Name = "aaaaaaaaaa",
                 Estimated = 133.00m,
                 RealPrice = 20.00m,
-                IsPaid = false
+                IsPaid = false,
+                IdPaymentCategory = DbSeed.PaymentCategory.Health,
+                AssignmentComment = "Wizyta"
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task Should_NoContent_WhenOnlyPaymentAssignmentPayloadValid()
+        {
+            //Arrange
+            Guid healthPlannedPaymentGuid = DbSeed.PlannedPayment.Health;
+            string requestUri = $"/api/Payments/{healthPlannedPaymentGuid}/planned";
+            var paymentDto = new PutPlannedPaymentDto
+            {
+                Name = "Lekarz",
+                Estimated = 600.00m,
+                RealPrice = 200.00m,
+                IsPaid = false,
+                IdPaymentCategory = DbSeed.PaymentCategory.Motorization,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task Should_NoContent_WhenPaymentAndAssignmentPayloadValid()
+        {
+            //Arrange
+            Guid healthPlannedPaymentGuid = DbSeed.PlannedPayment.Health;
+            string requestUri = $"/api/Payments/{healthPlannedPaymentGuid}/planned";
+            var paymentDto = new PutPlannedPaymentDto
+            {
+                Name = "Lekarz",
+                Estimated = 400.00m,
+                RealPrice = 500.00m,
+                IsPaid = true,
+                IdPaymentCategory = DbSeed.PaymentCategory.Health,
+                AssignmentComment = "Stomatolog"
             };
 
             //Act

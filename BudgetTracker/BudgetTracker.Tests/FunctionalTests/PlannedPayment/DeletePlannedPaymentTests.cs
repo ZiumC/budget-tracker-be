@@ -76,10 +76,10 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenPlannedPaymentExist()
+        public async Task Should_NoContent_WhenPlannedPaymentExist()
         {
             //Arrange
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Health;
             string requestUri = $"/api/Payments/{vetPlannedPaymentGuid}/planned";
 
             //Act

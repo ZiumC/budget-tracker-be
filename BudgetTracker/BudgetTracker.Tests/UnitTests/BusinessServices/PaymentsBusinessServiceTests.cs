@@ -116,7 +116,9 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 Price = 1,
                 Refund = 0,
                 IsPaid = false,
-                Comment = ""
+                Comment = "",
+                IdPaymentCategory = DbSeed.PaymentCategory.Vet,
+                AssignmentComment = ""
             };
 
             //Act
@@ -293,12 +295,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 paymentDbService,
                 categoryDbService);
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
+            Guid motobikePlannedPaymentGuid = DbSeed.PlannedPayment.Motobike;
 
             //Act
             var result = await paymentBusinessService
                 .DeletePaymentBaseWithAssignmentAsync(
-                    vetPlannedPaymentGuid,
+                    motobikePlannedPaymentGuid,
                     true);
 
             //Assert
@@ -375,12 +377,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 paymentDbService,
                 categoryDbService);
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
+            Guid healthPlannedPaymentGuid = DbSeed.PlannedPayment.Health;
 
             //Act
             var result = await paymentBusinessService
                 .DeletePaymentBaseWithAssignmentAsync(
-                    vetPlannedPaymentGuid,
+                    healthPlannedPaymentGuid,
                     true);
 
             //Assert
@@ -479,27 +481,31 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         public async Task UpdatePlannedPaymentAsync_ReturnsTrue()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var paymentDbService = new PaymentDbService(dbContext);
+            var categoryDbService = new CategoryDbService(dbContext);
             var paymentBusinessService = new PaymentBusinessService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
-            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Health;
             var plannedPaymentDto = new PutPlannedPaymentDto
             {
                 Name = "testrest",
                 Estimated = 1,
                 RealPrice = 0,
                 IsPaid = false,
-                Comment = ""
+                Comment = "",
+                IdPaymentCategory = DbSeed.PaymentCategory.Savings,
+                AssignmentComment = "AAAAAAAAAA"
             };
 
             //Act
             var result = await paymentBusinessService
-                .UpdatePlannedPaymentAsync(vetPlannedPaymentGuid, plannedPaymentDto);
+                .UpdatePlannedPaymentAsync(
+                    vetPlannedPaymentGuid,
+                    plannedPaymentDto);
 
             //Assert
             result.Should().BeTrue();

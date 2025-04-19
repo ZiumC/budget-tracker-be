@@ -216,8 +216,7 @@ namespace BudgetTracker.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IdPaymentCategory")
-                        .IsUnique();
+                    b.HasIndex("IdPaymentCategory");
 
                     b.ToTable("PaymentCategoryAssignments");
 

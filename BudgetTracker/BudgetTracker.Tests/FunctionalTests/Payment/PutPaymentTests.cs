@@ -14,17 +14,19 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public PutPaymentTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()
+        public async Task Should_ReturnOk_WhenOnlyPaymentPayloadValid()
         {
             //Arrange
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             string requestUri = $"/api/Payments/{dogPaymentGuid}";
             var paymentDto = new PutReguralPaymentDto
             {
-                Name = "aaaaaaaaaa",
+                Name = "Nelka",
                 Price = 133.00m,
                 Refund = 20.00m,
-                IsPaid = false
+                IsPaid = true,
+                IdPaymentCategory = DbSeed.PaymentCategory.Vet,
+                AssignmentComment = "Psie puchy"
             };
 
             //Act
@@ -35,6 +37,54 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
+        [Fact]
+        public async Task Should_ReturnOk_WhenOnlyAssignmentPayloadValid()
+        {
+            //Arrange
+            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
+            string requestUri = $"/api/Payments/{dogPaymentGuid}";
+            var paymentDto = new PutReguralPaymentDto
+            {
+                Name = "Nelka",
+                Price = 180.00m,
+                Refund = 95.00m,
+                IsPaid = false,
+                AssignmentComment = "",
+                IdPaymentCategory = DbSeed.PaymentCategory.Food
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenPaymentAndAssignmentPayloadValid()
+        {
+            //Arrange
+            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
+            string requestUri = $"/api/Payments/{dogPaymentGuid}";
+            var paymentDto = new PutReguralPaymentDto
+            {
+                Name = "Nelka",
+                Price = 133.00m,
+                Refund = 20.00m,
+                IsPaid = true,
+                IdPaymentCategory = DbSeed.PaymentCategory.Savings,
+                AssignmentComment = "piesek"
+
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
 
         [Fact]
         public async Task Should_ReturnNotFound_WhenPaymentGuidNotExist()
@@ -48,6 +98,37 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
                 Price = 133.00m,
                 Refund = 20.00m,
                 IsPaid = false
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenPaymentCategoryGuidNotExist()
+        {
+            //Arrange
+            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
+            string requestUri = $"/api/Payments/{dogPaymentGuid}";
+            var paymentDto = new PutReguralPaymentDto
+            {
+                Name = "Nelka",
+                Price = 133.00m,
+                Refund = 20.00m,
+                IsPaid = true,
+                IdPaymentCategory = Guid.NewGuid(),
+                AssignmentComment = "piesek"
+
             };
 
             //Act

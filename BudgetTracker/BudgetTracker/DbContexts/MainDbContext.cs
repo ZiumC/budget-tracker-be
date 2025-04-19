@@ -84,6 +84,7 @@ namespace BudgetTracker.DbContexts
                 pca.HasKey(e => e.Id);
                 pca.Property(e => e.DateUpdated).IsRequired();
                 pca.Property(e => e.Comment).HasMaxLength(255);
+                pca.HasIndex(e => e.IdPaymentCategory).IsUnique(false);
             });
 
 

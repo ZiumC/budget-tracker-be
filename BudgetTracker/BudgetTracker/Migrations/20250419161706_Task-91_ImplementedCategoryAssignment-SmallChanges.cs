@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+﻿using System;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -7,7 +8,7 @@
 namespace BudgetTracker.Migrations
 {
     /// <inheritdoc />
-    public partial class Task91_ImplementedPaymentCategoryAssignmentSmallChanges : Migration
+    public partial class Task91_ImplementedCategoryAssignmentSmallChanges : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -190,8 +191,7 @@ namespace BudgetTracker.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_PaymentCategoryAssignments_IdPaymentCategory",
                 table: "PaymentCategoryAssignments",
-                column: "IdPaymentCategory",
-                unique: false);
+                column: "IdPaymentCategory");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Payments_IdBudget",

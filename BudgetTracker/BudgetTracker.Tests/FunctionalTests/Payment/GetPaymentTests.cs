@@ -58,8 +58,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         public async Task Should_ReturnPaymentDto_WhenPaymentGuidIsValid()
         {
             //Arrange
-            Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
-            string requestUri = $"/api/Payments/{dogPaymentGuid}";
+            Guid foodPaymentGuid = DbSeed.Payment.Food;
+            string requestUri = $"/api/Payments/{foodPaymentGuid}";
 
             //Act
             var response = await Client.GetAsync(requestUri);
@@ -70,8 +70,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
 
             var responsePayment = await response.GetPaymentDtoAsync();
             responsePayment.Should().NotBeNull();
-            responsePayment?.Id.Should().Be(dogPaymentGuid);
+            responsePayment?.Id.Should().Be(foodPaymentGuid);
             responsePayment?.DateUpdated.Should().NotBe(null);
+            responsePayment?.IdCategoryAssignment.Should().NotBeEmpty();
         }
 
         [Fact]
