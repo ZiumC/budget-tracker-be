@@ -220,6 +220,33 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
+        public async Task CreatePaymentCategoryAsync_ReturnsNull_WhenThereAreNoTrueFlag()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryBusinessService = new CategoryBusinessService(
+                _mapper,
+                _config,
+                new CategoryDbService(dbContext));
+            var postPaymentCategoryDto = new PostPaymentCategoryDto
+            {
+                Name = "Test",
+                Description = "Test",
+                IsNeeds = false,
+                IsSavings = false,
+                IsWants = false
+            };
+
+            //Act
+            var result = await categoryBusinessService
+                .CreatePaymentCategoryAsync(postPaymentCategoryDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
         public async Task CreatePaymentCategoryAsync_ReturnsGuid()
         {
             //Arrange

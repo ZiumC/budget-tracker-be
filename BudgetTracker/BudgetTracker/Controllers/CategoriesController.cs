@@ -102,7 +102,7 @@ namespace BudgetTracker.Controllers
             {
                 return UnprocessableEntity(_errorResponse.Create422ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:Model"] + " (single true flag can be set)"));
+                    _config["Application:ErrorMessages:Model"] + " (exactly one true can be)"));
             }
 
             return Ok(new ReturnGuidDto

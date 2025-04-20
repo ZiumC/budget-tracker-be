@@ -14,7 +14,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
         public PostCategoryTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_WhenIsThreeTrueFlag()
+        public async Task Should_ReturnUnprocessableEntity_WhenThereAreThreeTrueFlag()
         {
             //Arrange
             string requestUri = $"/api/Categories/payment";
@@ -38,11 +38,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Unprocessable Entity");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
-            responseProblem?.Message.Should().Be("Model contains errors (single true flag can be set)");
+            responseProblem?.Message.Should().Be("Model contains errors (exactly one true can be)");
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_WhenIsTwoTrueFlag()
+        public async Task Should_ReturnUnprocessableEntity_WhenThereAreTwoTrueFlag()
         {
             //Arrange
             string requestUri = $"/api/Categories/payment";
@@ -66,7 +66,35 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Unprocessable Entity");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
-            responseProblem?.Message.Should().Be("Model contains errors (single true flag can be set)");
+            responseProblem?.Message.Should().Be("Model contains errors (exactly one true can be)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnUnprocessableEntity_WhenThereAreNoTrueFlag()
+        {
+            //Arrange
+            string requestUri = $"/api/Categories/payment";
+            var paymentCategoryDto = new PostPaymentCategoryDto
+            {
+                Name = "string",
+                Description = "string",
+                IsWants = false,
+                IsNeeds = false,
+                IsSavings = false
+            };
+
+            //Act
+            var response = await Client.PostAsJsonAsync(requestUri, paymentCategoryDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Model contains errors (exactly one true can be)");
         }
 
         [Fact]
