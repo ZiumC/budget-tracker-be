@@ -90,5 +90,25 @@ namespace BudgetTracker.Controllers
 
             return Ok(paymentCategoriesDto);
         }
+
+        [HttpPost(ApiRoutesConfig.Payment)]
+        public async Task<IActionResult> CreatePaymentCategory(PostPaymentCategoryDto paymentCategoryDto)
+        {
+            Guid? createdCategoryId = await _categoryBusinessService
+                .CreatePaymentCategoryAsync(
+                    paymentCategoryDto);
+
+            if (createdCategoryId == null)
+            {
+                return BadRequest(_errorResponse.Create422ErrorModel(
+                    HttpContext.Request.Path,
+                    "Only one true flag can be set"));
+            }
+
+            return Ok(new ReturnGuidDto
+            {
+                Id = createdCategoryId
+            });
+        }
     }
 }

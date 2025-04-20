@@ -10,5 +10,7 @@ namespace BudgetTracker.Services.BusinessServices
             int pageSize,
             string? orderBy,
             string? order);
+
+        public Task<Guid?> CreatePaymentCategoryAsync(PostPaymentCategoryDto paymentCategoryDto);
     }
 }

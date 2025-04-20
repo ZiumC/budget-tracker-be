@@ -74,5 +74,28 @@ namespace BudgetTracker.Services.BusinessServices
 
             return _mapper.Map<GetPaymentCategoryDto[]?>(paymentCategoryEntities);
         }
+
+        public async Task<Guid?> CreatePaymentCategoryAsync(PostPaymentCategoryDto paymentCategoryDto)
+        {
+            PaymentCategory mappedCategory = _mapper.Map<PaymentCategory>(paymentCategoryDto);
+
+            bool[] flags ={
+                mappedCategory.IsNeeds,
+                mappedCategory.IsWants,
+                mappedCategory.IsSavings
+            };
+
+            Guid? createdCategoryGuid = null;
+
+            if (flags.Count(f => f) == 1)
+            {
+                mappedCategory.DateUpdated = DateTime.Now;
+                createdCategoryGuid = await _categoryDbService
+                    .CreateCategoryBaseEntityAsync(
+                        mappedCategory);
+            }
+
+            return createdCategoryGuid;
+        }
     }
 }

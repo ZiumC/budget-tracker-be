@@ -1,4 +1,5 @@
-﻿using BudgetTracker.Models.DatabaseModels.Payment;
+﻿using BudgetTracker.Models.DatabaseModels;
+using BudgetTracker.Models.DatabaseModels.Payment;
 
 namespace BudgetTracker.Services.DatabaseServices
 {
@@ -24,5 +25,7 @@ namespace BudgetTracker.Services.DatabaseServices
             int pageSize,
             string? orderBy,
             string? order);
+
+        public Task<Guid> CreateCategoryBaseEntityAsync(CategoryBase categoryBase);
     }
 }
