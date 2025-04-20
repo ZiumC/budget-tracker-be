@@ -1,7 +1,10 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Models.Dtos;
+using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.BusinessServices;
 using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
 
 namespace BudgetTracker.Controllers
@@ -32,6 +35,18 @@ namespace BudgetTracker.Controllers
                 .Get<string[]>();
         }
 
+        /// <summary>
+        /// Returns payment categories by type
+        /// </summary>
+        /// <param name="type">Payment category type: needs, wants, savings (required).</param>
+        /// <param name="orderBy">Order by: dateUpdated, name (optional).</param>
+        /// <param name="order">Sord data by ASC or DESC (optional when orderBy is present).</param>
+        /// <param name="page">Page number (optional).</param>
+        /// <param name="pageSize">PageSize number (optional).</param>
+        /// <returns>A payment categories object list.</returns>
+        [SwaggerResponse(200, "Ok", typeof(GetPaymentCategoryDto[]))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Payment)]
         public async Task<IActionResult> GetPaymentCategories(
             [Required] string type,
