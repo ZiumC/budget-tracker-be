@@ -9,13 +9,30 @@ namespace BudgetTracker.Services.BusinessServices
     {
         private readonly IMapper _mapper;
         private readonly ICategoryDbService _categoryDbService;
+        private readonly string _needsCategory;
+        private readonly string _wantsCategory;
+        private readonly string _savingsCategory;
 
         public CategoryBusinessService(
             IMapper mapper,
+            IConfiguration config,
             ICategoryDbService categoryDbService)
         {
             _mapper = mapper;
             _categoryDbService = categoryDbService;
+
+            string[]? categoryTypes = config
+                .GetSection("Application:Request:AllowedCategoryQuery:Types")
+                .Get<string[]>();
+
+            if (categoryTypes == null || categoryTypes.Count() == 0)
+            {
+                throw new Exception("Appsettings.json is missconfigured");
+            }
+
+            _needsCategory = categoryTypes[0].ToLower();
+            _wantsCategory = categoryTypes[1].ToLower();
+            _savingsCategory = categoryTypes[2].ToLower();
         }
 
         public async Task<IEnumerable<GetPaymentCategoryDto>?> GetPaymentCategoriesAsync(
@@ -27,32 +44,32 @@ namespace BudgetTracker.Services.BusinessServices
         {
             IEnumerable<PaymentCategory>? paymentCategoryEntities = null;
 
-            switch (type)
+            if (type.ToLower().Equals(_needsCategory))
             {
-                case "isNeeds":
-                    paymentCategoryEntities = await _categoryDbService
-                        .GetNeedsCategoryEntitiesAsync(
-                            page,
-                            pageSize,
-                            orderBy,
-                            order);
-                    break;
-                case "isWants":
-                    paymentCategoryEntities = await _categoryDbService
-                        .GetWantsCategoryEntitiesAsync(
-                            page,
-                            pageSize,
-                            orderBy,
-                            order);
-                    break;
-                case "isSavings":
-                    paymentCategoryEntities = await _categoryDbService
-                        .GetSavingCategoryEntitiesAsync(
-                            page,
-                            pageSize,
-                            orderBy,
-                            order);
-                    break;
+                paymentCategoryEntities = await _categoryDbService
+                    .GetNeedsCategoryEntitiesAsync(
+                        page,
+                        pageSize,
+                        orderBy,
+                        order);
+            }
+            else if (type.ToLower().Equals(_wantsCategory))
+            {
+                paymentCategoryEntities = await _categoryDbService
+                    .GetWantsCategoryEntitiesAsync(
+                        page,
+                        pageSize,
+                        orderBy,
+                        order);
+            }
+            else if (type.ToLower().Equals(_savingsCategory))
+            {
+                paymentCategoryEntities = await _categoryDbService
+                    .GetSavingCategoryEntitiesAsync(
+                        page,
+                        pageSize,
+                        orderBy,
+                        order);
             }
 
             return _mapper.Map<GetPaymentCategoryDto[]?>(paymentCategoryEntities);
