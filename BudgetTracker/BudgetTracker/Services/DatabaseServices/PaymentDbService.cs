@@ -17,18 +17,18 @@ namespace BudgetTracker.Services.DatabaseServices
             _mainDbContext = mainDbContext;
             _orderReguralPaymentSelectors = new Dictionary<string, Expression<Func<Payment, object>>>
             {
-                { DbServiceConfig.DateUpdated.ToLower(), p => p.DateUpdated },
-                { DbServiceConfig.Price.ToLower(), p => p.Price },
-                { DbServiceConfig.Refund.ToLower(), p => p.Refund },
-                { DbServiceConfig.PaidFirst.ToLower(), p => p.IsPaid }
+                { DbOrderTypes.DateUpdated.ToLower(), p => p.DateUpdated },
+                { DbOrderTypes.Price.ToLower(), p => p.Price },
+                { DbOrderTypes.Refund.ToLower(), p => p.Refund },
+                { DbOrderTypes.PaidFirst.ToLower(), p => p.IsPaid }
             };
 
             _orderPlannedPaymentSelectors = new Dictionary<string, Expression<Func<PlannedPayment, object>>>
             {
-                { DbServiceConfig.DateUpdated.ToLower(), p => p.DateUpdated },
-                { DbServiceConfig.Estimated.ToLower(), p => p.Estimated },
-                { DbServiceConfig.RealPrice.ToLower(), p => p.RealPrice },
-                { DbServiceConfig.PaidFirst.ToLower(), p => p.IsPaid }
+                { DbOrderTypes.DateUpdated.ToLower(), p => p.DateUpdated },
+                { DbOrderTypes.Estimated.ToLower(), p => p.Estimated },
+                { DbOrderTypes.RealPrice.ToLower(), p => p.RealPrice },
+                { DbOrderTypes.PaidFirst.ToLower(), p => p.IsPaid }
             };
         }
 
@@ -47,7 +47,7 @@ namespace BudgetTracker.Services.DatabaseServices
             if (!string.IsNullOrEmpty(orderBy))
             {
                 bool isDescOrder = true;
-                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbServiceConfig.Order))
+                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbOrderTypes.Order))
                 {
                     isDescOrder = false;
                 }
@@ -96,7 +96,7 @@ namespace BudgetTracker.Services.DatabaseServices
             if (!string.IsNullOrEmpty(orderBy))
             {
                 bool isDescOrder = true;
-                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbServiceConfig.Order))
+                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbOrderTypes.Order))
                 {
                     isDescOrder = false;
                 }

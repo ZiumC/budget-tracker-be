@@ -1,6 +1,6 @@
 ﻿namespace BudgetTracker.Configurations
 {
-    public class DbServiceConfig
+    public class DbOrderTypes
     {
         public const string Order = "desc";
         public const string DateUpdated = "dateUpdated";
@@ -12,5 +12,6 @@
         public const string RealPrice = "realPrice";
         public const string Estimated = "estimated";
         public const string SurplusFirst = "SurplusFirst";
+        public const string Name = "name";
     }
 }

@@ -1,6 +1,6 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Services.BusinessServices;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 
@@ -11,18 +11,20 @@ namespace BudgetTracker.Controllers
     public class CategoriesController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly ICategoryDbService _categoryDbService;
+        private readonly ICategoryBusinessService _categoryBusinessService;
         private readonly ErrorModelUtils _errorResponse;
-        private readonly string[]? _allowedCategoryTpesQuery;
+        private readonly string[]? _allowedPaymentCategoryTypeQuery;
 
         public CategoriesController(
-            IConfiguration config)
+            IConfiguration config,
+            ICategoryBusinessService categoryBusinessService)
         {
             _config = config;
+            _categoryBusinessService = categoryBusinessService;
             _errorResponse = new ErrorModelUtils();
 
-            _allowedCategoryTpesQuery = _config
-                .GetSection("Application:Request:AllowedCategoryTpesQuery")
+            _allowedPaymentCategoryTypeQuery = _config
+                .GetSection("Application:Request:AllowedCategoryQuery:Types")
                 .Get<string[]>();
         }
 
@@ -36,7 +38,7 @@ namespace BudgetTracker.Controllers
         {
 
             if (!string.IsNullOrEmpty(type) &&
-                !_allowedCategoryTpesQuery!.Contains(type, StringComparer.OrdinalIgnoreCase))
+                !_allowedPaymentCategoryTypeQuery!.Contains(type, StringComparer.OrdinalIgnoreCase))
             {
                 string message = $"{_config["Application:ErrorMessages:Query"]} " +
                     $"(type '{type}' is not allowed)";
@@ -44,7 +46,21 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            return Ok();
+            var paymentCategoriesDto = await _categoryBusinessService
+                .GetPaymentCategoriesAsync(
+                    type,
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
+
+            if (paymentCategoriesDto == null || paymentCategoriesDto.Count() == 0)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(paymentCategoriesDto);
         }
     }
 }
