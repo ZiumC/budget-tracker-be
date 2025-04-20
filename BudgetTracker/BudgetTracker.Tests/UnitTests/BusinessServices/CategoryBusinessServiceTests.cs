@@ -8,12 +8,12 @@ using Microsoft.Extensions.Configuration;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
-    public class CategoryBusinessServiceTest
+    public class CategoryBusinessServiceTests
     {
         private readonly IMapper _mapper;
         private readonly IConfiguration _config;
 
-        public CategoryBusinessServiceTest()
+        public CategoryBusinessServiceTests()
         {
             if (_mapper == null)
             {

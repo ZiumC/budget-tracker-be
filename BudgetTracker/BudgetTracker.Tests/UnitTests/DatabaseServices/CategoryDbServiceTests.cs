@@ -1,0 +1,275 @@
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Tests.DbContexts;
+using FluentAssertions;
+
+namespace BudgetTracker.Tests.UnitTests.DatabaseServices
+{
+    public class CategoryDbServiceTests
+    {
+        [Fact]
+        public async Task GetPaymentCategoryEntityAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            Guid randomGuid = Guid.NewGuid();
+
+            //Act
+            var result = await categoryDbService
+                .GetPaymentCategoryEntityAsync(randomGuid);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task GetNeedsCategoryEntitiesAsync_ReturnsPaymentCategory()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            Guid categoryGuid = DbSeed.PaymentCategory.Savings;
+
+            //Act
+            var result = await categoryDbService
+                .GetPaymentCategoryEntityAsync(categoryGuid);
+
+            //Assert
+            result.Should().NotBeNull();
+            result!.IsSavings.Should().BeTrue();
+            result!.IsWants.Should().BeFalse();
+            result!.IsNeeds.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task GetNeedsCategoryEntitiesAsync_ReturnsNeedsCategories_WhenOrderByNameAsc()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            int page = 1;
+            int pageSize = 12;
+            string orderBy = "name";
+            string order = "asc";
+
+            //Act
+            var result = await categoryDbService
+                .GetNeedsCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result!.Count().Should().Be(3);
+            result!.ElementAt(0).Id.Should().Be(DbSeed.PaymentCategory.Food);
+            result!.ElementAt(0).IsNeeds.Should().BeTrue();
+            result!.ElementAt(0).IsWants.Should().BeFalse();
+            result!.ElementAt(0).IsSavings.Should().BeFalse();
+
+            result!.ElementAt(1).Id.Should().Be(DbSeed.PaymentCategory.Vet);
+            result!.ElementAt(1).IsNeeds.Should().BeTrue();
+            result!.ElementAt(1).IsWants.Should().BeFalse();
+            result!.ElementAt(1).IsSavings.Should().BeFalse();
+
+            result!.ElementAt(2).Id.Should().Be(DbSeed.PaymentCategory.Health);
+            result!.ElementAt(2).IsNeeds.Should().BeTrue();
+            result!.ElementAt(2).IsWants.Should().BeFalse();
+            result!.ElementAt(2).IsSavings.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task GetNeedsCategoryEntitiesAsync_ReturnsNeedsCategories_WhenOrderByNameDesc()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            int page = 1;
+            int pageSize = 12;
+            string orderBy = "name";
+            string order = "desc";
+
+            //Act
+            var result = await categoryDbService
+                .GetNeedsCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result!.Count().Should().Be(3);
+            result!.ElementAt(0).Id.Should().Be(DbSeed.PaymentCategory.Health);
+            result!.ElementAt(0).IsNeeds.Should().BeTrue();
+            result!.ElementAt(0).IsWants.Should().BeFalse();
+            result!.ElementAt(0).IsSavings.Should().BeFalse();
+
+            result!.ElementAt(1).Id.Should().Be(DbSeed.PaymentCategory.Vet);
+            result!.ElementAt(1).IsNeeds.Should().BeTrue();
+            result!.ElementAt(1).IsWants.Should().BeFalse();
+            result!.ElementAt(1).IsSavings.Should().BeFalse();
+
+            result!.ElementAt(2).Id.Should().Be(DbSeed.PaymentCategory.Food);
+            result!.ElementAt(2).IsNeeds.Should().BeTrue();
+            result!.ElementAt(2).IsWants.Should().BeFalse();
+            result!.ElementAt(2).IsSavings.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task GetNeedsCategoryEntitiesAsync_ReturnsNeedsCategories_WhenPageSizeIs1AndOrderByNameAsc()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            int page = 2;
+            int pageSize = 1;
+            string orderBy = "name";
+            string order = "asc";
+
+            //Act
+            var result = await categoryDbService
+                .GetNeedsCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result!.Count().Should().Be(1);
+            result!.ElementAt(0).Id.Should().Be(DbSeed.PaymentCategory.Vet);
+            result!.ElementAt(0).IsNeeds.Should().BeTrue();
+            result!.ElementAt(0).IsWants.Should().BeFalse();
+            result!.ElementAt(0).IsSavings.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task GetNeedsCategoryEntitiesAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            int page = 100;
+            int pageSize = 1;
+
+            //Act
+            var result = await categoryDbService
+                .GetNeedsCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().BeNullOrEmpty();
+            result!.Count().Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GetNeedsCategoryEntitiesAsync_ReturnsWantsCategories()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            int page = 1;
+            int pageSize = 100;
+
+            //Act
+            var result = await categoryDbService
+                .GetWantsCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result!.Count().Should().Be(1);
+            result!.ElementAt(0).IsNeeds.Should().BeFalse();
+            result!.ElementAt(0).IsWants.Should().BeTrue();
+            result!.ElementAt(0).IsSavings.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task GetWantsCategoryEntitiesAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            int page = 100;
+            int pageSize = 1;
+
+            //Act
+            var result = await categoryDbService
+                .GetWantsCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().BeNullOrEmpty();
+            result!.Count().Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GetSavingCategoryEntitiesAsync_ReturnsSavingsCategories()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            int page = 1;
+            int pageSize = 100;
+
+            //Act
+            var result = await categoryDbService
+                .GetSavingCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().NotBeNullOrEmpty();
+            result!.Count().Should().Be(1);
+            result!.ElementAt(0).IsNeeds.Should().BeFalse();
+            result!.ElementAt(0).IsWants.Should().BeFalse();
+            result!.ElementAt(0).IsSavings.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task GetSavingCategoryEntitiesAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            int page = 100;
+            int pageSize = 1;
+
+            //Act
+            var result = await categoryDbService
+                .GetSavingCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().BeNullOrEmpty();
+            result!.Count().Should().Be(0);
+        }
+    }
+}
