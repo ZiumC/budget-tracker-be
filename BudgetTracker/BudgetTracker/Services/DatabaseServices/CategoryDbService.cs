@@ -1,5 +1,6 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
+using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -124,6 +125,13 @@ namespace BudgetTracker.Services.DatabaseServices
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
                 .ToListAsync();
+        }
+
+        public async Task<Guid> CreateCategoryBaseEntityAsync(CategoryBase newCategoryBase)
+        {
+            _mainDbContext.Categories.Add(newCategoryBase);
+            await _mainDbContext.SaveChangesAsync();
+            return newCategoryBase.Id;
         }
     }
 }

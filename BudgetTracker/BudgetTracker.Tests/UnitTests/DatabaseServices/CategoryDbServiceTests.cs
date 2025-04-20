@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
@@ -270,6 +271,30 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().BeNullOrEmpty();
             result!.Count().Should().Be(0);
+        }
+
+        [Fact]
+        public async Task CreateCategoryBaseEntityAsync_ReturnsGuid()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            var paymentCategory = new PaymentCategory
+            {
+                Name = "test",
+                Description = "tesyt",
+                IsNeeds = false,
+                IsWants = true,
+                IsSavings = false,
+            };
+
+            //Act
+            var result = await categoryDbService
+                .CreateCategoryBaseEntityAsync(paymentCategory);
+
+            //Assert
+            result.Should().NotBeEmpty();
         }
     }
 }

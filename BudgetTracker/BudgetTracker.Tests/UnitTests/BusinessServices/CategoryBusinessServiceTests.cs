@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.MapperProfiles.Categories;
+using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.BusinessServices;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
@@ -162,6 +163,114 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result!.ElementAt(0).IsNeeds.Should().BeFalse();
             result!.ElementAt(0).IsWants.Should().BeFalse();
             result!.ElementAt(0).IsSavings.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task CreatePaymentCategoryAsync_ReturnsNull_WhenAreThreeTrueFlag()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryBusinessService = new CategoryBusinessService(
+                _mapper,
+                _config,
+                new CategoryDbService(dbContext));
+            var postPaymentCategoryDto = new PostPaymentCategoryDto
+            {
+                Name = "Test",
+                Description = "Test",
+                IsNeeds = true,
+                IsSavings = true,
+                IsWants = true
+            };
+
+            //Act
+            var result = await categoryBusinessService
+                .CreatePaymentCategoryAsync(postPaymentCategoryDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task CreatePaymentCategoryAsync_ReturnsNull_WhenAreTwoTrueFlag()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryBusinessService = new CategoryBusinessService(
+                _mapper,
+                _config,
+                new CategoryDbService(dbContext));
+            var postPaymentCategoryDto = new PostPaymentCategoryDto
+            {
+                Name = "Test",
+                Description = "Test",
+                IsNeeds = true,
+                IsSavings = false,
+                IsWants = true
+            };
+
+            //Act
+            var result = await categoryBusinessService
+                .CreatePaymentCategoryAsync(postPaymentCategoryDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task CreatePaymentCategoryAsync_ReturnsNull_WhenThereAreNoTrueFlag()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryBusinessService = new CategoryBusinessService(
+                _mapper,
+                _config,
+                new CategoryDbService(dbContext));
+            var postPaymentCategoryDto = new PostPaymentCategoryDto
+            {
+                Name = "Test",
+                Description = "Test",
+                IsNeeds = false,
+                IsSavings = false,
+                IsWants = false
+            };
+
+            //Act
+            var result = await categoryBusinessService
+                .CreatePaymentCategoryAsync(postPaymentCategoryDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task CreatePaymentCategoryAsync_ReturnsGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryBusinessService = new CategoryBusinessService(
+                _mapper,
+                _config,
+                new CategoryDbService(dbContext));
+            var postPaymentCategoryDto = new PostPaymentCategoryDto
+            {
+                Name = "Test",
+                Description = "Test",
+                IsNeeds = true,
+                IsSavings = false,
+                IsWants = false
+            };
+
+            //Act
+            var result = await categoryBusinessService
+                .CreatePaymentCategoryAsync(postPaymentCategoryDto);
+
+            //Assert
+            result.Should().NotBeNull();
         }
     }
 }

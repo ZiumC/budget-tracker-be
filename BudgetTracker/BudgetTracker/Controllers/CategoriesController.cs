@@ -90,5 +90,32 @@ namespace BudgetTracker.Controllers
 
             return Ok(paymentCategoriesDto);
         }
+
+        /// <summary>
+        /// Creates payment category
+        /// </summary>
+        /// <param name="paymentCategoryDto">Category data (exactly one true flag).</param>
+        /// <returns>Created object guid.</returns>
+        [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [HttpPost(ApiRoutesConfig.Payment)]
+        public async Task<IActionResult> CreatePaymentCategory(PostPaymentCategoryDto paymentCategoryDto)
+        {
+            Guid? createdCategoryId = await _categoryBusinessService
+                .CreatePaymentCategoryAsync(
+                    paymentCategoryDto);
+
+            if (createdCategoryId == null)
+            {
+                return UnprocessableEntity(_errorResponse.Create422ErrorModel(
+                    HttpContext.Request.Path,
+                    _config["Application:ErrorMessages:Model"] + " (exactly one true can be)"));
+            }
+
+            return Ok(new ReturnGuidDto
+            {
+                Id = createdCategoryId
+            });
+        }
     }
 }
