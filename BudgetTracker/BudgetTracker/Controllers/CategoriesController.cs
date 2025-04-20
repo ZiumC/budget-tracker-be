@@ -100,9 +100,9 @@ namespace BudgetTracker.Controllers
 
             if (createdCategoryId == null)
             {
-                return BadRequest(_errorResponse.Create422ErrorModel(
+                return UnprocessableEntity(_errorResponse.Create422ErrorModel(
                     HttpContext.Request.Path,
-                    "Only one true flag can be set"));
+                    _config["Application:ErrorMessages:Model"] + " (single true flag can be set)"));
             }
 
             return Ok(new ReturnGuidDto
