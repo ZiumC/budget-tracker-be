@@ -1,0 +1,94 @@
+﻿using BudgetTracker.Configurations.RequestConfig;
+using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Models.Dtos;
+using BudgetTracker.Models.ErrorModels;
+using BudgetTracker.Services.BusinessServices;
+using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
+using System.ComponentModel.DataAnnotations;
+
+namespace BudgetTracker.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class CategoriesController : ControllerBase
+    {
+        private readonly IConfiguration _config;
+        private readonly ICategoryBusinessService _categoryBusinessService;
+        private readonly ErrorModelUtils _errorResponse;
+        private readonly string[]? _allowedPaymentCategoryTypesQuery;
+        private readonly string[]? _allowedPaymentCategoryOrderQuery;
+
+        public CategoriesController(
+            IConfiguration config,
+            ICategoryBusinessService categoryBusinessService)
+        {
+            _config = config;
+            _categoryBusinessService = categoryBusinessService;
+            _errorResponse = new ErrorModelUtils();
+
+            _allowedPaymentCategoryTypesQuery = _config
+                .GetSection("Application:Request:AllowedCategoryQuery:Types")
+                .Get<string[]>();
+            _allowedPaymentCategoryOrderQuery = _config
+                .GetSection("Application:Request:AllowedCategoryQuery:Order")
+                .Get<string[]>();
+        }
+
+        /// <summary>
+        /// Returns payment categories by type
+        /// </summary>
+        /// <param name="type">Payment category type: needs, wants, savings (required).</param>
+        /// <param name="orderBy">Order by: dateUpdated, name (optional).</param>
+        /// <param name="order">Sord data by ASC or DESC (optional when orderBy is present).</param>
+        /// <param name="page">Page number (optional).</param>
+        /// <param name="pageSize">PageSize number (optional).</param>
+        /// <returns>A payment categories object list.</returns>
+        [SwaggerResponse(200, "Ok", typeof(GetPaymentCategoryDto[]))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [HttpGet(ApiRoutesConfig.Payment)]
+        public async Task<IActionResult> GetPaymentCategories(
+            [Required] string type,
+            string? orderBy,
+            string? order,
+            int page = 1,
+            int pageSize = 15)
+        {
+
+            if (!string.IsNullOrEmpty(type) &&
+                !_allowedPaymentCategoryTypesQuery!.Contains(type, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(type '{type}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
+
+            if (!string.IsNullOrEmpty(orderBy) &&
+                !_allowedPaymentCategoryOrderQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(order by '{orderBy}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
+
+            var paymentCategoriesDto = await _categoryBusinessService
+                .GetPaymentCategoriesAsync(
+                    type,
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
+
+            if (paymentCategoriesDto == null || paymentCategoriesDto.Count() == 0)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(paymentCategoriesDto);
+        }
+    }
+}

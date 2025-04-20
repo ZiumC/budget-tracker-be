@@ -16,9 +16,9 @@ namespace BudgetTracker.Services.DatabaseServices
             _mainDbContext = mainDbContext;
             _orderIncomeSelectors = new Dictionary<string, Expression<Func<Income, object>>>
              {
-                 { DbServiceConfig.DateUpdated.ToLower(), i => i.DateUpdated },
-                 { DbServiceConfig.Wage.ToLower(), i => i.Wage },
-                 { DbServiceConfig.SurplusFirst.ToLower(), i => i.IsSurplus }
+                 { DbOrderTypes.DateUpdated.ToLower(), i => i.DateUpdated },
+                 { DbOrderTypes.Wage.ToLower(), i => i.Wage },
+                 { DbOrderTypes.SurplusFirst.ToLower(), i => i.IsSurplus }
              };
         }
 
@@ -36,7 +36,7 @@ namespace BudgetTracker.Services.DatabaseServices
             if (!string.IsNullOrEmpty(orderBy))
             {
                 bool isDescOrder = true;
-                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbServiceConfig.Order))
+                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbOrderTypes.Order))
                 {
                     isDescOrder = false;
                 }

@@ -16,7 +16,7 @@ namespace BudgetTracker.Services.DatabaseServices
             _mainDbContext = mainDbContext;
             _orderBudgetSelectors = new Dictionary<string, Expression<Func<Budget, object>>>
              {
-                 { DbServiceConfig.DateStart.ToLower(), b => b.DateStart },
+                 { DbOrderTypes.DateStart.ToLower(), b => b.DateStart },
              };
         }
 
@@ -44,7 +44,7 @@ namespace BudgetTracker.Services.DatabaseServices
             if (!string.IsNullOrEmpty(orderBy))
             {
                 bool isDescOrder = true;
-                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbServiceConfig.Order))
+                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbOrderTypes.Order))
                 {
                     isDescOrder = false;
                 }

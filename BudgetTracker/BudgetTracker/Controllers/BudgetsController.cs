@@ -30,19 +30,19 @@ namespace BudgetTracker.Controllers
             _errorResponse = new ErrorModelUtils();
 
             _allowedIncomeQuery = _config
-                .GetSection("Application:Request:AllowedIncomeQuery")
+                .GetSection("Application:Request:AllowedIncomeQuery:Order")
                 .Get<string[]>();
 
             _allowedPaymentQuery = _config
-                 .GetSection("Application:Request:AllowedPaymentQuery")
+                 .GetSection("Application:Request:AllowedPaymentQuery:Order")
                  .Get<string[]>();
 
             _allowedBudgetQuery = _config
-                .GetSection("Application:Request:AllowedBudgetQuery")
+                .GetSection("Application:Request:AllowedBudgetQuery:Order")
                 .Get<string[]>();
 
             _allowedPlannedPaymentQuery = _config
-                .GetSection("Application:Request:AllowedPlannedPaymentQuery")
+                .GetSection("Application:Request:AllowedPlannedPaymentQuery:Order")
                 .Get<string[]>();
         }
 
@@ -58,7 +58,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetReguralPaymentDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PaymentsPath)]
+        [HttpGet(ApiRoutesConfig.GuidPayments)]
         public async Task<IActionResult> GetBudgetPayments(
             Guid guid,
             string? orderBy,
@@ -103,7 +103,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(PlannedPaymentBaseDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PlannedPaymentsPath)]
+        [HttpGet(ApiRoutesConfig.GuidPaymentsPlanned)]
         public async Task<IActionResult> GetPlannedPayments(
             Guid guid,
             string? orderBy,
@@ -149,7 +149,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetIncomeDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.IncomesPath)]
+        [HttpGet(ApiRoutesConfig.GuidIncomes)]
         public async Task<IActionResult> GetBudgetIncomes(
             Guid guid,
             string? orderBy,
@@ -263,7 +263,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.IncomePath)]
+        [HttpPost(ApiRoutesConfig.GuidIncome)]
         public async Task<IActionResult> CreateBudgetIncome(
             Guid guid,
             PostIncomeDto incomeDto)
@@ -294,7 +294,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.PaymentPath)]
+        [HttpPost(ApiRoutesConfig.GuidPayment)]
         public async Task<IActionResult> CreateBudgetPayment(
             Guid guid,
             PostReguralPaymentDto paymentDto)
@@ -323,7 +323,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.PlannedPaymentsPath)]
+        [HttpPost(ApiRoutesConfig.GuidPaymentsPlanned)]
         public async Task<IActionResult> CreateBudgetPlannedPayment(
             Guid guid,
             PostPlannedPaymentDto plannedPaymentDto)
