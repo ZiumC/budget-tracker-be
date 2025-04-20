@@ -13,7 +13,8 @@ namespace BudgetTracker.Controllers
         private readonly IConfiguration _config;
         private readonly ICategoryBusinessService _categoryBusinessService;
         private readonly ErrorModelUtils _errorResponse;
-        private readonly string[]? _allowedPaymentCategoryTypeQuery;
+        private readonly string[]? _allowedPaymentCategoryTypesQuery;
+        private readonly string[]? _allowedPaymentCategoryOrderQuery;
 
         public CategoriesController(
             IConfiguration config,
@@ -23,8 +24,11 @@ namespace BudgetTracker.Controllers
             _categoryBusinessService = categoryBusinessService;
             _errorResponse = new ErrorModelUtils();
 
-            _allowedPaymentCategoryTypeQuery = _config
+            _allowedPaymentCategoryTypesQuery = _config
                 .GetSection("Application:Request:AllowedCategoryQuery:Types")
+                .Get<string[]>();
+            _allowedPaymentCategoryOrderQuery = _config
+                .GetSection("Application:Request:AllowedCategoryQuery:Order")
                 .Get<string[]>();
         }
 
@@ -38,10 +42,19 @@ namespace BudgetTracker.Controllers
         {
 
             if (!string.IsNullOrEmpty(type) &&
-                !_allowedPaymentCategoryTypeQuery!.Contains(type, StringComparer.OrdinalIgnoreCase))
+                !_allowedPaymentCategoryTypesQuery!.Contains(type, StringComparer.OrdinalIgnoreCase))
             {
                 string message = $"{_config["Application:ErrorMessages:Query"]} " +
                     $"(type '{type}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
+
+            if (!string.IsNullOrEmpty(orderBy) &&
+                !_allowedPaymentCategoryOrderQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(order by '{orderBy}' is not allowed)";
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }

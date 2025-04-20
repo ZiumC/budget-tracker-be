@@ -28,9 +28,9 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             if (_config == null)
             {
                 var inMemorySettings = new Dictionary<string, string> {
-                    {"Application:Request:AllowedCategoryQuery:Types:0", "isNeeds"},
-                    {"Application:Request:AllowedCategoryQuery:Types:1", "isWants"},
-                    {"Application:Request:AllowedCategoryQuery:Types:2", "isSavings"}
+                    {"Application:Request:AllowedCategoryQuery:Types:0", "Needs"},
+                    {"Application:Request:AllowedCategoryQuery:Types:1", "Wants"},
+                    {"Application:Request:AllowedCategoryQuery:Types:2", "Savings"}
                 };
 
                 _config = new ConfigurationBuilder()
@@ -76,7 +76,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 _config,
                 new CategoryDbService(dbContext));
-            string category = "isneeds";
+            string category = "needs";
             int page = 1;
             int pageSize = 10;
 
@@ -114,7 +114,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 _config,
                 new CategoryDbService(dbContext));
-            string category = "iswants";
+            string category = "wants";
             int page = 1;
             int pageSize = 10;
 
@@ -144,7 +144,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 _config,
                 new CategoryDbService(dbContext));
-            string category = "issavings";
+            string category = "savings";
             int page = 1;
             int pageSize = 10;
 
