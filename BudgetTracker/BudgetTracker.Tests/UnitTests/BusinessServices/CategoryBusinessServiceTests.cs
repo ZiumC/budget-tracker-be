@@ -1,8 +1,9 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles.Categories;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.BusinessServices.CategoryBusiness;
 using BudgetTracker.Services.DatabaseServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
@@ -42,7 +43,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task GetPaymentCategoriesAsync_ReturnsNull()
+        public async Task GetPaymentCategoriesAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -65,7 +66,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().BeNullOrEmpty();
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
@@ -92,18 +93,18 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().NotBeNullOrEmpty();
-            result!.ElementAt(0).IsNeeds.Should().BeTrue();
-            result!.ElementAt(0).IsWants.Should().BeFalse();
-            result!.ElementAt(0).IsSavings.Should().BeFalse();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Value!.ElementAt(0).IsNeeds.Should().BeTrue();
+            result.Value!.ElementAt(0).IsWants.Should().BeFalse();
+            result.Value!.ElementAt(0).IsSavings.Should().BeFalse();
 
-            result!.ElementAt(1).IsNeeds.Should().BeTrue();
-            result!.ElementAt(1).IsWants.Should().BeFalse();
-            result!.ElementAt(1).IsSavings.Should().BeFalse();
+            result.Value!.ElementAt(1).IsNeeds.Should().BeTrue();
+            result.Value!.ElementAt(1).IsWants.Should().BeFalse();
+            result.Value!.ElementAt(1).IsSavings.Should().BeFalse();
 
-            result!.ElementAt(2).IsNeeds.Should().BeTrue();
-            result!.ElementAt(2).IsWants.Should().BeFalse();
-            result!.ElementAt(2).IsSavings.Should().BeFalse();
+            result.Value!.ElementAt(2).IsNeeds.Should().BeTrue();
+            result.Value!.ElementAt(2).IsWants.Should().BeFalse();
+            result.Value!.ElementAt(2).IsSavings.Should().BeFalse();
         }
 
         [Fact]
@@ -130,10 +131,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().NotBeNullOrEmpty();
-            result!.ElementAt(0).IsNeeds.Should().BeFalse();
-            result!.ElementAt(0).IsWants.Should().BeTrue();
-            result!.ElementAt(0).IsSavings.Should().BeFalse();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Value!.ElementAt(0).IsNeeds.Should().BeFalse();
+            result.Value!.ElementAt(0).IsWants.Should().BeTrue();
+            result.Value!.ElementAt(0).IsSavings.Should().BeFalse();
         }
 
         [Fact]
@@ -160,10 +161,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().NotBeNullOrEmpty();
-            result!.ElementAt(0).IsNeeds.Should().BeFalse();
-            result!.ElementAt(0).IsWants.Should().BeFalse();
-            result!.ElementAt(0).IsSavings.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Value!.ElementAt(0).IsNeeds.Should().BeFalse();
+            result.Value!.ElementAt(0).IsWants.Should().BeFalse();
+            result.Value!.ElementAt(0).IsSavings.Should().BeTrue();
         }
 
         [Fact]

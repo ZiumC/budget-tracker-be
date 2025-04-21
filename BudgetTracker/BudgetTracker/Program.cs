@@ -3,6 +3,7 @@ using BudgetTracker.Infrastructure.Filters;
 using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Infrastructure.Middlewares;
 using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.BusinessServices.CategoryBusiness;
 using BudgetTracker.Services.DatabaseServices;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;

@@ -1,8 +1,9 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.BusinessServices.CategoryBusiness;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
@@ -74,7 +75,7 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var paymentCategoriesDto = await _categoryBusinessService
+            ServiceStatus<IEnumerable<GetPaymentCategoryDto>> serviceStatus = await _categoryBusinessService
                 .GetPaymentCategoriesAsync(
                     type,
                     page,
@@ -82,13 +83,13 @@ namespace BudgetTracker.Controllers
                     orderBy,
                     order);
 
-            if (paymentCategoriesDto == null || paymentCategoriesDto.Count() == 0)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(paymentCategoriesDto);
+            return Ok(serviceStatus.Value);
         }
 
         /// <summary>

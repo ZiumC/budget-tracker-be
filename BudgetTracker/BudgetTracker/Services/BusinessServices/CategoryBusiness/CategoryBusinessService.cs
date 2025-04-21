@@ -1,9 +1,10 @@
 ﻿using AutoMapper;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices;
 
-namespace BudgetTracker.Services.BusinessServices
+namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
 {
     public class CategoryBusinessService : ICategoryBusinessService
     {
@@ -45,7 +46,7 @@ namespace BudgetTracker.Services.BusinessServices
             return flags.Count(f => f) == 1;
         }
 
-        public async Task<IEnumerable<GetPaymentCategoryDto>?> GetPaymentCategoriesAsync(
+        public async Task<ServiceStatus<IEnumerable<GetPaymentCategoryDto>>> GetPaymentCategoriesAsync(
             string type,
             int page,
             int pageSize,
@@ -82,7 +83,21 @@ namespace BudgetTracker.Services.BusinessServices
                         order);
             }
 
-            return _mapper.Map<GetPaymentCategoryDto[]?>(paymentCategoryEntities);
+            if (paymentCategoryEntities == null || paymentCategoryEntities.Count() == 0)
+            {
+                return new ServiceStatus<IEnumerable<GetPaymentCategoryDto>>
+                {
+                    Status = Status.NOT_FOUND,
+                    Value = null
+                };
+            }
+
+            var mappedCategoryDtos = _mapper.Map<GetPaymentCategoryDto[]>(paymentCategoryEntities);
+            return new ServiceStatus<IEnumerable<GetPaymentCategoryDto>>
+            {
+                Status = Status.SUCCESS,
+                Value = mappedCategoryDtos
+            };
         }
 
         public async Task<Guid?> CreatePaymentCategoryAsync(PostPaymentCategoryDto paymentCategoryDto)
