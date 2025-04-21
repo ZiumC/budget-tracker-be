@@ -2,8 +2,8 @@
 {
     public class ServiceStatus<T>
     {
-        public Status Status { get; set; }
+        public Status Result { get; set; }
         public string? Message { get; set; }
-        public T? Value { get; set; }
+        public T? ResultValue { get; set; }
     }
 }

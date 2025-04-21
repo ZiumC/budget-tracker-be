@@ -75,21 +75,21 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            ServiceStatus<IEnumerable<GetPaymentCategoryDto>> serviceStatus = await _categoryBusinessService
-                .GetPaymentCategoriesAsync(
-                    type,
-                    page,
-                    pageSize,
-                    orderBy,
-                    order);
+            var serviceStatus = await _categoryBusinessService
+                 .GetPaymentCategoriesAsync(
+                     type,
+                     page,
+                     pageSize,
+                     orderBy,
+                     order);
 
-            if (serviceStatus.Status == Status.NOT_FOUND)
+            if (serviceStatus.Result == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(serviceStatus.Value);
+            return Ok(serviceStatus.ResultValue);
         }
 
         /// <summary>
@@ -98,24 +98,26 @@ namespace BudgetTracker.Controllers
         /// <param name="paymentCategoryDto">Category data (exactly one true flag).</param>
         /// <returns>Created object guid.</returns>
         [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
+        [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Payment)]
         public async Task<IActionResult> CreatePaymentCategory(PostPaymentCategoryDto paymentCategoryDto)
         {
-            Guid? createdCategoryId = await _categoryBusinessService
+
+            var serviceStatus = await _categoryBusinessService
                 .CreatePaymentCategoryAsync(
                     paymentCategoryDto);
 
-            if (createdCategoryId == null)
+            if (serviceStatus.Result == Status.VALIDATION_FAILURE)
             {
                 return UnprocessableEntity(_errorResponse.Create422ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:Model"] + " (exactly one true can be)"));
+                    _config["Application:ErrorMessages:Model"] + serviceStatus.Message));
             }
 
             return Ok(new ReturnGuidDto
             {
-                Id = createdCategoryId
+                Id = serviceStatus.ResultValue
             });
         }
 

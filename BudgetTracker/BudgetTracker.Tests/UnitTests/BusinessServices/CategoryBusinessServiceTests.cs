@@ -66,11 +66,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task GetPaymentCategoriesAsync_NeedsPaymentCategories()
+        public async Task GetPaymentCategoriesAsync_ReturnsSuccessStatus_NeedsPaymentCategories()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -93,22 +93,22 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Status.Should().Be(Status.SUCCESS);
-            result.Value!.ElementAt(0).IsNeeds.Should().BeTrue();
-            result.Value!.ElementAt(0).IsWants.Should().BeFalse();
-            result.Value!.ElementAt(0).IsSavings.Should().BeFalse();
+            result.Result.Should().Be(Status.SUCCESS);
+            result.ResultValue!.ElementAt(0).IsNeeds.Should().BeTrue();
+            result.ResultValue!.ElementAt(0).IsWants.Should().BeFalse();
+            result.ResultValue!.ElementAt(0).IsSavings.Should().BeFalse();
 
-            result.Value!.ElementAt(1).IsNeeds.Should().BeTrue();
-            result.Value!.ElementAt(1).IsWants.Should().BeFalse();
-            result.Value!.ElementAt(1).IsSavings.Should().BeFalse();
+            result.ResultValue!.ElementAt(1).IsNeeds.Should().BeTrue();
+            result.ResultValue!.ElementAt(1).IsWants.Should().BeFalse();
+            result.ResultValue!.ElementAt(1).IsSavings.Should().BeFalse();
 
-            result.Value!.ElementAt(2).IsNeeds.Should().BeTrue();
-            result.Value!.ElementAt(2).IsWants.Should().BeFalse();
-            result.Value!.ElementAt(2).IsSavings.Should().BeFalse();
+            result.ResultValue!.ElementAt(2).IsNeeds.Should().BeTrue();
+            result.ResultValue!.ElementAt(2).IsWants.Should().BeFalse();
+            result.ResultValue!.ElementAt(2).IsSavings.Should().BeFalse();
         }
 
         [Fact]
-        public async Task GetPaymentCategoriesAsync_WantsPaymentCategories()
+        public async Task GetPaymentCategoriesAsync_ReturnsSuccessStatus_WantsPaymentCategories()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -131,14 +131,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Status.Should().Be(Status.SUCCESS);
-            result.Value!.ElementAt(0).IsNeeds.Should().BeFalse();
-            result.Value!.ElementAt(0).IsWants.Should().BeTrue();
-            result.Value!.ElementAt(0).IsSavings.Should().BeFalse();
+            result.Result.Should().Be(Status.SUCCESS);
+            result.ResultValue!.ElementAt(0).IsNeeds.Should().BeFalse();
+            result.ResultValue!.ElementAt(0).IsWants.Should().BeTrue();
+            result.ResultValue!.ElementAt(0).IsSavings.Should().BeFalse();
         }
 
         [Fact]
-        public async Task GetPaymentCategoriesAsync_SavingsPaymentCategories()
+        public async Task GetPaymentCategoriesAsync_ReturnsSuccessStatus_SavingsPaymentCategories()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -161,14 +161,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Status.Should().Be(Status.SUCCESS);
-            result.Value!.ElementAt(0).IsNeeds.Should().BeFalse();
-            result.Value!.ElementAt(0).IsWants.Should().BeFalse();
-            result.Value!.ElementAt(0).IsSavings.Should().BeTrue();
+            result.Result.Should().Be(Status.SUCCESS);
+            result.ResultValue!.ElementAt(0).IsNeeds.Should().BeFalse();
+            result.ResultValue!.ElementAt(0).IsWants.Should().BeFalse();
+            result.ResultValue!.ElementAt(0).IsSavings.Should().BeTrue();
         }
 
         [Fact]
-        public async Task CreatePaymentCategoryAsync_ReturnsNull_WhenAreThreeTrueFlag()
+        public async Task CreatePaymentCategoryAsync_ReturnsValidationFailureStatus_WhenThreeTrueFlag()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -191,11 +191,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Result!.Should().Be(Status.VALIDATION_FAILURE);
+            result.Message!.Should().Be(" (exactly one true can be)");
         }
 
         [Fact]
-        public async Task CreatePaymentCategoryAsync_ReturnsNull_WhenAreTwoTrueFlag()
+        public async Task CreatePaymentCategoryAsync_ReturnsValidationFailureStatus_WhenTwoTrueFlag()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -218,11 +219,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Result!.Should().Be(Status.VALIDATION_FAILURE);
+            result.Message!.Should().Be(" (exactly one true can be)");
         }
 
         [Fact]
-        public async Task CreatePaymentCategoryAsync_ReturnsNull_WhenThereAreNoTrueFlag()
+        public async Task CreatePaymentCategoryAsync_ReturnsValidationFailureStatus_WhenThereFalseFlag()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -245,11 +247,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Result!.Should().Be(Status.VALIDATION_FAILURE);
+            result.Message!.Should().Be(" (exactly one true can be)");
         }
 
         [Fact]
-        public async Task CreatePaymentCategoryAsync_ReturnsGuid()
+        public async Task CreatePaymentCategoryAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -272,7 +275,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
-            result.Should().NotBeNull();
+            result.Result!.Should().Be(Status.SUCCESS);
+            result.ResultValue!.Should().NotBeEmpty();
         }
 
         [Fact]

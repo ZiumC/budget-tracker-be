@@ -87,33 +87,42 @@ namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
             {
                 return new ServiceStatus<IEnumerable<GetPaymentCategoryDto>>
                 {
-                    Status = Status.NOT_FOUND,
-                    Value = null
+                    Result = Status.NOT_FOUND,
+                    ResultValue = null
                 };
             }
 
             var mappedCategoryDtos = _mapper.Map<GetPaymentCategoryDto[]>(paymentCategoryEntities);
             return new ServiceStatus<IEnumerable<GetPaymentCategoryDto>>
             {
-                Status = Status.SUCCESS,
-                Value = mappedCategoryDtos
+                Result = Status.SUCCESS,
+                ResultValue = mappedCategoryDtos
             };
         }
 
-        public async Task<Guid?> CreatePaymentCategoryAsync(PostPaymentCategoryDto paymentCategoryDto)
+        public async Task<ServiceStatus<Guid>> CreatePaymentCategoryAsync(PostPaymentCategoryDto paymentCategoryDto)
         {
             PaymentCategory mappedCategory = _mapper.Map<PaymentCategory>(paymentCategoryDto);
 
-            Guid? createdCategoryGuid = null;
-
             if (!IsSingleFlag(mappedCategory))
             {
-                return createdCategoryGuid;
+                return new ServiceStatus<Guid>
+                {
+                    Result = Status.VALIDATION_FAILURE,
+                    Message = " (exactly one true can be)"
+                };
             }
 
             mappedCategory.DateUpdated = DateTime.Now;
-            return await _categoryDbService
+
+            Guid createdEntityGuid = await _categoryDbService
                 .CreateCategoryBaseEntityAsync(mappedCategory);
+
+            return new ServiceStatus<Guid>
+            {
+                Result = Status.SUCCESS,
+                ResultValue = createdEntityGuid
+            };
         }
 
         public async Task<bool?> UpdatePaymentCategoryAsync(
