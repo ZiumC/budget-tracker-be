@@ -296,5 +296,24 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().NotBeEmpty();
         }
+
+        [Fact]
+        public async Task UpdateCategoryBaseEntityDataAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryDbService = new CategoryDbService(await dbContext);
+            Guid categoryGuid = DbSeed.PaymentCategory.Savings;
+            var paymentCategory = await categoryDbService
+                .GetPaymentCategoryEntityAsync(categoryGuid);
+            //Act
+            paymentCategory!.Name = "test";
+            var result = await categoryDbService
+                .UpdateCategoryBaseEntityDataAsync(paymentCategory!);
+
+            //Assert
+            result.Should().BeTrue();
+        }
     }
 }

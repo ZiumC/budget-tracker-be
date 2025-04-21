@@ -34,6 +34,16 @@ namespace BudgetTracker.Services.BusinessServices
             _wantsCategory = categoryTypes[1].ToLower();
             _savingsCategory = categoryTypes[2].ToLower();
         }
+        private bool IsSingleFlag(PaymentCategory paymentCategory)
+        {
+            bool[] flags = {
+                paymentCategory.IsNeeds,
+                paymentCategory.IsWants,
+                paymentCategory.IsSavings
+            };
+
+            return flags.Count(f => f) == 1;
+        }
 
         public async Task<IEnumerable<GetPaymentCategoryDto>?> GetPaymentCategoriesAsync(
             string type,
@@ -79,23 +89,45 @@ namespace BudgetTracker.Services.BusinessServices
         {
             PaymentCategory mappedCategory = _mapper.Map<PaymentCategory>(paymentCategoryDto);
 
-            bool[] flags ={
-                mappedCategory.IsNeeds,
-                mappedCategory.IsWants,
-                mappedCategory.IsSavings
-            };
-
             Guid? createdCategoryGuid = null;
 
-            if (flags.Count(f => f) == 1)
+            if (!IsSingleFlag(mappedCategory))
             {
-                mappedCategory.DateUpdated = DateTime.Now;
-                createdCategoryGuid = await _categoryDbService
-                    .CreateCategoryBaseEntityAsync(
-                        mappedCategory);
+                return createdCategoryGuid;
             }
 
-            return createdCategoryGuid;
+            mappedCategory.DateUpdated = DateTime.Now;
+            return await _categoryDbService
+                .CreateCategoryBaseEntityAsync(mappedCategory);
+        }
+
+        public async Task<bool?> UpdatePaymentCategoryAsync(
+            Guid guid,
+            PutPaymentCategoryDto paymentCategoryDto)
+        {
+            var paymentCategoryEntity = await _categoryDbService
+                .GetPaymentCategoryEntityAsync(guid);
+            if (paymentCategoryEntity == null)
+            {
+                return null;
+            }
+
+            PaymentCategory mappedCategory = _mapper.Map<PaymentCategory>(paymentCategoryDto);
+            paymentCategoryEntity.Name = mappedCategory.Name;
+            paymentCategoryEntity.Description = mappedCategory.Description;
+            paymentCategoryEntity.IsNeeds = mappedCategory.IsNeeds;
+            paymentCategoryEntity.IsSavings = mappedCategory.IsSavings;
+            paymentCategoryEntity.IsWants = mappedCategory.IsWants;
+            paymentCategoryEntity.DateUpdated = DateTime.Now;
+
+            if (!IsSingleFlag(mappedCategory))
+            {
+                return false;
+            }
+
+            return await _categoryDbService
+                .UpdateCategoryBaseEntityDataAsync(
+                    paymentCategoryEntity);
         }
     }
 }

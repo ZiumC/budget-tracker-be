@@ -10,7 +10,10 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Categories
         {
             CreateMap<PaymentCategory, GetPaymentCategoryDto>();
             CreateMap<PaymentCategory[], GetPaymentCategoryDto[]>();
+
             CreateMap<PostPaymentCategoryDto, PaymentCategory>();
+
+            CreateMap<PutPaymentCategoryDto, PaymentCategory>();
         }
     }
 }

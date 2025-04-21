@@ -33,4 +33,8 @@ namespace BudgetTracker.Models.Dtos
     public class PostPaymentCategoryDto : CategoryBaseDto
     {
     }
+
+    public class PutPaymentCategoryDto : CategoryBaseDto
+    {
+    }
 }
