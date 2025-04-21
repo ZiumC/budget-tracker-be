@@ -13,19 +13,18 @@ namespace BudgetTracker.Services.DatabaseServices
             int pageSize,
             string? orderBy,
             string? order);
-
         public Task<IEnumerable<PaymentCategory>?> GetWantsCategoryEntitiesAsync(
             int page,
             int pageSize,
             string? orderBy,
             string? order);
-
         public Task<IEnumerable<PaymentCategory>?> GetSavingCategoryEntitiesAsync(
             int page,
             int pageSize,
             string? orderBy,
             string? order);
-
         public Task<Guid> CreateCategoryBaseEntityAsync(CategoryBase categoryBase);
+        public Task<bool> UpdateCategoryBaseEntityDataAsync(CategoryBase categoryBase);
+
     }
 }

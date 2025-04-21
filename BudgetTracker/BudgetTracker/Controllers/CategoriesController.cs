@@ -117,5 +117,33 @@ namespace BudgetTracker.Controllers
                 Id = createdCategoryId
             });
         }
+
+        [HttpPut(ApiRoutesConfig.PaymentGuid)]
+        public async Task<IActionResult> UpdatePaymentCategory(
+            Guid guid,
+            PutPaymentCategoryDto paymentCategoryDto)
+        {
+            bool? isUpdated = await _categoryBusinessService
+                .UpdatePaymentCategoryAsync(
+                    guid,
+                    paymentCategoryDto);
+
+            if (!isUpdated.HasValue)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (isUpdated.HasValue && !isUpdated.Value)
+            {
+                return UnprocessableEntity(
+                    _errorResponse.Create422ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Model"] + " (exactly one true can be)")
+                    );
+            }
+
+            return NoContent();
+        }
     }
 }

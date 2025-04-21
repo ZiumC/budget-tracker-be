@@ -133,5 +133,12 @@ namespace BudgetTracker.Services.DatabaseServices
             await _mainDbContext.SaveChangesAsync();
             return newCategoryBase.Id;
         }
+
+        public async Task<bool> UpdateCategoryBaseEntityDataAsync(CategoryBase categoryBase)
+        {
+            _mainDbContext.Categories.Update(categoryBase);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
+        }
     }
 }
