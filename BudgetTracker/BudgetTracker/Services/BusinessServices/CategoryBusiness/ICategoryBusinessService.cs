@@ -15,7 +15,7 @@ namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
 
         public Task<ServiceStatus<Guid>> CreatePaymentCategoryAsync(
             PostPaymentCategoryDto paymentCategoryDto);
-        public Task<bool?> UpdatePaymentCategoryAsync(
+        public Task<ServiceStatus<bool>> UpdatePaymentCategoryAsync(
             Guid guid,
             PutPaymentCategoryDto paymentCategoryDto);
     }

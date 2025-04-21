@@ -92,11 +92,10 @@ namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
                 };
             }
 
-            var mappedCategoryDtos = _mapper.Map<GetPaymentCategoryDto[]>(paymentCategoryEntities);
             return new ServiceStatus<IEnumerable<GetPaymentCategoryDto>>
             {
                 Result = Status.SUCCESS,
-                ResultValue = mappedCategoryDtos
+                ResultValue = _mapper.Map<GetPaymentCategoryDto[]>(paymentCategoryEntities)
             };
         }
 
@@ -115,25 +114,28 @@ namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
 
             mappedCategory.DateUpdated = DateTime.Now;
 
-            Guid createdEntityGuid = await _categoryDbService
-                .CreateCategoryBaseEntityAsync(mappedCategory);
-
             return new ServiceStatus<Guid>
             {
                 Result = Status.SUCCESS,
-                ResultValue = createdEntityGuid
+                ResultValue = await _categoryDbService
+                    .CreateCategoryBaseEntityAsync(
+                        mappedCategory)
             };
         }
 
-        public async Task<bool?> UpdatePaymentCategoryAsync(
+        public async Task<ServiceStatus<bool>> UpdatePaymentCategoryAsync(
             Guid guid,
             PutPaymentCategoryDto paymentCategoryDto)
         {
             var paymentCategoryEntity = await _categoryDbService
                 .GetPaymentCategoryEntityAsync(guid);
+
             if (paymentCategoryEntity == null)
             {
-                return null;
+                return new ServiceStatus<bool>
+                {
+                    Result = Status.NOT_FOUND
+                };
             }
 
             PaymentCategory mappedCategory = _mapper.Map<PaymentCategory>(paymentCategoryDto);
@@ -146,12 +148,20 @@ namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
 
             if (!IsSingleFlag(mappedCategory))
             {
-                return false;
+                return new ServiceStatus<bool>
+                {
+                    Result = Status.VALIDATION_FAILURE,
+                    Message = " (exactly one true can be)"
+                };
             }
 
-            return await _categoryDbService
+            return new ServiceStatus<bool>
+            {
+                Result = Status.SUCCESS,
+                ResultValue = await _categoryDbService
                 .UpdateCategoryBaseEntityDataAsync(
-                    paymentCategoryEntity);
+                    paymentCategoryEntity)
+            };
         }
     }
 }

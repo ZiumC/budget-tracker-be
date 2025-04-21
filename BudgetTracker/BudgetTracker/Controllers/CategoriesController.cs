@@ -135,24 +135,24 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PutPaymentCategoryDto paymentCategoryDto)
         {
-            bool? isUpdated = await _categoryBusinessService
+            var serviceStatus = await _categoryBusinessService
                 .UpdatePaymentCategoryAsync(
                     guid,
                     paymentCategoryDto);
 
-            if (!isUpdated.HasValue)
+            if (serviceStatus.Result == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isUpdated.HasValue && !isUpdated.Value)
+
+            if (serviceStatus.Result == Status.VALIDATION_FAILURE)
             {
                 return UnprocessableEntity(
                     _errorResponse.Create422ErrorModel(
                         HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:Model"] + " (exactly one true can be)")
-                    );
+                        _config["Application:ErrorMessages:Model"] + serviceStatus.Message));
             }
 
             return NoContent();

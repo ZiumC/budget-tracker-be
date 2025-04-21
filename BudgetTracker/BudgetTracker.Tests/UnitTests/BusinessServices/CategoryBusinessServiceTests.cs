@@ -280,7 +280,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task UpdatePaymentCategoryAsync_ReturnsNull()
+        public async Task UpdatePaymentCategoryAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -306,11 +306,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentCategoryDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Result.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task UpdatePaymentCategoryAsync_ReturnsTrue()
+        public async Task UpdatePaymentCategoryAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -336,11 +336,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentCategoryDto);
 
             //Assert
-            result.Should().BeTrue();
+            result.Result.Should().Be(Status.SUCCESS);
         }
 
         [Fact]
-        public async Task UpdatePaymentCategoryAsync_ReturnsFalse()
+        public async Task UpdatePaymentCategoryAsync_ReturnsValidationFailureStatus_WhenThreeTrueFlags()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -366,7 +366,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentCategoryDto);
 
             //Assert
-            result.Should().BeFalse();
+            result.Result.Should().Be(Status.VALIDATION_FAILURE);
+            result.Message.Should().Be(" (exactly one true can be)");
         }
     }
 }
