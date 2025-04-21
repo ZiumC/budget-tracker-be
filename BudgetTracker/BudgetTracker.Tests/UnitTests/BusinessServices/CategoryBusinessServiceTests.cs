@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles.Categories;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.BusinessServices;
@@ -271,6 +272,96 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task UpdatePaymentCategoryAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryBusinessService = new CategoryBusinessService(
+                _mapper,
+                _config,
+                new CategoryDbService(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            var paymentCategoryDto = new PutPaymentCategoryDto
+            {
+                Name = "Test",
+                Description = "Test",
+                IsNeeds = true,
+                IsSavings = false,
+                IsWants = false
+            };
+
+            //Act
+            var result = await categoryBusinessService
+                .UpdatePaymentCategoryAsync(
+                    randomGuid,
+                    paymentCategoryDto);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task UpdatePaymentCategoryAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryBusinessService = new CategoryBusinessService(
+                _mapper,
+                _config,
+                new CategoryDbService(dbContext));
+            Guid categoryGuid = DbSeed.PaymentCategory.Savings;
+            var paymentCategoryDto = new PutPaymentCategoryDto
+            {
+                Name = "Test",
+                Description = "Test",
+                IsNeeds = true,
+                IsSavings = false,
+                IsWants = false
+            };
+
+            //Act
+            var result = await categoryBusinessService
+                .UpdatePaymentCategoryAsync(
+                    categoryGuid,
+                    paymentCategoryDto);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task UpdatePaymentCategoryAsync_ReturnsFalse()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryBusinessService = new CategoryBusinessService(
+                _mapper,
+                _config,
+                new CategoryDbService(dbContext));
+            Guid categoryGuid = DbSeed.PaymentCategory.Savings;
+            var paymentCategoryDto = new PutPaymentCategoryDto
+            {
+                Name = "Test",
+                Description = "Test",
+                IsNeeds = true,
+                IsSavings = true,
+                IsWants = true
+            };
+
+            //Act
+            var result = await categoryBusinessService
+                .UpdatePaymentCategoryAsync(
+                    categoryGuid,
+                    paymentCategoryDto);
+
+            //Assert
+            result.Should().BeFalse();
         }
     }
 }
