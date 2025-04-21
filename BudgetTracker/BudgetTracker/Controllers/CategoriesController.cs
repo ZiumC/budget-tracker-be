@@ -118,6 +118,15 @@ namespace BudgetTracker.Controllers
             });
         }
 
+        /// <summary>
+        /// Updates payment category
+        /// </summary>
+        /// <param name="guid">Payment category guid.</param>
+        /// <param name="paymentCategoryDto">Payment category data.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPut(ApiRoutesConfig.PaymentGuid)]
         public async Task<IActionResult> UpdatePaymentCategory(
             Guid guid,
