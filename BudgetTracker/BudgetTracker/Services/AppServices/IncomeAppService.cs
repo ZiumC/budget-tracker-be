@@ -9,19 +9,19 @@ namespace BudgetTracker.Services.AppServices
     public class IncomeAppService : IIncomeAppService
     {
         private readonly IMapper _mapper;
-        private readonly IIncomeRepository _incomeDbService;
+        private readonly IIncomeRepository _incomeRepository;
 
         public IncomeAppService(
             IMapper mapper,
-            IIncomeRepository incomeDbService)
+            IIncomeRepository incomeRepository)
         {
             _mapper = mapper;
-            _incomeDbService = incomeDbService;
+            _incomeRepository = incomeRepository;
         }
 
         public async Task<GetIncomeDto?> GetIncomeAsync(Guid guid)
         {
-            var incomeEntity = await _incomeDbService
+            var incomeEntity = await _incomeRepository
                 .GetIncomeEntityAsync(guid);
 
             return _mapper.Map<GetIncomeDto?>(incomeEntity);
@@ -31,7 +31,7 @@ namespace BudgetTracker.Services.AppServices
             Guid guid,
             PutIncomeDto incomeDto)
         {
-            var incomeEntity = await _incomeDbService
+            var incomeEntity = await _incomeRepository
                 .GetIncomeEntityAsync(guid);
             if (incomeEntity == null)
             {
@@ -45,13 +45,13 @@ namespace BudgetTracker.Services.AppServices
             incomeEntity.Wage = mappedIncome.Wage;
             incomeEntity.DateUpdated = DateTime.Now;
 
-            return await _incomeDbService
+            return await _incomeRepository
                 .UpdateIncomeEntityDataAsync(incomeEntity);
         }
 
         public async Task<bool?> DeleteIncomeAsync(Guid guid)
         {
-            var incomeEntity = await _incomeDbService
+            var incomeEntity = await _incomeRepository
                 .GetIncomeEntityAsync(guid);
 
             if (incomeEntity == null)
@@ -59,7 +59,7 @@ namespace BudgetTracker.Services.AppServices
                 return null;
             }
 
-            return await _incomeDbService
+            return await _incomeRepository
                 .DeleteIncomeEntityAsync(incomeEntity);
         }
     }

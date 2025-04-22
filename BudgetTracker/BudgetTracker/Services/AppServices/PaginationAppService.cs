@@ -9,14 +9,14 @@ namespace BudgetTracker.Services.AppServices
     public class PaginationAppService : IPaginationAppService
     {
         private readonly IMapper _mapper;
-        private readonly IPaginationRepository _paginationDbService;
+        private readonly IPaginationRepository _paginationRepository;
 
         public PaginationAppService(
             IMapper mapper,
-            IPaginationRepository paginationDbService)
+            IPaginationRepository paginationRepository)
         {
             _mapper = mapper;
-            _paginationDbService = paginationDbService;
+            _paginationRepository = paginationRepository;
         }
 
         public async Task<ReturnPageDto> GetBudgetIncomesPagesAsync(
@@ -28,7 +28,7 @@ namespace BudgetTracker.Services.AppServices
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
 
-            int budgetPaymentsCount = await _paginationDbService
+            int budgetPaymentsCount = await _paginationRepository
                 .GetBudgetIncomesCountAsync(guid, from, to);
             int pages = (int)Math.Ceiling((double)budgetPaymentsCount / pageSize);
 
@@ -44,7 +44,7 @@ namespace BudgetTracker.Services.AppServices
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
 
-            int budgetPaymentsCount = await _paginationDbService
+            int budgetPaymentsCount = await _paginationRepository
                 .GetBudgetPaymentsCountAsync(guid, from, to);
             int pages = (int)Math.Ceiling((double)budgetPaymentsCount / pageSize);
 
@@ -60,7 +60,7 @@ namespace BudgetTracker.Services.AppServices
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
 
-            int budgetPaymentsCount = await _paginationDbService
+            int budgetPaymentsCount = await _paginationRepository
                 .GetBudgetPlannedPaymentsCountAsync(guid, from, to);
             int pages = (int)Math.Ceiling((double)budgetPaymentsCount / pageSize);
 

@@ -12,28 +12,28 @@ namespace BudgetTracker.Services.AppServices
     public class BudgetAppService : IBudgetAppService
     {
         private readonly IMapper _mapper;
-        private readonly IBudgetRepository _budgetDbService;
-        private readonly IIncomeRepository _incomeDbService;
-        private readonly IPaymentRepository _paymentDbService;
-        private readonly ICategoryRepository _categoryDbService;
+        private readonly IBudgetRepository _budgetRepository;
+        private readonly IIncomeRepository _incomeRepository;
+        private readonly IPaymentRepository _paymentRepository;
+        private readonly ICategoryRepository _categoryRepository;
 
         public BudgetAppService(
             IMapper mapper,
-            IBudgetRepository budgetDbService,
-            IIncomeRepository incomeDbService,
-            IPaymentRepository paymentDbService,
-            ICategoryRepository categoryDbService)
+            IBudgetRepository budgetRepository,
+            IIncomeRepository incomeRepository,
+            IPaymentRepository paymentRepository,
+            ICategoryRepository categoryRepository)
         {
             _mapper = mapper;
-            _incomeDbService = incomeDbService;
-            _budgetDbService = budgetDbService;
-            _paymentDbService = paymentDbService;
-            _categoryDbService = categoryDbService;
+            _incomeRepository = incomeRepository;
+            _budgetRepository = budgetRepository;
+            _paymentRepository = paymentRepository;
+            _categoryRepository = categoryRepository;
         }
 
         public async Task<GetBudgetDto?> GetBudgetAsync(Guid guid)
         {
-            var budgetEntity = await _budgetDbService
+            var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
             return _mapper.Map<GetBudgetDto?>(budgetEntity);
@@ -50,7 +50,7 @@ namespace BudgetTracker.Services.AppServices
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
 
-            var budgetEntities = await _budgetDbService
+            var budgetEntities = await _budgetRepository
                 .GetBudgetEntitiesAsync(
                     page,
                     pageSize,
@@ -68,7 +68,7 @@ namespace BudgetTracker.Services.AppServices
             var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
             string newBudgetName = budgetDate.ToString("MMMM", CultureInfo.InvariantCulture);
 
-            var budgetsRange = await _budgetDbService
+            var budgetsRange = await _budgetRepository
                 .GetBudgetEntitiesAsync(
                     firstDayOfMonth,
                     lastDayOfMonth,
@@ -84,7 +84,7 @@ namespace BudgetTracker.Services.AppServices
                 return null;
             }
 
-            return await _budgetDbService
+            return await _budgetRepository
                 .CreateBudgetEntityAsync(new BudgetModel
                 {
                     Name = newBudgetName,
@@ -100,7 +100,7 @@ namespace BudgetTracker.Services.AppServices
             string? orderBy,
             string? order)
         {
-            var budgetIncomeEntities = await _incomeDbService
+            var budgetIncomeEntities = await _incomeRepository
                 .GetBudgetIncomeEntitiesAsync(
                     guid,
                     page,
@@ -115,7 +115,7 @@ namespace BudgetTracker.Services.AppServices
             Guid guid,
             PostIncomeDto postIncomeDto)
         {
-            var budgetEntity = await _budgetDbService
+            var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
             if (budgetEntity == null)
             {
@@ -126,7 +126,7 @@ namespace BudgetTracker.Services.AppServices
             mappedIncome.DateUpdated = DateTime.Now;
             mappedIncome.Budget = budgetEntity;
 
-            return await _incomeDbService
+            return await _incomeRepository
                 .CreateBudgetIncomeEntityAsync(mappedIncome);
         }
 
@@ -137,7 +137,7 @@ namespace BudgetTracker.Services.AppServices
             string? orderBy,
             string? order)
         {
-            var budgetPaymentEntities = await _paymentDbService
+            var budgetPaymentEntities = await _paymentRepository
                 .GetBudgetPaymentEntitiesAsync(
                     guid,
                     page,
@@ -152,11 +152,11 @@ namespace BudgetTracker.Services.AppServices
             Guid guid,
             PostReguralPaymentDto newPaymentDto)
         {
-            var budgetEntity = await _budgetDbService
+            var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
             Guid idPaymentCategory = _mapper.Map<Guid>(newPaymentDto);
-            var categoryEntity = await _categoryDbService
+            var categoryEntity = await _categoryRepository
                 .GetPaymentCategoryEntityAsync(idPaymentCategory);
 
             if (budgetEntity == null || categoryEntity == null)
@@ -170,7 +170,7 @@ namespace BudgetTracker.Services.AppServices
 
             string? assignmentComment = _mapper.Map<string?>(newPaymentDto);
 
-            return await _paymentDbService
+            return await _paymentRepository
                 .CreateBudgetPaymentBaseEntityAsync(
                     mappedPayment,
                     idPaymentCategory,
@@ -181,11 +181,11 @@ namespace BudgetTracker.Services.AppServices
             Guid guid,
             PostPlannedPaymentDto newPlannedPaymentDto)
         {
-            var budgetEntity = await _budgetDbService
+            var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
             Guid idPaymentCategory = _mapper.Map<Guid>(newPlannedPaymentDto);
-            var categoryEntity = await _categoryDbService
+            var categoryEntity = await _categoryRepository
                 .GetPaymentCategoryEntityAsync(idPaymentCategory);
 
             if (budgetEntity == null || categoryEntity == null)
@@ -199,7 +199,7 @@ namespace BudgetTracker.Services.AppServices
 
             string? assignmentComment = _mapper.Map<string?>(newPlannedPaymentDto);
 
-            return await _paymentDbService
+            return await _paymentRepository
                 .CreateBudgetPaymentBaseEntityAsync(
                     mappedPayment,
                     idPaymentCategory,
@@ -213,7 +213,7 @@ namespace BudgetTracker.Services.AppServices
             string? orderBy,
             string? order)
         {
-            var budgetPlannedPaymentEntities = await _paymentDbService
+            var budgetPlannedPaymentEntities = await _paymentRepository
                 .GetBudgetPlannedPaymentEntitiesAsync(
                     guid,
                     page,
@@ -238,7 +238,7 @@ namespace BudgetTracker.Services.AppServices
                 return false;
             }
 
-            var budgetEntity = await _budgetDbService
+            var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
             if (budgetEntity == null)
             {
@@ -250,13 +250,13 @@ namespace BudgetTracker.Services.AppServices
             budgetEntity.DateEnd = mappedBudget.DateEnd;
             budgetEntity.Name = budgetDto.Name;
 
-            return await _budgetDbService
+            return await _budgetRepository
                 .UpdateBudgetEntityDataAsync(budgetEntity);
         }
 
         public async Task<bool?> DeleteBudgetAsync(Guid guid)
         {
-            var budgetEntity = await _budgetDbService
+            var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
             if (budgetEntity == null)
@@ -264,13 +264,13 @@ namespace BudgetTracker.Services.AppServices
                 return null;
             }
 
-            return await _budgetDbService
+            return await _budgetRepository
                 .DeleteBudgetEntityAsync(budgetEntity);
         }
 
         public async Task<ReturnPageDto> GetBudgetPages(int pageSize)
         {
-            int budgetCount = await _budgetDbService.GetBudgetsCountAsync();
+            int budgetCount = await _budgetRepository.GetBudgetsCountAsync();
             int pages = (int)Math.Ceiling((double)budgetCount / pageSize);
 
             return _mapper.Map<ReturnPageDto>(pages);

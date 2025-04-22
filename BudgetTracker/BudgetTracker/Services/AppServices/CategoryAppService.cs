@@ -10,7 +10,7 @@ namespace BudgetTracker.Services.AppServices
     public class CategoryAppService : ICategoryAppService
     {
         private readonly IMapper _mapper;
-        private readonly ICategoryRepository _categoryDbService;
+        private readonly ICategoryRepository _categoryRepository;
         private readonly string _needsCategory;
         private readonly string _wantsCategory;
         private readonly string _savingsCategory;
@@ -18,10 +18,10 @@ namespace BudgetTracker.Services.AppServices
         public CategoryAppService(
             IMapper mapper,
             IConfiguration config,
-            ICategoryRepository categoryDbService)
+            ICategoryRepository categoryRepository)
         {
             _mapper = mapper;
-            _categoryDbService = categoryDbService;
+            _categoryRepository = categoryRepository;
 
             string[]? categoryTypes = config
                 .GetSection("Application:Request:AllowedCategoryQuery:Types")
@@ -58,7 +58,7 @@ namespace BudgetTracker.Services.AppServices
 
             if (type.ToLower().Equals(_needsCategory))
             {
-                paymentCategoryEntities = await _categoryDbService
+                paymentCategoryEntities = await _categoryRepository
                     .GetNeedsCategoryEntitiesAsync(
                         page,
                         pageSize,
@@ -67,7 +67,7 @@ namespace BudgetTracker.Services.AppServices
             }
             else if (type.ToLower().Equals(_wantsCategory))
             {
-                paymentCategoryEntities = await _categoryDbService
+                paymentCategoryEntities = await _categoryRepository
                     .GetWantsCategoryEntitiesAsync(
                         page,
                         pageSize,
@@ -76,7 +76,7 @@ namespace BudgetTracker.Services.AppServices
             }
             else if (type.ToLower().Equals(_savingsCategory))
             {
-                paymentCategoryEntities = await _categoryDbService
+                paymentCategoryEntities = await _categoryRepository
                     .GetSavingCategoryEntitiesAsync(
                         page,
                         pageSize,
@@ -118,7 +118,7 @@ namespace BudgetTracker.Services.AppServices
             return new ServiceStatus<Guid>
             {
                 Result = Status.SUCCESS,
-                ResultValue = await _categoryDbService
+                ResultValue = await _categoryRepository
                     .CreateCategoryBaseEntityAsync(
                         mappedCategory)
             };
@@ -128,7 +128,7 @@ namespace BudgetTracker.Services.AppServices
             Guid guid,
             PutPaymentCategoryDto paymentCategoryDto)
         {
-            var paymentCategoryEntity = await _categoryDbService
+            var paymentCategoryEntity = await _categoryRepository
                 .GetPaymentCategoryEntityAsync(guid);
 
             if (paymentCategoryEntity == null)
@@ -159,7 +159,7 @@ namespace BudgetTracker.Services.AppServices
             return new ServiceStatus<bool>
             {
                 Result = Status.SUCCESS,
-                ResultValue = await _categoryDbService
+                ResultValue = await _categoryRepository
                 .UpdateCategoryBaseEntityDataAsync(
                     paymentCategoryEntity)
             };
