@@ -367,10 +367,10 @@ namespace BudgetTracker.Controllers
                     message));
             }
 
-            Guid? createdBudgetId = await _budgetAppService
+            var serviceStatus = await _budgetAppService
                 .CreateBudgetAsync(parsedBudgetDate.Value);
 
-            if (createdBudgetId == null)
+            if (serviceStatus.Result == Status.CONFLICT)
             {
                 return Conflict(_errorResponse.Create409ErrorModel(
                     HttpContext.Request.Path,
@@ -379,7 +379,7 @@ namespace BudgetTracker.Controllers
 
             return Ok(new ReturnGuidDto
             {
-                Id = createdBudgetId
+                Id = serviceStatus.ResultValue
             });
         }
 

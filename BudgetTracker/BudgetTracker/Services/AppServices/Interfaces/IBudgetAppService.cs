@@ -14,7 +14,8 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             string? toDate,
             string? orderBy,
             string? order);
-        public Task<Guid?> CreateBudgetAsync(DateTime budgetDate);
+        public Task<ServiceStatus<Guid>> CreateBudgetAsync(
+            DateTime budgetDate);
         public Task<IEnumerable<GetIncomeDto>?> GetBudgetIncomesAsync(
             Guid guid,
             int page,

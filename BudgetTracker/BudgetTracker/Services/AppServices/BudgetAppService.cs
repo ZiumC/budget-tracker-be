@@ -89,7 +89,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<Guid?> CreateBudgetAsync(DateTime budgetDate)
+        public async Task<ServiceStatus<Guid>> CreateBudgetAsync(DateTime budgetDate)
         {
             var firstDayOfMonth = new DateTime(budgetDate.Year, budgetDate.Month, 1);
             var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
@@ -108,16 +108,24 @@ namespace BudgetTracker.Services.AppServices
 
             if (existingBudget != null)
             {
-                return null;
+                return new ServiceStatus<Guid>
+                {
+                    Result = Status.CONFLICT,
+                    ResultValue = Guid.Empty
+                };
             }
 
-            return await _budgetRepository
+            return new ServiceStatus<Guid>
+            {
+                Result = Status.SUCCESS,
+                ResultValue = await _budgetRepository
                 .CreateBudgetEntityAsync(new BudgetModel
                 {
                     Name = newBudgetName,
                     DateStart = firstDayOfMonth,
                     DateEnd = lastDayOfMonth
-                });
+                })
+            };
         }
 
         public async Task<IEnumerable<GetIncomeDto>?> GetBudgetIncomesAsync(

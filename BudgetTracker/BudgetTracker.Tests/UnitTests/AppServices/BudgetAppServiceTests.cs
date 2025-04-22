@@ -197,7 +197,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task CreateBudgetAsync_ReturnsEmptyGuid()
+        public async Task CreateBudgetEntityAsync_ReturnsConflictStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -215,11 +215,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreateBudgetAsync(budgetDate);
 
             //Assert
-            result.Should().BeNull();
+            result.Result!.Should().Be(Status.CONFLICT);
         }
 
         [Fact]
-        public async Task CreateBudgetIncomeAsync_ReturnsCreatedIncomeGuid()
+        public async Task CreateBudgetIncomeAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
