@@ -2,18 +2,18 @@
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Services.BusinessServices;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories;
+using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
-    public class IncomeBusinessServiceTests
+    public class IncomeAppServiceTests
     {
         private readonly IMapper _mapper;
 
-        public IncomeBusinessServiceTests()
+        public IncomeAppServiceTests()
         {
             if (_mapper == null)
             {
@@ -30,16 +30,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         public async Task GetIncomeAsync_ReturnIncome()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
-            var incomeBusinessService = new IncomeAppService(
+            var incomeAppService = new IncomeAppService(
                 _mapper,
-                incomeDbService);
+                new IncomeRepository(dbContext));
             Guid surplusIncomeGuid = DbSeed.Income.Surplus;
 
             //Act
-            var result = await incomeBusinessService
+            var result = await incomeAppService
                 .GetIncomeAsync(surplusIncomeGuid);
 
             //Assert
@@ -54,16 +53,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         public async Task GetIncomeAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
-            var incomeBusinessService = new IncomeAppService(
+            var incomeAppService = new IncomeAppService(
                 _mapper,
-                incomeDbService);
+                new IncomeRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
 
             //Act
-            var result = await incomeBusinessService
+            var result = await incomeAppService
                 .GetIncomeAsync(randomGuid);
 
             //Assert
@@ -74,12 +72,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         public async Task UpdateIncomeAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
-            var incomeBusinessService = new IncomeAppService(
+            var incomeAppService = new IncomeAppService(
                 _mapper,
-                incomeDbService);
+                new IncomeRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var incomeDto = new PutIncomeDto
             {
@@ -89,7 +86,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await incomeBusinessService
+            var result = await incomeAppService
                 .UpdateIncomeAsync(randomGuid, incomeDto);
 
             //Assert
@@ -100,12 +97,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         public async Task UpdateIncomeAsync_ReturnsTrue()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
-            var incomeBusinessService = new IncomeAppService(
+            var incomeAppService = new IncomeAppService(
                 _mapper,
-                incomeDbService);
+                new IncomeRepository(dbContext));
             Guid surplusIncomeGuid = DbSeed.Income.Surplus;
             var incomeDto = new PutIncomeDto
             {
@@ -115,7 +111,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await incomeBusinessService
+            var result = await incomeAppService
                 .UpdateIncomeAsync(surplusIncomeGuid, incomeDto);
 
             //Assert
@@ -126,15 +122,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         public async Task DeleteIncomeAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeBusinessService = new IncomeAppService(
+            var incomeAppService = new IncomeAppService(
                 _mapper,
-                new IncomeDbService(await dbContext));
+                new IncomeRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
 
             //Act
-            var result = await incomeBusinessService
+            var result = await incomeAppService
                 .DeleteIncomeAsync(randomGuid);
 
             //Assert
@@ -145,15 +141,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         public async Task DeleteIncomeAsync_ReturnsTrue()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeBusinessService = new IncomeAppService(
+            var incomeAppService = new IncomeAppService(
                 _mapper,
-                new IncomeDbService(await dbContext));
+                new IncomeRepository(dbContext));
             Guid savingIncomeGuid = DbSeed.Income.Savings;
 
             //Act
-            var result = await incomeBusinessService
+            var result = await incomeAppService
                 .DeleteIncomeAsync(savingIncomeGuid);
 
             //Assert

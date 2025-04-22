@@ -3,18 +3,18 @@ using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
 using BudgetTracker.Infrastructure.MapperProfiles.Payments;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Services.BusinessServices;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories;
+using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
-    public class BudgetBusinessServiceTests
+    public class BudgetAppServiceTests
     {
         private readonly IMapper _mapper;
 
-        public BudgetBusinessServiceTests()
+        public BudgetAppServiceTests()
         {
             if (_mapper == null)
             {
@@ -38,16 +38,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetAsync(randomGuid);
 
             //Assert
@@ -60,16 +60,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetAsync(janBudgetGuid);
 
             //Assert
@@ -83,15 +83,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetsAsync(0, 0, null, null, null, null);
 
             //Assert
@@ -104,17 +104,17 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             int page = 1;
             int pageSize = 50;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetsAsync(page, pageSize, null, null, null, null);
 
             //Assert
@@ -128,18 +128,18 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 50;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetIncomesAsync(
                     janBudgetGuid,
                     page,
@@ -158,18 +158,18 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int page = 1;
             int pageSize = 50;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetIncomesAsync(
                     randomGuid,
                     page,
@@ -187,16 +187,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             var budgetDate = DateTime.Parse("01.01.2025");
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .CreateBudgetAsync(budgetDate);
 
             //Assert
@@ -209,12 +209,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             var incomeDto = new PostIncomeDto
             {
@@ -224,7 +224,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .CreateBudgetIncomeAsync(
                     febBudgetGuid,
                     incomeDto);
@@ -239,12 +239,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var incomeDto = new PostIncomeDto
             {
@@ -254,7 +254,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .CreateBudgetIncomeAsync(
                     randomGuid,
                     incomeDto);
@@ -269,18 +269,18 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int page = 1;
             int pageSize = 100;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetPaymentsAsync(
                     randomGuid,
                     page,
@@ -298,18 +298,18 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 100;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetPaymentsAsync(
                     janBudgetGuid,
                     page,
@@ -328,12 +328,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var paymentDto = new PostReguralPaymentDto
             {
@@ -346,7 +346,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .CreateBudgetPaymentAsync(
                     randomGuid,
                     paymentDto);
@@ -361,12 +361,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             var paymentDto = new PostReguralPaymentDto
             {
@@ -379,7 +379,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .CreateBudgetPaymentAsync(
                     janBudgetGuid,
                     paymentDto);
@@ -395,12 +395,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             var plannedPaymentDto = new PostPlannedPaymentDto
             {
@@ -413,7 +413,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .CreateBudgetPlannedPaymentAsync(janBudgetGuid, plannedPaymentDto);
 
             //Assert
@@ -426,12 +426,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var plannedPaymentDto = new PostPlannedPaymentDto
             {
@@ -444,7 +444,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .CreateBudgetPlannedPaymentAsync(randomGuid, plannedPaymentDto);
 
             //Assert
@@ -457,12 +457,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             var plannedPaymentDto = new PostPlannedPaymentDto
             {
@@ -475,7 +475,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .CreateBudgetPlannedPaymentAsync(janBudgetGuid, plannedPaymentDto);
 
             //Assert
@@ -488,12 +488,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             var paymentDto = new PostReguralPaymentDto
             {
@@ -506,7 +506,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .CreateBudgetPaymentAsync(
                     janBudgetGuid,
                     paymentDto);
@@ -521,12 +521,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             var budgetDto = new PutBudgetDto
             {
@@ -536,7 +536,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .UpdateBudgetAsync(
                     febBudgetGuid,
                     budgetDto);
@@ -551,12 +551,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             var budgetDto = new PutBudgetDto
             {
@@ -566,7 +566,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .UpdateBudgetAsync(
                     febBudgetGuid,
                     budgetDto);
@@ -582,12 +582,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var budgetDto = new PutBudgetDto
             {
@@ -597,7 +597,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .UpdateBudgetAsync(
                     randomGuid,
                     budgetDto);
@@ -612,12 +612,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             var budgetDto = new PutBudgetDto
             {
@@ -627,7 +627,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .UpdateBudgetAsync(
                     febBudgetGuid,
                     budgetDto);
@@ -642,16 +642,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .DeleteBudgetAsync(randomGuid);
 
             //Assert
@@ -664,16 +664,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             int pageSize = 1;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetPages(pageSize);
 
             //Assert
@@ -687,16 +687,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             int pageSize = 5;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetPages(pageSize);
 
             //Assert
@@ -712,18 +712,18 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 5;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetPlannedPaymentsAsync(janBudgetGuid, page, pageSize, null, null);
 
             //Assert
@@ -737,18 +737,18 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetBusinessService = new BudgetBusinessService(
+            var budgetAppService = new BudgetAppService(
                 _mapper,
-                new BudgetDbService(dbContext),
-                new IncomeDbService(dbContext),
-                new PaymentDbService(dbContext),
-                new CategoryDbService(dbContext));
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 100;
             int pageSize = 5;
 
             //Act
-            var result = await budgetBusinessService
+            var result = await budgetAppService
                 .GetBudgetPlannedPaymentsAsync(janBudgetGuid, page, pageSize, null, null);
 
             //Assert

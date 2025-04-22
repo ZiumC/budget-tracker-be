@@ -1,18 +1,18 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
-using BudgetTracker.Services.BusinessServices;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories;
+using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
-    public class PaginationBusinessServiceTests
+    public class PaginationAppServiceTests
     {
         private readonly IMapper _mapper;
 
-        public PaginationBusinessServiceTests()
+        public PaginationAppServiceTests()
         {
             if (_mapper == null)
             {
@@ -31,14 +31,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationAppService(
+            var paginationAppService = new PaginationAppService(
                 _mapper,
-                new PaginationDbService(dbContext));
+                new PaginationRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int pageSize = 1;
 
             //Act
-            var result = await paginationBusinessService
+            var result = await paginationAppService
                 .GetBudgetPaymentsPagesAsync(
                     randomGuid,
                     pageSize,
@@ -56,14 +56,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationAppService(
+            var paginationAppService = new PaginationAppService(
                 _mapper,
-                new PaginationDbService(dbContext));
+                new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 3;
 
             //Act
-            var result = await paginationBusinessService
+            var result = await paginationAppService
                 .GetBudgetPaymentsPagesAsync(
                     janBudgetGuid,
                     pageSize,
@@ -81,14 +81,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationAppService(
+            var paginationAppService = new PaginationAppService(
                 _mapper,
-                new PaginationDbService(dbContext));
+                new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 1;
 
             //Act
-            var result = await paginationBusinessService
+            var result = await paginationAppService
                 .GetBudgetPaymentsPagesAsync(
                     janBudgetGuid,
                     pageSize,
@@ -106,14 +106,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationAppService(
+            var paginationAppService = new PaginationAppService(
                 _mapper,
-                new PaginationDbService(dbContext));
+                new PaginationRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int pageSize = 1;
 
             //Act
-            var result = await paginationBusinessService
+            var result = await paginationAppService
                 .GetBudgetIncomesPagesAsync(
                     randomGuid,
                     pageSize,
@@ -131,14 +131,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationAppService(
+            var paginationAppService = new PaginationAppService(
                 _mapper,
-                new PaginationDbService(dbContext));
+                new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 3;
 
             //Act
-            var result = await paginationBusinessService
+            var result = await paginationAppService
                 .GetBudgetIncomesPagesAsync(
                     janBudgetGuid,
                     pageSize,
@@ -156,14 +156,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationAppService(
+            var paginationAppService = new PaginationAppService(
                 _mapper,
-                new PaginationDbService(dbContext));
+                new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 2;
 
             //Act
-            var result = await paginationBusinessService
+            var result = await paginationAppService
                 .GetBudgetIncomesPagesAsync(
                     janBudgetGuid,
                     pageSize,
@@ -181,14 +181,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationAppService(
+            var paginationAppService = new PaginationAppService(
                 _mapper,
-                new PaginationDbService(dbContext));
+                new PaginationRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int pageSize = 1;
 
             //Act
-            var result = await paginationBusinessService
+            var result = await paginationAppService
                 .GetBudgetPlannedPaymentsPagesAsync(
                     randomGuid,
                     pageSize,
@@ -206,14 +206,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationAppService(
+            var paginationAppService = new PaginationAppService(
                 _mapper,
-                new PaginationDbService(dbContext));
+                new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 3;
 
             //Act
-            var result = await paginationBusinessService
+            var result = await paginationAppService
                 .GetBudgetPlannedPaymentsPagesAsync(
                     janBudgetGuid,
                     pageSize,
@@ -231,14 +231,14 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationAppService(
+            var paginationAppService = new PaginationAppService(
                 _mapper,
-                new PaginationDbService(dbContext));
+                new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 1;
 
             //Act
-            var result = await paginationBusinessService
+            var result = await paginationAppService
                 .GetBudgetPlannedPaymentsPagesAsync(
                     janBudgetGuid,
                     pageSize,

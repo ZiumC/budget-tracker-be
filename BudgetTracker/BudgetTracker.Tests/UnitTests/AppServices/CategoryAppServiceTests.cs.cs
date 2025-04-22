@@ -3,20 +3,20 @@ using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles.Categories;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Services.BusinessServices.CategoryBusiness;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories;
+using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
-    public class CategoryBusinessServiceTests
+    public class CategoryAppServiceTests
     {
         private readonly IMapper _mapper;
         private readonly IConfiguration _config;
 
-        public CategoryBusinessServiceTests()
+        public CategoryAppServiceTests()
         {
             if (_mapper == null)
             {
@@ -48,16 +48,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
+            var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
-                new CategoryDbService(dbContext));
+                new CategoryRepository(dbContext));
             string category = "aaaa";
             int page = 1;
             int pageSize = 10;
 
             //Act
-            var result = await categoryBusinessService.
+            var result = await categoryAppService.
                 GetPaymentCategoriesAsync(
                     category,
                     page,
@@ -75,16 +75,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
+            var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
-                new CategoryDbService(dbContext));
+                new CategoryRepository(dbContext));
             string category = "needs";
             int page = 1;
             int pageSize = 10;
 
             //Act
-            var result = await categoryBusinessService.
+            var result = await categoryAppService.
                 GetPaymentCategoriesAsync(
                     category,
                     page,
@@ -113,16 +113,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
+            var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
-                new CategoryDbService(dbContext));
+                new CategoryRepository(dbContext));
             string category = "wants";
             int page = 1;
             int pageSize = 10;
 
             //Act
-            var result = await categoryBusinessService.
+            var result = await categoryAppService.
                 GetPaymentCategoriesAsync(
                     category,
                     page,
@@ -143,16 +143,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
+            var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
-                new CategoryDbService(dbContext));
+                new CategoryRepository(dbContext));
             string category = "savings";
             int page = 1;
             int pageSize = 10;
 
             //Act
-            var result = await categoryBusinessService.
+            var result = await categoryAppService.
                 GetPaymentCategoriesAsync(
                     category,
                     page,
@@ -173,10 +173,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
+            var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
-                new CategoryDbService(dbContext));
+                new CategoryRepository(dbContext));
             var postPaymentCategoryDto = new PostPaymentCategoryDto
             {
                 Name = "Test",
@@ -187,7 +187,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await categoryBusinessService
+            var result = await categoryAppService
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
@@ -201,10 +201,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
-                _mapper,
-                _config,
-                new CategoryDbService(dbContext));
+            var categoryAppService = new CategoryAppService(
+               _mapper,
+               _config,
+               new CategoryRepository(dbContext));
             var postPaymentCategoryDto = new PostPaymentCategoryDto
             {
                 Name = "Test",
@@ -215,7 +215,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await categoryBusinessService
+            var result = await categoryAppService
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
@@ -229,10 +229,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
+            var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
-                new CategoryDbService(dbContext));
+                new CategoryRepository(dbContext));
             var postPaymentCategoryDto = new PostPaymentCategoryDto
             {
                 Name = "Test",
@@ -243,7 +243,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await categoryBusinessService
+            var result = await categoryAppService
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
@@ -257,10 +257,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
+            var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
-                new CategoryDbService(dbContext));
+                new CategoryRepository(dbContext));
             var postPaymentCategoryDto = new PostPaymentCategoryDto
             {
                 Name = "Test",
@@ -271,7 +271,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await categoryBusinessService
+            var result = await categoryAppService
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
@@ -285,10 +285,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
+            var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
-                new CategoryDbService(dbContext));
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var paymentCategoryDto = new PutPaymentCategoryDto
             {
@@ -300,7 +300,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await categoryBusinessService
+            var result = await categoryAppService
                 .UpdatePaymentCategoryAsync(
                     randomGuid,
                     paymentCategoryDto);
@@ -315,10 +315,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
+            var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
-                new CategoryDbService(dbContext));
+                new CategoryRepository(dbContext));
             Guid categoryGuid = DbSeed.PaymentCategory.Savings;
             var paymentCategoryDto = new PutPaymentCategoryDto
             {
@@ -330,7 +330,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await categoryBusinessService
+            var result = await categoryAppService
                 .UpdatePaymentCategoryAsync(
                     categoryGuid,
                     paymentCategoryDto);
@@ -345,10 +345,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryBusinessService = new CategoryBusinessService(
+            var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
-                new CategoryDbService(dbContext));
+                new CategoryRepository(dbContext));
             Guid categoryGuid = DbSeed.PaymentCategory.Savings;
             var paymentCategoryDto = new PutPaymentCategoryDto
             {
@@ -360,7 +360,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             };
 
             //Act
-            var result = await categoryBusinessService
+            var result = await categoryAppService
                 .UpdatePaymentCategoryAsync(
                     categoryGuid,
                     paymentCategoryDto);

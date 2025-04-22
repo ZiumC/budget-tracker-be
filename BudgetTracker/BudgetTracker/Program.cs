@@ -24,7 +24,7 @@ builder.Services.AddTransient<IBudgetAppService, BudgetAppService>();
 builder.Services.AddTransient<IIncomeAppService, IncomeAppService>();
 builder.Services.AddTransient<IPaymentAppService, PaymentAppService>();
 builder.Services.AddTransient<IPaginationAppService, PaginationAppService>();
-builder.Services.AddTransient<ICategoryAppService, CategoryBusinessService>();
+builder.Services.AddTransient<ICategoryAppService, CategoryAppService>();
 builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:LocalDB"));
 builder.Services.AddControllers();
 builder.Services.Configure<ApiBehaviorOptions>(opt =>

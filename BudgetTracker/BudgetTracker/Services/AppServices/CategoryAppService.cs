@@ -7,7 +7,7 @@ using BudgetTracker.Services.AppServices.Interfaces;
 
 namespace BudgetTracker.Services.AppServices
 {
-    public class CategoryBusinessService : ICategoryAppService
+    public class CategoryAppService : ICategoryAppService
     {
         private readonly IMapper _mapper;
         private readonly ICategoryRepository _categoryDbService;
@@ -15,7 +15,7 @@ namespace BudgetTracker.Services.AppServices
         private readonly string _wantsCategory;
         private readonly string _savingsCategory;
 
-        public CategoryBusinessService(
+        public CategoryAppService(
             IMapper mapper,
             IConfiguration config,
             ICategoryRepository categoryDbService)
