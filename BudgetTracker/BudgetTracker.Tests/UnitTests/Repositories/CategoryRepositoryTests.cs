@@ -1,24 +1,24 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.DatabaseModels.Payment;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
-    public class CategoryDbServiceTests
+    public class CategoryRepositoryTests
     {
         [Fact]
         public async Task GetPaymentCategoryEntityAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             Guid randomGuid = Guid.NewGuid();
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .GetPaymentCategoryEntityAsync(randomGuid);
 
             //Assert
@@ -29,13 +29,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetNeedsCategoryEntitiesAsync_ReturnsPaymentCategory()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             Guid categoryGuid = DbSeed.PaymentCategory.Savings;
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .GetPaymentCategoryEntityAsync(categoryGuid);
 
             //Assert
@@ -49,16 +49,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetNeedsCategoryEntitiesAsync_ReturnsNeedsCategories_WhenOrderByNameAsc()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             int page = 1;
             int pageSize = 12;
             string orderBy = "name";
             string order = "asc";
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .GetNeedsCategoryEntitiesAsync(
                     page,
                     pageSize,
@@ -88,16 +88,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetNeedsCategoryEntitiesAsync_ReturnsNeedsCategories_WhenOrderByNameDesc()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             int page = 1;
             int pageSize = 12;
             string orderBy = "name";
             string order = "desc";
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .GetNeedsCategoryEntitiesAsync(
                     page,
                     pageSize,
@@ -127,16 +127,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetNeedsCategoryEntitiesAsync_ReturnsNeedsCategories_WhenPageSizeIs1AndOrderByNameAsc()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             int page = 2;
             int pageSize = 1;
             string orderBy = "name";
             string order = "asc";
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .GetNeedsCategoryEntitiesAsync(
                     page,
                     pageSize,
@@ -156,14 +156,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetNeedsCategoryEntitiesAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             int page = 100;
             int pageSize = 1;
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .GetNeedsCategoryEntitiesAsync(
                     page,
                     pageSize,
@@ -179,14 +179,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetNeedsCategoryEntitiesAsync_ReturnsWantsCategories()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             int page = 1;
             int pageSize = 100;
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .GetWantsCategoryEntitiesAsync(
                     page,
                     pageSize,
@@ -205,14 +205,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetWantsCategoryEntitiesAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             int page = 100;
             int pageSize = 1;
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .GetWantsCategoryEntitiesAsync(
                     page,
                     pageSize,
@@ -228,14 +228,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetSavingCategoryEntitiesAsync_ReturnsSavingsCategories()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             int page = 1;
             int pageSize = 100;
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .GetSavingCategoryEntitiesAsync(
                     page,
                     pageSize,
@@ -254,14 +254,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetSavingCategoryEntitiesAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             int page = 100;
             int pageSize = 1;
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .GetSavingCategoryEntitiesAsync(
                     page,
                     pageSize,
@@ -277,9 +277,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task CreateCategoryBaseEntityAsync_ReturnsGuid()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             var paymentCategory = new PaymentCategoryModel
             {
                 Name = "test",
@@ -290,7 +290,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .CreateCategoryBaseEntityAsync(paymentCategory);
 
             //Assert
@@ -301,15 +301,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task UpdateCategoryBaseEntityDataAsync_ReturnsTrue()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             Guid categoryGuid = DbSeed.PaymentCategory.Savings;
-            var paymentCategory = await categoryDbService
+            var paymentCategory = await categoryRepository
                 .GetPaymentCategoryEntityAsync(categoryGuid);
             //Act
             paymentCategory!.Name = "test";
-            var result = await categoryDbService
+            var result = await categoryRepository
                 .UpdateCategoryBaseEntityDataAsync(paymentCategory!);
 
             //Assert

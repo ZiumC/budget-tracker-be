@@ -1,26 +1,26 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
-    public class IncomeDbServiceTests
+    public class IncomeRepositoryTests
     {
         [Fact]
         public async Task GetBudgetIncomeEntitiesAsync_ReturnsOneJanIncome()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 1;
 
             //Act
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -38,15 +38,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetIncomeEntitiesAsync_ReturnsAllJanIncome()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 10;
 
             //Act
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -63,15 +63,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetIncomeEntitiesAsync_ReturnsEmptyJanIncome()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 4;
             int pageSize = 1;
 
             //Act
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -88,15 +88,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetIncomeEntitiesAsync_ReturnsFebIncome()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             int page = 1;
             int pageSize = 10;
 
             //Act
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .GetBudgetIncomeEntitiesAsync(
                     febBudgetGuid,
                     page,
@@ -113,13 +113,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetIncomeEntityAsync_ReturnIncome()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             Guid surplusIncomeGuid = DbSeed.Income.Surplus;
 
             //Act
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .GetIncomeEntityAsync(surplusIncomeGuid);
 
             //Assert
@@ -135,13 +135,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetIncomeEntityAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             Guid randomGuid = Guid.NewGuid();
 
             //Act
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .GetIncomeEntityAsync(randomGuid);
 
             //Assert
@@ -152,16 +152,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetIncomeEntitiesAsync_ReturnsIncomesOrderByDescending()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 12;
             string order = "DESC";
 
             //Act
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -181,9 +181,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetIncomeEntitiesAsync_ReturnsIncomesOrderByAscending()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 12;
@@ -191,7 +191,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             string order = "ASC";
 
             //Act
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .GetBudgetIncomeEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -211,9 +211,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task CreateBudgetIncomeAsync_ReturnsCreatedIncomeGuid()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             var incomeEntity = new IncomeModel
             {
@@ -225,7 +225,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .CreateBudgetIncomeEntityAsync(
                     incomeEntity);
 
@@ -237,9 +237,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task UpdateIncomeAsync_ReturnsSuccess()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             var incomeEntity = new IncomeModel
             {
                 Name = "aaaaaaaaaa",
@@ -248,7 +248,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .UpdateIncomeEntityDataAsync(incomeEntity);
 
             //Assert
@@ -259,15 +259,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task DeleteIncomeAsync_ReturnsSuccess()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeDbService = new IncomeDbService(await dbContext);
+            var incomeRepository = new IncomeRepository(dbContext);
             Guid savingIncomeGuid = DbSeed.Income.Savings;
 
             //Act
-            var incomeEntity = await incomeDbService
+            var incomeEntity = await incomeRepository
                 .GetIncomeEntityAsync(savingIncomeGuid);
-            var result = await incomeDbService
+            var result = await incomeRepository
                 .DeleteIncomeEntityAsync(incomeEntity!);
 
             //Assert
@@ -278,13 +278,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetIncomesCountAsync_ReturnsJanIncomesCount()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationDbService = new PaginationDbService(await dbContext);
+            var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
 
             //Act
-            var paymentsCount = await paginationDbService
+            var paymentsCount = await paginationRepository
                 .GetBudgetIncomesCountAsync(janBudgetGuid, null, null);
 
             paymentsCount.Should().Be(3);
@@ -294,14 +294,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetIncomesCountAsync_ReturnsJanIncomesFromDateCount()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationDbService = new PaginationDbService(await dbContext);
+            var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime fromDate = DateTime.Parse("10/01/2025");
 
             //Act
-            var paymentsCount = await paginationDbService
+            var paymentsCount = await paginationRepository
                 .GetBudgetIncomesCountAsync(janBudgetGuid, fromDate, null);
 
             paymentsCount.Should().Be(2);
@@ -311,14 +311,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetIncomesCountAsync_ReturnsJanIncomestsToDateCount()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationDbService = new PaginationDbService(await dbContext);
+            var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime toDate = DateTime.Parse("09/01/2025");
 
             //Act
-            var incomesCount = await paginationDbService
+            var incomesCount = await paginationRepository
                 .GetBudgetIncomesCountAsync(janBudgetGuid, null, toDate);
 
             incomesCount.Should().Be(1);
@@ -328,13 +328,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetIncomesCountAsync_ReturnsFebIncomesCount()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationDbService = new PaginationDbService(await dbContext);
+            var paginationRepository = new PaginationRepository(dbContext);
             Guid febBudgetGuid = DbSeed.Budget.Feb;
 
             //Act
-            var paymentsCount = await paginationDbService
+            var paymentsCount = await paginationRepository
                 .GetBudgetIncomesCountAsync(febBudgetGuid, null, null);
 
             paymentsCount.Should().Be(0);

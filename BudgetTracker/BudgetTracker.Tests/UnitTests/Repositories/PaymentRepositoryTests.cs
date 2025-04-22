@@ -1,26 +1,26 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.DatabaseModels.Payment;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
-    public class PaymentDbServiceTests
+    public class PaymentRepositoryTests
     {
         [Fact]
         public async Task GetBudgetPaymentsAsync_ReturnsOneJanPayment()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 1;
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .GetBudgetPaymentEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -38,15 +38,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetPaymentsAsync_ReturnsAllJanPayments()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 15;
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .GetBudgetPaymentEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -63,15 +63,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetPaymentsAsync_ReturnsEmptyJanPayments()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 3;
             int pageSize = 1;
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .GetBudgetPaymentEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -87,15 +87,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetPaymentsAsync_ReturnsEmptyFebPayments()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             int page = 1;
             int pageSize = 15;
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .GetBudgetPaymentEntitiesAsync(
                     febBudgetGuid,
                     page,
@@ -111,13 +111,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetPaymentAsync_ReturnsPayment()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .GetPaymentEntityAsync(dogPaymentGuid);
 
             //Assert
@@ -134,13 +134,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetPaymentAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid randomGuid = Guid.NewGuid();
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .GetPaymentEntityAsync(randomGuid);
 
             //Assert
@@ -151,16 +151,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetPaymentsAsync_ReturnsPaymentsOrderByPrice()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 15;
             string orderBy = "price";
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .GetBudgetPaymentEntitiesAsync(
                 janBudgetGuid,
                 page,
@@ -179,9 +179,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetPaymentsAsync_ReturnsPaymentsOrderByRefundAsc()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 15;
@@ -189,7 +189,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             string order = "Asc";
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .GetBudgetPaymentEntitiesAsync(
                 janBudgetGuid,
                 page,
@@ -208,9 +208,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task CreateBudgetPaymentAsync_ReturnsCreatedPaymentGuid()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid categoryGuid = DbSeed.PaymentCategory.Food;
             var paymentEntity = new PaymentModel
@@ -224,7 +224,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .CreateBudgetPaymentBaseEntityAsync(
                     paymentEntity,
                     categoryGuid,
@@ -238,9 +238,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task CreateBudgetPaymentAsync_ReturnsNull_WhenIdCategoryNotFound()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid randomCategoryGuid = Guid.NewGuid();
             var paymentEntity = new PaymentModel
@@ -254,7 +254,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .CreateBudgetPaymentBaseEntityAsync(
                     paymentEntity,
                     randomCategoryGuid,
@@ -268,10 +268,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task UpdatePaymentAsync_ReturnsSuccess_WhenOnlyPaymentData()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             var paymentEntity = new PaymentModel
@@ -283,11 +283,11 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 IsPaid = false,
                 IdCategoryAssignment = categoryAssignmentGuid
             };
-            var paymentAssignmentEntity = await categoryDbService
+            var paymentAssignmentEntity = await categoryRepository
                 .GetPaymentAssignmentEntityAsync(categoryAssignmentGuid);
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     paymentEntity,
                     paymentAssignmentEntity);
@@ -300,13 +300,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task UpdatePaymentAsync_ReturnsSuccess_WhenOnlyPaymentAssignmentData()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             Guid categorySavingsGuid = DbSeed.PaymentCategory.Savings;
-            var paymentEntity = await paymentDbService
+            var paymentEntity = await paymentRepository
                 .GetPaymentEntityAsync(dogPaymentGuid);
             var paymentCategoryEntity = new PaymentCategoryAssignmentModel
             {
@@ -317,7 +317,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     paymentEntity!,
                     paymentCategoryEntity);
@@ -330,9 +330,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task UpdatePaymentAsync_ReturnsSuccess_WhenFullPaymentData()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             Guid categorySavingsGuid = DbSeed.PaymentCategory.Savings;
@@ -354,7 +354,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     paymentEntity,
                     paymentCategoryEntity);
@@ -367,18 +367,18 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task DeletePaymentAsync_ReturnsSuccess()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             Guid foodPaymentGuid = DbSeed.Payment.Food;
 
             //Act
-            var paymentEntity = await paymentDbService
+            var paymentEntity = await paymentRepository
                 .GetPaymentEntityAsync(foodPaymentGuid);
-            var paymentAssignmentEntity = await categoryDbService
+            var paymentAssignmentEntity = await categoryRepository
                 .GetPaymentAssignmentEntityAsync(paymentEntity!.IdCategoryAssignment);
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .DeletePaymentBaseAsync(paymentAssignmentEntity);
 
             //Assert
@@ -386,88 +386,18 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetPaymentsCountAsync_ReturnsJanPaymentsCount()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paginationDbService = new PaginationDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.Jan;
-
-            //Act
-            var paymentsCount = await paginationDbService
-                .GetBudgetPaymentsCountAsync(janBudgetGuid, null, null);
-
-            //Assert
-            paymentsCount.Should().Be(2);
-        }
-
-        [Fact]
-        public async Task GetBudgetPaymentsCountAsync_ReturnsJanPaymentsFromDateCount()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paginationDbService = new PaginationDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.Jan;
-            DateTime fromDate = DateTime.Parse("13/01/2025");
-
-            //Act
-            var paymentsCount = await paginationDbService
-                .GetBudgetPaymentsCountAsync(janBudgetGuid, fromDate, null);
-
-            //Assert
-            paymentsCount.Should().Be(1);
-        }
-
-        [Fact]
-        public async Task GetBudgetPaymentsCountAsync_ReturnsJanPaymentsToDateCount()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paginationDbService = new PaginationDbService(await dbContext);
-            Guid janBudgetGuid = DbSeed.Budget.Jan;
-            DateTime toDate = DateTime.Parse("12/01/2025");
-
-            //Act
-            var paymentsCount = await paginationDbService
-                .GetBudgetPaymentsCountAsync(janBudgetGuid, null, toDate);
-
-            //Assert
-            paymentsCount.Should().Be(1);
-        }
-
-        [Fact]
-        public async Task GetBudgetPaymentsCountAsync_ReturnsFebPaymentsCount()
-        {
-            //Arrange
-            var dbContext = new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paginationDbService = new PaginationDbService(await dbContext);
-            Guid febBudgetGuid = DbSeed.Budget.Feb;
-
-            //Act
-            var paymentsCount = await paginationDbService
-                .GetBudgetPaymentsCountAsync(febBudgetGuid, null, null);
-
-            //Assert
-            paymentsCount.Should().Be(0);
-        }
-
-        [Fact]
         public async Task GetBudgetPlannedPaymentsAsync_ReturnsJanPlannedPayments()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 15;
 
             //Act
-            var plannedPaymentsEntities = await paymentDbService
+            var plannedPaymentsEntities = await paymentRepository
                 .GetBudgetPlannedPaymentEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -483,16 +413,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetPlannedPaymentsAsync_ReturnsPlannedPaymentsOrderByEstimated()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 15;
             string orderBy = "estimated";
 
             //Act
-            var plannedPaymentsEntities = await paymentDbService
+            var plannedPaymentsEntities = await paymentRepository
                 .GetBudgetPlannedPaymentEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -514,9 +444,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetPlannedPaymentsAsync_ReturnsPlannedPaymentsOrderByEstimatedAsc()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 15;
@@ -524,7 +454,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             string order = "asc";
 
             //Act
-            var plannedPaymentsEntities = await paymentDbService
+            var plannedPaymentsEntities = await paymentRepository
                 .GetBudgetPlannedPaymentEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -546,9 +476,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetPlannedPaymentsAsync_ReturnsPlannedPaymentsOrderByEstimatedAscFirstPageOneElement()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
             int pageSize = 1;
@@ -556,7 +486,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             string order = "asc";
 
             //Act
-            var plannedPaymentsEntities = await paymentDbService
+            var plannedPaymentsEntities = await paymentRepository
                 .GetBudgetPlannedPaymentEntitiesAsync(
                     janBudgetGuid,
                     page,
@@ -574,9 +504,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task CreateBudgetPlannedPaymentAsync_ReturnsCreatedPaymentGuid()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid categoryGuid = DbSeed.PaymentCategory.Food;
             var plannedPaymentEntity = new PlannedPayment
@@ -590,7 +520,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .CreateBudgetPaymentBaseEntityAsync(
                     plannedPaymentEntity,
                     categoryGuid,
@@ -604,9 +534,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task CreateBudgetPlannedPaymentAsync_ReturnsNull_WhenIdCategoryNotFound()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid randomCategoryGuid = Guid.NewGuid();
             var plannedPaymentEntity = new PlannedPayment
@@ -620,7 +550,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .CreateBudgetPaymentBaseEntityAsync(
                     plannedPaymentEntity,
                     randomCategoryGuid,
@@ -634,10 +564,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task UpdatePlannedPaymentAsync_ReturnsSuccess_WhenOnlyPaymentData()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.Motorization;
             var plannedPaymentEntity = new PlannedPayment
@@ -649,11 +579,11 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 IsPaid = true,
                 IdCategoryAssignment = categoryAssignmentGuid
             };
-            var paymentAssignmentEntity = await categoryDbService
+            var paymentAssignmentEntity = await categoryRepository
                 .GetPaymentAssignmentEntityAsync(categoryAssignmentGuid);
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     plannedPaymentEntity,
                     paymentAssignmentEntity);
@@ -666,13 +596,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task UpdatePlannedPaymentAsync_ReturnsSuccess_WhenOnlyPaymentAssignmentData()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             Guid categoryMotorizationGuid = DbSeed.PaymentCategory.Motorization;
-            var plannedPaymentEntity = await paymentDbService
+            var plannedPaymentEntity = await paymentRepository
                 .GetPlannedPaymentEntityAsync(motobikePaymentGuid);
             var paymentCategoryEntity = new PaymentCategoryAssignmentModel
             {
@@ -683,7 +613,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     plannedPaymentEntity!,
                     paymentCategoryEntity);
@@ -696,9 +626,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task UpdatePlannedPaymentAsync_ReturnsSuccess_WhenFullPaymentData()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
             Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             Guid categoryMotorizationGuid = DbSeed.PaymentCategory.Motorization;
@@ -720,7 +650,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     plannedPaymentEntity,
                     paymentCategoryEntity);
@@ -733,18 +663,18 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task DeletePlannedPaymentAsync_ReturnsSuccess()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paymentDbService = new PaymentDbService(await dbContext);
-            var categoryDbService = new CategoryDbService(await dbContext);
+            var paymentRepository = new PaymentRepository(dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             Guid vetPaymentGuid = DbSeed.PlannedPayment.Motobike;
 
             //Act
-            var plannedPaymentEntity = await paymentDbService
+            var plannedPaymentEntity = await paymentRepository
                 .GetPlannedPaymentEntityAsync(vetPaymentGuid);
-            var paymentAssignmentEntity = await categoryDbService
+            var paymentAssignmentEntity = await categoryRepository
                 .GetPaymentAssignmentEntityAsync(plannedPaymentEntity!.IdCategoryAssignment);
-            var result = await paymentDbService
+            var result = await paymentRepository
                 .DeletePaymentBaseAsync(paymentAssignmentEntity);
 
             //Assert

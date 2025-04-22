@@ -1,24 +1,24 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 {
-    public class BudgetDbServiceTests
+    public class BudgetRepositoryTests
     {
         [Fact]
         public async Task GetBudgetEntityAsync_ReturnsBudget()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetRepository = new BudgetRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetRepository
                 .GetBudgetEntityAsync(janBudgetGuid);
 
             //Assert
@@ -33,13 +33,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetEntityAsync_ReturnsNull()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetRepository = new BudgetRepository(dbContext);
             Guid randomGuid = Guid.NewGuid();
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetRepository
                 .GetBudgetEntityAsync(randomGuid);
 
             //Assert
@@ -50,13 +50,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetEntitiesAsync_ReturnsBudgetsStartsFromFeb()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetRepository = new BudgetRepository(dbContext);
             DateTime fromDate = DateTime.Parse("01.02.2025"); //dd.MM.yyyy
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetRepository
                 .GetBudgetEntitiesAsync(fromDate, null, null, null);
 
             //Assert
@@ -72,13 +72,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetEntitiesAsync_ReturnsBudgetsEndsToJan()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetRepository = new BudgetRepository(dbContext);
             DateTime toDate = DateTime.Parse("01.01.2025"); //dd.MM.yyyy
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetRepository
                 .GetBudgetEntitiesAsync(null, toDate, null, null);
 
             //Assert
@@ -94,14 +94,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetEntitiesAsync_ReturnsBudgetsAscOrder()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetRepository = new BudgetRepository(dbContext);
             string orderBy = "DateStart";
             string order = "ASC";
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetRepository
                 .GetBudgetEntitiesAsync(null, null, orderBy, order);
 
             //Assert
@@ -117,13 +117,13 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetEntitiesAsync_ReturnsBudgetsDescOrder()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetRepository = new BudgetRepository(dbContext);
             string orderBy = "DateStart";
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetRepository
                 .GetBudgetEntitiesAsync(null, null, orderBy, null);
 
             //Assert
@@ -139,14 +139,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetEntitiesAsync_ReturnsBudgetsOnSecondPage()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetRepository = new BudgetRepository(dbContext);
             int page = 2;
             int pageSize = 1;
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetRepository
                 .GetBudgetEntitiesAsync(page, pageSize, null, null, null, null);
 
             //Assert
@@ -162,9 +162,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task CreateBudgetEntityAsync_ReturnsCreatedBudgetGuid()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetRepository = new BudgetRepository(dbContext);
             var budgetData = new BudgetModel
             {
                 Name = "Test",
@@ -173,7 +173,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetRepository
                 .CreateBudgetEntityAsync(budgetData);
 
             //Assert
@@ -184,9 +184,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task UpdateBudgetEntityAsync_ReturnsTrue()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetRepository = new BudgetRepository(dbContext);
             var budgetData = new BudgetModel
             {
                 Name = "Test",
@@ -195,7 +195,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             };
 
             //Act
-            var result = await budgetDbService
+            var result = await budgetRepository
                 .UpdateBudgetEntityDataAsync(budgetData);
 
             //Assert
@@ -206,12 +206,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         public async Task GetBudgetsCountAsync_ReturnsBudgetsCount()
         {
             //Arrange
-            var dbContext = new InMemoryContext()
+            var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var budgetDbService = new BudgetDbService(await dbContext);
+            var budgetRepository = new BudgetRepository(dbContext);
 
             //Act
-            var result = await budgetDbService.GetBudgetsCountAsync();
+            var result = await budgetRepository.GetBudgetsCountAsync();
 
             //Assert
             result.Should().NotBe(null);
