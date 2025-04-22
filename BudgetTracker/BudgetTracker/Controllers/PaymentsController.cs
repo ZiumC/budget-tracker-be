@@ -13,15 +13,15 @@ namespace BudgetTracker.Controllers
     public class PaymentsController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly IPaymentAppService _paymentBusinessService;
+        private readonly IPaymentAppService _paymentAppService;
         private readonly ErrorModelUtils _errorResponse;
 
         public PaymentsController(
             IConfiguration config,
-            IPaymentAppService paymentBusinessService)
+            IPaymentAppService paymentAppService)
         {
             _config = config;
-            _paymentBusinessService = paymentBusinessService;
+            _paymentAppService = paymentAppService;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -36,7 +36,7 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetPayment(Guid guid)
         {
-            var paymentDto = await _paymentBusinessService
+            var paymentDto = await _paymentAppService
                 .GetPaymentAsync(guid);
             if (paymentDto == null)
             {
@@ -59,7 +59,7 @@ namespace BudgetTracker.Controllers
         [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdatePayment(Guid guid, PutReguralPaymentDto paymentDto)
         {
-            bool? isUpdated = await _paymentBusinessService
+            bool? isUpdated = await _paymentAppService
                 .UpdatePaymentAsync(guid, paymentDto);
 
             if (isUpdated == null)
@@ -90,7 +90,7 @@ namespace BudgetTracker.Controllers
         [HttpDelete(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> DeletePayment(Guid guid)
         {
-            bool? isDeleted = await _paymentBusinessService
+            bool? isDeleted = await _paymentAppService
                 .DeletePaymentBaseWithAssignmentAsync(guid, false);
 
             if (isDeleted == null)
@@ -121,7 +121,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PaymentStatusDto paymentDto)
         {
-            bool? isPatched = await _paymentBusinessService
+            bool? isPatched = await _paymentAppService
                 .PatchPaymentBaseStatusAsync(guid, paymentDto, false);
 
             if (isPatched == null)
@@ -149,7 +149,7 @@ namespace BudgetTracker.Controllers
         [HttpDelete(ApiRoutesConfig.GuidPlanned)]
         public async Task<IActionResult> DeletePlannedPayment(Guid guid)
         {
-            bool? isDeleted = await _paymentBusinessService
+            bool? isDeleted = await _paymentAppService
                 .DeletePaymentBaseWithAssignmentAsync(guid, true);
 
             if (isDeleted == null)
@@ -180,7 +180,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PaymentStatusDto plannedPaymentDto)
         {
-            bool? isPatched = await _paymentBusinessService
+            bool? isPatched = await _paymentAppService
                 .PatchPaymentBaseStatusAsync(guid, plannedPaymentDto, true);
 
             if (isPatched == null)
@@ -212,7 +212,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PutPlannedPaymentDto plannedPaymentDto)
         {
-            bool? isUpdated = await _paymentBusinessService
+            bool? isUpdated = await _paymentAppService
                 .UpdatePlannedPaymentAsync(guid, plannedPaymentDto);
 
             if (isUpdated == null)

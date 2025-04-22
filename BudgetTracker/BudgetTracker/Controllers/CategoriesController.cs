@@ -15,17 +15,17 @@ namespace BudgetTracker.Controllers
     public class CategoriesController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly ICategoryAppService _categoryBusinessService;
+        private readonly ICategoryAppService _categoryAppService;
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedPaymentCategoryTypesQuery;
         private readonly string[]? _allowedPaymentCategoryOrderQuery;
 
         public CategoriesController(
             IConfiguration config,
-            ICategoryAppService categoryBusinessService)
+            ICategoryAppService categoryAppService)
         {
             _config = config;
-            _categoryBusinessService = categoryBusinessService;
+            _categoryAppService = categoryAppService;
             _errorResponse = new ErrorModelUtils();
 
             _allowedPaymentCategoryTypesQuery = _config
@@ -75,7 +75,7 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var serviceStatus = await _categoryBusinessService
+            var serviceStatus = await _categoryAppService
                  .GetPaymentCategoriesAsync(
                      type,
                      page,
@@ -104,7 +104,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> CreatePaymentCategory(PostPaymentCategoryDto paymentCategoryDto)
         {
 
-            var serviceStatus = await _categoryBusinessService
+            var serviceStatus = await _categoryAppService
                 .CreatePaymentCategoryAsync(
                     paymentCategoryDto);
 
@@ -135,7 +135,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PutPaymentCategoryDto paymentCategoryDto)
         {
-            var serviceStatus = await _categoryBusinessService
+            var serviceStatus = await _categoryAppService
                 .UpdatePaymentCategoryAsync(
                     guid,
                     paymentCategoryDto);

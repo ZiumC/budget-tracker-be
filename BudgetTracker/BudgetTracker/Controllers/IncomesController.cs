@@ -13,15 +13,15 @@ namespace BudgetTracker.Controllers
     public class IncomesController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly IIncomeAppService _incomeBusinessService;
+        private readonly IIncomeAppService _incomeAppService;
         private readonly ErrorModelUtils _errorResponse;
 
         public IncomesController(
             IConfiguration config,
-            IIncomeAppService incomeBusinessService)
+            IIncomeAppService incomeAppService)
         {
             _config = config;
-            _incomeBusinessService = incomeBusinessService;
+            _incomeAppService = incomeAppService;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -36,7 +36,7 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetIncome(Guid guid)
         {
-            var incomeDto = await _incomeBusinessService.GetIncomeAsync(guid);
+            var incomeDto = await _incomeAppService.GetIncomeAsync(guid);
 
             if (incomeDto == null)
             {
@@ -59,7 +59,7 @@ namespace BudgetTracker.Controllers
         [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto)
         {
-            bool? isUpdated = await _incomeBusinessService
+            bool? isUpdated = await _incomeAppService
                 .UpdateIncomeAsync(guid, incomeDto);
 
             if (!isUpdated.HasValue)
@@ -88,9 +88,9 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpDelete(ApiRoutesConfig.GuidPath)]
-        public async Task<IActionResult> DeleteIncome(Guid guid) 
+        public async Task<IActionResult> DeleteIncome(Guid guid)
         {
-            bool? isDeleted = await _incomeBusinessService
+            bool? isDeleted = await _incomeAppService
                 .DeleteIncomeAsync(guid);
 
             if (isDeleted == null)

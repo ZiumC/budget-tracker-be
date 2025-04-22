@@ -14,7 +14,7 @@ namespace BudgetTracker.Controllers
     public class BudgetsController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly IBudgetAppService _budgetBusinessService;
+        private readonly IBudgetAppService _budgetAppService;
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedIncomeQuery;
         private readonly string[]? _allowedPaymentQuery;
@@ -23,10 +23,10 @@ namespace BudgetTracker.Controllers
 
         public BudgetsController(
             IConfiguration config,
-            IBudgetAppService budgetBusinessService)
+            IBudgetAppService budgetAppService)
         {
             _config = config;
-            _budgetBusinessService = budgetBusinessService;
+            _budgetAppService = budgetAppService;
             _errorResponse = new ErrorModelUtils();
 
             _allowedIncomeQuery = _config
@@ -76,7 +76,7 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var paymentsDto = await _budgetBusinessService
+            var paymentsDto = await _budgetAppService
                 .GetBudgetPaymentsAsync(
                     guid,
                     page,
@@ -120,7 +120,7 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var plannedPaymentsDto = await _budgetBusinessService
+            var plannedPaymentsDto = await _budgetAppService
             .GetBudgetPlannedPaymentsAsync(
                 guid,
                 page,
@@ -167,7 +167,7 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var budgetIncomesDto = await _budgetBusinessService
+            var budgetIncomesDto = await _budgetAppService
                 .GetBudgetIncomesAsync(
                     guid,
                     page,
@@ -194,7 +194,7 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetBudget(Guid guid)
         {
-            var budgetDto = await _budgetBusinessService.GetBudgetAsync(guid);
+            var budgetDto = await _budgetAppService.GetBudgetAsync(guid);
             if (budgetDto == null)
             {
                 return NotFound(_errorResponse
@@ -235,7 +235,7 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var budgetsDto = await _budgetBusinessService
+            var budgetsDto = await _budgetAppService
                 .GetBudgetsAsync(
                     page,
                     pageSize,
@@ -268,7 +268,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostIncomeDto incomeDto)
         {
-            var createdIncomeId = await _budgetBusinessService
+            var createdIncomeId = await _budgetAppService
                 .CreateBudgetIncomeAsync(
                     guid,
                     incomeDto);
@@ -299,7 +299,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostReguralPaymentDto paymentDto)
         {
-            Guid? createdPaymentId = await _budgetBusinessService
+            Guid? createdPaymentId = await _budgetAppService
                 .CreateBudgetPaymentAsync(guid, paymentDto);
             if (createdPaymentId == null)
             {
@@ -328,7 +328,7 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostPlannedPaymentDto plannedPaymentDto)
         {
-            Guid? createdPlannedPaymentId = await _budgetBusinessService
+            Guid? createdPlannedPaymentId = await _budgetAppService
                 .CreateBudgetPlannedPaymentAsync(guid, plannedPaymentDto);
 
             if (createdPlannedPaymentId == null)
@@ -363,7 +363,7 @@ namespace BudgetTracker.Controllers
                     message));
             }
 
-            Guid? createdBudgetId = await _budgetBusinessService
+            Guid? createdBudgetId = await _budgetAppService
                 .CreateBudgetAsync(parsedBudgetDate.Value);
 
             if (createdBudgetId == null)
@@ -393,7 +393,7 @@ namespace BudgetTracker.Controllers
         Guid guid,
         PutBudgetDto budgetDto)
         {
-            bool? isUpdated = await _budgetBusinessService
+            bool? isUpdated = await _budgetAppService
                 .UpdateBudgetAsync(guid, budgetDto);
 
             if (!isUpdated.HasValue)
@@ -424,7 +424,7 @@ namespace BudgetTracker.Controllers
         [HttpDelete(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> DeleteBudget(Guid guid)
         {
-            bool? isDeleted = await _budgetBusinessService
+            bool? isDeleted = await _budgetAppService
                 .DeleteBudgetAsync(guid);
 
             if (isDeleted == null)
