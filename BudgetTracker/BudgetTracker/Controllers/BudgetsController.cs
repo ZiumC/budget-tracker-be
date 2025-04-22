@@ -239,7 +239,7 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var budgetsDto = await _budgetAppService
+            var serviceStatus = await _budgetAppService
                 .GetBudgetsAsync(
                     page,
                     pageSize,
@@ -248,13 +248,13 @@ namespace BudgetTracker.Controllers
                     orderBy,
                     order);
 
-            if (budgetsDto == null || budgetsDto.Count() == 0)
+            if (serviceStatus.Result == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(budgetsDto);
+            return Ok(serviceStatus.ResultValue);
         }
 
         /// <summary>

@@ -53,7 +53,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
+        public async Task<ServiceStatus<IEnumerable<GetBudgetDto>>> GetBudgetsAsync(
             int page,
             int pageSize,
             string? fromDate,
@@ -73,7 +73,20 @@ namespace BudgetTracker.Services.AppServices
                     orderBy,
                     order);
 
-            return _mapper.Map<GetBudgetDto[]?>(budgetEntities);
+            if (budgetEntities == null || budgetEntities.Count() == 0)
+            {
+                return new ServiceStatus<IEnumerable<GetBudgetDto>>
+                {
+                    Result = Status.NOT_FOUND,
+                    ResultValue = null
+                };
+            }
+
+            return new ServiceStatus<IEnumerable<GetBudgetDto>>
+            {
+                Result = Status.SUCCESS,
+                ResultValue = _mapper.Map<GetBudgetDto[]?>(budgetEntities)
+            };
         }
 
         public async Task<Guid?> CreateBudgetAsync(DateTime budgetDate)

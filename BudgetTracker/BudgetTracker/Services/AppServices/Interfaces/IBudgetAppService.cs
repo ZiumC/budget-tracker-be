@@ -7,7 +7,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
     {
         public Task<ServiceStatus<GetBudgetDto>> GetBudgetAsync(
             Guid guid);
-        public Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
+        public Task<ServiceStatus<IEnumerable<GetBudgetDto>>> GetBudgetsAsync(
             int page,
             int pageSize,
             string? fromDate,
