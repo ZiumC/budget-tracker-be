@@ -1,7 +1,7 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.AppServices.Pagination;
+using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;

@@ -1,9 +1,9 @@
 ﻿using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Models.DatabaseModels.Payment;
 
-namespace BudgetTracker.Services.DatabaseServices
+namespace BudgetTracker.Repositories.Interfaces
 {
-    public interface ICategoryDbService
+    public interface ICategoryRepository
     {
         public Task<PaymentCategoryModel?> GetPaymentCategoryEntityAsync(Guid id);
         public Task<PaymentCategoryAssignmentModel> GetPaymentAssignmentEntityAsync(

@@ -1,20 +1,21 @@
 ﻿using AutoMapper;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories.Interfaces;
+using BudgetTracker.Services.AppServices.Interfaces;
 
-namespace BudgetTracker.Services.AppServices.Payment
+namespace BudgetTracker.Services.AppServices
 {
     public class PaymentAppService : IPaymentAppService
     {
         private readonly IMapper _mapper;
-        private readonly IPaymentDbService _paymentDbService;
-        private readonly ICategoryDbService _categoryDbService;
+        private readonly IPaymentRepository _paymentDbService;
+        private readonly ICategoryRepository _categoryDbService;
 
         public PaymentAppService(
             IMapper mapper,
-            IPaymentDbService paymentDbService,
-            ICategoryDbService categoryDbService)
+            IPaymentRepository paymentDbService,
+            ICategoryRepository categoryDbService)
         {
             _mapper = mapper;
             _paymentDbService = paymentDbService;

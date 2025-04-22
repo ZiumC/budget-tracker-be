@@ -3,7 +3,7 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.BusinessServices.CategoryBusiness;
+using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;

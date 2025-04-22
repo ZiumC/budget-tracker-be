@@ -1,17 +1,18 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace BudgetTracker.Services.DatabaseServices
+namespace BudgetTracker.Repositories
 {
-    public class BudgetDbService : IBudgetDbService
+    public class BudgetRepository : IBudgetRepository
     {
         private readonly MainDbContext _mainDbContext;
         private readonly Dictionary<string, Expression<Func<BudgetModel, object>>> _orderBudgetSelectors;
 
-        public BudgetDbService(MainDbContext mainDbContext)
+        public BudgetRepository(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
             _orderBudgetSelectors = new Dictionary<string, Expression<Func<BudgetModel, object>>>

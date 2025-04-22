@@ -1,17 +1,18 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace BudgetTracker.Services.DatabaseServices
+namespace BudgetTracker.Repositories
 {
-    public class IncomeDbService : IIncomeDbService
+    public class IncomeRepository : IIncomeRepository
     {
         private readonly MainDbContext _mainDbContext;
         private readonly Dictionary<string, Expression<Func<IncomeModel, object>>> _orderIncomeSelectors;
 
-        public IncomeDbService(MainDbContext mainDbContext)
+        public IncomeRepository(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
             _orderIncomeSelectors = new Dictionary<string, Expression<Func<IncomeModel, object>>>

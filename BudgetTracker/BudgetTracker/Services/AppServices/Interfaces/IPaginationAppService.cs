@@ -1,6 +1,6 @@
 ﻿using BudgetTracker.Models.Dtos;
 
-namespace BudgetTracker.Services.AppServices.Pagination
+namespace BudgetTracker.Services.AppServices.Interfaces
 {
     public interface IPaginationAppService
     {

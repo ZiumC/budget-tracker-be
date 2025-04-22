@@ -1,18 +1,19 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories.Interfaces;
+using BudgetTracker.Services.AppServices.Interfaces;
 
-namespace BudgetTracker.Services.AppServices.Pagination
+namespace BudgetTracker.Services.AppServices
 {
     public class PaginationAppService : IPaginationAppService
     {
         private readonly IMapper _mapper;
-        private readonly IPaginationDbService _paginationDbService;
+        private readonly IPaginationRepository _paginationDbService;
 
         public PaginationAppService(
             IMapper mapper,
-            IPaginationDbService paginationDbService)
+            IPaginationRepository paginationDbService)
         {
             _mapper = mapper;
             _paginationDbService = paginationDbService;

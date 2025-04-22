@@ -1,18 +1,19 @@
 ﻿using AutoMapper;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories.Interfaces;
+using BudgetTracker.Services.AppServices.Interfaces;
 
-namespace BudgetTracker.Services.AppServices.Income
+namespace BudgetTracker.Services.AppServices
 {
     public class IncomeAppService : IIncomeAppService
     {
         private readonly IMapper _mapper;
-        private readonly IIncomeDbService _incomeDbService;
+        private readonly IIncomeRepository _incomeDbService;
 
         public IncomeAppService(
             IMapper mapper,
-            IIncomeDbService incomeDbService)
+            IIncomeRepository incomeDbService)
         {
             _mapper = mapper;
             _incomeDbService = incomeDbService;

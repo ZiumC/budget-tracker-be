@@ -1,6 +1,6 @@
 ﻿using BudgetTracker.Models.Dtos;
 
-namespace BudgetTracker.Services.AppServices.Budget
+namespace BudgetTracker.Services.AppServices.Interfaces
 {
     public interface IBudgetAppService
     {

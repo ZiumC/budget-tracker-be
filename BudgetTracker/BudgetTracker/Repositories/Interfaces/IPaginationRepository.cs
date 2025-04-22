@@ -1,6 +1,6 @@
-﻿namespace BudgetTracker.Services.DatabaseServices
+﻿namespace BudgetTracker.Repositories.Interfaces
 {
-    public interface IPaginationDbService
+    public interface IPaginationRepository
     {
         public Task<int> GetBudgetIncomesCountAsync(
             Guid guid,

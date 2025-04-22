@@ -2,14 +2,15 @@
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories.Interfaces;
+using BudgetTracker.Services.AppServices.Interfaces;
 
-namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
+namespace BudgetTracker.Services.AppServices
 {
     public class CategoryBusinessService : ICategoryAppService
     {
         private readonly IMapper _mapper;
-        private readonly ICategoryDbService _categoryDbService;
+        private readonly ICategoryRepository _categoryDbService;
         private readonly string _needsCategory;
         private readonly string _wantsCategory;
         private readonly string _savingsCategory;
@@ -17,7 +18,7 @@ namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
         public CategoryBusinessService(
             IMapper mapper,
             IConfiguration config,
-            ICategoryDbService categoryDbService)
+            ICategoryRepository categoryDbService)
         {
             _mapper = mapper;
             _categoryDbService = categoryDbService;

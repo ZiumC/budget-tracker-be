@@ -1,8 +1,8 @@
 ﻿using BudgetTracker.Models.DatabaseModels.Payment;
 
-namespace BudgetTracker.Services.DatabaseServices
+namespace BudgetTracker.Repositories.Interfaces
 {
-    public interface IPaymentDbService
+    public interface IPaymentRepository
     {
         public Task<PaymentModel?> GetPaymentEntityAsync(Guid guid);
         public Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid);

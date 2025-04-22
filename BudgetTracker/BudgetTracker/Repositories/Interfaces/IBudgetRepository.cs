@@ -1,8 +1,8 @@
 ﻿using BudgetTracker.Models.DatabaseModel;
 
-namespace BudgetTracker.Services.DatabaseServices
+namespace BudgetTracker.Repositories.Interfaces
 {
-    public interface IBudgetDbService
+    public interface IBudgetRepository
     {
         public Task<BudgetModel?> GetBudgetEntityAsync(Guid guid);
         public Task<IEnumerable<BudgetModel>?> GetBudgetEntitiesAsync(

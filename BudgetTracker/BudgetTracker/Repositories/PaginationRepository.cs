@@ -1,14 +1,15 @@
 ﻿using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
-namespace BudgetTracker.Services.DatabaseServices
+namespace BudgetTracker.Repositories
 {
-    public class PaginationDbService : IPaginationDbService
+    public class PaginationRepository : IPaginationRepository
     {
         private readonly MainDbContext _mainDbContext;
 
-        public PaginationDbService(MainDbContext mainDbContext)
+        public PaginationRepository(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
         }

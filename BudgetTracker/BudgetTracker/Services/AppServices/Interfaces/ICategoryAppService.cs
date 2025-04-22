@@ -1,7 +1,7 @@
 ﻿using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 
-namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
+namespace BudgetTracker.Services.AppServices.Interfaces
 {
     public interface ICategoryAppService
     {

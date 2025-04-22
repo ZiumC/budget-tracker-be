@@ -3,25 +3,26 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Services.DatabaseServices;
+using BudgetTracker.Repositories.Interfaces;
+using BudgetTracker.Services.AppServices.Interfaces;
 using System.Globalization;
 
-namespace BudgetTracker.Services.AppServices.Budget
+namespace BudgetTracker.Services.AppServices
 {
     public class BudgetAppService : IBudgetAppService
     {
         private readonly IMapper _mapper;
-        private readonly IBudgetDbService _budgetDbService;
-        private readonly IIncomeDbService _incomeDbService;
-        private readonly IPaymentDbService _paymentDbService;
-        private readonly ICategoryDbService _categoryDbService;
+        private readonly IBudgetRepository _budgetDbService;
+        private readonly IIncomeRepository _incomeDbService;
+        private readonly IPaymentRepository _paymentDbService;
+        private readonly ICategoryRepository _categoryDbService;
 
         public BudgetAppService(
             IMapper mapper,
-            IBudgetDbService budgetDbService,
-            IIncomeDbService incomeDbService,
-            IPaymentDbService paymentDbService,
-            ICategoryDbService categoryDbService)
+            IBudgetRepository budgetDbService,
+            IIncomeRepository incomeDbService,
+            IPaymentRepository paymentDbService,
+            ICategoryRepository categoryDbService)
         {
             _mapper = mapper;
             _incomeDbService = incomeDbService;
