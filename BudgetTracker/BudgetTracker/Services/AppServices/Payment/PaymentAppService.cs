@@ -3,15 +3,15 @@ using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices;
 
-namespace BudgetTracker.Services.BusinessServices
+namespace BudgetTracker.Services.AppServices.Payment
 {
-    public class PaymentBusinessService : IPaymentBusinessService
+    public class PaymentAppService : IPaymentAppService
     {
         private readonly IMapper _mapper;
         private readonly IPaymentDbService _paymentDbService;
         private readonly ICategoryDbService _categoryDbService;
 
-        public PaymentBusinessService(
+        public PaymentAppService(
             IMapper mapper,
             IPaymentDbService paymentDbService,
             ICategoryDbService categoryDbService)
@@ -53,7 +53,7 @@ namespace BudgetTracker.Services.BusinessServices
             categoryAssignmentEntity.IdPaymentCategory = idPaymentCategory;
             categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
 
-            Payment mappedPaymentDto = _mapper.Map<Payment>(paymentDto);
+            PaymentModel mappedPaymentDto = _mapper.Map<PaymentModel>(paymentDto);
             paymentEntity.Name = mappedPaymentDto.Name;
             paymentEntity.Price = mappedPaymentDto.Price;
             paymentEntity.Refund = mappedPaymentDto.Refund;
@@ -88,7 +88,7 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
-            PaymentCategoryAssignment paymentAssignmentEntity =
+            PaymentCategoryAssignmentModel paymentAssignmentEntity =
                 await _categoryDbService.GetPaymentAssignmentEntityAsync(
                     paymentBaseEntity.IdCategoryAssignment);
 

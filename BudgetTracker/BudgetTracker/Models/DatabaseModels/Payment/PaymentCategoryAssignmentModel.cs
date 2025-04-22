@@ -2,7 +2,7 @@
 
 namespace BudgetTracker.Models.DatabaseModels.Payment
 {
-    public class PaymentCategoryAssignment
+    public class PaymentCategoryAssignmentModel
     {
         public Guid Id { get; set; }
         public string? Comment { get; set; }
@@ -11,6 +11,6 @@ namespace BudgetTracker.Models.DatabaseModels.Payment
         public virtual PaymentBase? Payment { get; set; }
         public Guid IdPaymentCategory { get; set; }
         [ForeignKey(nameof(IdPaymentCategory))]
-        public virtual PaymentCategory? Category { get; set; }
+        public virtual PaymentCategoryModel? Category { get; set; }
     }
 }

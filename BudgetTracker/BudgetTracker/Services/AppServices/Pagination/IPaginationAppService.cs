@@ -1,8 +1,8 @@
 ﻿using BudgetTracker.Models.Dtos;
 
-namespace BudgetTracker.Services.BusinessServices
+namespace BudgetTracker.Services.AppServices.Pagination
 {
-    public interface IPaginationBusinessService
+    public interface IPaginationAppService
     {
         public Task<ReturnPageDto> GetBudgetPaymentsPagesAsync(
             Guid guid,

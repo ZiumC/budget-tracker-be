@@ -2,7 +2,7 @@
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.AppServices.Income;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -13,12 +13,12 @@ namespace BudgetTracker.Controllers
     public class IncomesController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly IIncomeBusinessService _incomeBusinessService;
+        private readonly IIncomeAppService _incomeBusinessService;
         private readonly ErrorModelUtils _errorResponse;
 
         public IncomesController(
             IConfiguration config,
-            IIncomeBusinessService incomeBusinessService)
+            IIncomeAppService incomeBusinessService)
         {
             _config = config;
             _incomeBusinessService = incomeBusinessService;

@@ -4,22 +4,22 @@ namespace BudgetTracker.Services.DatabaseServices
 {
     public interface IBudgetDbService
     {
-        public Task<Budget?> GetBudgetEntityAsync(Guid guid);
-        public Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(
+        public Task<BudgetModel?> GetBudgetEntityAsync(Guid guid);
+        public Task<IEnumerable<BudgetModel>?> GetBudgetEntitiesAsync(
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy,
             string? order);
-        public Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(
+        public Task<IEnumerable<BudgetModel>?> GetBudgetEntitiesAsync(
             int page,
             int pageSize,
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy,
             string? order);
-        public Task<Guid> CreateBudgetEntityAsync(Budget newBudget);
-        public Task<bool> UpdateBudgetEntityDataAsync(Budget budget);
-        public Task<bool> DeleteBudgetEntityAsync(Budget budget);
+        public Task<Guid> CreateBudgetEntityAsync(BudgetModel newBudget);
+        public Task<bool> UpdateBudgetEntityDataAsync(BudgetModel budget);
+        public Task<bool> DeleteBudgetEntityAsync(BudgetModel budget);
         public Task<int> GetBudgetsCountAsync();
     }
 }

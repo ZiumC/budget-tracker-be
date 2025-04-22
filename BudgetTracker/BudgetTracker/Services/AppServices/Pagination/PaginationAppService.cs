@@ -3,14 +3,14 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices;
 
-namespace BudgetTracker.Services.BusinessServices
+namespace BudgetTracker.Services.AppServices.Pagination
 {
-    public class PaginationBusinessService : IPaginationBusinessService
+    public class PaginationAppService : IPaginationAppService
     {
         private readonly IMapper _mapper;
         private readonly IPaginationDbService _paginationDbService;
 
-        public PaginationBusinessService(
+        public PaginationAppService(
             IMapper mapper,
             IPaginationDbService paginationDbService)
         {

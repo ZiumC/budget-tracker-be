@@ -213,7 +213,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentDbService = new PaymentDbService(await dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid categoryGuid = DbSeed.PaymentCategory.Food;
-            var paymentEntity = new Payment
+            var paymentEntity = new PaymentModel
             {
                 Name = "test",
                 Price = 2m,
@@ -243,7 +243,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentDbService = new PaymentDbService(await dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid randomCategoryGuid = Guid.NewGuid();
-            var paymentEntity = new Payment
+            var paymentEntity = new PaymentModel
             {
                 Name = "test",
                 Price = 2m,
@@ -274,7 +274,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var categoryDbService = new CategoryDbService(await dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
-            var paymentEntity = new Payment
+            var paymentEntity = new PaymentModel
             {
                 Name = "aaaaaa",
                 Price = 2m,
@@ -308,7 +308,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             Guid categorySavingsGuid = DbSeed.PaymentCategory.Savings;
             var paymentEntity = await paymentDbService
                 .GetPaymentEntityAsync(dogPaymentGuid);
-            var paymentCategoryEntity = new PaymentCategoryAssignment
+            var paymentCategoryEntity = new PaymentCategoryAssignmentModel
             {
                 Id = categoryAssignmentGuid,
                 Comment = "AAAAAAA",
@@ -336,7 +336,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             Guid categorySavingsGuid = DbSeed.PaymentCategory.Savings;
-            var paymentEntity = new Payment
+            var paymentEntity = new PaymentModel
             {
                 Name = "aaaaaa",
                 Price = 2m,
@@ -345,7 +345,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 IsPaid = false,
                 IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.DogsFood
             };
-            var paymentCategoryEntity = new PaymentCategoryAssignment
+            var paymentCategoryEntity = new PaymentCategoryAssignmentModel
             {
                 Id = categoryAssignmentGuid,
                 Comment = "AAAAAAA",
@@ -674,7 +674,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             Guid categoryMotorizationGuid = DbSeed.PaymentCategory.Motorization;
             var plannedPaymentEntity = await paymentDbService
                 .GetPlannedPaymentEntityAsync(motobikePaymentGuid);
-            var paymentCategoryEntity = new PaymentCategoryAssignment
+            var paymentCategoryEntity = new PaymentCategoryAssignmentModel
             {
                 Id = categoryAssignmentGuid,
                 Comment = "AAAAAAA",
@@ -711,7 +711,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 IsPaid = true,
                 IdCategoryAssignment = categoryAssignmentGuid
             };
-            var paymentCategoryEntity = new PaymentCategoryAssignment
+            var paymentCategoryEntity = new PaymentCategoryAssignmentModel
             {
                 Id = categoryAssignmentGuid,
                 Comment = "AAAAAAA",

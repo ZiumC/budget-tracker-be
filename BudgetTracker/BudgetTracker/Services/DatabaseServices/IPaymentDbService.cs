@@ -4,9 +4,9 @@ namespace BudgetTracker.Services.DatabaseServices
 {
     public interface IPaymentDbService
     {
-        public Task<Payment?> GetPaymentEntityAsync(Guid guid);
+        public Task<PaymentModel?> GetPaymentEntityAsync(Guid guid);
         public Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid);
-        public Task<IEnumerable<Payment>?> GetBudgetPaymentEntitiesAsync(
+        public Task<IEnumerable<PaymentModel>?> GetBudgetPaymentEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -24,7 +24,7 @@ namespace BudgetTracker.Services.DatabaseServices
             string? comment);
         public Task<bool> UpdatPaymentBaseEntityAsync(
             PaymentBase payment,
-            PaymentCategoryAssignment newCategoryAssignmentData);
+            PaymentCategoryAssignmentModel newCategoryAssignmentData);
         public Task<bool> UpdatPaymentStatusEntityAsync(PaymentBase payment);
 
         /// <summary>
@@ -35,6 +35,6 @@ namespace BudgetTracker.Services.DatabaseServices
         /// <param name="categorytAssignment">PaymentCategoryAssignment</param>
         /// <returns>bool</returns>
         public Task<bool> DeletePaymentBaseAsync(
-            PaymentCategoryAssignment categorytAssignment);
+            PaymentCategoryAssignmentModel categorytAssignment);
     }
 }

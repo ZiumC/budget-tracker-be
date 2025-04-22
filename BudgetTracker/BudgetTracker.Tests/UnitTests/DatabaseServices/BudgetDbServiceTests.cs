@@ -165,7 +165,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            var budgetData = new Budget
+            var budgetData = new BudgetModel
             {
                 Name = "Test",
                 DateStart = DateTime.Parse("01.01.2020"),
@@ -187,7 +187,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var budgetDbService = new BudgetDbService(await dbContext);
-            var budgetData = new Budget
+            var budgetData = new BudgetModel
             {
                 Name = "Test",
                 DateStart = DateTime.Parse("01.02.2020"),

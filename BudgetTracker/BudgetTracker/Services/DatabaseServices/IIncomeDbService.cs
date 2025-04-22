@@ -4,15 +4,15 @@ namespace BudgetTracker.Services.DatabaseServices
 {
     public interface IIncomeDbService
     {
-        public Task<Income?> GetIncomeEntityAsync(Guid guid);
-        public Task<IEnumerable<Income>?> GetBudgetIncomeEntitiesAsync(
+        public Task<IncomeModel?> GetIncomeEntityAsync(Guid guid);
+        public Task<IEnumerable<IncomeModel>?> GetBudgetIncomeEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
             string? orderBy,
             string? order);
-        public Task<Guid?> CreateBudgetIncomeEntityAsync(Income newIncome);
-        public Task<bool> UpdateIncomeEntityDataAsync(Income income);
-        public Task<bool> DeleteIncomeEntityAsync(Income income);
+        public Task<Guid?> CreateBudgetIncomeEntityAsync(IncomeModel newIncome);
+        public Task<bool> UpdateIncomeEntityDataAsync(IncomeModel income);
+        public Task<bool> DeleteIncomeEntityAsync(IncomeModel income);
     }
 }

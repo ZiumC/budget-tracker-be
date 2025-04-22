@@ -9,13 +9,13 @@ namespace BudgetTracker.Services.DatabaseServices
     public class PaymentDbService : IPaymentDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly Dictionary<string, Expression<Func<Payment, object>>> _orderReguralPaymentSelectors;
+        private readonly Dictionary<string, Expression<Func<PaymentModel, object>>> _orderReguralPaymentSelectors;
         private readonly Dictionary<string, Expression<Func<PlannedPayment, object>>> _orderPlannedPaymentSelectors;
 
         public PaymentDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
-            _orderReguralPaymentSelectors = new Dictionary<string, Expression<Func<Payment, object>>>
+            _orderReguralPaymentSelectors = new Dictionary<string, Expression<Func<PaymentModel, object>>>
             {
                 { DbOrderTypes.DateUpdated.ToLower(), p => p.DateUpdated },
                 { DbOrderTypes.Price.ToLower(), p => p.Price },
@@ -32,7 +32,7 @@ namespace BudgetTracker.Services.DatabaseServices
             };
         }
 
-        public async Task<IEnumerable<Payment>?> GetBudgetPaymentEntitiesAsync(
+        public async Task<IEnumerable<PaymentModel>?> GetBudgetPaymentEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -40,7 +40,7 @@ namespace BudgetTracker.Services.DatabaseServices
             string? order)
         {
             var getBudgetPaymentsQuery = _mainDbContext.Payments
-                .OfType<Payment>()
+                .OfType<PaymentModel>()
                 .Where(p => p.IdBudget == guid)
                 .AsQueryable();
 
@@ -71,10 +71,10 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
 
-        public async Task<Payment?> GetPaymentEntityAsync(Guid guid)
+        public async Task<PaymentModel?> GetPaymentEntityAsync(Guid guid)
         {
             var getPaymentQuery = _mainDbContext.Payments
-                .OfType<Payment>()
+                .OfType<PaymentModel>()
                 .Where(p => p.Id == guid)
                 .FirstOrDefaultAsync();
 
@@ -139,7 +139,7 @@ namespace BudgetTracker.Services.DatabaseServices
                     return null;
                 }
 
-                var categoryAssignment = new PaymentCategoryAssignment
+                var categoryAssignment = new PaymentCategoryAssignmentModel
                 {
                     DateUpdated = DateTime.Now,
                     Comment = comment,
@@ -166,7 +166,7 @@ namespace BudgetTracker.Services.DatabaseServices
 
         public async Task<bool> UpdatPaymentBaseEntityAsync(
             PaymentBase newPaymentData,
-            PaymentCategoryAssignment newCategoryAssignmentData)
+            PaymentCategoryAssignmentModel newCategoryAssignmentData)
         {
             await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
 
@@ -195,7 +195,7 @@ namespace BudgetTracker.Services.DatabaseServices
         /// </summary>
         /// <param name="categorytAssignment">PaymentCategoryAssignment</param>
         /// <returns>bool</returns>
-        public async Task<bool> DeletePaymentBaseAsync(PaymentCategoryAssignment categorytAssignment)
+        public async Task<bool> DeletePaymentBaseAsync(PaymentCategoryAssignmentModel categorytAssignment)
         {
             _mainDbContext.PaymentCategoryAssignments.Remove(categorytAssignment);
             await _mainDbContext.SaveChangesAsync();

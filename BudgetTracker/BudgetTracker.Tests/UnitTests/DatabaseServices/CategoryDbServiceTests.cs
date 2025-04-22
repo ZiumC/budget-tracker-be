@@ -280,7 +280,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentCategory = new PaymentCategory
+            var paymentCategory = new PaymentCategoryModel
             {
                 Name = "test",
                 Description = "tesyt",

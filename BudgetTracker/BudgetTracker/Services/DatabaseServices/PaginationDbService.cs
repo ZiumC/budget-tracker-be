@@ -46,7 +46,7 @@ namespace BudgetTracker.Services.DatabaseServices
             DateTime? toDate)
         {
             var getBudgetPaymentsQuery = _mainDbContext.Payments
-                .OfType<Payment>()
+                .OfType<PaymentModel>()
                 .Where(p => p.IdBudget == guid)
                 .AsQueryable();
 

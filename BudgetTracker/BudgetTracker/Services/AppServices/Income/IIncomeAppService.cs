@@ -1,8 +1,8 @@
 ﻿using BudgetTracker.Models.Dtos;
 
-namespace BudgetTracker.Services.BusinessServices
+namespace BudgetTracker.Services.AppServices.Income
 {
-    public interface IIncomeBusinessService
+    public interface IIncomeAppService
     {
         public Task<GetIncomeDto?> GetIncomeAsync(Guid guid);
         public Task<bool?> UpdateIncomeAsync(

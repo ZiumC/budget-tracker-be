@@ -215,7 +215,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
-            var incomeEntity = new Income
+            var incomeEntity = new IncomeModel
             {
                 Name = "test",
                 DateUpdated = DateTime.Now,
@@ -240,7 +240,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            var incomeEntity = new Income
+            var incomeEntity = new IncomeModel
             {
                 Name = "aaaaaaaaaa",
                 Wage = 133.00m,

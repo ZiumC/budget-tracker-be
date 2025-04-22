@@ -3,14 +3,14 @@ using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices;
 
-namespace BudgetTracker.Services.BusinessServices
+namespace BudgetTracker.Services.AppServices.Income
 {
-    public class IncomeBusinessService : IIncomeBusinessService
+    public class IncomeAppService : IIncomeAppService
     {
         private readonly IMapper _mapper;
         private readonly IIncomeDbService _incomeDbService;
 
-        public IncomeBusinessService(
+        public IncomeAppService(
             IMapper mapper,
             IIncomeDbService incomeDbService)
         {
@@ -37,7 +37,7 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
-            Income mappedIncome = _mapper.Map<Income>(incomeDto);
+            IncomeModel mappedIncome = _mapper.Map<IncomeModel>(incomeDto);
 
             incomeEntity.Name = mappedIncome.Name;
             incomeEntity.IsSurplus = mappedIncome.IsSurplus;

@@ -31,7 +31,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
+            var paginationBusinessService = new PaginationAppService(
                 _mapper,
                 new PaginationDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
@@ -56,7 +56,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
+            var paginationBusinessService = new PaginationAppService(
                 _mapper,
                 new PaginationDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
@@ -81,7 +81,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
+            var paginationBusinessService = new PaginationAppService(
                 _mapper,
                 new PaginationDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
@@ -106,7 +106,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
+            var paginationBusinessService = new PaginationAppService(
                 _mapper,
                 new PaginationDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
@@ -131,7 +131,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
+            var paginationBusinessService = new PaginationAppService(
                 _mapper,
                 new PaginationDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
@@ -156,7 +156,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
+            var paginationBusinessService = new PaginationAppService(
                 _mapper,
                 new PaginationDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
@@ -181,7 +181,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
+            var paginationBusinessService = new PaginationAppService(
                 _mapper,
                 new PaginationDbService(dbContext));
             Guid randomGuid = Guid.NewGuid();
@@ -206,7 +206,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
+            var paginationBusinessService = new PaginationAppService(
                 _mapper,
                 new PaginationDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
@@ -231,7 +231,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var paginationBusinessService = new PaginationBusinessService(
+            var paginationBusinessService = new PaginationAppService(
                 _mapper,
                 new PaginationDbService(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;

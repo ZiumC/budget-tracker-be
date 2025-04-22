@@ -9,18 +9,18 @@ namespace BudgetTracker.Services.DatabaseServices
     public class BudgetDbService : IBudgetDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly Dictionary<string, Expression<Func<Budget, object>>> _orderBudgetSelectors;
+        private readonly Dictionary<string, Expression<Func<BudgetModel, object>>> _orderBudgetSelectors;
 
         public BudgetDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
-            _orderBudgetSelectors = new Dictionary<string, Expression<Func<Budget, object>>>
+            _orderBudgetSelectors = new Dictionary<string, Expression<Func<BudgetModel, object>>>
              {
                  { DbOrderTypes.DateStart.ToLower(), b => b.DateStart },
              };
         }
 
-        private IQueryable<Budget> GetBudgetsQuery(
+        private IQueryable<BudgetModel> GetBudgetsQuery(
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy,
@@ -65,7 +65,7 @@ namespace BudgetTracker.Services.DatabaseServices
             return getBudgetsQuery;
         }
 
-        public async Task<Budget?> GetBudgetEntityAsync(Guid guid)
+        public async Task<BudgetModel?> GetBudgetEntityAsync(Guid guid)
         {
             var getBudgetQuery = _mainDbContext.Budget
                 .Where(b => b.Id == guid)
@@ -74,7 +74,7 @@ namespace BudgetTracker.Services.DatabaseServices
             return await getBudgetQuery;
         }
 
-        public async Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(
+        public async Task<IEnumerable<BudgetModel>?> GetBudgetEntitiesAsync(
             DateTime? fromDate,
             DateTime? toDate,
             string? orderBy,
@@ -83,7 +83,7 @@ namespace BudgetTracker.Services.DatabaseServices
             return await GetBudgetsQuery(fromDate, toDate, orderBy, order)
                 .ToListAsync();
         }
-        public async Task<IEnumerable<Budget>?> GetBudgetEntitiesAsync(
+        public async Task<IEnumerable<BudgetModel>?> GetBudgetEntitiesAsync(
             int page,
             int pageSize,
             DateTime? fromDate,
@@ -97,21 +97,21 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
 
-        public async Task<Guid> CreateBudgetEntityAsync(Budget newBudget)
+        public async Task<Guid> CreateBudgetEntityAsync(BudgetModel newBudget)
         {
             _mainDbContext.Budget.Add(newBudget);
             await _mainDbContext.SaveChangesAsync();
             return newBudget.Id;
         }
 
-        public async Task<bool> UpdateBudgetEntityDataAsync(Budget budget)
+        public async Task<bool> UpdateBudgetEntityDataAsync(BudgetModel budget)
         {
             _mainDbContext.Budget.Update(budget);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
 
-        public async Task<bool> DeleteBudgetEntityAsync(Budget budget)
+        public async Task<bool> DeleteBudgetEntityAsync(BudgetModel budget)
         {
             using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
             Guid budgetId = budget.Id;

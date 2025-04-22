@@ -35,7 +35,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -61,7 +61,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -83,7 +83,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -105,7 +105,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -139,7 +139,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -171,7 +171,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -195,7 +195,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -219,7 +219,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -243,7 +243,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -267,7 +267,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -291,7 +291,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -315,7 +315,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -344,7 +344,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -373,7 +373,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -397,7 +397,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -426,7 +426,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);
@@ -455,7 +455,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(await dbContext);
             var categoryDbService = new CategoryDbService(await dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService); ;
@@ -485,7 +485,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paymentDbService = new PaymentDbService(dbContext);
             var categoryDbService = new CategoryDbService(dbContext);
-            var paymentBusinessService = new PaymentBusinessService(
+            var paymentBusinessService = new PaymentAppService(
                 _mapper,
                 paymentDbService,
                 categoryDbService);

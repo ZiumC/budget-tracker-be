@@ -10,20 +10,20 @@ namespace BudgetTracker.Services.DatabaseServices
     public class CategoryDbService : ICategoryDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly Dictionary<string, Expression<Func<PaymentCategory, object>>> _orderPaymentCategorySelectors;
+        private readonly Dictionary<string, Expression<Func<PaymentCategoryModel, object>>> _orderPaymentCategorySelectors;
 
         public CategoryDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
-            _orderPaymentCategorySelectors = new Dictionary<string, Expression<Func<PaymentCategory, object>>>
+            _orderPaymentCategorySelectors = new Dictionary<string, Expression<Func<PaymentCategoryModel, object>>>
              {
                  { DbOrderTypes.DateUpdated.ToLower(), i => i.DateUpdated },
                  { DbOrderTypes.Name.ToLower(), i => i.Name }
             };
         }
 
-        private IQueryable<PaymentCategory> GetOrderedCategoriesQuery(
-            IQueryable<PaymentCategory> paymentCategoryQuery,
+        private IQueryable<PaymentCategoryModel> GetOrderedCategoriesQuery(
+            IQueryable<PaymentCategoryModel> paymentCategoryQuery,
             string? orderBy,
             string? order)
         {
@@ -51,7 +51,7 @@ namespace BudgetTracker.Services.DatabaseServices
             return paymentCategoryQuery;
         }
 
-        public async Task<PaymentCategoryAssignment> GetPaymentAssignmentEntityAsync(
+        public async Task<PaymentCategoryAssignmentModel> GetPaymentAssignmentEntityAsync(
             Guid id)
         {
             return await _mainDbContext.PaymentCategoryAssignments
@@ -59,22 +59,22 @@ namespace BudgetTracker.Services.DatabaseServices
                 .FirstAsync();
         }
 
-        public async Task<PaymentCategory?> GetPaymentCategoryEntityAsync(Guid id)
+        public async Task<PaymentCategoryModel?> GetPaymentCategoryEntityAsync(Guid id)
         {
             return await _mainDbContext.Categories
-                .OfType<PaymentCategory>()
+                .OfType<PaymentCategoryModel>()
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<IEnumerable<PaymentCategory>?> GetNeedsCategoryEntitiesAsync(
+        public async Task<IEnumerable<PaymentCategoryModel>?> GetNeedsCategoryEntitiesAsync(
             int page,
             int pageSize,
             string? orderBy,
             string? order)
         {
             var needsCategoriesQuery = _mainDbContext.Categories
-                .OfType<PaymentCategory>()
+                .OfType<PaymentCategoryModel>()
                 .Where(pc => pc.IsNeeds)
                 .AsQueryable();
 
@@ -87,14 +87,14 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<PaymentCategory>?> GetWantsCategoryEntitiesAsync(
+        public async Task<IEnumerable<PaymentCategoryModel>?> GetWantsCategoryEntitiesAsync(
             int page,
             int pageSize,
             string? orderBy,
             string? order)
         {
             var wantsCategoriesQuery = _mainDbContext.Categories
-                .OfType<PaymentCategory>()
+                .OfType<PaymentCategoryModel>()
                 .Where(pc => pc.IsWants)
                 .AsQueryable();
 
@@ -107,14 +107,14 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
 
-        public async Task<IEnumerable<PaymentCategory>?> GetSavingCategoryEntitiesAsync(
+        public async Task<IEnumerable<PaymentCategoryModel>?> GetSavingCategoryEntitiesAsync(
             int page,
             int pageSize,
             string? orderBy,
             string? order)
         {
             var savingsCategoriesQuery = _mainDbContext.Categories
-                .OfType<PaymentCategory>()
+                .OfType<PaymentCategoryModel>()
                 .Where(pc => pc.IsSavings)
                 .AsQueryable();
 
@@ -127,14 +127,14 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
 
-        public async Task<Guid> CreateCategoryBaseEntityAsync(CategoryBase newCategoryBase)
+        public async Task<Guid> CreateCategoryBaseEntityAsync(CategoryModel newCategoryBase)
         {
             _mainDbContext.Categories.Add(newCategoryBase);
             await _mainDbContext.SaveChangesAsync();
             return newCategoryBase.Id;
         }
 
-        public async Task<bool> UpdateCategoryBaseEntityDataAsync(CategoryBase categoryBase)
+        public async Task<bool> UpdateCategoryBaseEntityDataAsync(CategoryModel categoryBase)
         {
             _mainDbContext.Categories.Update(categoryBase);
             await _mainDbContext.SaveChangesAsync();

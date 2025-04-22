@@ -1,8 +1,8 @@
 ﻿using BudgetTracker.Models.Dtos;
 
-namespace BudgetTracker.Services.BusinessServices
+namespace BudgetTracker.Services.AppServices.Budget
 {
-    public interface IBudgetBusinessService
+    public interface IBudgetAppService
     {
         public Task<GetBudgetDto?> GetBudgetAsync(Guid guid);
         public Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(

@@ -33,7 +33,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            var incomeBusinessService = new IncomeBusinessService(
+            var incomeBusinessService = new IncomeAppService(
                 _mapper,
                 incomeDbService);
             Guid surplusIncomeGuid = DbSeed.Income.Surplus;
@@ -57,7 +57,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            var incomeBusinessService = new IncomeBusinessService(
+            var incomeBusinessService = new IncomeAppService(
                 _mapper,
                 incomeDbService);
             Guid randomGuid = Guid.NewGuid();
@@ -77,7 +77,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            var incomeBusinessService = new IncomeBusinessService(
+            var incomeBusinessService = new IncomeAppService(
                 _mapper,
                 incomeDbService);
             Guid randomGuid = Guid.NewGuid();
@@ -103,7 +103,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeDbService = new IncomeDbService(await dbContext);
-            var incomeBusinessService = new IncomeBusinessService(
+            var incomeBusinessService = new IncomeAppService(
                 _mapper,
                 incomeDbService);
             Guid surplusIncomeGuid = DbSeed.Income.Surplus;
@@ -128,7 +128,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeBusinessService = new IncomeBusinessService(
+            var incomeBusinessService = new IncomeAppService(
                 _mapper,
                 new IncomeDbService(await dbContext));
             Guid randomGuid = Guid.NewGuid();
@@ -147,7 +147,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Arrange
             var dbContext = new InMemoryContext()
                 .GetDatabaseContextAsync();
-            var incomeBusinessService = new IncomeBusinessService(
+            var incomeBusinessService = new IncomeAppService(
                 _mapper,
                 new IncomeDbService(await dbContext));
             Guid savingIncomeGuid = DbSeed.Income.Savings;

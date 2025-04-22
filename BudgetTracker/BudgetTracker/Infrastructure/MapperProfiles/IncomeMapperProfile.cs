@@ -8,10 +8,10 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
     {
         public IncomeMapperProfile()
         {
-            CreateMap<Income, GetIncomeDto>();
-            CreateMap<Income[], GetIncomeDto[]>();
-            CreateMap<PostIncomeDto, Income>();
-            CreateMap<PutIncomeDto, Income>();
+            CreateMap<IncomeModel, GetIncomeDto>();
+            CreateMap<IncomeModel[], GetIncomeDto[]>();
+            CreateMap<PostIncomeDto, IncomeModel>();
+            CreateMap<PutIncomeDto, IncomeModel>();
         }
     }
 }

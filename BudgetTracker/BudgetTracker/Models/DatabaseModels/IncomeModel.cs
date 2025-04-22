@@ -2,7 +2,7 @@
 
 namespace BudgetTracker.Models.DatabaseModel
 {
-    public class Income
+    public class IncomeModel
     {
         public Guid Id { get; set; }
         public required string Name { get; set; }
@@ -12,6 +12,6 @@ namespace BudgetTracker.Models.DatabaseModel
 
         public Guid IdBudget { get; set; }
         [ForeignKey(nameof(IdBudget))]
-        public virtual Budget? Budget { get; set; }
+        public virtual BudgetModel? Budget { get; set; }
     }
 }

@@ -3,7 +3,7 @@ using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
 {
-    public interface ICategoryBusinessService
+    public interface ICategoryAppService
     {
         public Task<ServiceStatus<IEnumerable<GetPaymentCategoryDto>>>
             GetPaymentCategoriesAsync(

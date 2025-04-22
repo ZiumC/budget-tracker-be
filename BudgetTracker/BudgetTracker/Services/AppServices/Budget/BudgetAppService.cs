@@ -6,9 +6,9 @@ using BudgetTracker.Models.Dtos;
 using BudgetTracker.Services.DatabaseServices;
 using System.Globalization;
 
-namespace BudgetTracker.Services.BusinessServices
+namespace BudgetTracker.Services.AppServices.Budget
 {
-    public class BudgetBusinessService : IBudgetBusinessService
+    public class BudgetAppService : IBudgetAppService
     {
         private readonly IMapper _mapper;
         private readonly IBudgetDbService _budgetDbService;
@@ -16,7 +16,7 @@ namespace BudgetTracker.Services.BusinessServices
         private readonly IPaymentDbService _paymentDbService;
         private readonly ICategoryDbService _categoryDbService;
 
-        public BudgetBusinessService(
+        public BudgetAppService(
             IMapper mapper,
             IBudgetDbService budgetDbService,
             IIncomeDbService incomeDbService,
@@ -84,7 +84,7 @@ namespace BudgetTracker.Services.BusinessServices
             }
 
             return await _budgetDbService
-                .CreateBudgetEntityAsync(new Budget
+                .CreateBudgetEntityAsync(new BudgetModel
                 {
                     Name = newBudgetName,
                     DateStart = firstDayOfMonth,
@@ -121,7 +121,7 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
-            Income mappedIncome = _mapper.Map<Income>(postIncomeDto);
+            IncomeModel mappedIncome = _mapper.Map<IncomeModel>(postIncomeDto);
             mappedIncome.DateUpdated = DateTime.Now;
             mappedIncome.Budget = budgetEntity;
 
@@ -163,7 +163,7 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
-            Payment mappedPayment = _mapper.Map<Payment>(newPaymentDto);
+            PaymentModel mappedPayment = _mapper.Map<PaymentModel>(newPaymentDto);
             mappedPayment.DateUpdated = DateTime.Now;
             mappedPayment.Budget = budgetEntity;
 
@@ -244,7 +244,7 @@ namespace BudgetTracker.Services.BusinessServices
                 return null;
             }
 
-            Budget mappedBudget = _mapper.Map<Budget>(budgetDto);
+            BudgetModel mappedBudget = _mapper.Map<BudgetModel>(budgetDto);
             budgetEntity.DateStart = mappedBudget.DateStart;
             budgetEntity.DateEnd = mappedBudget.DateEnd;
             budgetEntity.Name = budgetDto.Name;

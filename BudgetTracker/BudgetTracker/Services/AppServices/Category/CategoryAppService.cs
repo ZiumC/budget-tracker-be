@@ -6,7 +6,7 @@ using BudgetTracker.Services.DatabaseServices;
 
 namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
 {
-    public class CategoryBusinessService : ICategoryBusinessService
+    public class CategoryBusinessService : ICategoryAppService
     {
         private readonly IMapper _mapper;
         private readonly ICategoryDbService _categoryDbService;
@@ -35,7 +35,7 @@ namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
             _wantsCategory = categoryTypes[1].ToLower();
             _savingsCategory = categoryTypes[2].ToLower();
         }
-        private bool IsSingleFlag(PaymentCategory paymentCategory)
+        private bool IsSingleFlag(PaymentCategoryModel paymentCategory)
         {
             bool[] flags = {
                 paymentCategory.IsNeeds,
@@ -53,7 +53,7 @@ namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
             string? orderBy,
             string? order)
         {
-            IEnumerable<PaymentCategory>? paymentCategoryEntities = null;
+            IEnumerable<PaymentCategoryModel>? paymentCategoryEntities = null;
 
             if (type.ToLower().Equals(_needsCategory))
             {
@@ -101,7 +101,7 @@ namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
 
         public async Task<ServiceStatus<Guid>> CreatePaymentCategoryAsync(PostPaymentCategoryDto paymentCategoryDto)
         {
-            PaymentCategory mappedCategory = _mapper.Map<PaymentCategory>(paymentCategoryDto);
+            PaymentCategoryModel mappedCategory = _mapper.Map<PaymentCategoryModel>(paymentCategoryDto);
 
             if (!IsSingleFlag(mappedCategory))
             {
@@ -138,7 +138,7 @@ namespace BudgetTracker.Services.BusinessServices.CategoryBusiness
                 };
             }
 
-            PaymentCategory mappedCategory = _mapper.Map<PaymentCategory>(paymentCategoryDto);
+            PaymentCategoryModel mappedCategory = _mapper.Map<PaymentCategoryModel>(paymentCategoryDto);
             paymentCategoryEntity.Name = mappedCategory.Name;
             paymentCategoryEntity.Description = mappedCategory.Description;
             paymentCategoryEntity.IsNeeds = mappedCategory.IsNeeds;

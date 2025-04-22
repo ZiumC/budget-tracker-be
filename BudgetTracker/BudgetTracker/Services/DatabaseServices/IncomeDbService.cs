@@ -9,12 +9,12 @@ namespace BudgetTracker.Services.DatabaseServices
     public class IncomeDbService : IIncomeDbService
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly Dictionary<string, Expression<Func<Income, object>>> _orderIncomeSelectors;
+        private readonly Dictionary<string, Expression<Func<IncomeModel, object>>> _orderIncomeSelectors;
 
         public IncomeDbService(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
-            _orderIncomeSelectors = new Dictionary<string, Expression<Func<Income, object>>>
+            _orderIncomeSelectors = new Dictionary<string, Expression<Func<IncomeModel, object>>>
              {
                  { DbOrderTypes.DateUpdated.ToLower(), i => i.DateUpdated },
                  { DbOrderTypes.Wage.ToLower(), i => i.Wage },
@@ -22,7 +22,7 @@ namespace BudgetTracker.Services.DatabaseServices
              };
         }
 
-        public async Task<IEnumerable<Income>?> GetBudgetIncomeEntitiesAsync(
+        public async Task<IEnumerable<IncomeModel>?> GetBudgetIncomeEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -60,7 +60,7 @@ namespace BudgetTracker.Services.DatabaseServices
                 .ToListAsync();
         }
 
-        public async Task<Income?> GetIncomeEntityAsync(Guid guid)
+        public async Task<IncomeModel?> GetIncomeEntityAsync(Guid guid)
         {
             var getPaymentQuery = _mainDbContext.Income
                 .Where(p => p.Id == guid)
@@ -69,21 +69,21 @@ namespace BudgetTracker.Services.DatabaseServices
             return await getPaymentQuery;
         }
 
-        public async Task<Guid?> CreateBudgetIncomeEntityAsync(Income newIncome)
+        public async Task<Guid?> CreateBudgetIncomeEntityAsync(IncomeModel newIncome)
         {
             _mainDbContext.Income.Add(newIncome);
             await _mainDbContext.SaveChangesAsync();
             return newIncome.Id;
         }
 
-        public async Task<bool> UpdateIncomeEntityDataAsync(Income income)
+        public async Task<bool> UpdateIncomeEntityDataAsync(IncomeModel income)
         {
             _mainDbContext.Income.Update(income);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
 
-        public async Task<bool> DeleteIncomeEntityAsync(Income income)
+        public async Task<bool> DeleteIncomeEntityAsync(IncomeModel income)
         {
             _mainDbContext.Remove(income);
             await _mainDbContext.SaveChangesAsync();

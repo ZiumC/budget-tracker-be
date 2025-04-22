@@ -1,8 +1,8 @@
 ﻿using BudgetTracker.Models.Dtos;
 
-namespace BudgetTracker.Services.BusinessServices
+namespace BudgetTracker.Services.AppServices.Payment
 {
-    public interface IPaymentBusinessService
+    public interface IPaymentAppService
     {
         public Task<GetReguralPaymentDto?> GetPaymentAsync(Guid guid);
         public Task<bool?> UpdatePaymentAsync(

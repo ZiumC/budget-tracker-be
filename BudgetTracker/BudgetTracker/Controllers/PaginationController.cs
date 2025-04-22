@@ -1,7 +1,7 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.AppServices.Pagination;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
@@ -12,9 +12,9 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class PaginationController : ControllerBase
     {
-        private readonly IPaginationBusinessService _paginationBusinessService;
+        private readonly IPaginationAppService _paginationBusinessService;
 
-        public PaginationController(IPaginationBusinessService paginationBusinessService)
+        public PaginationController(IPaginationAppService paginationBusinessService)
         {
             _paginationBusinessService = paginationBusinessService;
         }

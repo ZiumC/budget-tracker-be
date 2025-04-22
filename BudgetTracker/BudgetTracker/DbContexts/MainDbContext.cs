@@ -26,7 +26,7 @@ namespace BudgetTracker.DbContexts
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Budget>(b =>
+            modelBuilder.Entity<BudgetModel>(b =>
             {
                 b.HasKey(e => e.Id);
                 b.Property(e => e.Name).IsRequired().HasMaxLength(150);
@@ -34,7 +34,7 @@ namespace BudgetTracker.DbContexts
                 b.Property(e => e.DateEnd).IsRequired();
             });
 
-            modelBuilder.Entity<Income>(i =>
+            modelBuilder.Entity<IncomeModel>(i =>
             {
                 i.HasKey(e => e.Id);
                 i.Property(e => e.Name).IsRequired().HasMaxLength(150);
@@ -52,7 +52,7 @@ namespace BudgetTracker.DbContexts
                 p.Property(e => e.Comment).HasMaxLength(512);
             });
 
-            modelBuilder.Entity<Payment>(p =>
+            modelBuilder.Entity<PaymentModel>(p =>
             {
                 p.Property(e => e.Price).IsRequired().HasColumnType("money");
                 p.Property(e => e.Refund).IsRequired().HasColumnType("money");
@@ -64,7 +64,7 @@ namespace BudgetTracker.DbContexts
                 p.Property(e => e.RealPrice).IsRequired().HasColumnType("money");
             });
 
-            modelBuilder.Entity<CategoryBase>(c =>
+            modelBuilder.Entity<CategoryModel>(c =>
             {
                 c.HasKey(e => e.Id);
                 c.Property(e => e.Name).IsRequired().HasMaxLength(30);
@@ -72,14 +72,14 @@ namespace BudgetTracker.DbContexts
                 c.Property(e => e.Description).IsRequired().HasMaxLength(100);
             });
 
-            modelBuilder.Entity<PaymentCategory>(pc =>
+            modelBuilder.Entity<PaymentCategoryModel>(pc =>
             {
                 pc.Property(e => e.IsNeeds).IsRequired();
                 pc.Property(e => e.IsWants).IsRequired();
                 pc.Property(e => e.IsSavings).IsRequired();
             });
 
-            modelBuilder.Entity<PaymentCategoryAssignment>(pca =>
+            modelBuilder.Entity<PaymentCategoryAssignmentModel>(pca =>
             {
                 pca.HasKey(e => e.Id);
                 pca.Property(e => e.DateUpdated).IsRequired();
@@ -89,9 +89,9 @@ namespace BudgetTracker.DbContexts
 
 
             Guid budgetGuid = DbSeed.Budget.Jan;
-            modelBuilder.Entity<PaymentCategory>(pc =>
+            modelBuilder.Entity<PaymentCategoryModel>(pc =>
             {
-                pc.HasData(new PaymentCategory
+                pc.HasData(new PaymentCategoryModel
                 {
                     Id = DbSeed.PaymentCategory.Motorization,
                     Name = "Motoryzacja",
@@ -102,7 +102,7 @@ namespace BudgetTracker.DbContexts
                     Description = "Np: akumulator, płyny do felg, serwis, chemikalia, wycieraczki itp."
                 });
 
-                pc.HasData(new PaymentCategory
+                pc.HasData(new PaymentCategoryModel
                 {
                     Id = DbSeed.PaymentCategory.Health,
                     Name = "Zdrowie",
@@ -113,7 +113,7 @@ namespace BudgetTracker.DbContexts
                     Description = "Np: prywatne wizyty u lekarza, zdrowie psychiczne/fizyczne."
                 });
 
-                pc.HasData(new PaymentCategory
+                pc.HasData(new PaymentCategoryModel
                 {
                     Id = DbSeed.PaymentCategory.Vet,
                     Name = "Weterynarz",
@@ -124,7 +124,7 @@ namespace BudgetTracker.DbContexts
                     Description = "Np: wizyty u weterynarza, operacje, leki dla zwierząt, jedzenie."
                 });
 
-                pc.HasData(new PaymentCategory
+                pc.HasData(new PaymentCategoryModel
                 {
                     Id = DbSeed.PaymentCategory.Food,
                     Name = "Jedzenie",
@@ -135,7 +135,7 @@ namespace BudgetTracker.DbContexts
                     Description = "Np: jedzenie."
                 });
 
-                pc.HasData(new PaymentCategory
+                pc.HasData(new PaymentCategoryModel
                 {
                     Id = DbSeed.PaymentCategory.Savings,
                     Name = "Oszczędności",
@@ -147,9 +147,9 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
-            modelBuilder.Entity<PaymentCategoryAssignment>(pca =>
+            modelBuilder.Entity<PaymentCategoryAssignmentModel>(pca =>
             {
-                pca.HasData(new PaymentCategoryAssignment
+                pca.HasData(new PaymentCategoryAssignmentModel
                 {
                     Id = DbSeed.PaymentCategoryAssignment.Motorization,
                     DateUpdated = DateTime.Parse("01/01/2025"),
@@ -157,7 +157,7 @@ namespace BudgetTracker.DbContexts
                     IdPaymentCategory = DbSeed.PaymentCategory.Motorization
                 });
 
-                pca.HasData(new PaymentCategoryAssignment
+                pca.HasData(new PaymentCategoryAssignmentModel
                 {
                     Id = DbSeed.PaymentCategoryAssignment.Health,
                     DateUpdated = DateTime.Parse("01/01/2025"),
@@ -165,7 +165,7 @@ namespace BudgetTracker.DbContexts
                     IdPaymentCategory = DbSeed.PaymentCategory.Health
                 });
 
-                pca.HasData(new PaymentCategoryAssignment
+                pca.HasData(new PaymentCategoryAssignmentModel
                 {
                     Id = DbSeed.PaymentCategoryAssignment.Vet,
                     DateUpdated = DateTime.Parse("03/01/2025"),
@@ -173,7 +173,7 @@ namespace BudgetTracker.DbContexts
                     IdPaymentCategory = DbSeed.PaymentCategory.Vet
                 });
 
-                pca.HasData(new PaymentCategoryAssignment
+                pca.HasData(new PaymentCategoryAssignmentModel
                 {
                     Id = DbSeed.PaymentCategoryAssignment.DogsFood,
                     DateUpdated = DateTime.Parse("12/01/2025"),
@@ -181,7 +181,7 @@ namespace BudgetTracker.DbContexts
                     IdPaymentCategory = DbSeed.PaymentCategory.Vet
                 });
 
-                pca.HasData(new PaymentCategoryAssignment
+                pca.HasData(new PaymentCategoryAssignmentModel
                 {
                     Id = DbSeed.PaymentCategoryAssignment.Food,
                     DateUpdated = DateTime.Parse("13/01/2025"),
@@ -229,9 +229,9 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
-            modelBuilder.Entity<Payment>(p =>
+            modelBuilder.Entity<PaymentModel>(p =>
             {
-                p.HasData(new Payment
+                p.HasData(new PaymentModel
                 {
                     Id = DbSeed.Payment.DogsFood,
                     Name = "Nelka",
@@ -243,7 +243,7 @@ namespace BudgetTracker.DbContexts
                     IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.DogsFood
                 });
 
-                p.HasData(new Payment
+                p.HasData(new PaymentModel
                 {
                     Id = DbSeed.Payment.Food,
                     Name = "Jedzenie",
@@ -256,9 +256,9 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
-            modelBuilder.Entity<Income>(i =>
+            modelBuilder.Entity<IncomeModel>(i =>
             {
-                i.HasData(new Income
+                i.HasData(new IncomeModel
                 {
                     Id = DbSeed.Income.Surplus,
                     Name = "Nadwyżka",
@@ -267,7 +267,7 @@ namespace BudgetTracker.DbContexts
                     IsSurplus = true,
                     IdBudget = budgetGuid
                 });
-                i.HasData(new Income
+                i.HasData(new IncomeModel
                 {
                     Id = DbSeed.Income.Paycheck,
                     Name = "Wypłata",
@@ -276,7 +276,7 @@ namespace BudgetTracker.DbContexts
                     IsSurplus = false,
                     IdBudget = budgetGuid
                 });
-                i.HasData(new Income
+                i.HasData(new IncomeModel
                 {
                     Id = DbSeed.Income.Savings,
                     Name = "Oszczednosci",
@@ -287,9 +287,9 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
-            modelBuilder.Entity<Budget>(b =>
+            modelBuilder.Entity<BudgetModel>(b =>
             {
-                b.HasData(new Budget
+                b.HasData(new BudgetModel
                 {
                     Id = budgetGuid,
                     Name = "January",
@@ -298,9 +298,9 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
-            modelBuilder.Entity<Budget>(b =>
+            modelBuilder.Entity<BudgetModel>(b =>
             {
-                b.HasData(new Budget
+                b.HasData(new BudgetModel
                 {
                     Id = DbSeed.Budget.Feb,
                     Name = "February",
@@ -310,10 +310,10 @@ namespace BudgetTracker.DbContexts
             });
         }
 
-        public DbSet<CategoryBase> Categories { get; set; }
-        public DbSet<Budget> Budget { get; set; }
-        public DbSet<Income> Income { get; set; }
+        public DbSet<CategoryModel> Categories { get; set; }
+        public DbSet<BudgetModel> Budget { get; set; }
+        public DbSet<IncomeModel> Income { get; set; }
         public DbSet<PaymentBase> Payments { get; set; }
-        public DbSet<PaymentCategoryAssignment> PaymentCategoryAssignments { get; set; }
+        public DbSet<PaymentCategoryAssignmentModel> PaymentCategoryAssignments { get; set; }
     }
 }

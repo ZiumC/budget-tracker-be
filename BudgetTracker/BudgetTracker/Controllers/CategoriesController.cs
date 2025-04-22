@@ -15,14 +15,14 @@ namespace BudgetTracker.Controllers
     public class CategoriesController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly ICategoryBusinessService _categoryBusinessService;
+        private readonly ICategoryAppService _categoryBusinessService;
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedPaymentCategoryTypesQuery;
         private readonly string[]? _allowedPaymentCategoryOrderQuery;
 
         public CategoriesController(
             IConfiguration config,
-            ICategoryBusinessService categoryBusinessService)
+            ICategoryAppService categoryBusinessService)
         {
             _config = config;
             _categoryBusinessService = categoryBusinessService;
