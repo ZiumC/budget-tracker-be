@@ -1,5 +1,6 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
@@ -83,6 +84,7 @@ namespace BudgetTracker.Controllers
                     pageSize,
                     orderBy,
                     order);
+
             if (paymentsDto == null || paymentsDto.Count() == 0)
             {
                 return NotFound(_errorResponse
@@ -194,14 +196,16 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetBudget(Guid guid)
         {
-            var budgetDto = await _budgetAppService.GetBudgetAsync(guid);
-            if (budgetDto == null)
+            var serviceStatus = await _budgetAppService
+                .GetBudgetAsync(guid);
+
+            if (serviceStatus.Result == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(budgetDto);
+            return Ok(serviceStatus.ResultValue);
         }
 
         /// <summary>

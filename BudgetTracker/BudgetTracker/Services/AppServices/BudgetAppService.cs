@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos;
@@ -31,12 +32,25 @@ namespace BudgetTracker.Services.AppServices
             _categoryRepository = categoryRepository;
         }
 
-        public async Task<GetBudgetDto?> GetBudgetAsync(Guid guid)
+        public async Task<ServiceStatus<GetBudgetDto>> GetBudgetAsync(Guid guid)
         {
             var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
-            return _mapper.Map<GetBudgetDto?>(budgetEntity);
+            if (budgetEntity == null)
+            {
+                return new ServiceStatus<GetBudgetDto>
+                {
+                    Result = Status.NOT_FOUND,
+                    ResultValue = null
+                };
+            }
+
+            return new ServiceStatus<GetBudgetDto>
+            {
+                Result = Status.SUCCESS,
+                ResultValue = _mapper.Map<GetBudgetDto?>(budgetEntity)
+            };
         }
 
         public async Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(

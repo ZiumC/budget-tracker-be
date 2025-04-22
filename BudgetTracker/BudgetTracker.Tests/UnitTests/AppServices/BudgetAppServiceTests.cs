@@ -2,6 +2,7 @@
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
 using BudgetTracker.Infrastructure.MapperProfiles.Payments;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Repositories;
 using BudgetTracker.Services.AppServices;
@@ -33,7 +34,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task GetBudgetAsync_ReturnsNull()
+        public async Task GetBudgetAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -51,11 +52,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetBudgetAsync(randomGuid);
 
             //Assert
-            result.Should().BeNull();
+            result.Should().NotBeNull();
+            result!.Result.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task GetBudgetAsync_ReturnsBudget()
+        public async Task GetBudgetAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -74,7 +76,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Should().NotBeNull();
-            result?.Id.Should().Be(janBudgetGuid);
+            result!.Result.Should().Be(Status.SUCCESS);
+            result.ResultValue!.Id.Should().Be(janBudgetGuid);
         }
 
         [Fact]

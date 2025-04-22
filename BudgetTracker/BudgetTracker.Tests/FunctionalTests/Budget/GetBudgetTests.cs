@@ -37,7 +37,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
         public async Task Should_ReturnNotfound_WhenBudgetGuidIsValid()
         {
             //Arrange
-            string randomGuid = Guid.NewGuid().ToString();
+            Guid randomGuid = Guid.NewGuid();
             string requestUri = $"/api/Budgets/{randomGuid}";
 
             //Act

@@ -1,10 +1,12 @@
-﻿using BudgetTracker.Models.Dtos;
+﻿using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Services.AppServices.Interfaces
 {
     public interface IBudgetAppService
     {
-        public Task<GetBudgetDto?> GetBudgetAsync(Guid guid);
+        public Task<ServiceStatus<GetBudgetDto>> GetBudgetAsync(
+            Guid guid);
         public Task<IEnumerable<GetBudgetDto>?> GetBudgetsAsync(
             int page,
             int pageSize,
