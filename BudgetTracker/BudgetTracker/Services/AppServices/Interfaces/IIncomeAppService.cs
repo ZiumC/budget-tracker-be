@@ -6,7 +6,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
     public interface IIncomeAppService
     {
         public Task<ServiceStatus<GetIncomeDto>> GetIncomeAsync(Guid guid);
-        public Task<bool?> UpdateIncomeAsync(
+        public Task<ServiceStatus<bool>> UpdateIncomeAsync(
             Guid guid,
             PutIncomeDto incomeDto);
         public Task<bool?> DeleteIncomeAsync(Guid guid);

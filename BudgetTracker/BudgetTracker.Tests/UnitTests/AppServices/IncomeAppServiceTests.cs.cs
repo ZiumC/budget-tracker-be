@@ -70,7 +70,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task UpdateIncomeAsync_ReturnsNull()
+        public async Task UpdateIncomeAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -91,11 +91,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .UpdateIncomeAsync(randomGuid, incomeDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
         }
 
         [Fact]
-        public async Task UpdateIncomeAsync_ReturnsTrue()
+        public async Task UpdateIncomeAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -116,7 +117,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .UpdateIncomeAsync(surplusIncomeGuid, incomeDto);
 
             //Assert
-            result.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
         }
 
         [Fact]

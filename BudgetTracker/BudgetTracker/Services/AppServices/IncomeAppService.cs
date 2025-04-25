@@ -40,15 +40,20 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<bool?> UpdateIncomeAsync(
+        public async Task<ServiceStatus<bool>> UpdateIncomeAsync(
             Guid guid,
             PutIncomeDto incomeDto)
         {
             var incomeEntity = await _incomeRepository
                 .GetIncomeEntityAsync(guid);
+
             if (incomeEntity == null)
             {
-                return null;
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
             }
 
             IncomeModel mappedIncome = _mapper.Map<IncomeModel>(incomeDto);
@@ -58,8 +63,23 @@ namespace BudgetTracker.Services.AppServices
             incomeEntity.Wage = mappedIncome.Wage;
             incomeEntity.DateUpdated = DateTime.Now;
 
-            return await _incomeRepository
+            var isSuccessfullyUpdated = await _incomeRepository
                 .UpdateIncomeEntityDataAsync(incomeEntity);
+
+            if (!isSuccessfullyUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.FAILURE,
+                    Result = false
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
         }
 
         public async Task<bool?> DeleteIncomeAsync(Guid guid)

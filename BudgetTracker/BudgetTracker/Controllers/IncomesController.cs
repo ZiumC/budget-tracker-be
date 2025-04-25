@@ -64,26 +64,25 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto)
         {
-            bool? isUpdated = await _incomeAppService
-                .UpdateIncomeAsync(guid, incomeDto);
+            var serviceStatus = await _incomeAppService
+                .UpdateIncomeAsync(
+                    guid,
+                    incomeDto);
 
-            if (!isUpdated.HasValue)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isUpdated.HasValue && !isUpdated.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return UnprocessableEntity(
-                    _errorResponse.Create422ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:Model"])
-                    );
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
