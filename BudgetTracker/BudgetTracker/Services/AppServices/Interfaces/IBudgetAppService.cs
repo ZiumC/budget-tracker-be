@@ -31,7 +31,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             int pageSize,
             string? orderBy,
             string? order);
-        public Task<IEnumerable<GetPlannedPaymentDto>?> GetBudgetPlannedPaymentsAsync(
+        public Task<ServiceStatus<IEnumerable<GetPlannedPaymentDto>>> GetBudgetPlannedPaymentsAsync(
             Guid guid,
             int page,
             int pageSize,

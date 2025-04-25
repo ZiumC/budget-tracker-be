@@ -723,7 +723,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
 
         [Fact]
-        public async Task GetBudgetPlannedPaymentsAsync_ReturnsPlannedPayments()
+        public async Task GetBudgetPlannedPaymentsAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -740,15 +740,20 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await budgetAppService
-                .GetBudgetPlannedPaymentsAsync(janBudgetGuid, page, pageSize, null, null);
+                .GetBudgetPlannedPaymentsAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize,
+                    null,
+                    null);
 
             //Assert
-            result.Should().NotBeNull();
-            result?.Count().Should().Be(3);
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Count().Should().Be(3);
         }
 
         [Fact]
-        public async Task GetBudgetPlannedPaymentsAsync_ReturnsEmptyList()
+        public async Task GetBudgetPlannedPaymentsAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -765,10 +770,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await budgetAppService
-                .GetBudgetPlannedPaymentsAsync(janBudgetGuid, page, pageSize, null, null);
+                .GetBudgetPlannedPaymentsAsync(
+                    janBudgetGuid,
+                    page,
+                    pageSize,
+                    null,
+                    null);
 
             //Assert
-            result.Should().BeNullOrEmpty();
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
     }
 }

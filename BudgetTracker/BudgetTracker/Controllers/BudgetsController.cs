@@ -122,21 +122,21 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var plannedPaymentsDto = await _budgetAppService
-            .GetBudgetPlannedPaymentsAsync(
-                guid,
-                page,
-                pageSize,
-                orderBy,
-                order);
+            var serviceStatus = await _budgetAppService
+                .GetBudgetPlannedPaymentsAsync(
+                    guid,
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
 
-            if (plannedPaymentsDto == null || plannedPaymentsDto.Count() == 0)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(plannedPaymentsDto);
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>

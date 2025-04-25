@@ -276,7 +276,7 @@ namespace BudgetTracker.Services.AppServices
                     newPlannedPaymentDto.AssignmentComment);
         }
 
-        public async Task<IEnumerable<GetPlannedPaymentDto>?> GetBudgetPlannedPaymentsAsync(
+        public async Task<ServiceStatus<IEnumerable<GetPlannedPaymentDto>>> GetBudgetPlannedPaymentsAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -291,7 +291,22 @@ namespace BudgetTracker.Services.AppServices
                     orderBy,
                     order);
 
-            return _mapper.Map<GetPlannedPaymentDto[]?>(budgetPlannedPaymentEntities);
+
+            if (budgetPlannedPaymentEntities == null ||
+                budgetPlannedPaymentEntities.Count() == 0)
+            {
+                return new ServiceStatus<IEnumerable<GetPlannedPaymentDto>>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
+            return new ServiceStatus<IEnumerable<GetPlannedPaymentDto>>
+            {
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<GetPlannedPaymentDto[]?>(budgetPlannedPaymentEntities)
+            };
         }
 
         public async Task<bool?> UpdateBudgetAsync(Guid guid, PutBudgetDto budgetDto)
