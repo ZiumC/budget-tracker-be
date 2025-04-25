@@ -63,5 +63,17 @@ namespace BudgetTracker.Infrastructure.Requests.Utils
                 Message = message == null ? "" : message
             };
         }
+
+        public ResponseErrorModel Create512ErrorModel(PathString path, string? message = "")
+        {
+            return new ResponseErrorModel
+            {
+                Title = "Service Error",
+                Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1",
+                StatusCode = StatusCodes.Status500InternalServerError,
+                Path = path.HasValue ? path.Value : "",
+                Message = message == null ? "" : message
+            };
+        }
     }
 }

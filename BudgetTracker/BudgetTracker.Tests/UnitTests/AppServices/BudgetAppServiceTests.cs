@@ -339,7 +339,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task CreateBudgetPaymentAsync_ReturnsNull_WhenBudgetGuidNotExist()
+        public async Task CreateBudgetPaymentAsync_ReturnsNotFoundStatus_WhenBudgetGuidNotExist()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -368,11 +368,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task CreateBudgetPaymentAsync_ReturnsNull_WhenCategoryGuidNotExist()
+        public async Task CreateBudgetPaymentAsync_ReturnsNotFoundStatus_WhenCategoryGuidNotExist()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -401,7 +401,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
 
@@ -499,7 +499,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task CreateBudgetPaymentAsync_ReturnsCreatedPaymendGuid()
+        public async Task CreateBudgetPaymentAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -528,7 +528,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentDto);
 
             //Assert
-            result.Should().NotBeNull();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().NotBeEmpty();
         }
 
         [Fact]

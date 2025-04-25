@@ -91,6 +91,13 @@ namespace BudgetTracker.Controllers
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(serviceStatus.Result);
         }
 
@@ -134,6 +141,13 @@ namespace BudgetTracker.Controllers
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return Ok(serviceStatus.Result);
@@ -183,6 +197,13 @@ namespace BudgetTracker.Controllers
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(serviceStatus.Result);
         }
 
@@ -204,6 +225,13 @@ namespace BudgetTracker.Controllers
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return Ok(serviceStatus.Result);
@@ -255,6 +283,13 @@ namespace BudgetTracker.Controllers
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(serviceStatus.Result);
         }
 
@@ -284,6 +319,13 @@ namespace BudgetTracker.Controllers
                     HttpContext.Request.Path));
             }
 
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(new ReturnGuidDto
             {
                 Id = serviceStatus.Result
@@ -305,17 +347,25 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostReguralPaymentDto paymentDto)
         {
-            Guid? createdPaymentId = await _budgetAppService
+            var serviceStatus = await _budgetAppService
                 .CreateBudgetPaymentAsync(guid, paymentDto);
-            if (createdPaymentId == null)
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(new ReturnGuidDto
             {
-                Id = createdPaymentId
+                Id = serviceStatus.Result
             });
         }
 
@@ -377,6 +427,13 @@ namespace BudgetTracker.Controllers
                 return Conflict(_errorResponse.Create409ErrorModel(
                     HttpContext.Request.Path,
                     _config["Application:ErrorMessages:Conflict"]));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return Ok(new ReturnGuidDto

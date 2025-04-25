@@ -37,7 +37,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             int pageSize,
             string? orderBy,
             string? order);
-        public Task<Guid?> CreateBudgetPaymentAsync(
+        public Task<ServiceStatus<Guid>> CreateBudgetPaymentAsync(
             Guid guid,
             PostReguralPaymentDto newPaymentDto);
         public Task<Guid?> CreateBudgetPlannedPaymentAsync(

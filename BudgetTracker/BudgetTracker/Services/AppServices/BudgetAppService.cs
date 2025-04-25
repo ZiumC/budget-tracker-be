@@ -218,20 +218,33 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<Guid?> CreateBudgetPaymentAsync(
+        public async Task<ServiceStatus<Guid>> CreateBudgetPaymentAsync(
             Guid guid,
             PostReguralPaymentDto newPaymentDto)
         {
             var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
+            if (budgetEntity == null)
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = "Budget not found"
+                };
+            }
+
             Guid idPaymentCategory = _mapper.Map<Guid>(newPaymentDto);
             var categoryEntity = await _categoryRepository
                 .GetPaymentCategoryEntityAsync(idPaymentCategory);
 
-            if (budgetEntity == null || categoryEntity == null)
+            if (categoryEntity == null)
             {
-                return null;
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = "Payment category not found"
+                };
             }
 
             PaymentModel mappedPayment = _mapper.Map<PaymentModel>(newPaymentDto);
@@ -240,11 +253,26 @@ namespace BudgetTracker.Services.AppServices
 
             string? assignmentComment = _mapper.Map<string?>(newPaymentDto);
 
-            return await _paymentRepository
+            var createdEntityId = await _paymentRepository
                 .CreateBudgetPaymentBaseEntityAsync(
                     mappedPayment,
                     idPaymentCategory,
                     assignmentComment);
+
+            if (createdEntityId == null)
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.FAILURE,
+                    Message = "Repository error - changes not saved"
+                };
+            }
+
+            return new ServiceStatus<Guid>
+            {
+                Status = Status.SUCCESS,
+                Result = (Guid)createdEntityId
+            };
         }
 
         public async Task<Guid?> CreateBudgetPlannedPaymentAsync(
