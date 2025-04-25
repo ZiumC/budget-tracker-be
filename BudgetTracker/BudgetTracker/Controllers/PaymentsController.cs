@@ -108,19 +108,22 @@ namespace BudgetTracker.Controllers
         [HttpDelete(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> DeletePayment(Guid guid)
         {
-            bool? isDeleted = await _paymentAppService
-                .DeletePaymentBaseWithAssignmentAsync(guid, false);
+            var serviceStatus = await _paymentAppService
+                .DeletePaymentBaseWithAssignmentAsync(
+                    guid,
+                    false);
 
-            if (isDeleted == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isDeleted.HasValue && !isDeleted.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(HttpContext.Request.Path));
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
@@ -154,6 +157,7 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path));
             }
 
+
             return NoContent();
         }
 
@@ -167,19 +171,20 @@ namespace BudgetTracker.Controllers
         [HttpDelete(ApiRoutesConfig.GuidPlanned)]
         public async Task<IActionResult> DeletePlannedPayment(Guid guid)
         {
-            bool? isDeleted = await _paymentAppService
+            var serviceStatus = await _paymentAppService
                 .DeletePaymentBaseWithAssignmentAsync(guid, true);
 
-            if (isDeleted == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isDeleted.HasValue && !isDeleted.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(HttpContext.Request.Path));
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();

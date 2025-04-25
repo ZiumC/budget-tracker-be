@@ -121,7 +121,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<bool?> DeletePaymentBaseWithAssignmentAsync(
+        public async Task<ServiceStatus<bool>> DeletePaymentBaseWithAssignmentAsync(
             Guid guid,
             bool isPlanned)
         {
@@ -139,16 +139,35 @@ namespace BudgetTracker.Services.AppServices
 
             if (paymentBaseEntity == null)
             {
-                return null;
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
             }
 
             PaymentCategoryAssignmentModel paymentAssignmentEntity =
                 await _categoryRepository.GetPaymentAssignmentEntityAsync(
                     paymentBaseEntity.IdCategoryAssignment);
 
-            return await _paymentRepository
+            var isSuccessfullyDeleted = await _paymentRepository
                 .DeletePaymentBaseAsync(
                     paymentAssignmentEntity);
+
+            if (!isSuccessfullyDeleted)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.FAILURE,
+                    Result = false
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
         }
 
         public async Task<bool?> PatchPaymentBaseStatusAsync(

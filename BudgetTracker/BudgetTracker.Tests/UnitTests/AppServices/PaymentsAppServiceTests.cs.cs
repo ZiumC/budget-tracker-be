@@ -159,7 +159,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task DeletePaymentBaseAsync_ReturnsNull_WhenIsReguralPayment()
+        public async Task DeletePaymentBaseAsync_ReturnsNotFoundStatus_WhenIsReguralPayment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -177,11 +177,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     false);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
         }
 
         [Fact]
-        public async Task DeletePaymentBaseAsync_ReturnsNull_WhenIsPlannedPayment()
+        public async Task DeletePaymentBaseAsync_ReturnsNotFoundStatus_WhenIsPlannedPayment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -199,11 +200,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     true);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
         }
 
         [Fact]
-        public async Task DeletePaymentBaseAsync_ReturnsNull_WhenGuidPlannedPayment()
+        public async Task DeletePaymentBaseAsync_ReturnsNotFoundStatus_WhenGuidPlannedPayment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -221,11 +223,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     false);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
         }
 
         [Fact]
-        public async Task DeletePaymentBaseAsync_ReturnsNull_WhenGuidReguralPayment()
+        public async Task DeletePaymentBaseAsync_ReturnsNotFoundStatus_WhenGuidReguralPayment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -243,11 +246,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     true);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
         }
 
         [Fact]
-        public async Task DeletePaymentBaseAsync_ReturnsTrue_WhenIsReguralPayment()
+        public async Task DeletePaymentBaseAsync_ReturnsSuccessStatus_WhenIsReguralPayment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -265,11 +269,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     false);
 
             //Assert
-            result.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
         }
 
         [Fact]
-        public async Task DeletePaymentBaseAsync_ReturnsTrue_WhenIsPlannedPayment()
+        public async Task DeletePaymentBaseAsync_ReturnsSuccessStatus_WhenIsPlannedPayment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -287,7 +292,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     true);
 
             //Assert
-            result.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
         }
 
         [Fact]
@@ -345,7 +351,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task DeletePlannedPayment_ReturnsTrue()
+        public async Task DeletePlannedPayment_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -363,7 +369,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     true);
 
             //Assert
-            result.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
         }
 
         [Fact]
@@ -421,7 +428,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task UpdatePlannedPaymentAsync_ReturnsNull()
+        public async Task UpdatePlannedPaymentAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -442,14 +449,17 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await paymentAppService
-                .UpdatePlannedPaymentAsync(randomGuid, plannedPaymentDto);
+                .UpdatePlannedPaymentAsync(
+                    randomGuid,
+                    plannedPaymentDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
         }
 
         [Fact]
-        public async Task UpdatePlannedPaymentAsync_ReturnsTrue()
+        public async Task UpdatePlannedPaymentAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -477,7 +487,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     plannedPaymentDto);
 
             //Assert
-            result.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
         }
     }
 }

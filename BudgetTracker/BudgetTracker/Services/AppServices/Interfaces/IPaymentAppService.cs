@@ -13,7 +13,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
         public Task<ServiceStatus<bool>> UpdatePlannedPaymentAsync(
             Guid guid,
             PutPlannedPaymentDto plannedPaymentDto);
-        public Task<bool?> DeletePaymentBaseWithAssignmentAsync(
+        public Task<ServiceStatus<bool>> DeletePaymentBaseWithAssignmentAsync(
             Guid guid,
             bool isPlanned);
         public Task<bool?> PatchPaymentBaseStatusAsync(
