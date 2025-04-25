@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles.Payments;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Repositories;
 using BudgetTracker.Services.AppServices;
@@ -28,7 +29,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task GetPaymentAsync_ReturnPayment()
+        public async Task GetPaymentAsync_ReturnSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -44,15 +45,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                .GetPaymentAsync(dogPaymentGuid);
 
             //Assert
-            result.Should().NotBeNull();
-            result?.Name.Should().NotBeNullOrEmpty();
-            result?.Price.Should().Be(180.00m);
-            result?.Refund.Should().Be(95.00m);
-            result?.DateUpdated.Should().NotBe(null);
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Name.Should().NotBeNullOrEmpty();
+            result.Result!.Price.Should().Be(180.00m);
+            result.Result!.Refund.Should().Be(95.00m);
+            result.Result!.DateUpdated.Should().NotBe(null);
         }
 
         [Fact]
-        public async Task GetPaymentAsync_ReturnNull()
+        public async Task GetPaymentAsync_ReturnNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -68,11 +69,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                .GetPaymentAsync(randomGuid);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().Be(null);
         }
 
         [Fact]
-        public async Task GetPaymentAsync_ReturnNull_WhenIsPlannedPaymentGuid()
+        public async Task GetPaymentAsync_ReturnNotFound_WhenIsPlannedPaymentGuid()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -88,7 +90,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                .GetPaymentAsync(plannedPaymentGuid);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().Be(null);
         }
 
         [Fact]
