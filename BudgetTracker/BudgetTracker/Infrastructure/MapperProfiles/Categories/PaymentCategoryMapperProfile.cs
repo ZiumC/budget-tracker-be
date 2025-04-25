@@ -8,12 +8,12 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Categories
     {
         public PaymentCategoryMapperProfile()
         {
-            CreateMap<PaymentCategory, GetPaymentCategoryDto>();
-            CreateMap<PaymentCategory[], GetPaymentCategoryDto[]>();
+            CreateMap<PaymentCategoryModel, GetPaymentCategoryDto>();
+            CreateMap<PaymentCategoryModel[], GetPaymentCategoryDto[]>();
 
-            CreateMap<PostPaymentCategoryDto, PaymentCategory>();
+            CreateMap<PostPaymentCategoryDto, PaymentCategoryModel>();
 
-            CreateMap<PutPaymentCategoryDto, PaymentCategory>();
+            CreateMap<PutPaymentCategoryDto, PaymentCategoryModel>();
         }
     }
 }

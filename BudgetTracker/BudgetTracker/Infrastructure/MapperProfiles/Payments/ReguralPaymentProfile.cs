@@ -8,12 +8,12 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Payments
     {
         public ReguralPaymentProfile()
         {
-            CreateMap<Payment, GetReguralPaymentDto>();
-            CreateMap<Payment[], GetReguralPaymentDto[]>();
+            CreateMap<PaymentModel, GetReguralPaymentDto>();
+            CreateMap<PaymentModel[], GetReguralPaymentDto[]>();
 
-            CreateMap<PostReguralPaymentDto, Payment>();
+            CreateMap<PostReguralPaymentDto, PaymentModel>();
 
-            CreateMap<PutReguralPaymentDto, Payment>();
+            CreateMap<PutReguralPaymentDto, PaymentModel>();
 
             CreateMap<PostReguralPaymentDto, string?>()
                 .ConstructUsing(src => src.AssignmentComment);

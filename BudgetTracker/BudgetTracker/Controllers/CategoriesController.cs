@@ -1,8 +1,9 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
@@ -14,17 +15,17 @@ namespace BudgetTracker.Controllers
     public class CategoriesController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly ICategoryBusinessService _categoryBusinessService;
+        private readonly ICategoryAppService _categoryAppService;
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedPaymentCategoryTypesQuery;
         private readonly string[]? _allowedPaymentCategoryOrderQuery;
 
         public CategoriesController(
             IConfiguration config,
-            ICategoryBusinessService categoryBusinessService)
+            ICategoryAppService categoryAppService)
         {
             _config = config;
-            _categoryBusinessService = categoryBusinessService;
+            _categoryAppService = categoryAppService;
             _errorResponse = new ErrorModelUtils();
 
             _allowedPaymentCategoryTypesQuery = _config
@@ -74,21 +75,28 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var paymentCategoriesDto = await _categoryBusinessService
-                .GetPaymentCategoriesAsync(
-                    type,
-                    page,
-                    pageSize,
-                    orderBy,
-                    order);
+            var serviceStatus = await _categoryAppService
+                 .GetPaymentCategoriesAsync(
+                     type,
+                     page,
+                     pageSize,
+                     orderBy,
+                     order);
 
-            if (paymentCategoriesDto == null || paymentCategoriesDto.Count() == 0)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(paymentCategoriesDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -97,24 +105,33 @@ namespace BudgetTracker.Controllers
         /// <param name="paymentCategoryDto">Category data (exactly one true flag).</param>
         /// <returns>Created object guid.</returns>
         [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
+        [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Payment)]
         public async Task<IActionResult> CreatePaymentCategory(PostPaymentCategoryDto paymentCategoryDto)
         {
-            Guid? createdCategoryId = await _categoryBusinessService
+
+            var serviceStatus = await _categoryAppService
                 .CreatePaymentCategoryAsync(
                     paymentCategoryDto);
 
-            if (createdCategoryId == null)
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
             {
                 return UnprocessableEntity(_errorResponse.Create422ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:Model"] + " (exactly one true can be)"));
+                    _config["Application:ErrorMessages:Model"] + serviceStatus.Message));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return Ok(new ReturnGuidDto
             {
-                Id = createdCategoryId
+                Id = serviceStatus.Result
             });
         }
 
@@ -132,24 +149,31 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PutPaymentCategoryDto paymentCategoryDto)
         {
-            bool? isUpdated = await _categoryBusinessService
+            var serviceStatus = await _categoryAppService
                 .UpdatePaymentCategoryAsync(
                     guid,
                     paymentCategoryDto);
 
-            if (!isUpdated.HasValue)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isUpdated.HasValue && !isUpdated.Value)
+
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
             {
                 return UnprocessableEntity(
                     _errorResponse.Create422ErrorModel(
                         HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:Model"] + " (exactly one true can be)")
-                    );
+                        _config["Application:ErrorMessages:Model"] + serviceStatus.Message));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();

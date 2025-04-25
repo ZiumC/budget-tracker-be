@@ -1,8 +1,9 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -13,15 +14,15 @@ namespace BudgetTracker.Controllers
     public class PaymentsController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly IPaymentBusinessService _paymentBusinessService;
+        private readonly IPaymentAppService _paymentAppService;
         private readonly ErrorModelUtils _errorResponse;
 
         public PaymentsController(
             IConfiguration config,
-            IPaymentBusinessService paymentBusinessService)
+            IPaymentAppService paymentAppService)
         {
             _config = config;
-            _paymentBusinessService = paymentBusinessService;
+            _paymentAppService = paymentAppService;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -36,15 +37,23 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetPayment(Guid guid)
         {
-            var paymentDto = await _paymentBusinessService
+            var serviceStatus = await _paymentAppService
                 .GetPaymentAsync(guid);
-            if (paymentDto == null)
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(paymentDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -59,22 +68,31 @@ namespace BudgetTracker.Controllers
         [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdatePayment(Guid guid, PutReguralPaymentDto paymentDto)
         {
-            bool? isUpdated = await _paymentBusinessService
-                .UpdatePaymentAsync(guid, paymentDto);
+            var serviceStatus = await _paymentAppService
+                .UpdatePaymentAsync(
+                    guid,
+                    paymentDto);
 
-            if (isUpdated == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isUpdated.HasValue && !isUpdated.Value)
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
             {
                 return UnprocessableEntity(
                     _errorResponse.Create422ErrorModel(
                         HttpContext.Request.Path,
                         _config["Application:ErrorMessages:Model"])
                     );
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
@@ -90,19 +108,22 @@ namespace BudgetTracker.Controllers
         [HttpDelete(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> DeletePayment(Guid guid)
         {
-            bool? isDeleted = await _paymentBusinessService
-                .DeletePaymentBaseWithAssignmentAsync(guid, false);
+            var serviceStatus = await _paymentAppService
+                .DeletePaymentBaseWithAssignmentAsync(
+                    guid,
+                    false);
 
-            if (isDeleted == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isDeleted.HasValue && !isDeleted.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(HttpContext.Request.Path));
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
@@ -121,19 +142,23 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PaymentStatusDto paymentDto)
         {
-            bool? isPatched = await _paymentBusinessService
-                .PatchPaymentBaseStatusAsync(guid, paymentDto, false);
+            var serviceStatus = await _paymentAppService
+                .PatchPaymentBaseStatusAsync(
+                    guid,
+                    paymentDto,
+                    false);
 
-            if (isPatched == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isPatched.HasValue && !isPatched.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(HttpContext.Request.Path));
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
@@ -149,19 +174,20 @@ namespace BudgetTracker.Controllers
         [HttpDelete(ApiRoutesConfig.GuidPlanned)]
         public async Task<IActionResult> DeletePlannedPayment(Guid guid)
         {
-            bool? isDeleted = await _paymentBusinessService
+            var serviceStatus = await _paymentAppService
                 .DeletePaymentBaseWithAssignmentAsync(guid, true);
 
-            if (isDeleted == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isDeleted.HasValue && !isDeleted.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(HttpContext.Request.Path));
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
@@ -180,19 +206,23 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PaymentStatusDto plannedPaymentDto)
         {
-            bool? isPatched = await _paymentBusinessService
-                .PatchPaymentBaseStatusAsync(guid, plannedPaymentDto, true);
+            var serviceStatus = await _paymentAppService
+                .PatchPaymentBaseStatusAsync(
+                    guid,
+                    plannedPaymentDto,
+                    true);
 
-            if (isPatched == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isPatched.HasValue && !isPatched.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(HttpContext.Request.Path));
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
@@ -212,22 +242,31 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PutPlannedPaymentDto plannedPaymentDto)
         {
-            bool? isUpdated = await _paymentBusinessService
-                .UpdatePlannedPaymentAsync(guid, plannedPaymentDto);
+            var serviceStatus = await _paymentAppService
+                .UpdatePlannedPaymentAsync(
+                    guid,
+                    plannedPaymentDto);
 
-            if (isUpdated == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isUpdated.HasValue && !isUpdated.Value)
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
             {
                 return UnprocessableEntity(
                     _errorResponse.Create422ErrorModel(
                         HttpContext.Request.Path,
                         _config["Application:ErrorMessages:Model"])
                     );
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();

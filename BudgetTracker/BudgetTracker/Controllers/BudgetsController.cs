@@ -1,8 +1,9 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
@@ -14,7 +15,7 @@ namespace BudgetTracker.Controllers
     public class BudgetsController : ControllerBase
     {
         private readonly IConfiguration _config;
-        private readonly IBudgetBusinessService _budgetBusinessService;
+        private readonly IBudgetAppService _budgetAppService;
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedIncomeQuery;
         private readonly string[]? _allowedPaymentQuery;
@@ -23,10 +24,10 @@ namespace BudgetTracker.Controllers
 
         public BudgetsController(
             IConfiguration config,
-            IBudgetBusinessService budgetBusinessService)
+            IBudgetAppService budgetAppService)
         {
             _config = config;
-            _budgetBusinessService = budgetBusinessService;
+            _budgetAppService = budgetAppService;
             _errorResponse = new ErrorModelUtils();
 
             _allowedIncomeQuery = _config
@@ -76,20 +77,28 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var paymentsDto = await _budgetBusinessService
+            var serviceStatus = await _budgetAppService
                 .GetBudgetPaymentsAsync(
                     guid,
                     page,
                     pageSize,
                     orderBy,
                     order);
-            if (paymentsDto == null || paymentsDto.Count() == 0)
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(paymentsDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -120,21 +129,28 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var plannedPaymentsDto = await _budgetBusinessService
-            .GetBudgetPlannedPaymentsAsync(
-                guid,
-                page,
-                pageSize,
-                orderBy,
-                order);
+            var serviceStatus = await _budgetAppService
+                .GetBudgetPlannedPaymentsAsync(
+                    guid,
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
 
-            if (plannedPaymentsDto == null || plannedPaymentsDto.Count() == 0)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(plannedPaymentsDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -167,20 +183,28 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var budgetIncomesDto = await _budgetBusinessService
+            var serviceStatus = await _budgetAppService
                 .GetBudgetIncomesAsync(
                     guid,
                     page,
                     pageSize,
                     orderBy,
                     order);
-            if (budgetIncomesDto == null || budgetIncomesDto.Count() == 0)
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(budgetIncomesDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -194,14 +218,23 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetBudget(Guid guid)
         {
-            var budgetDto = await _budgetBusinessService.GetBudgetAsync(guid);
-            if (budgetDto == null)
+            var serviceStatus = await _budgetAppService
+                .GetBudgetAsync(guid);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(budgetDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -235,7 +268,7 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var budgetsDto = await _budgetBusinessService
+            var serviceStatus = await _budgetAppService
                 .GetBudgetsAsync(
                     page,
                     pageSize,
@@ -244,13 +277,20 @@ namespace BudgetTracker.Controllers
                     orderBy,
                     order);
 
-            if (budgetsDto == null || budgetsDto.Count() == 0)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(budgetsDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -268,19 +308,27 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostIncomeDto incomeDto)
         {
-            var createdIncomeId = await _budgetBusinessService
+            var serviceStatus = await _budgetAppService
                 .CreateBudgetIncomeAsync(
                     guid,
                     incomeDto);
-            if (createdIncomeId == null)
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(
                     HttpContext.Request.Path));
             }
 
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(new ReturnGuidDto
             {
-                Id = createdIncomeId
+                Id = serviceStatus.Result
             });
         }
 
@@ -299,17 +347,25 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostReguralPaymentDto paymentDto)
         {
-            Guid? createdPaymentId = await _budgetBusinessService
+            var serviceStatus = await _budgetAppService
                 .CreateBudgetPaymentAsync(guid, paymentDto);
-            if (createdPaymentId == null)
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(new ReturnGuidDto
             {
-                Id = createdPaymentId
+                Id = serviceStatus.Result
             });
         }
 
@@ -328,18 +384,27 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostPlannedPaymentDto plannedPaymentDto)
         {
-            Guid? createdPlannedPaymentId = await _budgetBusinessService
-                .CreateBudgetPlannedPaymentAsync(guid, plannedPaymentDto);
+            var serviceStatuts = await _budgetAppService
+                .CreateBudgetPlannedPaymentAsync(
+                    guid,
+                    plannedPaymentDto);
 
-            if (createdPlannedPaymentId == null)
+            if (serviceStatuts.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
+            if (serviceStatuts.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(new ReturnGuidDto
             {
-                Id = createdPlannedPaymentId
+                Id = serviceStatuts.Result
             });
         }
 
@@ -363,19 +428,26 @@ namespace BudgetTracker.Controllers
                     message));
             }
 
-            Guid? createdBudgetId = await _budgetBusinessService
+            var serviceStatus = await _budgetAppService
                 .CreateBudgetAsync(parsedBudgetDate.Value);
 
-            if (createdBudgetId == null)
+            if (serviceStatus.Status == Status.CONFLICT)
             {
                 return Conflict(_errorResponse.Create409ErrorModel(
                     HttpContext.Request.Path,
                     _config["Application:ErrorMessages:Conflict"]));
             }
 
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(new ReturnGuidDto
             {
-                Id = createdBudgetId
+                Id = serviceStatus.Result
             });
         }
 
@@ -393,22 +465,31 @@ namespace BudgetTracker.Controllers
         Guid guid,
         PutBudgetDto budgetDto)
         {
-            bool? isUpdated = await _budgetBusinessService
-                .UpdateBudgetAsync(guid, budgetDto);
+            var serviceStatus = await _budgetAppService
+                .UpdateBudgetAsync(
+                    guid,
+                    budgetDto);
 
-            if (!isUpdated.HasValue)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isUpdated.HasValue && !isUpdated.Value)
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
             {
                 return UnprocessableEntity(
                     _errorResponse.Create422ErrorModel(
                         HttpContext.Request.Path,
                         _config["Application:ErrorMessages:Model"])
                     );
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
@@ -424,19 +505,20 @@ namespace BudgetTracker.Controllers
         [HttpDelete(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> DeleteBudget(Guid guid)
         {
-            bool? isDeleted = await _budgetBusinessService
+            var serviceStatus = await _budgetAppService
                 .DeleteBudgetAsync(guid);
 
-            if (isDeleted == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isDeleted.HasValue && !isDeleted.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(HttpContext.Request.Path));
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();

@@ -1,0 +1,40 @@
+﻿using BudgetTracker.Models.DatabaseModels.Payment;
+
+namespace BudgetTracker.Repositories.Interfaces
+{
+    public interface IPaymentRepository
+    {
+        public Task<PaymentModel?> GetPaymentEntityAsync(Guid guid);
+        public Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid);
+        public Task<IEnumerable<PaymentModel>?> GetBudgetPaymentEntitiesAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            string? orderBy,
+            string? order);
+        public Task<IEnumerable<PlannedPayment>?> GetBudgetPlannedPaymentEntitiesAsync(
+            Guid guid,
+            int page,
+            int pageSize,
+            string? orderBy,
+            string? order);
+        public Task<Guid?> CreateBudgetPaymentBaseEntityAsync(
+            PaymentBase newPaymentBase,
+            Guid idPaymentCategory,
+            string? comment);
+        public Task<bool> UpdatPaymentBaseEntityAsync(
+            PaymentBase payment,
+            PaymentCategoryAssignmentModel newCategoryAssignmentData);
+        public Task<bool> UpdatPaymentStatusEntityAsync(PaymentBase payment);
+
+        /// <summary>
+        /// Accepts PaymentCategoryAssignment not PaymentBase because between 
+        /// objects is relation PaymentBase<-PaymentCategoryAssignment. This 
+        /// relation has CASCADE deleting when PaymentCategoryAssignment is deleted.
+        /// </summary>
+        /// <param name="categorytAssignment">PaymentCategoryAssignment</param>
+        /// <returns>bool</returns>
+        public Task<bool> DeletePaymentBaseAsync(
+            PaymentCategoryAssignmentModel categorytAssignment);
+    }
+}

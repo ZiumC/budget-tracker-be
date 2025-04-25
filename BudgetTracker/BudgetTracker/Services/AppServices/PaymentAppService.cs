@@ -1,0 +1,301 @@
+﻿using AutoMapper;
+using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.Dtos;
+using BudgetTracker.Repositories.Interfaces;
+using BudgetTracker.Services.AppServices.Interfaces;
+
+namespace BudgetTracker.Services.AppServices
+{
+    public class PaymentAppService : IPaymentAppService
+    {
+        private readonly IMapper _mapper;
+        private readonly IPaymentRepository _paymentRepository;
+        private readonly ICategoryRepository _categoryRepository;
+
+        public PaymentAppService(
+            IMapper mapper,
+            IPaymentRepository paymentRepository,
+            ICategoryRepository categoryRepository)
+        {
+            _mapper = mapper;
+            _paymentRepository = paymentRepository;
+            _categoryRepository = categoryRepository;
+        }
+
+        public async Task<ServiceStatus<GetReguralPaymentDto>> GetPaymentAsync(Guid guid)
+        {
+            var paymentEntity = await _paymentRepository
+                .GetPaymentEntityAsync(guid);
+
+            if (paymentEntity == null)
+            {
+                return new ServiceStatus<GetReguralPaymentDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
+            return new ServiceStatus<GetReguralPaymentDto>
+            {
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<GetReguralPaymentDto?>(paymentEntity)
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> UpdatePaymentAsync(
+            Guid guid,
+            PutReguralPaymentDto paymentDto)
+        {
+            var paymentEntity = await _paymentRepository
+                .GetPaymentEntityAsync(guid);
+
+            if (paymentEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
+            Guid idPaymentCategory = _mapper.Map<Guid>(paymentDto);
+            var categoryEntity = await _categoryRepository
+                .GetPaymentCategoryEntityAsync(idPaymentCategory);
+
+            if (categoryEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
+            var categoryAssignmentEntity = await _categoryRepository
+                .GetPaymentAssignmentEntityAsync(
+                    paymentEntity.IdCategoryAssignment);
+
+            if (categoryAssignmentEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false,
+                    Message = "Repository error"
+                };
+            }
+
+            categoryAssignmentEntity.Comment = _mapper.Map<string?>(paymentDto);
+            categoryAssignmentEntity.IdPaymentCategory = idPaymentCategory;
+            categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
+
+            PaymentModel mappedPaymentDto = _mapper.Map<PaymentModel>(paymentDto);
+            paymentEntity.Name = mappedPaymentDto.Name;
+            paymentEntity.Price = mappedPaymentDto.Price;
+            paymentEntity.Refund = mappedPaymentDto.Refund;
+            paymentEntity.Comment = mappedPaymentDto.Comment;
+            paymentEntity.IsPaid = mappedPaymentDto.IsPaid;
+            paymentEntity.DateUpdated = DateTime.Now;
+
+            var isSuccessfullyUpdated = await _paymentRepository
+                .UpdatPaymentBaseEntityAsync(
+                    paymentEntity,
+                    categoryAssignmentEntity);
+
+            if (!isSuccessfullyUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false,
+                    Message = "Repository error, not updated"
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> DeletePaymentBaseWithAssignmentAsync(
+            Guid guid,
+            bool isPlanned)
+        {
+            PaymentBase? paymentBaseEntity = null;
+            if (isPlanned)
+            {
+                paymentBaseEntity = await _paymentRepository
+                    .GetPlannedPaymentEntityAsync(guid);
+            }
+            else
+            {
+                paymentBaseEntity = await _paymentRepository
+                    .GetPaymentEntityAsync(guid);
+            }
+
+            if (paymentBaseEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
+            PaymentCategoryAssignmentModel paymentAssignmentEntity =
+                await _categoryRepository.GetPaymentAssignmentEntityAsync(
+                    paymentBaseEntity.IdCategoryAssignment);
+
+            var isSuccessfullyDeleted = await _paymentRepository
+                .DeletePaymentBaseAsync(
+                    paymentAssignmentEntity);
+
+            if (!isSuccessfullyDeleted)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.FAILURE,
+                    Result = false
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> PatchPaymentBaseStatusAsync(
+            Guid guid,
+            PaymentStatusDto paymentDto,
+            bool isPlanned)
+        {
+            PaymentBase? paymentBaseEntity = null;
+            if (isPlanned)
+            {
+                paymentBaseEntity = await _paymentRepository
+                    .GetPlannedPaymentEntityAsync(guid);
+            }
+            else
+            {
+                paymentBaseEntity = await _paymentRepository
+                    .GetPaymentEntityAsync(guid);
+            }
+
+            if (paymentBaseEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
+            paymentBaseEntity.IsPaid = _mapper.Map<PaymentStatusDto>(paymentDto).IsPaid;
+            paymentBaseEntity.DateUpdated = DateTime.Now;
+
+            var isSuccessfullyUpdated = await _paymentRepository
+                .UpdatPaymentStatusEntityAsync(
+                    paymentBaseEntity);
+
+            if (!isSuccessfullyUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.FAILURE,
+                    Result = false,
+                    Message = "Repository error, not updated"
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> UpdatePlannedPaymentAsync(
+            Guid guid,
+            PutPlannedPaymentDto plannedPaymentDto)
+        {
+            var plannedPaymentEntity = await _paymentRepository
+                .GetPlannedPaymentEntityAsync(guid);
+
+
+            if (plannedPaymentEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
+            Guid idPaymentCategory = _mapper.Map<Guid>(plannedPaymentDto);
+            var categoryEntity = await _categoryRepository
+                .GetPaymentCategoryEntityAsync(idPaymentCategory);
+
+            if (categoryEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
+            var categoryAssignmentEntity = await _categoryRepository
+                .GetPaymentAssignmentEntityAsync(
+                    plannedPaymentEntity.IdCategoryAssignment);
+
+            if (categoryAssignmentEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false,
+                    Message = "Repository error"
+                };
+            }
+
+            categoryAssignmentEntity.Comment = _mapper.Map<string?>(plannedPaymentDto);
+            categoryAssignmentEntity.IdPaymentCategory = idPaymentCategory;
+            categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
+
+            PlannedPayment mappedPlannedPayment = _mapper.Map<PlannedPayment>(plannedPaymentDto);
+            plannedPaymentEntity.Name = mappedPlannedPayment.Name;
+            plannedPaymentEntity.Estimated = mappedPlannedPayment.Estimated;
+            plannedPaymentEntity.RealPrice = mappedPlannedPayment.RealPrice;
+            plannedPaymentEntity.IsPaid = mappedPlannedPayment.IsPaid;
+            plannedPaymentEntity.Comment = mappedPlannedPayment.Comment;
+            plannedPaymentEntity.DateUpdated = DateTime.Now;
+
+            var isSuccessfullyUpdated = await _paymentRepository
+                .UpdatPaymentBaseEntityAsync(
+                    plannedPaymentEntity,
+                    categoryAssignmentEntity);
+
+            if (!isSuccessfullyUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false,
+                    Message = "Repository error, not updated"
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
+        }
+    }
+}

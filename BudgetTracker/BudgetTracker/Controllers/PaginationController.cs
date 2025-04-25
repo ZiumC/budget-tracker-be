@@ -1,7 +1,9 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
+using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.BusinessServices;
+using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
@@ -12,28 +14,15 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class PaginationController : ControllerBase
     {
-        private readonly IPaginationBusinessService _paginationBusinessService;
+        private readonly IPaginationAppService _paginationAppService;
+        private readonly ErrorModelUtils _errorResponse;
 
-        public PaginationController(IPaginationBusinessService paginationBusinessService)
+        public PaginationController(
+            IPaginationAppService paginationAppService)
         {
-            _paginationBusinessService = paginationBusinessService;
+            _errorResponse = new ErrorModelUtils();
+            _paginationAppService = paginationAppService;
         }
-
-        /* TO DO later
-        /// <summary>
-        /// Returns budget total pages.
-        /// </summary>
-        /// <param name="pageSize">Page size.</param>
-        /// <returns>Total pages</returns>
-        [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.BudgetsPath)]
-        public async Task<IActionResult> GetBudgetPages([Required] int pageSize)
-        {
-            var pageDto = await _budgetBusinessService.GetBudgetPages(pageSize);
-            return Ok(pageDto);
-        }
-        */
 
         /// <summary>
         /// Returns budget payments total pages
@@ -51,14 +40,21 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate)
         {
-            var pageDto = await _paginationBusinessService
+            var serviceStatus = await _paginationAppService
                 .GetBudgetPaymentsPagesAsync(
                     guid,
                     pageSize,
                     fromDate,
                     toDate);
 
-            return Ok(pageDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -77,14 +73,21 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate)
         {
-            var pageDto = await _paginationBusinessService
+            var serviceStatus = await _paginationAppService
                 .GetBudgetIncomesPagesAsync(
                     guid,
                     pageSize,
                     fromDate,
                     toDate);
 
-            return Ok(pageDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -103,14 +106,21 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate)
         {
-            var pageDto = await _paginationBusinessService
+            var serviceStatus = await _paginationAppService
                 .GetBudgetPlannedPaymentsPagesAsync(
                     guid,
                     pageSize,
                     fromDate,
                     toDate);
 
-            return Ok(pageDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
     }
 }

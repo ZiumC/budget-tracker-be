@@ -1,0 +1,164 @@
+﻿using AutoMapper;
+using BudgetTracker.Configurations;
+using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.Dtos;
+using BudgetTracker.Repositories;
+using BudgetTracker.Services.AppServices;
+using BudgetTracker.Tests.DbContexts;
+using FluentAssertions;
+
+namespace BudgetTracker.Tests.UnitTests.BusinessServices
+{
+    public class IncomeAppServiceTests
+    {
+        private readonly IMapper _mapper;
+
+        public IncomeAppServiceTests()
+        {
+            if (_mapper == null)
+            {
+                var mappingConfig = new MapperConfiguration(cfg =>
+                {
+                    cfg.AddProfile(new IncomeMapperProfile());
+                });
+                IMapper mapper = mappingConfig.CreateMapper();
+                _mapper = mapper;
+            }
+        }
+
+        [Fact]
+        public async Task GetIncomeAsync_ReturnSuccessStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeAppService = new IncomeAppService(
+                _mapper,
+                new IncomeRepository(dbContext));
+            Guid surplusIncomeGuid = DbSeed.Income.Surplus;
+
+            //Act
+            var result = await incomeAppService
+                .GetIncomeAsync(surplusIncomeGuid);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Name.Should().NotBeNullOrEmpty();
+            result.Result!.Wage.Should().Be(121.22m);
+            result.Result!.DateUpdated.Should().NotBe(null);
+            result.Result!.IsSurplus.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task GetIncomeAsync_ReturnsNotFoundStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeAppService = new IncomeAppService(
+                _mapper,
+                new IncomeRepository(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+
+            //Act
+            var result = await incomeAppService
+                .GetIncomeAsync(randomGuid);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task UpdateIncomeAsync_ReturnsNotFoundStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeAppService = new IncomeAppService(
+                _mapper,
+                new IncomeRepository(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+            var incomeDto = new PutIncomeDto
+            {
+                Name = "testrest",
+                Wage = 2,
+                IsSurplus = true
+            };
+
+            //Act
+            var result = await incomeAppService
+                .UpdateIncomeAsync(randomGuid, incomeDto);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task UpdateIncomeAsync_ReturnsSuccessStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeAppService = new IncomeAppService(
+                _mapper,
+                new IncomeRepository(dbContext));
+            Guid surplusIncomeGuid = DbSeed.Income.Surplus;
+            var incomeDto = new PutIncomeDto
+            {
+                Name = "testrest",
+                Wage = 2,
+                IsSurplus = true
+            };
+
+            //Act
+            var result = await incomeAppService
+                .UpdateIncomeAsync(surplusIncomeGuid, incomeDto);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task DeleteIncomeAsync_ReturnsNotFound()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeAppService = new IncomeAppService(
+                _mapper,
+                new IncomeRepository(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+
+            //Act
+            var result = await incomeAppService
+                .DeleteIncomeAsync(randomGuid);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task DeleteIncomeAsync_ReturnsSuccessStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeAppService = new IncomeAppService(
+                _mapper,
+                new IncomeRepository(dbContext));
+            Guid savingIncomeGuid = DbSeed.Income.Savings;
+
+            //Act
+            var result = await incomeAppService
+                .DeleteIncomeAsync(savingIncomeGuid);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
+        }
+    }
+}
