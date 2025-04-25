@@ -40,7 +40,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
         public Task<ServiceStatus<Guid>> CreateBudgetPaymentAsync(
             Guid guid,
             PostReguralPaymentDto newPaymentDto);
-        public Task<Guid?> CreateBudgetPlannedPaymentAsync(
+        public Task<ServiceStatus<Guid>> CreateBudgetPlannedPaymentAsync(
             Guid guid,
             PostPlannedPaymentDto newPlannedPaymentDto);
         public Task<bool?> UpdateBudgetAsync(

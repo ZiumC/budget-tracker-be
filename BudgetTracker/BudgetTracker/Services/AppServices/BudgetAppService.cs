@@ -275,20 +275,33 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<Guid?> CreateBudgetPlannedPaymentAsync(
+        public async Task<ServiceStatus<Guid>> CreateBudgetPlannedPaymentAsync(
             Guid guid,
             PostPlannedPaymentDto newPlannedPaymentDto)
         {
             var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
+            if (budgetEntity == null)
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = "Budget not found"
+                };
+            }
+
             Guid idPaymentCategory = _mapper.Map<Guid>(newPlannedPaymentDto);
             var categoryEntity = await _categoryRepository
                 .GetPaymentCategoryEntityAsync(idPaymentCategory);
 
-            if (budgetEntity == null || categoryEntity == null)
+            if (categoryEntity == null)
             {
-                return null;
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = "Payment category not found"
+                };
             }
 
             PlannedPayment mappedPayment = _mapper.Map<PlannedPayment>(newPlannedPaymentDto);
@@ -297,11 +310,26 @@ namespace BudgetTracker.Services.AppServices
 
             string? assignmentComment = _mapper.Map<string?>(newPlannedPaymentDto);
 
-            return await _paymentRepository
+            var createdEntityId = await _paymentRepository
                 .CreateBudgetPaymentBaseEntityAsync(
                     mappedPayment,
                     idPaymentCategory,
                     newPlannedPaymentDto.AssignmentComment);
+
+            if (createdEntityId == null)
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.FAILURE,
+                    Message = "Repository error - changes not saved"
+                };
+            }
+
+            return new ServiceStatus<Guid>
+            {
+                Status = Status.SUCCESS,
+                Result = (Guid)createdEntityId
+            };
         }
 
         public async Task<ServiceStatus<IEnumerable<GetPlannedPaymentDto>>> GetBudgetPlannedPaymentsAsync(

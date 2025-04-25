@@ -384,18 +384,27 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostPlannedPaymentDto plannedPaymentDto)
         {
-            Guid? createdPlannedPaymentId = await _budgetAppService
-                .CreateBudgetPlannedPaymentAsync(guid, plannedPaymentDto);
+            var serviceStatuts = await _budgetAppService
+                .CreateBudgetPlannedPaymentAsync(
+                    guid,
+                    plannedPaymentDto);
 
-            if (createdPlannedPaymentId == null)
+            if (serviceStatuts.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
+            if (serviceStatuts.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(new ReturnGuidDto
             {
-                Id = createdPlannedPaymentId
+                Id = serviceStatuts.Result
             });
         }
 

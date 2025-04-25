@@ -406,7 +406,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
 
         [Fact]
-        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsGuid()
+        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -430,14 +430,17 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await budgetAppService
-                .CreateBudgetPlannedPaymentAsync(janBudgetGuid, plannedPaymentDto);
+                .CreateBudgetPlannedPaymentAsync(
+                    janBudgetGuid,
+                    plannedPaymentDto);
 
             //Assert
-            result.Should().NotBeNull();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().NotBeEmpty();
         }
 
         [Fact]
-        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsNull_WhenBudgetGuidNotExist()
+        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsNotFound_WhenBudgetGuidNotExist()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -461,14 +464,16 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await budgetAppService
-                .CreateBudgetPlannedPaymentAsync(randomGuid, plannedPaymentDto);
+                .CreateBudgetPlannedPaymentAsync(
+                    randomGuid,
+                    plannedPaymentDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsNull_WhenCategoryGuidNotExist()
+        public async Task CreateBudgetPlannedPaymentsAsync_ReturnsNotFoundStatus_WhenCategoryGuidNotExist()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -492,10 +497,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await budgetAppService
-                .CreateBudgetPlannedPaymentAsync(janBudgetGuid, plannedPaymentDto);
+                .CreateBudgetPlannedPaymentAsync(
+                    janBudgetGuid,
+                    plannedPaymentDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
