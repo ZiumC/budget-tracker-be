@@ -661,7 +661,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task DeleteBudget_ReturnsNull()
+        public async Task DeleteBudget_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -679,7 +679,29 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .DeleteBudgetAsync(randomGuid);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task DeleteBudget_ReturnsSuccessStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetAppService = new BudgetAppService(
+                _mapper,
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid janGuid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await budgetAppService
+                .DeleteBudgetAsync(janGuid);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
         }
 
         [Fact]

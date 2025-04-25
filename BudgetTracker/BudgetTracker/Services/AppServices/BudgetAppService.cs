@@ -425,18 +425,38 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<bool?> DeleteBudgetAsync(Guid guid)
+        public async Task<ServiceStatus<bool>> DeleteBudgetAsync(Guid guid)
         {
             var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
             if (budgetEntity == null)
             {
-                return null;
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
             }
 
-            return await _budgetRepository
+            var isSuccessfulDeleted = await _budgetRepository
                 .DeleteBudgetEntityAsync(budgetEntity);
+
+            if (!isSuccessfulDeleted)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.FAILURE,
+                    Result = false,
+                    Message = "Repository error"
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
         }
 
         public async Task<ReturnPageDto> GetBudgetPages(int pageSize)
