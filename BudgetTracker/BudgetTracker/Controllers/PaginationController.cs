@@ -1,4 +1,6 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
+using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
@@ -13,10 +15,12 @@ namespace BudgetTracker.Controllers
     public class PaginationController : ControllerBase
     {
         private readonly IPaginationAppService _paginationAppService;
+        private readonly ErrorModelUtils _errorResponse;
 
         public PaginationController(
             IPaginationAppService paginationAppService)
         {
+            _errorResponse = new ErrorModelUtils();
             _paginationAppService = paginationAppService;
         }
 
@@ -36,14 +40,21 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate)
         {
-            var pageDto = await _paginationAppService
+            var serviceStatus = await _paginationAppService
                 .GetBudgetPaymentsPagesAsync(
                     guid,
                     pageSize,
                     fromDate,
                     toDate);
 
-            return Ok(pageDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>

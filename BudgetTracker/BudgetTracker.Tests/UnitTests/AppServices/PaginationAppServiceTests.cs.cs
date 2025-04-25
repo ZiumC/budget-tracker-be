@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Repositories;
 using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
@@ -46,8 +47,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(0);
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Pages.Should().Be(0);
         }
 
         [Fact]
@@ -71,8 +72,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(1);
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Pages.Should().Be(1);
         }
 
         [Fact]
@@ -96,8 +97,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(2);
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Pages.Should().Be(2);
         }
 
         [Fact]

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
@@ -35,7 +36,7 @@ namespace BudgetTracker.Services.AppServices
             return _mapper.Map<ReturnPageDto>(pages);
         }
 
-        public async Task<ReturnPageDto> GetBudgetPaymentsPagesAsync(
+        public async Task<ServiceStatus<ReturnPageDto>> GetBudgetPaymentsPagesAsync(
             Guid guid,
             int pageSize,
             string? fromDate,
@@ -45,10 +46,18 @@ namespace BudgetTracker.Services.AppServices
             DateTime? to = ParameterUtils.ParseDate(toDate);
 
             int budgetPaymentsCount = await _paginationRepository
-                .GetBudgetPaymentsCountAsync(guid, from, to);
+                .GetBudgetPaymentsCountAsync(
+                    guid,
+                    from,
+                    to);
+
             int pages = (int)Math.Ceiling((double)budgetPaymentsCount / pageSize);
 
-            return _mapper.Map<ReturnPageDto>(pages);
+            return new ServiceStatus<ReturnPageDto>
+            {
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<ReturnPageDto>(pages)
+            };
         }
 
         public async Task<ReturnPageDto> GetBudgetPlannedPaymentsPagesAsync(

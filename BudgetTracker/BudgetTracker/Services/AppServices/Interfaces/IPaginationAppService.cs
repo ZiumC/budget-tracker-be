@@ -1,10 +1,11 @@
-﻿using BudgetTracker.Models.Dtos;
+﻿using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Services.AppServices.Interfaces
 {
     public interface IPaginationAppService
     {
-        public Task<ReturnPageDto> GetBudgetPaymentsPagesAsync(
+        public Task<ServiceStatus<ReturnPageDto>> GetBudgetPaymentsPagesAsync(
             Guid guid,
             int pageSize,
             string? fromDate,
