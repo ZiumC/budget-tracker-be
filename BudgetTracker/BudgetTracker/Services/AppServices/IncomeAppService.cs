@@ -82,18 +82,38 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<bool?> DeleteIncomeAsync(Guid guid)
+        public async Task<ServiceStatus<bool>> DeleteIncomeAsync(Guid guid)
         {
             var incomeEntity = await _incomeRepository
                 .GetIncomeEntityAsync(guid);
 
             if (incomeEntity == null)
             {
-                return null;
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
             }
 
-            return await _incomeRepository
+            var isSuccessfullyDeleted = await _incomeRepository
                 .DeleteIncomeEntityAsync(incomeEntity);
+
+            if (!isSuccessfullyDeleted)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.FAILURE,
+                    Result = false,
+                    Message = "Repository error"
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
         }
     }
 }

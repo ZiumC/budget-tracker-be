@@ -98,20 +98,20 @@ namespace BudgetTracker.Controllers
         [HttpDelete(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> DeleteIncome(Guid guid)
         {
-            bool? isDeleted = await _incomeAppService
+            var serviceStatus = await _incomeAppService
                 .DeleteIncomeAsync(guid);
 
-            if (isDeleted == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
-
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isDeleted.HasValue && !isDeleted.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(HttpContext.Request.Path));
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
