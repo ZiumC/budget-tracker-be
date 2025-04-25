@@ -458,13 +458,5 @@ namespace BudgetTracker.Services.AppServices
                 Result = true
             };
         }
-
-        public async Task<ReturnPageDto> GetBudgetPages(int pageSize)
-        {
-            int budgetCount = await _budgetRepository.GetBudgetsCountAsync();
-            int pages = (int)Math.Ceiling((double)budgetCount / pageSize);
-
-            return _mapper.Map<ReturnPageDto>(pages);
-        }
     }
 }

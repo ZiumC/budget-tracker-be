@@ -705,54 +705,6 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task GetBudgetPagesAsync_Returns2PagesWhenPageSizeIs1()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var budgetAppService = new BudgetAppService(
-                _mapper,
-                new BudgetRepository(dbContext),
-                new IncomeRepository(dbContext),
-                new PaymentRepository(dbContext),
-                new CategoryRepository(dbContext));
-            int pageSize = 1;
-
-            //Act
-            var result = await budgetAppService
-                .GetBudgetPages(pageSize);
-
-            //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(2);
-        }
-
-        [Fact]
-        public async Task GetBudgetPagesAsync_Returns1PageWhenPageSizeIs5()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var budgetAppService = new BudgetAppService(
-                _mapper,
-                new BudgetRepository(dbContext),
-                new IncomeRepository(dbContext),
-                new PaymentRepository(dbContext),
-                new CategoryRepository(dbContext));
-            int pageSize = 5;
-
-            //Act
-            var result = await budgetAppService
-                .GetBudgetPages(pageSize);
-
-            //Assert
-            result.Should().NotBeNull();
-            result.Pages.Should().Be(1);
-        }
-
-
-
-        [Fact]
         public async Task GetBudgetPlannedPaymentsAsync_ReturnsSuccessStatus()
         {
             //Arrange

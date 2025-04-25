@@ -89,6 +89,13 @@ namespace BudgetTracker.Controllers
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok(serviceStatus.Result);
         }
 
@@ -113,6 +120,13 @@ namespace BudgetTracker.Controllers
                 return UnprocessableEntity(_errorResponse.Create422ErrorModel(
                     HttpContext.Request.Path,
                     _config["Application:ErrorMessages:Model"] + serviceStatus.Message));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return Ok(new ReturnGuidDto
@@ -153,6 +167,13 @@ namespace BudgetTracker.Controllers
                     _errorResponse.Create422ErrorModel(
                         HttpContext.Request.Path,
                         _config["Application:ErrorMessages:Model"] + serviceStatus.Message));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
