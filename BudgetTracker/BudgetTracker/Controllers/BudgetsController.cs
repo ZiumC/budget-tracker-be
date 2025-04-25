@@ -169,20 +169,21 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var budgetIncomesDto = await _budgetAppService
+            var serviceStatus = await _budgetAppService
                 .GetBudgetIncomesAsync(
                     guid,
                     page,
                     pageSize,
                     orderBy,
                     order);
-            if (budgetIncomesDto == null || budgetIncomesDto.Count() == 0)
+
+            if (serviceStatus.Result == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(budgetIncomesDto);
+            return Ok(serviceStatus.ResultValue);
         }
 
         /// <summary>

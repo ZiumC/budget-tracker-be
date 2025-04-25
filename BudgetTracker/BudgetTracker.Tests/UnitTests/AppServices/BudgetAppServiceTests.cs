@@ -138,7 +138,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsIncomes()
+        public async Task GetBudgetIncomesAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -163,12 +163,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(3);
+            result.Result!.Should().Be(Status.SUCCESS);
+            result.ResultValue!.Count().Should().Be(3);
         }
 
         [Fact]
-        public async Task GetBudgetIncomesAsync_ReturnsEmptyList()
+        public async Task GetBudgetIncomesAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -193,7 +193,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().BeNullOrEmpty();
+            result.Result.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]

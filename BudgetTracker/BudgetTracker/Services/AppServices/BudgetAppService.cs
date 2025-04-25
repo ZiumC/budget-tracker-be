@@ -128,7 +128,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<IEnumerable<GetIncomeDto>?> GetBudgetIncomesAsync(
+        public async Task<ServiceStatus<IEnumerable<GetIncomeDto>>> GetBudgetIncomesAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -143,7 +143,20 @@ namespace BudgetTracker.Services.AppServices
                     orderBy,
                     order);
 
-            return _mapper.Map<GetIncomeDto[]?>(budgetIncomeEntities);
+            if (budgetIncomeEntities == null || budgetIncomeEntities.Count() == 0)
+            {
+                return new ServiceStatus<IEnumerable<GetIncomeDto>>
+                {
+                    Result = Status.NOT_FOUND,
+                    ResultValue = null
+                };
+            }
+
+            return new ServiceStatus<IEnumerable<GetIncomeDto>>
+            {
+                Result = Status.SUCCESS,
+                ResultValue = _mapper.Map<GetIncomeDto[]?>(budgetIncomeEntities)
+            };
         }
 
         public async Task<Guid?> CreateBudgetIncomeAsync(
