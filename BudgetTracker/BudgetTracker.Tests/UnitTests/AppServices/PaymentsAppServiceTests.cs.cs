@@ -95,7 +95,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task UpdatePaymentAsync_ReturnsTrue()
+        public async Task UpdatePaymentAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -123,11 +123,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentDto);
 
             //Assert
-            result.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
         }
 
         [Fact]
-        public async Task UpdatePaymentAsync_ReturnsNull()
+        public async Task UpdatePaymentAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -153,7 +154,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
         }
 
         [Fact]

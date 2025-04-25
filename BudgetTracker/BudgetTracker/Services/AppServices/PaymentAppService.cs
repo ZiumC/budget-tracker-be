@@ -44,25 +44,48 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<bool?> UpdatePaymentAsync(
+        public async Task<ServiceStatus<bool>> UpdatePaymentAsync(
             Guid guid,
             PutReguralPaymentDto paymentDto)
         {
             var paymentEntity = await _paymentRepository
                 .GetPaymentEntityAsync(guid);
 
+            if (paymentEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
             Guid idPaymentCategory = _mapper.Map<Guid>(paymentDto);
             var categoryEntity = await _categoryRepository
                 .GetPaymentCategoryEntityAsync(idPaymentCategory);
 
-            if (paymentEntity == null || categoryEntity == null)
+            if (categoryEntity == null)
             {
-                return null;
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
             }
 
             var categoryAssignmentEntity = await _categoryRepository
                 .GetPaymentAssignmentEntityAsync(
                     paymentEntity.IdCategoryAssignment);
+
+            if (categoryAssignmentEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false,
+                    Message = "Repository error"
+                };
+            }
 
             categoryAssignmentEntity.Comment = _mapper.Map<string?>(paymentDto);
             categoryAssignmentEntity.IdPaymentCategory = idPaymentCategory;
@@ -76,10 +99,26 @@ namespace BudgetTracker.Services.AppServices
             paymentEntity.IsPaid = mappedPaymentDto.IsPaid;
             paymentEntity.DateUpdated = DateTime.Now;
 
-            return await _paymentRepository
+            var isSuccessfullyUpdated = await _paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     paymentEntity,
                     categoryAssignmentEntity);
+
+            if (!isSuccessfullyUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false,
+                    Message = "Repository error, not updated"
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
         }
 
         public async Task<bool?> DeletePaymentBaseWithAssignmentAsync(
