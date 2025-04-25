@@ -1,5 +1,6 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
@@ -36,15 +37,23 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> GetIncome(Guid guid)
         {
-            var incomeDto = await _incomeAppService.GetIncomeAsync(guid);
+            var serviceStatus = await _incomeAppService
+                .GetIncomeAsync(guid);
 
-            if (incomeDto == null)
+            if (serviceStatus.Status == Status.SUCCESS)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(incomeDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>

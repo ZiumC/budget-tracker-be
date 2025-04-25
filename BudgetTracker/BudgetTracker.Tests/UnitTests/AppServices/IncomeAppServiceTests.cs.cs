@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Repositories;
 using BudgetTracker.Services.AppServices;
@@ -27,7 +28,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task GetIncomeAsync_ReturnIncome()
+        public async Task GetIncomeAsync_ReturnSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -42,15 +43,15 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetIncomeAsync(surplusIncomeGuid);
 
             //Assert
-            result.Should().NotBeNull();
-            result?.Name.Should().NotBeNullOrEmpty();
-            result?.Wage.Should().Be(121.22m);
-            result?.DateUpdated.Should().NotBe(null);
-            result?.IsSurplus.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Name.Should().NotBeNullOrEmpty();
+            result.Result!.Wage.Should().Be(121.22m);
+            result.Result!.DateUpdated.Should().NotBe(null);
+            result.Result!.IsSurplus.Should().BeTrue();
         }
 
         [Fact]
-        public async Task GetIncomeAsync_ReturnsNull()
+        public async Task GetIncomeAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -65,7 +66,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetIncomeAsync(randomGuid);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
