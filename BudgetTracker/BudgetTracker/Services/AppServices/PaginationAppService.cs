@@ -20,7 +20,7 @@ namespace BudgetTracker.Services.AppServices
             _paginationRepository = paginationRepository;
         }
 
-        public async Task<ReturnPageDto> GetBudgetIncomesPagesAsync(
+        public async Task<ServiceStatus<ReturnPageDto>> GetBudgetIncomesPagesAsync(
             Guid guid,
             int pageSize,
             string? fromDate,
@@ -33,7 +33,11 @@ namespace BudgetTracker.Services.AppServices
                 .GetBudgetIncomesCountAsync(guid, from, to);
             int pages = (int)Math.Ceiling((double)budgetPaymentsCount / pageSize);
 
-            return _mapper.Map<ReturnPageDto>(pages);
+            return new ServiceStatus<ReturnPageDto>
+            {
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<ReturnPageDto>(pages)
+            };
         }
 
         public async Task<ServiceStatus<ReturnPageDto>> GetBudgetPaymentsPagesAsync(

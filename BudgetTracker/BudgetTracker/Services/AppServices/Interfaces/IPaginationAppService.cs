@@ -10,7 +10,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             int pageSize,
             string? fromDate,
             string? toDate);
-        public Task<ReturnPageDto> GetBudgetIncomesPagesAsync(
+        public Task<ServiceStatus<ReturnPageDto>> GetBudgetIncomesPagesAsync(
             Guid guid,
             int pageSize,
             string? fromDate,

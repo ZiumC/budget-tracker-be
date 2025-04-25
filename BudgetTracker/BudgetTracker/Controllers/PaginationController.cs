@@ -73,14 +73,21 @@ namespace BudgetTracker.Controllers
             string? fromDate,
             string? toDate)
         {
-            var pageDto = await _paginationAppService
+            var serviceStatus = await _paginationAppService
                 .GetBudgetIncomesPagesAsync(
                     guid,
                     pageSize,
                     fromDate,
                     toDate);
 
-            return Ok(pageDto);
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
