@@ -465,22 +465,31 @@ namespace BudgetTracker.Controllers
         Guid guid,
         PutBudgetDto budgetDto)
         {
-            bool? isUpdated = await _budgetAppService
-                .UpdateBudgetAsync(guid, budgetDto);
+            var serviceStatus = await _budgetAppService
+                .UpdateBudgetAsync(
+                    guid,
+                    budgetDto);
 
-            if (!isUpdated.HasValue)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isUpdated.HasValue && !isUpdated.Value)
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
             {
                 return UnprocessableEntity(
                     _errorResponse.Create422ErrorModel(
                         HttpContext.Request.Path,
                         _config["Application:ErrorMessages:Model"])
                     );
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();

@@ -365,25 +365,40 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<bool?> UpdateBudgetAsync(Guid guid, PutBudgetDto budgetDto)
+        public async Task<ServiceStatus<bool>> UpdateBudgetAsync(
+            Guid guid,
+            PutBudgetDto budgetDto)
         {
             if (budgetDto.DateStart >= budgetDto.DateEnd)
             {
-                return false;
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Result = false
+                };
             }
 
             var dateStartMonth = budgetDto.DateStart.Month;
             var dateEndMonth = budgetDto.DateEnd.Month;
             if (dateStartMonth != dateEndMonth)
             {
-                return false;
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Result = false
+                };
             }
 
             var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
+
             if (budgetEntity == null)
             {
-                return null;
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
             }
 
             BudgetModel mappedBudget = _mapper.Map<BudgetModel>(budgetDto);
@@ -391,8 +406,23 @@ namespace BudgetTracker.Services.AppServices
             budgetEntity.DateEnd = mappedBudget.DateEnd;
             budgetEntity.Name = budgetDto.Name;
 
-            return await _budgetRepository
+            var isSussesfulUpdate = await _budgetRepository
                 .UpdateBudgetEntityDataAsync(budgetEntity);
+
+            if (!isSussesfulUpdate)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.FAILURE,
+                    Result = false
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
         }
 
         public async Task<bool?> DeleteBudgetAsync(Guid guid)

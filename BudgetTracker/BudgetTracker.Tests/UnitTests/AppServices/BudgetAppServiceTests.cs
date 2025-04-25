@@ -540,7 +540,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task UpdateBudgetAsync_ReturnsFalseWhenDatesAreInvalid()
+        public async Task UpdateBudgetAsync_ReturnsValidationFailureStatus_WhenDatesAreInvalid()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -566,11 +566,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     budgetDto);
 
             //Assert
-            result.Should().BeFalse();
+            result.Status.Should().Be(Status.VALIDATION_FAILURE);
         }
 
         [Fact]
-        public async Task UpdateBudgetAsync_ReturnsFalseWhenMonthsAreInvalid()
+        public async Task UpdateBudgetAsync_ReturnsValidationFailureStatus_WhenMonthsAreInvalid()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -596,12 +596,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     budgetDto);
 
             //Assert
-            result.Should().BeFalse();
+            result.Status.Should().Be(Status.VALIDATION_FAILURE);
         }
 
 
         [Fact]
-        public async Task UpdateBudgetAsync_ReturnsNull()
+        public async Task UpdateBudgetAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -627,11 +627,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     budgetDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task UpdateBudgetAsync_ReturnsTrue()
+        public async Task UpdateBudgetAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -657,7 +657,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     budgetDto);
 
             //Assert
-            result.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
         }
 
         [Fact]
