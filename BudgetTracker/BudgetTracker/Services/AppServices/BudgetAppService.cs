@@ -41,15 +41,15 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<GetBudgetDto>
                 {
-                    Result = Status.NOT_FOUND,
-                    ResultValue = null
+                    Status = Status.NOT_FOUND,
+                    Result = null
                 };
             }
 
             return new ServiceStatus<GetBudgetDto>
             {
-                Result = Status.SUCCESS,
-                ResultValue = _mapper.Map<GetBudgetDto?>(budgetEntity)
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<GetBudgetDto?>(budgetEntity)
             };
         }
 
@@ -77,15 +77,15 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<IEnumerable<GetBudgetDto>>
                 {
-                    Result = Status.NOT_FOUND,
-                    ResultValue = null
+                    Status = Status.NOT_FOUND,
+                    Result = null
                 };
             }
 
             return new ServiceStatus<IEnumerable<GetBudgetDto>>
             {
-                Result = Status.SUCCESS,
-                ResultValue = _mapper.Map<GetBudgetDto[]?>(budgetEntities)
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<GetBudgetDto[]?>(budgetEntities)
             };
         }
 
@@ -110,15 +110,15 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<Guid>
                 {
-                    Result = Status.CONFLICT,
-                    ResultValue = Guid.Empty
+                    Status = Status.CONFLICT,
+                    Result = Guid.Empty
                 };
             }
 
             return new ServiceStatus<Guid>
             {
-                Result = Status.SUCCESS,
-                ResultValue = await _budgetRepository
+                Status = Status.SUCCESS,
+                Result = await _budgetRepository
                 .CreateBudgetEntityAsync(new BudgetModel
                 {
                     Name = newBudgetName,
@@ -147,38 +147,47 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<IEnumerable<GetIncomeDto>>
                 {
-                    Result = Status.NOT_FOUND,
-                    ResultValue = null
+                    Status = Status.NOT_FOUND,
+                    Result = null
                 };
             }
 
             return new ServiceStatus<IEnumerable<GetIncomeDto>>
             {
-                Result = Status.SUCCESS,
-                ResultValue = _mapper.Map<GetIncomeDto[]?>(budgetIncomeEntities)
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<GetIncomeDto[]?>(budgetIncomeEntities)
             };
         }
 
-        public async Task<Guid?> CreateBudgetIncomeAsync(
+        public async Task<ServiceStatus<Guid>> CreateBudgetIncomeAsync(
             Guid guid,
             PostIncomeDto postIncomeDto)
         {
             var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
+
             if (budgetEntity == null)
             {
-                return null;
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.NOT_FOUND,
+                };
             }
 
             IncomeModel mappedIncome = _mapper.Map<IncomeModel>(postIncomeDto);
             mappedIncome.DateUpdated = DateTime.Now;
             mappedIncome.Budget = budgetEntity;
 
-            return await _incomeRepository
-                .CreateBudgetIncomeEntityAsync(mappedIncome);
+            return new ServiceStatus<Guid>
+            {
+                Status = Status.SUCCESS,
+                Result = await _incomeRepository
+                    .CreateBudgetIncomeEntityAsync(mappedIncome)
+            };
+
         }
 
-        public async Task<IEnumerable<GetReguralPaymentDto>?> GetBudgetPaymentsAsync(
+        public async Task<ServiceStatus<IEnumerable<GetReguralPaymentDto>>> GetBudgetPaymentsAsync(
             Guid guid,
             int page,
             int pageSize,
@@ -193,7 +202,20 @@ namespace BudgetTracker.Services.AppServices
                     orderBy,
                     order);
 
-            return _mapper.Map<GetReguralPaymentDto[]?>(budgetPaymentEntities);
+            if (budgetPaymentEntities == null || budgetPaymentEntities.Count() == 0)
+            {
+                return new ServiceStatus<IEnumerable<GetReguralPaymentDto>>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
+            return new ServiceStatus<IEnumerable<GetReguralPaymentDto>>
+            {
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<GetReguralPaymentDto[]?>(budgetPaymentEntities)
+            };
         }
 
         public async Task<Guid?> CreateBudgetPaymentAsync(

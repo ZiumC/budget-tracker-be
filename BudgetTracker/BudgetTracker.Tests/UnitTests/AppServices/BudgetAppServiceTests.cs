@@ -53,7 +53,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Should().NotBeNull();
-            result!.Result.Should().Be(Status.NOT_FOUND);
+            result!.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
@@ -76,8 +76,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Should().NotBeNull();
-            result!.Result.Should().Be(Status.SUCCESS);
-            result.ResultValue!.Id.Should().Be(janBudgetGuid);
+            result!.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Id.Should().Be(janBudgetGuid);
         }
 
         [Fact]
@@ -104,7 +104,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Result!.Should().Be(Status.NOT_FOUND);
+            result.Status!.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
@@ -133,8 +133,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Result!.Should().Be(Status.SUCCESS);
-            result.ResultValue!.Count().Should().Be(2);
+            result.Status!.Should().Be(Status.SUCCESS);
+            result.Result!.Count().Should().Be(2);
         }
 
         [Fact]
@@ -163,8 +163,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Result!.Should().Be(Status.SUCCESS);
-            result.ResultValue!.Count().Should().Be(3);
+            result.Status!.Should().Be(Status.SUCCESS);
+            result.Result!.Count().Should().Be(3);
         }
 
         [Fact]
@@ -193,7 +193,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Result.Should().Be(Status.NOT_FOUND);
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
@@ -215,7 +215,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreateBudgetAsync(budgetDate);
 
             //Assert
-            result.Result!.Should().Be(Status.CONFLICT);
+            result.Status!.Should().Be(Status.CONFLICT);
         }
 
         [Fact]
@@ -245,11 +245,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     incomeDto);
 
             //Assert
-            result.Should().NotBeNull();
+            result.Status!.Should().Be(Status.SUCCESS);
+            result.Result!.Should().NotBeEmpty();
         }
 
         [Fact]
-        public async Task CreateBudgetIncomeAsync_ReturnsEmptyGuid()
+        public async Task CreateBudgetIncomeAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -275,11 +276,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     incomeDto);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task GetBudgetPaymentsAsync_ReturnsEmptyPayments()
+        public async Task GetBudgetPaymentsAsync_ReturnsNotFoundStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -304,11 +305,11 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().BeNullOrEmpty();
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task GetBudgetPaymentsAsync_ReturnsBudgetPayments()
+        public async Task GetBudgetPaymentsAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -333,8 +334,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(2);
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Count().Should().Be(2);
         }
 
         [Fact]

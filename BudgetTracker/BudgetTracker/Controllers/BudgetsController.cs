@@ -77,7 +77,7 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            var paymentsDto = await _budgetAppService
+            var serviceStatus = await _budgetAppService
                 .GetBudgetPaymentsAsync(
                     guid,
                     page,
@@ -85,13 +85,13 @@ namespace BudgetTracker.Controllers
                     orderBy,
                     order);
 
-            if (paymentsDto == null || paymentsDto.Count() == 0)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(paymentsDto);
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -177,13 +177,13 @@ namespace BudgetTracker.Controllers
                     orderBy,
                     order);
 
-            if (serviceStatus.Result == Status.NOT_FOUND)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(serviceStatus.ResultValue);
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -200,13 +200,13 @@ namespace BudgetTracker.Controllers
             var serviceStatus = await _budgetAppService
                 .GetBudgetAsync(guid);
 
-            if (serviceStatus.Result == Status.NOT_FOUND)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(serviceStatus.ResultValue);
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -249,13 +249,13 @@ namespace BudgetTracker.Controllers
                     orderBy,
                     order);
 
-            if (serviceStatus.Result == Status.NOT_FOUND)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(serviceStatus.ResultValue);
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -273,11 +273,12 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PostIncomeDto incomeDto)
         {
-            var createdIncomeId = await _budgetAppService
+            var serviceStatus = await _budgetAppService
                 .CreateBudgetIncomeAsync(
                     guid,
                     incomeDto);
-            if (createdIncomeId == null)
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(
                     HttpContext.Request.Path));
@@ -285,7 +286,7 @@ namespace BudgetTracker.Controllers
 
             return Ok(new ReturnGuidDto
             {
-                Id = createdIncomeId
+                Id = serviceStatus.Result
             });
         }
 
@@ -371,7 +372,7 @@ namespace BudgetTracker.Controllers
             var serviceStatus = await _budgetAppService
                 .CreateBudgetAsync(parsedBudgetDate.Value);
 
-            if (serviceStatus.Result == Status.CONFLICT)
+            if (serviceStatus.Status == Status.CONFLICT)
             {
                 return Conflict(_errorResponse.Create409ErrorModel(
                     HttpContext.Request.Path,
@@ -380,7 +381,7 @@ namespace BudgetTracker.Controllers
 
             return Ok(new ReturnGuidDto
             {
-                Id = serviceStatus.ResultValue
+                Id = serviceStatus.Result
             });
         }
 

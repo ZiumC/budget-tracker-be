@@ -83,13 +83,13 @@ namespace BudgetTracker.Controllers
                      orderBy,
                      order);
 
-            if (serviceStatus.Result == Status.NOT_FOUND)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(serviceStatus.ResultValue);
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -108,7 +108,7 @@ namespace BudgetTracker.Controllers
                 .CreatePaymentCategoryAsync(
                     paymentCategoryDto);
 
-            if (serviceStatus.Result == Status.VALIDATION_FAILURE)
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
             {
                 return UnprocessableEntity(_errorResponse.Create422ErrorModel(
                     HttpContext.Request.Path,
@@ -117,7 +117,7 @@ namespace BudgetTracker.Controllers
 
             return Ok(new ReturnGuidDto
             {
-                Id = serviceStatus.ResultValue
+                Id = serviceStatus.Result
             });
         }
 
@@ -140,14 +140,14 @@ namespace BudgetTracker.Controllers
                     guid,
                     paymentCategoryDto);
 
-            if (serviceStatus.Result == Status.NOT_FOUND)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
 
-            if (serviceStatus.Result == Status.VALIDATION_FAILURE)
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
             {
                 return UnprocessableEntity(
                     _errorResponse.Create422ErrorModel(

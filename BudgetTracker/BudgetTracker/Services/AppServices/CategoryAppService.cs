@@ -88,15 +88,15 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<IEnumerable<GetPaymentCategoryDto>>
                 {
-                    Result = Status.NOT_FOUND,
-                    ResultValue = null
+                    Status = Status.NOT_FOUND,
+                    Result = null
                 };
             }
 
             return new ServiceStatus<IEnumerable<GetPaymentCategoryDto>>
             {
-                Result = Status.SUCCESS,
-                ResultValue = _mapper.Map<GetPaymentCategoryDto[]>(paymentCategoryEntities)
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<GetPaymentCategoryDto[]>(paymentCategoryEntities)
             };
         }
 
@@ -108,7 +108,7 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<Guid>
                 {
-                    Result = Status.VALIDATION_FAILURE,
+                    Status = Status.VALIDATION_FAILURE,
                     Message = " (exactly one true can be)"
                 };
             }
@@ -117,8 +117,8 @@ namespace BudgetTracker.Services.AppServices
 
             return new ServiceStatus<Guid>
             {
-                Result = Status.SUCCESS,
-                ResultValue = await _categoryRepository
+                Status = Status.SUCCESS,
+                Result = await _categoryRepository
                     .CreateCategoryBaseEntityAsync(
                         mappedCategory)
             };
@@ -135,7 +135,7 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Result = Status.NOT_FOUND
+                    Status = Status.NOT_FOUND
                 };
             }
 
@@ -151,15 +151,15 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Result = Status.VALIDATION_FAILURE,
+                    Status = Status.VALIDATION_FAILURE,
                     Message = " (exactly one true can be)"
                 };
             }
 
             return new ServiceStatus<bool>
             {
-                Result = Status.SUCCESS,
-                ResultValue = await _categoryRepository
+                Status = Status.SUCCESS,
+                Result = await _categoryRepository
                 .UpdateCategoryBaseEntityDataAsync(
                     paymentCategoryEntity)
             };

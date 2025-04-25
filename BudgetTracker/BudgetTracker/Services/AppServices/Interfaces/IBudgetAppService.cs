@@ -22,10 +22,10 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             int pageSize,
             string? orderBy,
             string? order);
-        public Task<Guid?> CreateBudgetIncomeAsync(
+        public Task<ServiceStatus<Guid>> CreateBudgetIncomeAsync(
             Guid guid,
             PostIncomeDto newIncomeDto);
-        public Task<IEnumerable<GetReguralPaymentDto>?> GetBudgetPaymentsAsync(
+        public Task<ServiceStatus<IEnumerable<GetReguralPaymentDto>>> GetBudgetPaymentsAsync(
             Guid guid,
             int page,
             int pageSize,

@@ -70,7 +70,7 @@ namespace BudgetTracker.Repositories
             return await getPaymentQuery;
         }
 
-        public async Task<Guid?> CreateBudgetIncomeEntityAsync(IncomeModel newIncome)
+        public async Task<Guid> CreateBudgetIncomeEntityAsync(IncomeModel newIncome)
         {
             _mainDbContext.Income.Add(newIncome);
             await _mainDbContext.SaveChangesAsync();

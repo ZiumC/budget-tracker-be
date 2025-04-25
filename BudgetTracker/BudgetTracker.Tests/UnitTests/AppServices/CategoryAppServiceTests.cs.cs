@@ -66,7 +66,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Result.Should().Be(Status.NOT_FOUND);
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
@@ -93,18 +93,18 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Result.Should().Be(Status.SUCCESS);
-            result.ResultValue!.ElementAt(0).IsNeeds.Should().BeTrue();
-            result.ResultValue!.ElementAt(0).IsWants.Should().BeFalse();
-            result.ResultValue!.ElementAt(0).IsSavings.Should().BeFalse();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.ElementAt(0).IsNeeds.Should().BeTrue();
+            result.Result!.ElementAt(0).IsWants.Should().BeFalse();
+            result.Result!.ElementAt(0).IsSavings.Should().BeFalse();
 
-            result.ResultValue!.ElementAt(1).IsNeeds.Should().BeTrue();
-            result.ResultValue!.ElementAt(1).IsWants.Should().BeFalse();
-            result.ResultValue!.ElementAt(1).IsSavings.Should().BeFalse();
+            result.Result!.ElementAt(1).IsNeeds.Should().BeTrue();
+            result.Result!.ElementAt(1).IsWants.Should().BeFalse();
+            result.Result!.ElementAt(1).IsSavings.Should().BeFalse();
 
-            result.ResultValue!.ElementAt(2).IsNeeds.Should().BeTrue();
-            result.ResultValue!.ElementAt(2).IsWants.Should().BeFalse();
-            result.ResultValue!.ElementAt(2).IsSavings.Should().BeFalse();
+            result.Result!.ElementAt(2).IsNeeds.Should().BeTrue();
+            result.Result!.ElementAt(2).IsWants.Should().BeFalse();
+            result.Result!.ElementAt(2).IsSavings.Should().BeFalse();
         }
 
         [Fact]
@@ -131,10 +131,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Result.Should().Be(Status.SUCCESS);
-            result.ResultValue!.ElementAt(0).IsNeeds.Should().BeFalse();
-            result.ResultValue!.ElementAt(0).IsWants.Should().BeTrue();
-            result.ResultValue!.ElementAt(0).IsSavings.Should().BeFalse();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.ElementAt(0).IsNeeds.Should().BeFalse();
+            result.Result!.ElementAt(0).IsWants.Should().BeTrue();
+            result.Result!.ElementAt(0).IsSavings.Should().BeFalse();
         }
 
         [Fact]
@@ -161,10 +161,10 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     null);
 
             //Assert
-            result.Result.Should().Be(Status.SUCCESS);
-            result.ResultValue!.ElementAt(0).IsNeeds.Should().BeFalse();
-            result.ResultValue!.ElementAt(0).IsWants.Should().BeFalse();
-            result.ResultValue!.ElementAt(0).IsSavings.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.ElementAt(0).IsNeeds.Should().BeFalse();
+            result.Result!.ElementAt(0).IsWants.Should().BeFalse();
+            result.Result!.ElementAt(0).IsSavings.Should().BeTrue();
         }
 
         [Fact]
@@ -191,7 +191,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
-            result.Result!.Should().Be(Status.VALIDATION_FAILURE);
+            result.Status!.Should().Be(Status.VALIDATION_FAILURE);
             result.Message!.Should().Be(" (exactly one true can be)");
         }
 
@@ -219,7 +219,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
-            result.Result!.Should().Be(Status.VALIDATION_FAILURE);
+            result.Status!.Should().Be(Status.VALIDATION_FAILURE);
             result.Message!.Should().Be(" (exactly one true can be)");
         }
 
@@ -247,7 +247,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
-            result.Result!.Should().Be(Status.VALIDATION_FAILURE);
+            result.Status!.Should().Be(Status.VALIDATION_FAILURE);
             result.Message!.Should().Be(" (exactly one true can be)");
         }
 
@@ -275,8 +275,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .CreatePaymentCategoryAsync(postPaymentCategoryDto);
 
             //Assert
-            result.Result!.Should().Be(Status.SUCCESS);
-            result.ResultValue!.Should().NotBeEmpty();
+            result.Status!.Should().Be(Status.SUCCESS);
+            result.Result!.Should().NotBeEmpty();
         }
 
         [Fact]
@@ -306,7 +306,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentCategoryDto);
 
             //Assert
-            result.Result.Should().Be(Status.NOT_FOUND);
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
@@ -336,7 +336,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentCategoryDto);
 
             //Assert
-            result.Result.Should().Be(Status.SUCCESS);
+            result.Status.Should().Be(Status.SUCCESS);
         }
 
         [Fact]
@@ -366,7 +366,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentCategoryDto);
 
             //Assert
-            result.Result.Should().Be(Status.VALIDATION_FAILURE);
+            result.Status.Should().Be(Status.VALIDATION_FAILURE);
             result.Message.Should().Be(" (exactly one true can be)");
         }
     }
