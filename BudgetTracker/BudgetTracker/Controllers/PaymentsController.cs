@@ -142,21 +142,24 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PaymentStatusDto paymentDto)
         {
-            bool? isPatched = await _paymentAppService
-                .PatchPaymentBaseStatusAsync(guid, paymentDto, false);
+            var serviceStatus = await _paymentAppService
+                .PatchPaymentBaseStatusAsync(
+                    guid,
+                    paymentDto,
+                    false);
 
-            if (isPatched == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isPatched.HasValue && !isPatched.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(HttpContext.Request.Path));
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
-
 
             return NoContent();
         }
@@ -203,19 +206,23 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PaymentStatusDto plannedPaymentDto)
         {
-            bool? isPatched = await _paymentAppService
-                .PatchPaymentBaseStatusAsync(guid, plannedPaymentDto, true);
+            var serviceStatus = await _paymentAppService
+                .PatchPaymentBaseStatusAsync(
+                    guid,
+                    plannedPaymentDto,
+                    true);
 
-            if (isPatched == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isPatched.HasValue && !isPatched.Value)
+            if (serviceStatus.Status != Status.SUCCESS)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(HttpContext.Request.Path));
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();

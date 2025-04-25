@@ -170,7 +170,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<bool?> PatchPaymentBaseStatusAsync(
+        public async Task<ServiceStatus<bool>> PatchPaymentBaseStatusAsync(
             Guid guid,
             PaymentStatusDto paymentDto,
             bool isPlanned)
@@ -189,15 +189,35 @@ namespace BudgetTracker.Services.AppServices
 
             if (paymentBaseEntity == null)
             {
-                return null;
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
             }
 
             paymentBaseEntity.IsPaid = _mapper.Map<PaymentStatusDto>(paymentDto).IsPaid;
             paymentBaseEntity.DateUpdated = DateTime.Now;
 
-            return await _paymentRepository
+            var isSuccessfullyUpdated = await _paymentRepository
                 .UpdatPaymentStatusEntityAsync(
                     paymentBaseEntity);
+
+            if (!isSuccessfullyUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.FAILURE,
+                    Result = false,
+                    Message = "Repository error, not updated"
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
         }
 
         public async Task<ServiceStatus<bool>> UpdatePlannedPaymentAsync(

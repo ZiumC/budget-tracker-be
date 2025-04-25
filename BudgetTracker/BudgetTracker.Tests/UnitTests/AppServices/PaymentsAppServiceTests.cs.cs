@@ -297,7 +297,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task PatchPaymentBaseStatusAsync_ReturnsTrue_WhenIsReguralPayment()
+        public async Task PatchPaymentBaseStatusAsync_ReturnsSuccessStatus_WhenIsReguralPayment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -320,11 +320,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     false);
 
             //Assert
-            result.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
         }
 
         [Fact]
-        public async Task PatchPaymentBaseStatusAsync_ReturnsNull_WhenIsPlannedPayment()
+        public async Task PatchPaymentBaseStatusAsync_ReturnsNotFoundStatus_WhenIsPlannedPayment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -347,7 +348,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 true);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
         }
 
         [Fact]
@@ -374,7 +376,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task PatchPaymentBaseStatusAsync_ReturnsTrue_WhenIsPlannedPayment()
+        public async Task PatchPaymentBaseStatusAsync_ReturnsSuccessStatus_WhenIsPlannedPayment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -397,11 +399,12 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     true);
 
             //Assert
-            result.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
         }
 
         [Fact]
-        public async Task PatchPaymentBaseStatusAsync_ReturnsNull_WhenIsReguralPayment()
+        public async Task PatchPaymentBaseStatusAsync_ReturnsNotFoundStatus_WhenIsReguralPayment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -424,7 +427,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     false);
 
             //Assert
-            result.Should().BeNull();
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
         }
 
         [Fact]
