@@ -181,25 +181,49 @@ namespace BudgetTracker.Services.AppServices
                     paymentBaseEntity);
         }
 
-        public async Task<bool?> UpdatePlannedPaymentAsync(
+        public async Task<ServiceStatus<bool>> UpdatePlannedPaymentAsync(
             Guid guid,
             PutPlannedPaymentDto plannedPaymentDto)
         {
             var plannedPaymentEntity = await _paymentRepository
                 .GetPlannedPaymentEntityAsync(guid);
 
+
+            if (plannedPaymentEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
             Guid idPaymentCategory = _mapper.Map<Guid>(plannedPaymentDto);
             var categoryEntity = await _categoryRepository
                 .GetPaymentCategoryEntityAsync(idPaymentCategory);
 
-            if (plannedPaymentEntity == null || categoryEntity == null)
+            if (categoryEntity == null)
             {
-                return null;
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
             }
 
             var categoryAssignmentEntity = await _categoryRepository
                 .GetPaymentAssignmentEntityAsync(
                     plannedPaymentEntity.IdCategoryAssignment);
+
+            if (categoryAssignmentEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false,
+                    Message = "Repository error"
+                };
+            }
 
             categoryAssignmentEntity.Comment = _mapper.Map<string?>(plannedPaymentDto);
             categoryAssignmentEntity.IdPaymentCategory = idPaymentCategory;
@@ -213,10 +237,26 @@ namespace BudgetTracker.Services.AppServices
             plannedPaymentEntity.Comment = mappedPlannedPayment.Comment;
             plannedPaymentEntity.DateUpdated = DateTime.Now;
 
-            return await _paymentRepository
+            var isSuccessfullyUpdated = await _paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     plannedPaymentEntity,
                     categoryAssignmentEntity);
+
+            if (!isSuccessfullyUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false,
+                    Message = "Repository error, not updated"
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
         }
     }
 }

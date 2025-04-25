@@ -230,22 +230,31 @@ namespace BudgetTracker.Controllers
             Guid guid,
             PutPlannedPaymentDto plannedPaymentDto)
         {
-            bool? isUpdated = await _paymentAppService
-                .UpdatePlannedPaymentAsync(guid, plannedPaymentDto);
+            var serviceStatus = await _paymentAppService
+                .UpdatePlannedPaymentAsync(
+                    guid,
+                    plannedPaymentDto);
 
-            if (isUpdated == null)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            if (isUpdated.HasValue && !isUpdated.Value)
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
             {
                 return UnprocessableEntity(
                     _errorResponse.Create422ErrorModel(
                         HttpContext.Request.Path,
                         _config["Application:ErrorMessages:Model"])
                     );
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
