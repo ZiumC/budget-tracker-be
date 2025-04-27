@@ -164,5 +164,39 @@ namespace BudgetTracker.Services.AppServices
                     paymentCategoryEntity)
             };
         }
+
+        public async Task<ServiceStatus<bool>> DeletePaymentCategoryAsync(Guid guid)
+        {
+            var paymentCategoryEntity = await _categoryRepository
+                .GetPaymentCategoryEntityAsync(guid);
+
+            if (paymentCategoryEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
+            var isSuccessfullyDeleted = await _categoryRepository
+                .DeleteCategoryBaseAsync(paymentCategoryEntity);
+
+            if (!isSuccessfullyDeleted)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.FAILURE,
+                    Result = false,
+                    Message = "Repository error"
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
+        }
     }
 }

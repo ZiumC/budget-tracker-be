@@ -24,17 +24,14 @@ namespace BudgetTracker.Repositories.Interfaces
             string? comment);
         public Task<bool> UpdatPaymentBaseEntityAsync(
             PaymentBase payment,
-            PaymentCategoryAssignmentModel newCategoryAssignmentData);
+            PaymentCategoryAssignmentModel? newCategoryAssignmentData);
         public Task<bool> UpdatPaymentStatusEntityAsync(PaymentBase payment);
 
-        /// <summary>
-        /// Accepts PaymentCategoryAssignment not PaymentBase because between 
-        /// objects is relation PaymentBase<-PaymentCategoryAssignment. This 
-        /// relation has CASCADE deleting when PaymentCategoryAssignment is deleted.
-        /// </summary>
-        /// <param name="categorytAssignment">PaymentCategoryAssignment</param>
-        /// <returns>bool</returns>
         public Task<bool> DeletePaymentBaseAsync(
-            PaymentCategoryAssignmentModel categorytAssignment);
+            PaymentBase payment,
+            PaymentCategoryAssignmentModel? newCategoryAssignmentData);
+
+        public Task<bool> CreatePaymentAssignmentAsync(
+            PaymentCategoryAssignmentModel newPaymentAssignment);
     }
 }

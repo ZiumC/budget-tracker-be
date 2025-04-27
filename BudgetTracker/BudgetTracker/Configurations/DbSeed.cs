@@ -21,12 +21,14 @@
             public Guid Motobike = new Guid("0873b71e-9d58-4b14-94af-4e819b431031");
             public Guid Health = new Guid("304e0db6-a457-47b2-b025-7c54dc31e563");
             public Guid Vet = new Guid("10ba844d-0cc5-4eec-9412-7a9b8b16623d");
+            public Guid Electronic = new Guid("3ad072ae-2245-4531-bcee-b7a60713d607");
         }
 
         public class PaymentSeed
         {
             public Guid DogsFood = new Guid("c0d3e2cb-ed22-44b9-92d8-1b14998de4c2");
             public Guid Food = new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb");
+            public Guid Pills = new Guid("b739ef8a-1b55-4f54-9ba6-0146c3bd3c2e");
         }
 
         public class IncomeSeed

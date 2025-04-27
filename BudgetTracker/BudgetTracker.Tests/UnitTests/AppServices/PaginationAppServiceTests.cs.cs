@@ -98,7 +98,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
-            result.Result!.Pages.Should().Be(2);
+            result.Result!.Pages.Should().Be(3);
         }
 
         [Fact]
@@ -211,7 +211,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 _mapper,
                 new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
-            int pageSize = 3;
+            int pageSize = 5;
 
             //Act
             var result = await paginationAppService
@@ -248,7 +248,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
-            result.Result!.Pages.Should().Be(3);
+            result.Result!.Pages.Should().Be(4);
         }
     }
 }

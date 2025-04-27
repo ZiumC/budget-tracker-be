@@ -118,7 +118,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 
             var paymentsResponse = await response.GetPlannedPaymentsDtoAsync();
             paymentsResponse.Should().NotBeNull();
-            paymentsResponse?.Count().Should().Be(3);
+            paymentsResponse?.Count().Should().Be(4);
         }
 
         [Fact]
@@ -139,14 +139,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 
             var paymentsResponse = await response.GetPlannedPaymentsDtoAsync();
             paymentsResponse?.ElementAt(0).Id.Should().Be(DbSeed.PlannedPayment.Health);
-            paymentsResponse?.ElementAt(0)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Health);
             paymentsResponse?.ElementAt(1).Id.Should().Be(DbSeed.PlannedPayment.Vet);
-            paymentsResponse?.ElementAt(1)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Vet);
             paymentsResponse?.ElementAt(2).Id.Should().Be(DbSeed.PlannedPayment.Motobike);
-            paymentsResponse?.ElementAt(2)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Motorization);
         }
 
         [Fact]
@@ -168,14 +162,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 
             var paymentsResponse = await response.GetPlannedPaymentsDtoAsync();
             paymentsResponse?.ElementAt(0).Id.Should().Be(DbSeed.PlannedPayment.Motobike);
-            paymentsResponse?.ElementAt(0)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Motorization);
             paymentsResponse?.ElementAt(1).Id.Should().Be(DbSeed.PlannedPayment.Health);
-            paymentsResponse?.ElementAt(1)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Health);
             paymentsResponse?.ElementAt(2).Id.Should().Be(DbSeed.PlannedPayment.Vet);
-            paymentsResponse?.ElementAt(2)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Vet);
         }
 
         [Fact]
@@ -196,14 +184,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 
             var paymentsResponse = await response.GetPlannedPaymentsDtoAsync();
             paymentsResponse?.ElementAt(0).Id.Should().Be(DbSeed.PlannedPayment.Vet);
-            paymentsResponse?.ElementAt(0)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Vet);
             paymentsResponse?.ElementAt(1).Id.Should().Be(DbSeed.PlannedPayment.Motobike);
-            paymentsResponse?.ElementAt(1)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Motorization);
             paymentsResponse?.ElementAt(2).Id.Should().Be(DbSeed.PlannedPayment.Health);
-            paymentsResponse?.ElementAt(2)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Health);
         }
 
         [Fact]
@@ -224,9 +206,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 
             var paymentsResponse = await response.GetPlannedPaymentsDtoAsync();
             paymentsResponse?.ElementAt(0).Id.Should().Be(DbSeed.PlannedPayment.Vet);
-            paymentsResponse?.ElementAt(0)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Vet);
-            paymentsResponse?.ElementAt(1).IsPaid.Should().Be(false);
+            paymentsResponse?.ElementAt(1).Id.Should().Be(DbSeed.PlannedPayment.Electronic);
             paymentsResponse?.ElementAt(2).IsPaid.Should().Be(false);
         }
 
