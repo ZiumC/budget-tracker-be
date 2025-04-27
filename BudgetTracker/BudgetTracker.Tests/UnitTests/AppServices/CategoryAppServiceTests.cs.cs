@@ -411,5 +411,63 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result.Status.Should().Be(Status.SUCCESS);
             result.Result.Should().BeTrue();
         }
+
+        [Fact]
+        public async Task DeletePaymentCategoryAsync_ReturnSuccessStatus_AndCheckIfPaymentExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            var paymentRepository = new PaymentRepository(dbContext);
+
+            Guid categoryGuid = DbSeed.PaymentCategory.Vet;
+            Guid paymentGuid = DbSeed.Payment.DogsFood;
+
+            //Act
+            var deleteResult = await categoryAppService
+                .DeletePaymentCategoryAsync(categoryGuid);
+            var paymentResult = await paymentRepository
+                .GetPaymentEntityAsync(paymentGuid);
+
+            //Assert
+            deleteResult.Status.Should().Be(Status.SUCCESS);
+            deleteResult.Result.Should().BeTrue();
+
+            paymentResult.Should().NotBeNull();
+            paymentResult!.Id.Should().Be(paymentGuid);
+        }
+
+        [Fact]
+        public async Task DeletePaymentCategoryAsync_ReturnSuccessStatus_AndCheckIfPlannedPaymentExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            var paymentRepository = new PaymentRepository(dbContext);
+
+            Guid categoryGuid = DbSeed.PaymentCategory.Vet;
+            Guid paymentGuid = DbSeed.PlannedPayment.Vet;
+
+            //Act
+            var deleteResult = await categoryAppService
+                .DeletePaymentCategoryAsync(categoryGuid);
+            var paymentResult = await paymentRepository
+                .GetPlannedPaymentEntityAsync(paymentGuid);
+
+            //Assert
+            deleteResult.Status.Should().Be(Status.SUCCESS);
+            deleteResult.Result.Should().BeTrue();
+
+            paymentResult.Should().NotBeNull();
+            paymentResult!.Id.Should().Be(paymentGuid);
+        }
     }
 }

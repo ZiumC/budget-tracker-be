@@ -307,10 +307,30 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             Guid categoryGuid = DbSeed.PaymentCategory.Savings;
             var paymentCategory = await categoryRepository
                 .GetPaymentCategoryEntityAsync(categoryGuid);
+
             //Act
             paymentCategory!.Name = "test";
             var result = await categoryRepository
                 .UpdateCategoryBaseEntityDataAsync(paymentCategory!);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task DeleteCategoryBaseAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryRepository = new CategoryRepository(dbContext);
+            Guid categoryGuid = DbSeed.PaymentCategory.Savings;
+            var paymentCategory = await categoryRepository
+                .GetPaymentCategoryEntityAsync(categoryGuid);
+
+            //Act
+            var result = await categoryRepository
+                .DeleteCategoryBaseAsync(paymentCategory!);
 
             //Assert
             result.Should().BeTrue();

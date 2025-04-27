@@ -353,7 +353,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task DeletePlannedPayment_ReturnsSuccessStatus()
+        public async Task DeletePaymentBase_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -559,6 +559,37 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
             result.Result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task DeletePaymentBaseAsync_ReturnSuccessStatus_AndCheckIfCategoryExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentAppService = new PaymentAppService(
+                _mapper,
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            var categoryRepository = new CategoryRepository(dbContext);
+
+            Guid categoryGuid = DbSeed.PaymentCategory.Vet;
+            Guid paymentGuid = DbSeed.Payment.DogsFood;
+
+            //Act
+            var deleteResult = await paymentAppService
+                .DeletePaymentBaseWithAssignmentAsync(
+                    paymentGuid,
+                    false);
+            var categoryResult = await categoryRepository
+                .GetPaymentCategoryEntityAsync(categoryGuid);
+
+            //Assert
+            deleteResult.Status.Should().Be(Status.SUCCESS);
+            deleteResult.Result.Should().BeTrue();
+
+            categoryResult.Should().NotBeNull();
+            categoryResult!.Id.Should().Be(categoryGuid);
         }
     }
 }
