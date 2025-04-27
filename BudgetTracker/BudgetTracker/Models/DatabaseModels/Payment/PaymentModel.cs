@@ -14,11 +14,6 @@ namespace BudgetTracker.Models.DatabaseModels.Payment
         public Guid IdBudget { get; set; }
         [ForeignKey(nameof(IdBudget))]
         public virtual BudgetModel? Budget { get; set; }
-
-        public Guid IdCategoryAssignment { get; set; }
-        [ForeignKey(nameof(IdCategoryAssignment))]
-        public virtual PaymentCategoryAssignmentModel? CategoryAssignment { get; set; }
-
     }
 
     public class PaymentModel : PaymentBase

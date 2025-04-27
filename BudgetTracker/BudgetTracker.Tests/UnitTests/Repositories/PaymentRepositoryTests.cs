@@ -273,7 +273,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentRepository = new PaymentRepository(dbContext);
             var categoryRepository = new CategoryRepository(dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
-            Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             var paymentEntity = new PaymentModel
             {
                 Name = "aaaaaa",
@@ -281,16 +280,43 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 Refund = 0m,
                 DateUpdated = DateTime.Now,
                 IsPaid = false,
-                IdCategoryAssignment = categoryAssignmentGuid
             };
             var paymentAssignmentEntity = await categoryRepository
-                .GetPaymentAssignmentEntityAsync(categoryAssignmentGuid);
+                .GetPaymentAssignmentEntityAsync(dogPaymentGuid);
 
             //Act
             var result = await paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     paymentEntity,
                     paymentAssignmentEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task UpdatePaymentAsync_ReturnsSuccess_WhenAssignmentNotExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
+            Guid pillsPaymentGuid = DbSeed.Payment.Pills;
+            var paymentEntity = new PaymentModel
+            {
+                Name = "aaaaaa",
+                Price = 2m,
+                Refund = 0m,
+                DateUpdated = DateTime.Now,
+                IsPaid = false,
+            };
+
+            //Act
+            var result = await paymentRepository
+                .UpdatPaymentBaseEntityAsync(
+                    paymentEntity,
+                    null);
 
             //Assert
             result.Should().BeTrue();
@@ -313,7 +339,8 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 Id = categoryAssignmentGuid,
                 Comment = "AAAAAAA",
                 DateUpdated = DateTime.Now,
-                IdPaymentCategory = categorySavingsGuid
+                IdCategory = categorySavingsGuid,
+                IdPayment = dogPaymentGuid
             };
 
             //Act
@@ -343,14 +370,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 Refund = 0m,
                 DateUpdated = DateTime.Now,
                 IsPaid = false,
-                IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.DogsFood
             };
             var paymentCategoryEntity = new PaymentCategoryAssignmentModel
             {
                 Id = categoryAssignmentGuid,
                 Comment = "AAAAAAA",
                 DateUpdated = DateTime.Now,
-                IdPaymentCategory = categorySavingsGuid
+                IdCategory = categorySavingsGuid,
+                IdPayment = dogPaymentGuid
             };
 
             //Act
@@ -364,7 +391,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task DeletePaymentAsync_ReturnsSuccess()
+        public async Task DeletePaymentAsync_ReturnsSuccess_WithAssignment()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -372,14 +399,37 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentRepository = new PaymentRepository(dbContext);
             var categoryRepository = new CategoryRepository(dbContext);
             Guid foodPaymentGuid = DbSeed.Payment.Food;
-
-            //Act
             var paymentEntity = await paymentRepository
                 .GetPaymentEntityAsync(foodPaymentGuid);
-            var paymentAssignmentEntity = await categoryRepository
-                .GetPaymentAssignmentEntityAsync(paymentEntity!.IdCategoryAssignment);
+            var paymentAssignment = await categoryRepository
+                .GetPaymentAssignmentEntityAsync(foodPaymentGuid);
+
+            //Act
             var result = await paymentRepository
-                .DeletePaymentBaseAsync(paymentAssignmentEntity);
+                .DeletePaymentBaseAsync(
+                    paymentEntity!,
+                    paymentAssignment);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task DeletePaymentAsync_ReturnsSuccess()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            Guid pillsPaymentGuid = DbSeed.Payment.Pills;
+            var paymentEntity = await paymentRepository
+                .GetPaymentEntityAsync(pillsPaymentGuid);
+
+            //Act
+            var result = await paymentRepository
+                .DeletePaymentBaseAsync(
+                    paymentEntity!,
+                    null);
 
             //Assert
             result.Should().BeTrue();
@@ -577,7 +627,6 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 RealPrice = 0,
                 DateUpdated = DateTime.Now,
                 IsPaid = true,
-                IdCategoryAssignment = categoryAssignmentGuid
             };
             var paymentAssignmentEntity = await categoryRepository
                 .GetPaymentAssignmentEntityAsync(categoryAssignmentGuid);
@@ -602,14 +651,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             Guid categoryMotorizationGuid = DbSeed.PaymentCategory.Motorization;
+
             var plannedPaymentEntity = await paymentRepository
                 .GetPlannedPaymentEntityAsync(motobikePaymentGuid);
+
             var paymentCategoryEntity = new PaymentCategoryAssignmentModel
             {
                 Id = categoryAssignmentGuid,
                 Comment = "AAAAAAA",
                 DateUpdated = DateTime.Now,
-                IdPaymentCategory = categoryMotorizationGuid
+                IdCategory = categoryMotorizationGuid
             };
 
             //Act
@@ -632,6 +683,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             Guid categoryMotorizationGuid = DbSeed.PaymentCategory.Motorization;
+
             var plannedPaymentEntity = new PlannedPayment
             {
                 Name = "test",
@@ -639,14 +691,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 RealPrice = 0,
                 DateUpdated = DateTime.Now,
                 IsPaid = true,
-                IdCategoryAssignment = categoryAssignmentGuid
             };
             var paymentCategoryEntity = new PaymentCategoryAssignmentModel
             {
                 Id = categoryAssignmentGuid,
                 Comment = "AAAAAAA",
                 DateUpdated = DateTime.Now,
-                IdPaymentCategory = categoryMotorizationGuid
+                IdCategory = categoryMotorizationGuid,
+                IdPayment = motobikePaymentGuid
             };
 
             //Act
@@ -672,10 +724,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var plannedPaymentEntity = await paymentRepository
                 .GetPlannedPaymentEntityAsync(vetPaymentGuid);
+
             var paymentAssignmentEntity = await categoryRepository
-                .GetPaymentAssignmentEntityAsync(plannedPaymentEntity!.IdCategoryAssignment);
+                .GetPaymentAssignmentEntityAsync(vetPaymentGuid);
+
             var result = await paymentRepository
-                .DeletePaymentBaseAsync(paymentAssignmentEntity);
+                .DeletePaymentBaseAsync(
+                    plannedPaymentEntity!,
+                    paymentAssignmentEntity);
 
             //Assert
             result.Should().BeTrue();

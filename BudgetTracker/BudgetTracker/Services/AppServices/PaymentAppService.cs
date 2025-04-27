@@ -75,21 +75,15 @@ namespace BudgetTracker.Services.AppServices
 
             var categoryAssignmentEntity = await _categoryRepository
                 .GetPaymentAssignmentEntityAsync(
-                    paymentEntity.IdCategoryAssignment);
+                    paymentEntity.Id);
 
-            if (categoryAssignmentEntity == null)
+            if (categoryAssignmentEntity != null)
             {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.ENTITY_FAILURE,
-                    Result = false,
-                    Message = "Repository error"
-                };
+                categoryAssignmentEntity.Comment = _mapper.Map<string?>(paymentDto);
+                categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
+                categoryAssignmentEntity.IdPayment = paymentEntity.Id;
+                categoryAssignmentEntity.IdCategory = categoryEntity.Id;
             }
-
-            categoryAssignmentEntity.Comment = _mapper.Map<string?>(paymentDto);
-            categoryAssignmentEntity.IdPaymentCategory = idPaymentCategory;
-            categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
 
             PaymentModel mappedPaymentDto = _mapper.Map<PaymentModel>(paymentDto);
             paymentEntity.Name = mappedPaymentDto.Name;
@@ -146,12 +140,12 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            PaymentCategoryAssignmentModel paymentAssignmentEntity =
-                await _categoryRepository.GetPaymentAssignmentEntityAsync(
-                    paymentBaseEntity.IdCategoryAssignment);
+            var paymentAssignmentEntity = await _categoryRepository
+                .GetPaymentAssignmentEntityAsync(guid);
 
             var isSuccessfullyDeleted = await _paymentRepository
                 .DeletePaymentBaseAsync(
+                    paymentBaseEntity,
                     paymentAssignmentEntity);
 
             if (!isSuccessfullyDeleted)
@@ -252,21 +246,15 @@ namespace BudgetTracker.Services.AppServices
 
             var categoryAssignmentEntity = await _categoryRepository
                 .GetPaymentAssignmentEntityAsync(
-                    plannedPaymentEntity.IdCategoryAssignment);
+                    plannedPaymentEntity.Id);
 
-            if (categoryAssignmentEntity == null)
+            if (categoryAssignmentEntity != null)
             {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.ENTITY_FAILURE,
-                    Result = false,
-                    Message = "Repository error"
-                };
+                categoryAssignmentEntity.Comment = _mapper.Map<string?>(plannedPaymentDto);
+                categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
+                categoryAssignmentEntity.IdCategory = categoryEntity.Id;
+                categoryAssignmentEntity.IdPayment = plannedPaymentEntity.Id;
             }
-
-            categoryAssignmentEntity.Comment = _mapper.Map<string?>(plannedPaymentDto);
-            categoryAssignmentEntity.IdPaymentCategory = idPaymentCategory;
-            categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
 
             PlannedPayment mappedPlannedPayment = _mapper.Map<PlannedPayment>(plannedPaymentDto);
             plannedPaymentEntity.Name = mappedPlannedPayment.Name;

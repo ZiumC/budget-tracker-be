@@ -84,7 +84,12 @@ namespace BudgetTracker.DbContexts
                 pca.HasKey(e => e.Id);
                 pca.Property(e => e.DateUpdated).IsRequired();
                 pca.Property(e => e.Comment).HasMaxLength(255);
-                pca.HasIndex(e => e.IdPaymentCategory).IsUnique(false);
+                pca.HasIndex(e => e.IdCategory).IsUnique(false);
+                pca.HasIndex(e => e.IdPayment).IsUnique(true);
+                pca.HasOne<PaymentBase>()
+                    .WithOne()
+                    .HasForeignKey<PaymentCategoryAssignmentModel>(e => e.IdPayment)
+                    .OnDelete(DeleteBehavior.NoAction);
             });
 
 
@@ -120,7 +125,7 @@ namespace BudgetTracker.DbContexts
                     IsNeeds = true,
                     IsWants = false,
                     IsSavings = false,
-                    DateUpdated = DateTime.Parse("03/03/2024"),
+                    DateUpdated = DateTime.Parse("01/03/2024"),
                     Description = "Np: wizyty u weterynarza, operacje, leki dla zwierząt, jedzenie."
                 });
 
@@ -131,7 +136,7 @@ namespace BudgetTracker.DbContexts
                     IsNeeds = true,
                     IsWants = false,
                     IsSavings = false,
-                    DateUpdated = DateTime.Parse("03/03/2024"),
+                    DateUpdated = DateTime.Parse("02/03/2024"),
                     Description = "Np: jedzenie."
                 });
 
@@ -147,49 +152,6 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
-            modelBuilder.Entity<PaymentCategoryAssignmentModel>(pca =>
-            {
-                pca.HasData(new PaymentCategoryAssignmentModel
-                {
-                    Id = DbSeed.PaymentCategoryAssignment.Motorization,
-                    DateUpdated = DateTime.Parse("01/01/2025"),
-                    Comment = "Serwis",
-                    IdPaymentCategory = DbSeed.PaymentCategory.Motorization
-                });
-
-                pca.HasData(new PaymentCategoryAssignmentModel
-                {
-                    Id = DbSeed.PaymentCategoryAssignment.Health,
-                    DateUpdated = DateTime.Parse("01/01/2025"),
-                    Comment = "Wizyta",
-                    IdPaymentCategory = DbSeed.PaymentCategory.Health
-                });
-
-                pca.HasData(new PaymentCategoryAssignmentModel
-                {
-                    Id = DbSeed.PaymentCategoryAssignment.Vet,
-                    DateUpdated = DateTime.Parse("03/01/2025"),
-                    Comment = "Wizyta u psiego ortopedy",
-                    IdPaymentCategory = DbSeed.PaymentCategory.Vet
-                });
-
-                pca.HasData(new PaymentCategoryAssignmentModel
-                {
-                    Id = DbSeed.PaymentCategoryAssignment.DogsFood,
-                    DateUpdated = DateTime.Parse("12/01/2025"),
-                    Comment = "Psie puchy",
-                    IdPaymentCategory = DbSeed.PaymentCategory.Vet
-                });
-
-                pca.HasData(new PaymentCategoryAssignmentModel
-                {
-                    Id = DbSeed.PaymentCategoryAssignment.Food,
-                    DateUpdated = DateTime.Parse("13/01/2025"),
-                    Comment = "",
-                    IdPaymentCategory = DbSeed.PaymentCategory.Food
-                });
-            });
-
             modelBuilder.Entity<PlannedPayment>(p =>
             {
                 p.HasData(new PlannedPayment
@@ -201,7 +163,6 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("01/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid,
-                    IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.Motorization
                 });
 
                 p.HasData(new PlannedPayment
@@ -213,7 +174,6 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("02/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid,
-                    IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.Health
                 });
 
                 p.HasData(new PlannedPayment
@@ -225,7 +185,6 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("03/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid,
-                    IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.Vet
                 });
             });
 
@@ -240,7 +199,6 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("12/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid,
-                    IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.DogsFood
                 });
 
                 p.HasData(new PaymentModel
@@ -252,7 +210,65 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("13/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid,
-                    IdCategoryAssignment = DbSeed.PaymentCategoryAssignment.Food
+                });
+
+                p.HasData(new PaymentModel
+                {
+                    Id = DbSeed.Payment.Pills,
+                    Name = "Leki",
+                    Price = 285.22m,
+                    Refund = 56.02m,
+                    DateUpdated = DateTime.Parse("15/01/2025"),
+                    IsPaid = false,
+                    IdBudget = budgetGuid,
+                });
+            });
+
+            modelBuilder.Entity<PaymentCategoryAssignmentModel>(pca =>
+            {
+                pca.HasData(new PaymentCategoryAssignmentModel
+                {
+                    Id = DbSeed.PaymentCategoryAssignment.Motorization,
+                    DateUpdated = DateTime.Parse("01/01/2025"),
+                    Comment = "Serwis",
+                    IdCategory = DbSeed.PaymentCategory.Motorization,
+                    IdPayment = DbSeed.PlannedPayment.Motobike
+                });
+
+                pca.HasData(new PaymentCategoryAssignmentModel
+                {
+                    Id = DbSeed.PaymentCategoryAssignment.Health,
+                    DateUpdated = DateTime.Parse("01/01/2025"),
+                    Comment = "Wizyta",
+                    IdCategory = DbSeed.PaymentCategory.Health,
+                    IdPayment = DbSeed.PlannedPayment.Health
+                });
+
+                pca.HasData(new PaymentCategoryAssignmentModel
+                {
+                    Id = DbSeed.PaymentCategoryAssignment.Vet,
+                    DateUpdated = DateTime.Parse("03/01/2025"),
+                    Comment = "Wizyta u psiego ortopedy",
+                    IdCategory = DbSeed.PaymentCategory.Vet,
+                    IdPayment = DbSeed.PlannedPayment.Vet
+                });
+
+                pca.HasData(new PaymentCategoryAssignmentModel
+                {
+                    Id = DbSeed.PaymentCategoryAssignment.DogsFood,
+                    DateUpdated = DateTime.Parse("12/01/2025"),
+                    Comment = "Psie puchy",
+                    IdCategory = DbSeed.PaymentCategory.Vet,
+                    IdPayment = DbSeed.Payment.DogsFood
+                });
+
+                pca.HasData(new PaymentCategoryAssignmentModel
+                {
+                    Id = DbSeed.PaymentCategoryAssignment.Food,
+                    DateUpdated = DateTime.Parse("13/01/2025"),
+                    Comment = "",
+                    IdCategory = DbSeed.PaymentCategory.Food,
+                    IdPayment = DbSeed.Payment.Food
                 });
             });
 

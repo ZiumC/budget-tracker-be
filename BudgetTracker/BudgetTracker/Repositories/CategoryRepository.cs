@@ -52,12 +52,12 @@ namespace BudgetTracker.Repositories
             return paymentCategoryQuery;
         }
 
-        public async Task<PaymentCategoryAssignmentModel> GetPaymentAssignmentEntityAsync(
+        public async Task<PaymentCategoryAssignmentModel?> GetPaymentAssignmentEntityAsync(
             Guid id)
         {
             return await _mainDbContext.PaymentCategoryAssignments
-                .Where(pca => pca.Id == id)
-                .FirstAsync();
+                .Where(pca => pca.IdPayment == id)
+                .FirstOrDefaultAsync();
         }
 
         public async Task<PaymentCategoryModel?> GetPaymentCategoryEntityAsync(Guid id)
@@ -138,6 +138,13 @@ namespace BudgetTracker.Repositories
         public async Task<bool> UpdateCategoryBaseEntityDataAsync(CategoryModel categoryBase)
         {
             _mainDbContext.Categories.Update(categoryBase);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> DeleteCategoryBaseAsync(CategoryModel categoryBase)
+        {
+            _mainDbContext.Categories.Remove(categoryBase);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }

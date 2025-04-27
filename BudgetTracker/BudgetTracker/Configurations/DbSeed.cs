@@ -27,6 +27,7 @@
         {
             public Guid DogsFood = new Guid("c0d3e2cb-ed22-44b9-92d8-1b14998de4c2");
             public Guid Food = new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb");
+            public Guid Pills = new Guid("b739ef8a-1b55-4f54-9ba6-0146c3bd3c2e");
         }
 
         public class IncomeSeed

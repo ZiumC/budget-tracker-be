@@ -18,5 +18,6 @@ namespace BudgetTracker.Services.AppServices.Interfaces
         public Task<ServiceStatus<bool>> UpdatePaymentCategoryAsync(
             Guid guid,
             PutPaymentCategoryDto paymentCategoryDto);
+        public Task<ServiceStatus<bool>> DeletePaymentCategoryAsync(Guid guid);
     }
 }
