@@ -494,5 +494,71 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result.Status.Should().Be(Status.SUCCESS);
             result.Result.Should().BeTrue();
         }
+
+        [Fact]
+        public async Task UpdatePaymentAsync_ReturnsSuccessStatus_WhenPaymentDataUpdateAndCreateAssignment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentAppService = new PaymentAppService(
+                _mapper,
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid pillsPaymentGuid = DbSeed.Payment.Pills;
+            var paymentDto = new PutReguralPaymentDto
+            {
+                Name = "testrest",
+                Price = 1,
+                Refund = 0,
+                IsPaid = false,
+                Comment = "",
+                IdPaymentCategory = DbSeed.PaymentCategory.Health,
+                AssignmentComment = "AAAAAAAAAA"
+            };
+
+            //Act
+            var result = await paymentAppService
+                .UpdatePaymentAsync(
+                    pillsPaymentGuid,
+                    paymentDto);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task UpdatePlannedPaymentAsync_ReturnsSuccessStatus_WhenPlannedPaymentDataUpdateAndCreateAssignment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentAppService = new PaymentAppService(
+                _mapper,
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid electronicPaymentGuid = DbSeed.PlannedPayment.Electronic;
+            var plannedPaymentDto = new PutPlannedPaymentDto
+            {
+                Name = "testrest",
+                Estimated = 1,
+                RealPrice = 1,
+                IsPaid = false,
+                Comment = "",
+                IdPaymentCategory = DbSeed.PaymentCategory.Motorization,
+                AssignmentComment = "AAAAAAAAAA"
+            };
+
+            //Act
+            var result = await paymentAppService
+                .UpdatePlannedPaymentAsync(
+                    electronicPaymentGuid,
+                    plannedPaymentDto);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
+        }
     }
 }

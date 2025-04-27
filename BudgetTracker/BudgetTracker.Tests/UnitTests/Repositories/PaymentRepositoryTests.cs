@@ -192,18 +192,18 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await paymentRepository
                 .GetBudgetPaymentEntitiesAsync(
-                janBudgetGuid,
-                page,
-                pageSize,
-                orderBy,
-                order);
+                    janBudgetGuid,
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
 
             //Assert
             result.Should().NotBeNullOrEmpty();
             result?.Count().Should().Be(3);
             result?.ElementAt(0).Name.Should().Be("Jedzenie");
-            result?.ElementAt(1).Name.Should().Be("Nelka");
-            result?.ElementAt(2).Name.Should().Be("Leki");
+            result?.ElementAt(1).Name.Should().Be("Leki");
+            result?.ElementAt(2).Name.Should().Be("Nelka");
         }
 
         [Fact]
@@ -734,6 +734,29 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .DeletePaymentBaseAsync(
                     plannedPaymentEntity!,
                     paymentAssignmentEntity);
+
+            //Assert
+            result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task CreatePaymentAssignmentAsync_ReturnSuccess()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            var paymentAssigment = new PaymentCategoryAssignmentModel
+            {
+                Comment = "AA",
+                DateUpdated = DateTime.UtcNow,
+                IdCategory = DbSeed.PaymentCategory.Savings,
+                IdPayment = DbSeed.Payment.Food
+            };
+
+            //Act
+            var result = await paymentRepository
+                .CreatePaymentAssignmentAsync(paymentAssigment);
 
             //Assert
             result.Should().BeTrue();

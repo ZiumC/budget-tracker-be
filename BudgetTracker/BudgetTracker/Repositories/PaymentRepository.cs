@@ -115,6 +115,7 @@ namespace BudgetTracker.Repositories
                     .OrderByDescending(p => p.DateUpdated);
             }
 
+
             return await getBudgetPlannedPaymentsQuery
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
@@ -220,6 +221,14 @@ namespace BudgetTracker.Repositories
         public async Task<bool> UpdatPaymentStatusEntityAsync(PaymentBase payment)
         {
             _mainDbContext.Payments.Update(payment);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> CreatePaymentAssignmentAsync(
+            PaymentCategoryAssignmentModel newPaymentAssignment)
+        {
+            _mainDbContext.PaymentCategoryAssignments.Add(newPaymentAssignment);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }

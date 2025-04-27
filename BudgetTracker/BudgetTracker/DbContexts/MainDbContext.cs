@@ -86,10 +86,7 @@ namespace BudgetTracker.DbContexts
                 pca.Property(e => e.Comment).HasMaxLength(255);
                 pca.HasIndex(e => e.IdCategory).IsUnique(false);
                 pca.HasIndex(e => e.IdPayment).IsUnique(true);
-                pca.HasOne<PaymentBase>()
-                    .WithOne()
-                    .HasForeignKey<PaymentCategoryAssignmentModel>(e => e.IdPayment)
-                    .OnDelete(DeleteBehavior.NoAction);
+                pca.Property(e => e.IdPayment).IsRequired(false);
             });
 
 
@@ -183,6 +180,17 @@ namespace BudgetTracker.DbContexts
                     Estimated = 400.00m,
                     RealPrice = 339.00m,
                     DateUpdated = DateTime.Parse("03/01/2025"),
+                    IsPaid = true,
+                    IdBudget = budgetGuid,
+                });
+
+                p.HasData(new PlannedPayment
+                {
+                    Id = DbSeed.PlannedPayment.Electronic,
+                    Name = "Klawiatura",
+                    Estimated = 123.00m,
+                    RealPrice = 123.00m,
+                    DateUpdated = DateTime.Parse("04/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid,
                 });

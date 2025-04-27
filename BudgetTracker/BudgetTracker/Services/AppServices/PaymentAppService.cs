@@ -76,13 +76,36 @@ namespace BudgetTracker.Services.AppServices
             var categoryAssignmentEntity = await _categoryRepository
                 .GetPaymentAssignmentEntityAsync(
                     paymentEntity.Id);
+            string? assignmentComment = _mapper.Map<string?>(paymentDto);
 
             if (categoryAssignmentEntity != null)
             {
-                categoryAssignmentEntity.Comment = _mapper.Map<string?>(paymentDto);
+                categoryAssignmentEntity.Comment = assignmentComment;
                 categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
                 categoryAssignmentEntity.IdPayment = paymentEntity.Id;
                 categoryAssignmentEntity.IdCategory = categoryEntity.Id;
+            }
+            else
+            {
+                var isSuccessfullyCreated = await _paymentRepository
+                    .CreatePaymentAssignmentAsync(
+                        new PaymentCategoryAssignmentModel
+                        {
+                            Comment = assignmentComment,
+                            DateUpdated = DateTime.UtcNow,
+                            IdPayment = paymentEntity.Id,
+                            IdCategory = categoryEntity.Id
+                        });
+
+                if (!isSuccessfullyCreated)
+                {
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.ENTITY_FAILURE,
+                        Result = false,
+                        Message = "Repository error, not updated"
+                    };
+                }
             }
 
             PaymentModel mappedPaymentDto = _mapper.Map<PaymentModel>(paymentDto);
@@ -248,12 +271,36 @@ namespace BudgetTracker.Services.AppServices
                 .GetPaymentAssignmentEntityAsync(
                     plannedPaymentEntity.Id);
 
+            string? assignmentComment = _mapper.Map<string?>(plannedPaymentDto);
+
             if (categoryAssignmentEntity != null)
             {
                 categoryAssignmentEntity.Comment = _mapper.Map<string?>(plannedPaymentDto);
                 categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
                 categoryAssignmentEntity.IdCategory = categoryEntity.Id;
                 categoryAssignmentEntity.IdPayment = plannedPaymentEntity.Id;
+            }
+            else
+            {
+                var isSuccessfullyCreated = await _paymentRepository
+                    .CreatePaymentAssignmentAsync(
+                        new PaymentCategoryAssignmentModel
+                        {
+                            Comment = assignmentComment,
+                            DateUpdated = DateTime.UtcNow,
+                            IdPayment = plannedPaymentEntity.Id,
+                            IdCategory = categoryEntity.Id
+                        });
+
+                if (!isSuccessfullyCreated)
+                {
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.ENTITY_FAILURE,
+                        Result = false,
+                        Message = "Repository error, not updated"
+                    };
+                }
             }
 
             PlannedPayment mappedPlannedPayment = _mapper.Map<PlannedPayment>(plannedPaymentDto);

@@ -8,7 +8,7 @@ namespace BudgetTracker.Models.DatabaseModels.Payment
         public string? Comment { get; set; }
         public DateTime DateUpdated { get; set; }
 
-        public Guid IdPayment { get; set; }
+        public Guid? IdPayment { get; set; }
         [ForeignKey(nameof(IdPayment))]
         public virtual PaymentBase? Payment { get; set; }
 

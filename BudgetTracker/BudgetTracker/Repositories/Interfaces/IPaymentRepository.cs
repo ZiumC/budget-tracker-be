@@ -30,5 +30,8 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<bool> DeletePaymentBaseAsync(
             PaymentBase payment,
             PaymentCategoryAssignmentModel? newCategoryAssignmentData);
+
+        public Task<bool> CreatePaymentAssignmentAsync(
+            PaymentCategoryAssignmentModel newPaymentAssignment);
     }
 }

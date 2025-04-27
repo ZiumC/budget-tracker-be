@@ -450,11 +450,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             paymentResponse.Should().NotBeNull();
             paymentResponse?.ElementAt(0).Name.Should().Be("Leki");
             paymentResponse?.ElementAt(1).Name.Should().Be("Jedzenie");
-            paymentResponse?.ElementAt(1)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Food);
             paymentResponse?.ElementAt(2).Name.Should().Be("Nelka");
-            paymentResponse?.ElementAt(2)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
         }
 
         [Fact]
@@ -477,11 +473,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             var paymentResponse = await response.GetPaymentsDtoAsync();
             paymentResponse.Should().NotBeNull();
             paymentResponse?.ElementAt(0).Name.Should().Be("Nelka");
-            paymentResponse?.ElementAt(0)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
             paymentResponse?.ElementAt(1).Name.Should().Be("Jedzenie");
-            paymentResponse?.ElementAt(1)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Food);
         }
 
         [Fact]
@@ -504,11 +496,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             paymentResponse.Should().NotBeNull();
             paymentResponse?.ElementAt(0).Name.Should().Be("Leki");
             paymentResponse?.ElementAt(1).Name.Should().Be("Jedzenie");
-            paymentResponse?.ElementAt(1)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Food);
             paymentResponse?.ElementAt(2).Name.Should().Be("Nelka");
-            paymentResponse?.ElementAt(2)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
         }
 
         [Fact]
@@ -530,11 +518,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             var paymentResponse = await response.GetPaymentsDtoAsync();
             paymentResponse.Should().NotBeNull();
             paymentResponse?.ElementAt(0).Name.Should().Be("Nelka");
-            paymentResponse?.ElementAt(0)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
-            paymentResponse?.ElementAt(1).Name.Should().Be("Jedzenie");
-            paymentResponse?.ElementAt(1)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Food);
+            paymentResponse?.ElementAt(1).Name.Should().Be("Leki");
+            paymentResponse?.ElementAt(2).Name.Should().Be("Jedzenie");
         }
 
         [Fact]
@@ -556,11 +541,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             var paymentResponse = await response.GetPaymentsDtoAsync();
             paymentResponse.Should().NotBeNull();
             paymentResponse?.ElementAt(0).Name.Should().Be("Jedzenie");
-            paymentResponse?.ElementAt(0)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.Food);
             paymentResponse?.ElementAt(1).Name.Should().Be("Nelka");
-            paymentResponse?.ElementAt(1)
-                .IdCategoryAssignment.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
         }
     }
 }

@@ -30,7 +30,6 @@ namespace BudgetTracker.Models.Dtos
     public class GetReguralPaymentDto : ReguralPaymentBaseDto
     {
         public Guid Id { get; set; }
-        public Guid IdCategoryAssignment { get; set; }
         public DateTime DateUpdated { get; set; }
     }
 
@@ -64,7 +63,6 @@ namespace BudgetTracker.Models.Dtos
     public class GetPlannedPaymentDto : PlannedPaymentBaseDto
     {
         public Guid Id { get; set; }
-        public Guid IdCategoryAssignment { get; set; }
         public DateTime DateUpdated { get; set; }
     }
 

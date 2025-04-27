@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20250427155055_Task-91_SetOnDeleteAction-ReferencesAssignement")]
-    partial class Task91_SetOnDeleteActionReferencesAssignement
+    [Migration("20250427185907_Task-91_SetOnDeleteAction-ReferencesAssignement-SmallFix")]
+    partial class Task91_SetOnDeleteActionReferencesAssignementSmallFix
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -211,10 +211,7 @@ namespace BudgetTracker.Migrations
                     b.Property<Guid>("IdCategory")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("IdPayment")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid?>("PaymentId")
+                    b.Property<Guid?>("IdPayment")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
@@ -222,9 +219,8 @@ namespace BudgetTracker.Migrations
                     b.HasIndex("IdCategory");
 
                     b.HasIndex("IdPayment")
-                        .IsUnique();
-
-                    b.HasIndex("PaymentId");
+                        .IsUnique()
+                        .HasFilter("[IdPayment] IS NOT NULL");
 
                     b.ToTable("PaymentCategoryAssignments");
 
@@ -426,6 +422,16 @@ namespace BudgetTracker.Migrations
                             Name = "Weterynarz",
                             Estimated = 400.00m,
                             RealPrice = 339.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("3ad072ae-2245-4531-bcee-b7a60713d607"),
+                            DateUpdated = new DateTime(2025, 1, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
+                            IsPaid = true,
+                            Name = "Klawiatura",
+                            Estimated = 123.00m,
+                            RealPrice = 123.00m
                         });
                 });
 
@@ -459,15 +465,9 @@ namespace BudgetTracker.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase", null)
-                        .WithOne()
-                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.Payment.PaymentCategoryAssignmentModel", "IdPayment")
-                        .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
-
                     b.HasOne("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase", "Payment")
                         .WithMany()
-                        .HasForeignKey("PaymentId");
+                        .HasForeignKey("IdPayment");
 
                     b.Navigation("Category");
 
