@@ -458,7 +458,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     null);
 
             //Assert
-            plannedPaymentsEntities?.Count().Should().Be(3);
+            plannedPaymentsEntities?.Count().Should().Be(4);
         }
 
         [Fact]
@@ -483,13 +483,15 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     null);
 
             //Assert
-            plannedPaymentsEntities?.Count().Should().Be(3);
+            plannedPaymentsEntities?.Count().Should().Be(4);
             plannedPaymentsEntities?.ElementAt(0)
                 .Id.Should().Be(DbSeed.PlannedPayment.Health);
             plannedPaymentsEntities?.ElementAt(1)
                 .Id.Should().Be(DbSeed.PlannedPayment.Vet);
             plannedPaymentsEntities?.ElementAt(2)
                 .Id.Should().Be(DbSeed.PlannedPayment.Motobike);
+            plannedPaymentsEntities?.ElementAt(3)
+                .Id.Should().Be(DbSeed.PlannedPayment.Electronic);
         }
 
         [Fact]
@@ -515,12 +517,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     order);
 
             //Assert
-            plannedPaymentsEntities?.Count().Should().Be(3);
+            plannedPaymentsEntities?.Count().Should().Be(4);
             plannedPaymentsEntities?.ElementAt(0)
-                .Id.Should().Be(DbSeed.PlannedPayment.Motobike);
+                .Id.Should().Be(DbSeed.PlannedPayment.Electronic);
             plannedPaymentsEntities?.ElementAt(1)
-                .Id.Should().Be(DbSeed.PlannedPayment.Vet);
+                .Id.Should().Be(DbSeed.PlannedPayment.Motobike);
             plannedPaymentsEntities?.ElementAt(2)
+                .Id.Should().Be(DbSeed.PlannedPayment.Vet);
+            plannedPaymentsEntities?.ElementAt(3)
                 .Id.Should().Be(DbSeed.PlannedPayment.Health);
         }
 
@@ -549,7 +553,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             plannedPaymentsEntities?.Count().Should().Be(1);
             plannedPaymentsEntities?.ElementAt(0)
-                .Id.Should().Be(DbSeed.PlannedPayment.Motobike);
+                .Id.Should().Be(DbSeed.PlannedPayment.Electronic);
         }
 
         [Fact]

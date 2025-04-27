@@ -369,5 +369,47 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result.Status.Should().Be(Status.VALIDATION_FAILURE);
             result.Message.Should().Be(" (exactly one true can be)");
         }
+
+        [Fact]
+        public async Task DeletePaymentCategoryAsync_ReturnNotFoundStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            Guid randomGuid = Guid.NewGuid();
+
+            //Act
+            var result = await categoryAppService
+                .DeletePaymentCategoryAsync(randomGuid);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task DeletePaymentCategoryAsync_ReturnSuccessStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            Guid categoryGuid = DbSeed.PaymentCategory.Savings;
+
+            //Act
+            var result = await categoryAppService
+                .DeletePaymentCategoryAsync(categoryGuid);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().BeTrue();
+        }
     }
 }

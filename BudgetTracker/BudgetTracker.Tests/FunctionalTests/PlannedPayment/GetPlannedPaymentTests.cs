@@ -118,7 +118,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 
             var paymentsResponse = await response.GetPlannedPaymentsDtoAsync();
             paymentsResponse.Should().NotBeNull();
-            paymentsResponse?.Count().Should().Be(3);
+            paymentsResponse?.Count().Should().Be(4);
         }
 
         [Fact]
@@ -206,7 +206,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 
             var paymentsResponse = await response.GetPlannedPaymentsDtoAsync();
             paymentsResponse?.ElementAt(0).Id.Should().Be(DbSeed.PlannedPayment.Vet);
-            paymentsResponse?.ElementAt(1).IsPaid.Should().Be(false);
+            paymentsResponse?.ElementAt(1).Id.Should().Be(DbSeed.PlannedPayment.Electronic);
             paymentsResponse?.ElementAt(2).IsPaid.Should().Be(false);
         }
 

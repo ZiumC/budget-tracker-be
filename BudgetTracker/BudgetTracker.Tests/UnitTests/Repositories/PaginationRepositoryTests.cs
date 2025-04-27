@@ -106,7 +106,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     null);
 
             //Assert
-            result.Should().Be(3);
+            result.Should().Be(4);
         }
 
         [Fact]
