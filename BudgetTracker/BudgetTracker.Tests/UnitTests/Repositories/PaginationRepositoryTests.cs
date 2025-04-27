@@ -49,7 +49,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetPAymentsCountAsync_ReturnsAllJanPaymentsCount()
+        public async Task GetBudgetPaymentsCountAsync_ReturnsAllJanPaymentsCount()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -65,7 +65,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     null);
 
             //Assert
-            result.Should().Be(2);
+            result.Should().Be(3);
         }
 
         [Fact]
@@ -210,7 +210,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetBudgetPaymentsCountAsync(janBudgetGuid, null, null);
 
             //Assert
-            paymentsCount.Should().Be(2);
+            paymentsCount.Should().Be(3);
         }
 
         [Fact]
@@ -228,7 +228,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetBudgetPaymentsCountAsync(janBudgetGuid, fromDate, null);
 
             //Assert
-            paymentsCount.Should().Be(1);
+            paymentsCount.Should().Be(2);
         }
 
         [Fact]

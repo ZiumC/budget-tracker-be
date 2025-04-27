@@ -98,7 +98,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
-            result.Result!.Pages.Should().Be(2);
+            result.Result!.Pages.Should().Be(3);
         }
 
         [Fact]

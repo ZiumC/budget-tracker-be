@@ -31,7 +31,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().NotBeNullOrEmpty();
             result.Should().HaveCount(1);
-            result?.FirstOrDefault()?.Name.Should().Be("Jedzenie");
+            result?.FirstOrDefault()?.Name.Should().Be("Leki");
         }
 
         [Fact]
@@ -56,7 +56,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result.Should().HaveCount(2);
+            result.Should().HaveCount(3);
         }
 
         [Fact]
@@ -67,7 +67,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
-            int page = 3;
+            int page = 5;
             int pageSize = 1;
 
             //Act
@@ -170,9 +170,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(2);
-            result?.ElementAt(0).Name.Should().Be("Jedzenie");
-            result?.ElementAt(1).Name.Should().Be("Nelka");
+            result?.Count().Should().Be(3);
+            result?.ElementAt(0).Name.Should().Be("Leki");
+            result?.ElementAt(1).Name.Should().Be("Jedzenie");
+            result?.ElementAt(2).Name.Should().Be("Nelka");
         }
 
         [Fact]
@@ -199,9 +200,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(2);
+            result?.Count().Should().Be(3);
             result?.ElementAt(0).Name.Should().Be("Jedzenie");
             result?.ElementAt(1).Name.Should().Be("Nelka");
+            result?.ElementAt(2).Name.Should().Be("Leki");
         }
 
         [Fact]
