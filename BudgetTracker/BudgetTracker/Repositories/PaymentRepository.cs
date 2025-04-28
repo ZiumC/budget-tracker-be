@@ -232,5 +232,12 @@ namespace BudgetTracker.Repositories
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
+
+        public async Task<PaymentCategoryAssignmentModel?> GetPaymentBaseAssignmentAsync(Guid guid)
+        {
+            return await _mainDbContext.PaymentCategoryAssignments
+                .Where(pca => pca.IdPayment == guid)
+                .FirstOrDefaultAsync();
+        }
     }
 }

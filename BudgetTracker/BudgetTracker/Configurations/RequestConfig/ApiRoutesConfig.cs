@@ -10,6 +10,8 @@
         public const string GuidStatus = $"{GuidPath}/status";
         public const string Payment = "payment";
         public const string PaymentGuid = $"payment/{GuidPath}";
+        public const string GuidAssignment = $"{GuidPath}/assignment";
+
 
         public const string GuidIncomes = $"{GuidPath}/incomes";
         public const string GuidIncome = $"{GuidPath}/income";

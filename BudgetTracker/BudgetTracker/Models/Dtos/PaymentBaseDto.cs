@@ -19,11 +19,11 @@ namespace BudgetTracker.Models.Dtos
     public class ReguralPaymentBaseDto : PaymentBaseDto
     {
         [Required(ErrorMessage = "Field is required.")]
-        [Range(0.0, Double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
+        [Range(0.0, double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
         public decimal Price { get; set; }
 
         [Required(ErrorMessage = "Field is required.")]
-        [Range(0.0, Double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
+        [Range(0.0, double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
         public decimal Refund { get; set; }
     }
 
@@ -52,11 +52,11 @@ namespace BudgetTracker.Models.Dtos
     public class PlannedPaymentBaseDto : PaymentBaseDto
     {
         [Required(ErrorMessage = "Field is required.")]
-        [Range(0.0, Double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
+        [Range(0.0, double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
         public decimal Estimated { get; set; }
 
         [Required(ErrorMessage = "Field is required.")]
-        [Range(0.0, Double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
+        [Range(0.0, double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
         public decimal RealPrice { get; set; }
     }
 
