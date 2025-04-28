@@ -8,6 +8,7 @@
 
     public class GetAssignmentDto : AssignmentBaseDto
     {
+        public Guid Id { get; set; }
         public GetPaymentCategoryDto Category { get; set; }
     }
 }

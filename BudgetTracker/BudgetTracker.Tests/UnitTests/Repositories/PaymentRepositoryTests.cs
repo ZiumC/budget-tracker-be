@@ -765,5 +765,22 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().BeTrue();
         }
+
+        [Fact]
+        public async Task GetPaymentBaseAssignmentAsync_ReturnsEntity()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            Guid paymentGuid = DbSeed.Payment.DogsFood;
+
+            //Act
+            var result = await paymentRepository
+                .GetPaymentBaseAssignmentAsync(paymentGuid);
+
+            //Assert
+            result!.Id.Should().Be(DbSeed.PaymentCategoryAssignment.DogsFood);
+        }
     }
 }
