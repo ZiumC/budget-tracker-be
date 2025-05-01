@@ -278,5 +278,70 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be($"Invalid query (order by '{orderBy}' is not allowed)");
         }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenPlannedPaymentAssignmentExist()
+        {
+            //Arrange
+            Guid paymentGuid = DbSeed.PlannedPayment.Vet;
+            string requestUri = $"/api/Payments/{paymentGuid}/planned/assignment";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var paymentResponse = await response.GetPaymentAssignment();
+            paymentResponse.Should().NotBeNull();
+            paymentResponse!.Id.Should().Be(DbSeed.PaymentCategoryAssignment.Vet);
+            paymentResponse!.Category.Id.Should().Be(DbSeed.PaymentCategory.Vet);
+            paymentResponse!.Category.IsNeeds.Should().BeTrue();
+            paymentResponse!.Category.IsWants.Should().BeFalse();
+            paymentResponse!.Category.IsSavings.Should().BeFalse();
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenPlannedPaymentAssignmentNotExist()
+        {
+            //Arrange
+            Guid paymentGuid = DbSeed.PlannedPayment.Electronic;
+            string requestUri = $"/api/Payments/{paymentGuid}/planned/assignment";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenIsPayment()
+        {
+            //Arrange
+            Guid plannedPaymentGuid = DbSeed.Payment.DogsFood;
+            string requestUri = $"/api/Payments/{plannedPaymentGuid}/planned/assignment";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
     }
 }

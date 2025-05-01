@@ -660,5 +660,46 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
         }
+
+        [Fact]
+        public async Task GetPaymentBaseAssignmentAsync_ReturnSuccessStatus_WhenPlannedPayment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentAppService = new PaymentAppService(
+                _mapper,
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid paymentGuid = DbSeed.PlannedPayment.Vet;
+
+            //Act
+            var result = await paymentAppService
+                .GetPaymentBaseAssignmentAsync(paymentGuid, true);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Category.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task GetPaymentBaseAssignmentAsync_ReturnNotFoundStatus_WhenIsPaymentInsteadOfPlannedPayment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentAppService = new PaymentAppService(
+                _mapper,
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid paymentGuid = DbSeed.Payment.DogsFood;
+
+            //Act
+            var result = await paymentAppService
+                .GetPaymentBaseAssignmentAsync(paymentGuid, true);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
     }
 }
