@@ -301,6 +301,13 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
+        /// <summary>
+        /// Returns planned payment assignment by guid
+        /// </summary>
+        /// <param name="guid">Planned payment unique identifier.</param>
+        [SwaggerResponse(200, "Ok", typeof(GetAssignmentDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.GuidPlannedAssignment)]
         public async Task<IActionResult> GetPlannedPaymentAssignment(Guid guid)
         {
