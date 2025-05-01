@@ -272,6 +272,12 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Returns payment assignment
+        /// </summary>
+        /// <param name="guid">Payment unique identifier.</param>
+        [SwaggerResponse(200, "Ok", typeof(GetAssignmentDto))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.GuidAssignment)]
         public async Task<IActionResult> GetPaymentAssignment(Guid guid)
         {
