@@ -332,5 +332,61 @@ namespace BudgetTracker.Services.AppServices
                 Result = true
             };
         }
+
+        public async Task<ServiceStatus<GetAssignmentDto>> GetPaymentBaseAssignmentAsync(
+            Guid guid,
+            bool isPlanned)
+        {
+            PaymentBase? paymentEntity = null;
+            if (isPlanned)
+            {
+                paymentEntity = await _paymentRepository
+                    .GetPlannedPaymentEntityAsync(guid);
+            }
+            else
+            {
+                paymentEntity = await _paymentRepository
+                    .GetPaymentEntityAsync(guid);
+            }
+            if (paymentEntity == null)
+            {
+                return new ServiceStatus<GetAssignmentDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
+            var paymentAssignmentEntity = await _paymentRepository
+                .GetPaymentBaseAssignmentAsync(guid);
+            if (paymentAssignmentEntity == null)
+            {
+                return new ServiceStatus<GetAssignmentDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
+            var categoryEntity = await _categoryRepository
+                .GetPaymentCategoryEntityAsync(paymentAssignmentEntity.IdCategory);
+            if (categoryEntity == null)
+            {
+                return new ServiceStatus<GetAssignmentDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
+            var mappedAssignment = _mapper.Map<GetAssignmentDto>(paymentAssignmentEntity);
+            mappedAssignment.Category = _mapper.Map<GetPaymentCategoryDto>(categoryEntity);
+
+            return new ServiceStatus<GetAssignmentDto>
+            {
+                Status = Status.SUCCESS,
+                Result = mappedAssignment
+            };
+        }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
+using BudgetTracker.Infrastructure.MapperProfiles.Categories;
 using BudgetTracker.Infrastructure.MapperProfiles.Payments;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
@@ -22,6 +23,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     cfg.AddProfile(new PaymentStatusProfile());
                     cfg.AddProfile(new PlannedPaymentProfile());
                     cfg.AddProfile(new ReguralPaymentProfile());
+                    cfg.AddProfile(new PaymentCategoryMapperProfile());
+                    cfg.AddProfile(new PaymentAssignmentProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
@@ -583,6 +586,9 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     false);
             var categoryResult = await categoryRepository
                 .GetPaymentCategoryEntityAsync(categoryGuid);
+            var getAssignmentResult = await paymentAppService
+                .GetPaymentBaseAssignmentAsync(paymentGuid, false);
+
 
             //Assert
             deleteResult.Status.Should().Be(Status.SUCCESS);
@@ -590,6 +596,110 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             categoryResult.Should().NotBeNull();
             categoryResult!.Id.Should().Be(categoryGuid);
+
+            getAssignmentResult.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task GetPaymentBaseAssignmentAsync_ReturnSuccessStatus_WhenPayment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentAppService = new PaymentAppService(
+                _mapper,
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid paymentGuid = DbSeed.Payment.DogsFood;
+
+            //Act
+            var result = await paymentAppService
+                .GetPaymentBaseAssignmentAsync(paymentGuid, false);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Category.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task GetPaymentBaseAssignmentAsync_ReturnNotFoundStatus_WhenAssignmentNotExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentAppService = new PaymentAppService(
+                _mapper,
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid paymentGuid = DbSeed.Payment.Pills;
+
+            //Act
+            var result = await paymentAppService
+                .GetPaymentBaseAssignmentAsync(paymentGuid, false);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task GetPaymentBaseAssignmentAsync_ReturnNotFoundStatus_WhenIsPlannedPaymentInsteadOfPayment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentAppService = new PaymentAppService(
+                _mapper,
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid paymentGuid = DbSeed.PlannedPayment.Electronic;
+
+            //Act
+            var result = await paymentAppService
+                .GetPaymentBaseAssignmentAsync(paymentGuid, false);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task GetPaymentBaseAssignmentAsync_ReturnSuccessStatus_WhenPlannedPayment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentAppService = new PaymentAppService(
+                _mapper,
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid paymentGuid = DbSeed.PlannedPayment.Vet;
+
+            //Act
+            var result = await paymentAppService
+                .GetPaymentBaseAssignmentAsync(paymentGuid, true);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Category.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task GetPaymentBaseAssignmentAsync_ReturnNotFoundStatus_WhenIsPaymentInsteadOfPlannedPayment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentAppService = new PaymentAppService(
+                _mapper,
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid paymentGuid = DbSeed.Payment.DogsFood;
+
+            //Act
+            var result = await paymentAppService
+                .GetPaymentBaseAssignmentAsync(paymentGuid, true);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
     }
 }

@@ -271,5 +271,63 @@ namespace BudgetTracker.Controllers
 
             return NoContent();
         }
+
+        /// <summary>
+        /// Returns payment assignment by guid
+        /// </summary>
+        /// <param name="guid">Payment unique identifier.</param>
+        [SwaggerResponse(200, "Ok", typeof(GetAssignmentDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [HttpGet(ApiRoutesConfig.GuidAssignment)]
+        public async Task<IActionResult> GetPaymentAssignment(Guid guid)
+        {
+            var serviceStatus = await _paymentAppService
+                .GetPaymentBaseAssignmentAsync(guid, false);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
+
+        /// <summary>
+        /// Returns planned payment assignment by guid
+        /// </summary>
+        /// <param name="guid">Planned payment unique identifier.</param>
+        [SwaggerResponse(200, "Ok", typeof(GetAssignmentDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [HttpGet(ApiRoutesConfig.GuidPlannedAssignment)]
+        public async Task<IActionResult> GetPlannedPaymentAssignment(Guid guid)
+        {
+            var serviceStatus = await _paymentAppService
+                .GetPaymentBaseAssignmentAsync(guid, true);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
     }
 }
