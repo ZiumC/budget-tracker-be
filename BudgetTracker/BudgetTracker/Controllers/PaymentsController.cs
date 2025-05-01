@@ -300,5 +300,27 @@ namespace BudgetTracker.Controllers
 
             return Ok(serviceStatus.Result);
         }
+
+        [HttpGet(ApiRoutesConfig.GuidPlannedAssignment)]
+        public async Task<IActionResult> GetPlannedPaymentAssignment(Guid guid)
+        {
+            var serviceStatus = await _paymentAppService
+                .GetPaymentBaseAssignmentAsync(guid, true);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
     }
 }
