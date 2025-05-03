@@ -14,14 +14,22 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class PaginationController : ControllerBase
     {
+        private readonly IConfiguration _config;
         private readonly IPaginationAppService _paginationAppService;
+        private readonly string[]? _allowedPaymentCategoryTypesQuery;
         private readonly ErrorModelUtils _errorResponse;
 
         public PaginationController(
+            IConfiguration config,
             IPaginationAppService paginationAppService)
         {
             _errorResponse = new ErrorModelUtils();
             _paginationAppService = paginationAppService;
+            _config = config;
+
+            _allowedPaymentCategoryTypesQuery = _config
+            .GetSection("Application:Request:AllowedCategoryQuery:Types")
+            .Get<string[]>();
         }
 
         /// <summary>
@@ -112,6 +120,35 @@ namespace BudgetTracker.Controllers
                     pageSize,
                     fromDate,
                     toDate);
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
+
+        [HttpGet(ApiRoutesConfig.PaginateCategories)]
+        public async Task<IActionResult> GetCategoriesPages(
+            [Required] string type,
+            [Required] int pageSize)
+        {
+            if (!string.IsNullOrEmpty(type) &&
+                !_allowedPaymentCategoryTypesQuery!.Contains(type, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(type '{type}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
+
+            var serviceStatus = await _paginationAppService
+                .GetCategoryPagesAsync(
+                    type,
+                    pageSize);
 
             if (serviceStatus.Status != Status.SUCCESS)
             {

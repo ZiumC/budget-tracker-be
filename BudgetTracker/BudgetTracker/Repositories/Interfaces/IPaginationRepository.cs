@@ -14,5 +14,8 @@
             Guid guid,
             DateTime? fromDate,
             DateTime? toDate);
+        public Task<int> GetNeedsCategoriesCountAsync();
+        public Task<int> GetWantsCategoriesCountAsync();
+        public Task<int> GetSavingsCategoriesCountAsync();
     }
 }
