@@ -36,7 +36,7 @@ namespace BudgetTracker.Controllers
         /// Returns budget payments total pages
         /// </summary>
         /// <param name="guid">Budget guid.</param>
-        /// <param name="pageSize">Page size.</param>
+        /// <param name="pageSize">Page size (required).</param>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional)</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
@@ -69,7 +69,7 @@ namespace BudgetTracker.Controllers
         /// Returns budget incomes total pages
         /// </summary>
         /// <param name="guid">Budget guid.</param>
-        /// <param name="pageSize">Page size.</param>
+        /// <param name="pageSize">Page size (required).</param>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional)</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
@@ -102,7 +102,7 @@ namespace BudgetTracker.Controllers
         /// Returns budget planned payments total pages
         /// </summary>
         /// <param name="guid">Budget guid.</param>
-        /// <param name="pageSize">Page size.</param>
+        /// <param name="pageSize">Page size (required).</param>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional)</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
@@ -131,6 +131,13 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
+        /// <summary>
+        /// Returns payment categories pages by type
+        /// </summary>
+        /// <param name="type">Payment category type: needs, wants, savings (required).</param>
+        /// <param name="pageSize">Page size (required).</param>
+        [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.PaginateCategories)]
         public async Task<IActionResult> GetCategoriesPages(
             [Required] string type,
