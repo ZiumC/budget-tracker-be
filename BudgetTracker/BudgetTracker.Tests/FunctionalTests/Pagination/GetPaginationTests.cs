@@ -423,5 +423,91 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             pageDto.Should().NotBeNull();
             pageDto?.Pages.Should().Be(0);
         }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIsNeedsCategory()
+        {
+            //Arrange
+            int pageSize = 1;
+            string type = "needs";
+            string requestUri = $"/api/Pagination/categories" +
+                $"?type={type}&pageSize={pageSize}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var pageDto = await response.GetPageDtoAsync();
+            pageDto.Should().NotBeNull();
+            pageDto?.Pages.Should().Be(3);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIsWantsCategory()
+        {
+            //Arrange
+            int pageSize = 1;
+            string type = "wants";
+            string requestUri = $"/api/Pagination/categories" +
+                $"?type={type}&pageSize={pageSize}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var pageDto = await response.GetPageDtoAsync();
+            pageDto.Should().NotBeNull();
+            pageDto?.Pages.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIsSavingsCategory()
+        {
+            //Arrange
+            int pageSize = 10;
+            string type = "savings";
+            string requestUri = $"/api/Pagination/categories" +
+                $"?type={type}&pageSize={pageSize}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var pageDto = await response.GetPageDtoAsync();
+            pageDto.Should().NotBeNull();
+            pageDto?.Pages.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenIsInvalidType()
+        {
+            //Arrange
+            int pageSize = 1;
+            string type = "aaaaa";
+            string requestUri = $"/api/Pagination/categories" +
+                $"?type={type}&pageSize={pageSize}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be($"Invalid query (type '{type}' is not allowed)");
+        }
     }
 }
