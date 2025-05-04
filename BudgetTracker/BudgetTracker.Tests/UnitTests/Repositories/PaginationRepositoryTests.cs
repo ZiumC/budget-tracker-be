@@ -265,5 +265,53 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             paymentsCount.Should().Be(0);
         }
+
+        [Fact]
+        public async Task GetNeedsCategoriesCountAsync_ReturnsCategoriesCount()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paginationRepository = new PaginationRepository(dbContext);
+
+            //Act
+            var categoriesCount = await paginationRepository
+                .GetNeedsCategoriesCountAsync();
+
+            //Assert
+            categoriesCount.Should().Be(3);
+        }
+
+        [Fact]
+        public async Task GetWantsCategoriesCountAsync_ReturnsCategoriesCount()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paginationRepository = new PaginationRepository(dbContext);
+
+            //Act
+            var categoriesCount = await paginationRepository
+                .GetWantsCategoriesCountAsync();
+
+            //Assert
+            categoriesCount.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task GetSavingsCategoriesCountAsync_ReturnsCategoriesCount()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paginationRepository = new PaginationRepository(dbContext);
+
+            //Act
+            var categoriesCount = await paginationRepository
+                .GetSavingsCategoriesCountAsync();
+
+            //Assert
+            categoriesCount.Should().Be(1);
+        }
     }
 }

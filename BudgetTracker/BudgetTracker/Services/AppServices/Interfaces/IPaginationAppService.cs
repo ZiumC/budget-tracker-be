@@ -20,5 +20,8 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             int pageSize,
             string? fromDate,
             string? toDate);
+        public Task<ServiceStatus<ReturnPageDto>> GetCategoryPagesAsync(
+            string type,
+            int pageSize);
     }
 }

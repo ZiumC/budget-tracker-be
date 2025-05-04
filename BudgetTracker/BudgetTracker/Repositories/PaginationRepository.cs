@@ -90,5 +90,29 @@ namespace BudgetTracker.Repositories
 
             return await getBudgetPaymentsQuery.CountAsync();
         }
+
+        public async Task<int> GetNeedsCategoriesCountAsync()
+        {
+            return await _mainDbContext.Categories
+                .OfType<PaymentCategoryModel>()
+                .Where(c => c.IsNeeds)
+                .CountAsync();
+        }
+
+        public async Task<int> GetWantsCategoriesCountAsync()
+        {
+            return await _mainDbContext.Categories
+                .OfType<PaymentCategoryModel>()
+                .Where(c => c.IsWants)
+                .CountAsync();
+        }
+
+        public async Task<int> GetSavingsCategoriesCountAsync()
+        {
+            return await _mainDbContext.Categories
+                .OfType<PaymentCategoryModel>()
+                .Where(c => c.IsSavings)
+                .CountAsync();
+        }
     }
 }

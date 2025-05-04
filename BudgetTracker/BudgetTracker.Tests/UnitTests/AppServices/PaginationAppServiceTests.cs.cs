@@ -6,11 +6,13 @@ using BudgetTracker.Repositories;
 using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
+using Microsoft.Extensions.Configuration;
 
 namespace BudgetTracker.Tests.UnitTests.BusinessServices
 {
     public class PaginationAppServiceTests
     {
+        private readonly IConfiguration _config;
         private readonly IMapper _mapper;
 
         public PaginationAppServiceTests()
@@ -24,6 +26,19 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
             }
+
+            if (_config == null)
+            {
+                var inMemorySettings = new Dictionary<string, string> {
+                {"Application:Request:AllowedCategoryQuery:Types:0", "Needs"},
+                {"Application:Request:AllowedCategoryQuery:Types:1", "Wants"},
+                {"Application:Request:AllowedCategoryQuery:Types:2", "Savings"}
+            };
+
+                _config = new ConfigurationBuilder()
+                    .AddInMemoryCollection(inMemorySettings)
+                    .Build();
+            }
         }
 
         [Fact]
@@ -34,6 +49,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paginationAppService = new PaginationAppService(
                 _mapper,
+                _config,
                 new PaginationRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int pageSize = 1;
@@ -59,6 +75,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paginationAppService = new PaginationAppService(
                 _mapper,
+                _config,
                 new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 3;
@@ -84,6 +101,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paginationAppService = new PaginationAppService(
                 _mapper,
+                _config,
                 new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 1;
@@ -109,6 +127,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paginationAppService = new PaginationAppService(
                 _mapper,
+                _config,
                 new PaginationRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int pageSize = 1;
@@ -134,6 +153,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paginationAppService = new PaginationAppService(
                 _mapper,
+                _config,
                 new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 3;
@@ -159,6 +179,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paginationAppService = new PaginationAppService(
                 _mapper,
+                _config,
                 new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 2;
@@ -184,6 +205,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paginationAppService = new PaginationAppService(
                 _mapper,
+                _config,
                 new PaginationRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             int pageSize = 1;
@@ -209,6 +231,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paginationAppService = new PaginationAppService(
                 _mapper,
+                _config,
                 new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 5;
@@ -234,6 +257,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var paginationAppService = new PaginationAppService(
                 _mapper,
+                _config,
                 new PaginationRepository(dbContext));
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int pageSize = 1;
@@ -249,6 +273,79 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
             result.Result!.Pages.Should().Be(4);
+        }
+
+
+        [Fact]
+        public async Task GetCategoryPagesAsync_ReturnsTotalThreePages()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paginationAppService = new PaginationAppService(
+                _mapper,
+                _config,
+                new PaginationRepository(dbContext));
+            string type = "needs";
+            int pageSize = 1;
+
+            //Act
+            var result = await paginationAppService
+                .GetCategoryPagesAsync(
+                    type,
+                    pageSize);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Pages.Should().Be(3);
+        }
+
+        [Fact]
+        public async Task GetCategoryPagesAsync_ReturnsTotalTwoPages()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paginationAppService = new PaginationAppService(
+                _mapper,
+                _config,
+                new PaginationRepository(dbContext));
+            string type = "needs";
+            int pageSize = 2;
+
+            //Act
+            var result = await paginationAppService
+                .GetCategoryPagesAsync(
+                    type,
+                    pageSize);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Pages.Should().Be(2);
+        }
+
+        [Fact]
+        public async Task GetCategoryPagesAsync_ReturnsTotalOnePage()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paginationAppService = new PaginationAppService(
+                _mapper,
+                _config,
+                new PaginationRepository(dbContext));
+            string type = "needs";
+            int pageSize = 12;
+
+            //Act
+            var result = await paginationAppService
+                .GetCategoryPagesAsync(
+                    type,
+                    pageSize);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Pages.Should().Be(1);
         }
     }
 }

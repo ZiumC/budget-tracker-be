@@ -14,21 +14,29 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class PaginationController : ControllerBase
     {
+        private readonly IConfiguration _config;
         private readonly IPaginationAppService _paginationAppService;
+        private readonly string[]? _allowedPaymentCategoryTypesQuery;
         private readonly ErrorModelUtils _errorResponse;
 
         public PaginationController(
+            IConfiguration config,
             IPaginationAppService paginationAppService)
         {
             _errorResponse = new ErrorModelUtils();
             _paginationAppService = paginationAppService;
+            _config = config;
+
+            _allowedPaymentCategoryTypesQuery = _config
+            .GetSection("Application:Request:AllowedCategoryQuery:Types")
+            .Get<string[]>();
         }
 
         /// <summary>
         /// Returns budget payments total pages
         /// </summary>
         /// <param name="guid">Budget guid.</param>
-        /// <param name="pageSize">Page size.</param>
+        /// <param name="pageSize">Page size (required).</param>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional)</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
@@ -61,7 +69,7 @@ namespace BudgetTracker.Controllers
         /// Returns budget incomes total pages
         /// </summary>
         /// <param name="guid">Budget guid.</param>
-        /// <param name="pageSize">Page size.</param>
+        /// <param name="pageSize">Page size (required).</param>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional)</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
@@ -94,7 +102,7 @@ namespace BudgetTracker.Controllers
         /// Returns budget planned payments total pages
         /// </summary>
         /// <param name="guid">Budget guid.</param>
-        /// <param name="pageSize">Page size.</param>
+        /// <param name="pageSize">Page size (required).</param>
         /// <param name="fromDate">Date in format dd/MM/yyyy (optional)</param>
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
@@ -112,6 +120,42 @@ namespace BudgetTracker.Controllers
                     pageSize,
                     fromDate,
                     toDate);
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
+
+        /// <summary>
+        /// Returns payment categories pages by type
+        /// </summary>
+        /// <param name="type">Payment category type: needs, wants, savings (required).</param>
+        /// <param name="pageSize">Page size (required).</param>
+        [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [HttpGet(ApiRoutesConfig.PaginateCategories)]
+        public async Task<IActionResult> GetCategoriesPages(
+            [Required] string type,
+            [Required] int pageSize)
+        {
+            if (!string.IsNullOrEmpty(type) &&
+                !_allowedPaymentCategoryTypesQuery!.Contains(type, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(type '{type}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
+
+            var serviceStatus = await _paginationAppService
+                .GetCategoryPagesAsync(
+                    type,
+                    pageSize);
 
             if (serviceStatus.Status != Status.SUCCESS)
             {
