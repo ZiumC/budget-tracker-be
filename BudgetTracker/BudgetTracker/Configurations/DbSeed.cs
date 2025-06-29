@@ -5,10 +5,12 @@
         public static BudgetSeed Budget = new BudgetSeed();
         public static PlannedPaymentSeed PlannedPayment = new PlannedPaymentSeed();
         public static PaymentSeed Payment = new PaymentSeed();
-        public static IncomeSeed Income = new IncomeSeed();
         public static BudgetDatesSeed BudgetDate = new BudgetDatesSeed();
         public static PaymentCategorySeed PaymentCategory = new PaymentCategorySeed();
         public static PaymentCategoryAssignmentSeed PaymentCategoryAssignment = new PaymentCategoryAssignmentSeed();
+        public static IncomeSeed Income = new IncomeSeed();
+        public static IncomeCategorySeed IncomeCategory = new IncomeCategorySeed();
+        public static IncomeCategoryAssignmentSeed IncomeCategoryAssignment = new IncomeCategoryAssignmentSeed();
 
         public class BudgetSeed
         {
@@ -36,6 +38,18 @@
             public Guid Surplus = new Guid("8676499e-db07-4586-a469-f7983b527d9f");
             public Guid Paycheck = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18");
             public Guid Savings = new Guid("034526ce-d933-4397-819e-dab678286a59");
+        }
+
+        public class IncomeCategorySeed
+        {
+            public Guid Surplus = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781");
+            public Guid Paycheck = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7");
+        }
+
+        public class IncomeCategoryAssignmentSeed
+        {
+            public Guid Surplus = new Guid("6e24a82f-6d8a-47dc-b8bf-777ca6a1a15f");
+            public Guid Paycheck = new Guid("65ae9c8b-59c2-4192-8cb9-b0885d38ee97");
         }
 
         public class BudgetDatesSeed

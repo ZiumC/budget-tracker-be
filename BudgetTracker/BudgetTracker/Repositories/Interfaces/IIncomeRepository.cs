@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Models.DatabaseModel;
+﻿using BudgetTracker.Models.DatabaseModels.Income;
 
 namespace BudgetTracker.Repositories.Interfaces
 {

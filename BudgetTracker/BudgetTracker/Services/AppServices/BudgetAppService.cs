@@ -2,6 +2,7 @@
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Repositories.Interfaces;

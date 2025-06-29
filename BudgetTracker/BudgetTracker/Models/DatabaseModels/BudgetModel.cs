@@ -1,4 +1,5 @@
-﻿using BudgetTracker.Models.DatabaseModels.Payment;
+﻿using BudgetTracker.Models.DatabaseModels.Income;
+using BudgetTracker.Models.DatabaseModels.Payment;
 
 namespace BudgetTracker.Models.DatabaseModel
 {
