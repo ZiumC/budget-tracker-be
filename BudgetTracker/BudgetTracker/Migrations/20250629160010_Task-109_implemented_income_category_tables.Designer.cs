@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20250427185907_Task-91_SetOnDeleteAction-ReferencesAssignement-SmallFix")]
-    partial class Task91_SetOnDeleteActionReferencesAssignementSmallFix
+    [Migration("20250629160010_Task-109_implemented_income_category_tables")]
+    partial class Task109_implemented_income_category_tables
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -63,65 +63,6 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.IncomeModel", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<DateTime>("DateUpdated")
-                        .HasColumnType("datetime2");
-
-                    b.Property<Guid>("IdBudget")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("IsSurplus")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<decimal>("Wage")
-                        .HasColumnType("money");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("IdBudget");
-
-                    b.ToTable("Income");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("8676499e-db07-4586-a469-f7983b527d9f"),
-                            DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsSurplus = true,
-                            Name = "Nadwyżka",
-                            Wage = 121.22m
-                        },
-                        new
-                        {
-                            Id = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"),
-                            DateUpdated = new DateTime(2025, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsSurplus = false,
-                            Name = "Wypłata",
-                            Wage = 2355m
-                        },
-                        new
-                        {
-                            Id = new Guid("034526ce-d933-4397-819e-dab678286a59"),
-                            DateUpdated = new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsSurplus = false,
-                            Name = "Oszczednosci",
-                            Wage = 2055m
-                        });
-                });
-
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.CategoryModel", b =>
                 {
                     b.Property<Guid>("Id")
@@ -153,6 +94,119 @@ namespace BudgetTracker.Migrations
                     b.HasDiscriminator().HasValue("CategoryModel");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryAssignmentModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("IdIncome")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("IdIncomeCategory")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdIncome");
+
+                    b.HasIndex("IdIncomeCategory")
+                        .IsUnique()
+                        .HasFilter("[IdIncomeCategory] IS NOT NULL");
+
+                    b.ToTable("IncomeCategoryAssignments");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"),
+                            Comment = "",
+                            DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdIncome = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"),
+                            IdIncomeCategory = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7")
+                        },
+                        new
+                        {
+                            Id = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"),
+                            Comment = "test1233121",
+                            DateUpdated = new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdIncome = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"),
+                            IdIncomeCategory = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781")
+                        });
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("IdBudget")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsSurplus")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<decimal>("Savings")
+                        .HasColumnType("money");
+
+                    b.Property<decimal>("Wage")
+                        .HasColumnType("money");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdBudget");
+
+                    b.ToTable("Income");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("8676499e-db07-4586-a469-f7983b527d9f"),
+                            DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
+                            IsSurplus = true,
+                            Name = "Nadwyżka",
+                            Savings = 0.00m,
+                            Wage = 121.22m
+                        },
+                        new
+                        {
+                            Id = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"),
+                            DateUpdated = new DateTime(2025, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
+                            IsSurplus = false,
+                            Name = "Wypłata",
+                            Savings = 123m,
+                            Wage = 2355m
+                        },
+                        new
+                        {
+                            Id = new Guid("034526ce-d933-4397-819e-dab678286a59"),
+                            DateUpdated = new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
+                            IsSurplus = false,
+                            Name = "Oszczednosci",
+                            Savings = 0.00m,
+                            Wage = 2055m
+                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase", b =>
@@ -264,6 +318,29 @@ namespace BudgetTracker.Migrations
                             DateUpdated = new DateTime(2025, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IdCategory = new Guid("879edba8-a5c1-425b-975e-18e852ba5688"),
                             IdPayment = new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb")
+                        });
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryModel", b =>
+                {
+                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.CategoryModel");
+
+                    b.HasDiscriminator().HasValue("IncomeCategoryModel");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"),
+                            DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "",
+                            Name = "Wypłata"
+                        },
+                        new
+                        {
+                            Id = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"),
+                            DateUpdated = new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "cos tam",
+                            Name = "Oszczędności"
                         });
                 });
 
@@ -435,7 +512,22 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.IncomeModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryAssignmentModel", b =>
+                {
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.Income.IncomeModel", "Income")
+                        .WithMany()
+                        .HasForeignKey("IdIncome");
+
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryModel", "IncomeCategory")
+                        .WithOne("IncomeAssignment")
+                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryAssignmentModel", "IdIncomeCategory");
+
+                    b.Navigation("Income");
+
+                    b.Navigation("IncomeCategory");
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeModel", b =>
                 {
                     b.HasOne("BudgetTracker.Models.DatabaseModel.BudgetModel", "Budget")
                         .WithMany("Incomes")
@@ -479,6 +571,11 @@ namespace BudgetTracker.Migrations
                     b.Navigation("Incomes");
 
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryModel", b =>
+                {
+                    b.Navigation("IncomeAssignment");
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PaymentCategoryModel", b =>

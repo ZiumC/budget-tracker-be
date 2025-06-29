@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.DatabaseModels;
+using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using Microsoft.EntityFrameworkCore;
 
@@ -39,6 +40,7 @@ namespace BudgetTracker.DbContexts
                 i.HasKey(e => e.Id);
                 i.Property(e => e.Name).IsRequired().HasMaxLength(150);
                 i.Property(e => e.Wage).IsRequired().HasColumnType("money");
+                i.Property(e => e.Savings).IsRequired().HasColumnType("money");
                 i.Property(e => e.DateUpdated).IsRequired();
                 i.Property(e => e.IsSurplus).IsRequired().HasColumnType("bit");
             });
@@ -87,6 +89,15 @@ namespace BudgetTracker.DbContexts
                 pca.HasIndex(e => e.IdCategory).IsUnique(false);
                 pca.HasIndex(e => e.IdPayment).IsUnique(true);
                 pca.Property(e => e.IdPayment).IsRequired(false);
+            });
+
+            modelBuilder.Entity<IncomeCategoryModel>();
+
+            modelBuilder.Entity<IncomeCategoryAssignmentModel>(ica =>
+            {
+                ica.HasKey(e => e.Id);
+                ica.Property(e => e.DateUpdated).IsRequired();
+                ica.Property(e => e.Comment).HasMaxLength(255);
             });
 
 
@@ -287,6 +298,7 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.Income.Surplus,
                     Name = "Nadwyżka",
                     Wage = 121.22m,
+                    Savings = 0.00m,
                     DateUpdated = DateTime.Parse("29/12/2024"),
                     IsSurplus = true,
                     IdBudget = budgetGuid
@@ -295,7 +307,8 @@ namespace BudgetTracker.DbContexts
                 {
                     Id = DbSeed.Income.Paycheck,
                     Name = "Wypłata",
-                    Wage = 2355,
+                    Wage = 2355m,
+                    Savings = 123m,
                     DateUpdated = DateTime.Parse("11/01/2025"),
                     IsSurplus = false,
                     IdBudget = budgetGuid
@@ -304,10 +317,50 @@ namespace BudgetTracker.DbContexts
                 {
                     Id = DbSeed.Income.Savings,
                     Name = "Oszczednosci",
-                    Wage = 2055,
+                    Wage = 2055m,
+                    Savings = 0.00m,
                     DateUpdated = DateTime.Parse("10/01/2025"),
                     IsSurplus = false,
                     IdBudget = budgetGuid
+                });
+            });
+
+            modelBuilder.Entity<IncomeCategoryModel>(i =>
+            {
+                i.HasData(new IncomeCategoryModel
+                {
+                    Id = DbSeed.IncomeCategory.Paycheck,
+                    Name = "Wypłata",
+                    DateUpdated = DateTime.Parse("29/12/2024"),
+                    Description = ""
+                });
+                i.HasData(new IncomeCategoryModel
+                {
+                    Id = DbSeed.IncomeCategory.Surplus,
+                    Name = "Oszczędności",
+                    DateUpdated = DateTime.Parse("02/01/2025"),
+                    Description = "cos tam"
+                });
+            });
+
+            modelBuilder.Entity<IncomeCategoryAssignmentModel>(i =>
+            {
+                i.HasData(new IncomeCategoryAssignmentModel
+                {
+                    Id = DbSeed.IncomeCategory.Paycheck,
+                    DateUpdated = DateTime.Parse("29/12/2024"),
+                    Comment = "",
+                    IdIncomeCategory = DbSeed.IncomeCategory.Paycheck,
+                    IdIncome = DbSeed.Income.Paycheck
+                });
+
+                i.HasData(new IncomeCategoryAssignmentModel
+                {
+                    Id = DbSeed.IncomeCategory.Surplus,
+                    DateUpdated = DateTime.Parse("02/01/2025"),
+                    Comment = "test1233121",
+                    IdIncomeCategory = DbSeed.IncomeCategory.Surplus,
+                    IdIncome = DbSeed.Income.Paycheck
                 });
             });
 
@@ -339,5 +392,6 @@ namespace BudgetTracker.DbContexts
         public DbSet<IncomeModel> Income { get; set; }
         public DbSet<PaymentBase> Payments { get; set; }
         public DbSet<PaymentCategoryAssignmentModel> PaymentCategoryAssignments { get; set; }
+        public DbSet<IncomeCategoryAssignmentModel> IncomeCategoryAssignments { get; set; }
     }
 }

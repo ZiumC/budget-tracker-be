@@ -1,12 +1,14 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using BudgetTracker.Models.DatabaseModel;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace BudgetTracker.Models.DatabaseModel
+namespace BudgetTracker.Models.DatabaseModels.Income
 {
     public class IncomeModel
     {
         public Guid Id { get; set; }
         public required string Name { get; set; }
         public decimal Wage { get; set; }
+        public decimal Savings { get; set; }
         public DateTime DateUpdated { get; set; }
         public bool IsSurplus { get; set; }
 

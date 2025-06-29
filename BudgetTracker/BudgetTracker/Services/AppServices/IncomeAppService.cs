@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Status;
-using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
