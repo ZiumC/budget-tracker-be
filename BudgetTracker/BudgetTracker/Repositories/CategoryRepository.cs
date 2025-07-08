@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModels;
+using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -23,7 +24,7 @@ namespace BudgetTracker.Repositories
             };
         }
 
-        private IQueryable<PaymentCategoryModel> GetOrderedCategoriesQuery(
+        private IQueryable<PaymentCategoryModel> GetOrderedPaymentCategoriesQuery(
             IQueryable<PaymentCategoryModel> paymentCategoryQuery,
             string? orderBy,
             string? order)
@@ -79,7 +80,7 @@ namespace BudgetTracker.Repositories
                 .Where(pc => pc.IsNeeds)
                 .AsQueryable();
 
-            return await GetOrderedCategoriesQuery(
+            return await GetOrderedPaymentCategoriesQuery(
                     needsCategoriesQuery,
                     orderBy,
                     order)
@@ -99,7 +100,7 @@ namespace BudgetTracker.Repositories
                 .Where(pc => pc.IsWants)
                 .AsQueryable();
 
-            return await GetOrderedCategoriesQuery(
+            return await GetOrderedPaymentCategoriesQuery(
                     wantsCategoriesQuery,
                     orderBy,
                     order)
@@ -119,7 +120,7 @@ namespace BudgetTracker.Repositories
                 .Where(pc => pc.IsSavings)
                 .AsQueryable();
 
-            return await GetOrderedCategoriesQuery(
+            return await GetOrderedPaymentCategoriesQuery(
                     savingsCategoriesQuery,
                     orderBy,
                     order)
@@ -147,6 +148,11 @@ namespace BudgetTracker.Repositories
             _mainDbContext.Categories.Remove(categoryBase);
             await _mainDbContext.SaveChangesAsync();
             return true;
+        }
+
+        public Task<IEnumerable<IncomeCategoryModel>?> GetIncomeCategoryEntitiesAsync(int page, int pageSize, string? orderBy, string? order)
+        {
+            throw new NotImplementedException();
         }
     }
 }

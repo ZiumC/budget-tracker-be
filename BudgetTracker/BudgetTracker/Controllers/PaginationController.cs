@@ -28,7 +28,7 @@ namespace BudgetTracker.Controllers
             _config = config;
 
             _allowedPaymentCategoryTypesQuery = _config
-            .GetSection("Application:Request:AllowedCategoryQuery:Types")
+            .GetSection("Application:Request:AllowedPaymentCategoryQuery:Types")
             .Get<string[]>();
         }
 

@@ -37,4 +37,10 @@ namespace BudgetTracker.Models.Dtos
     public class PutPaymentCategoryDto : CategoryBaseDto
     {
     }
+
+    public class GetIncomeCategoryDto : CategoryBaseDto
+    {
+        public Guid Id { get; set; }
+        public DateTime DateUpdated { get; set; }
+    }
 }

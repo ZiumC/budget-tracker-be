@@ -19,6 +19,7 @@ namespace BudgetTracker.Controllers
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedPaymentCategoryTypesQuery;
         private readonly string[]? _allowedPaymentCategoryOrderQuery;
+        private readonly string[]? _allowedIncomeCategoryOrderQuery;
 
         public CategoriesController(
             IConfiguration config,
@@ -33,6 +34,10 @@ namespace BudgetTracker.Controllers
                 .Get<string[]>();
             _allowedPaymentCategoryOrderQuery = _config
                 .GetSection("Application:Request:AllowedPaymentCategoryQuery:Order")
+                .Get<string[]>();
+
+            _allowedIncomeCategoryOrderQuery = _config
+                .GetSection("Application:Request:AllowedIncomeCategoryQuery:Order")
                 .Get<string[]>();
         }
 
@@ -208,16 +213,26 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
-        //public async Task<IActionResult> GetIncomeCategories(
-        //    [Required] string type,
-        //    string? orderBy,
-        //    string? order,
-        //    int page = 1,
-        //    int pageSize = 15)
-        //{
+        [HttpGet(ApiRoutesConfig.Income)]
+        public async Task<IActionResult> GetIncomeCategories(
+            string? orderBy,
+            string? order,
+            int page = 1,
+            int pageSize = 15)
+        {
+            if (!string.IsNullOrEmpty(orderBy) &&
+                !_allowedIncomeCategoryOrderQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(order by '{orderBy}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
 
-        //    return Ok();
-        //}
+
+
+            return Ok();
+        }
 
     }
 }
