@@ -29,10 +29,10 @@ namespace BudgetTracker.Controllers
             _errorResponse = new ErrorModelUtils();
 
             _allowedPaymentCategoryTypesQuery = _config
-                .GetSection("Application:Request:AllowedCategoryQuery:Types")
+                .GetSection("Application:Request:AllowedPaymentCategoryQuery:Types")
                 .Get<string[]>();
             _allowedPaymentCategoryOrderQuery = _config
-                .GetSection("Application:Request:AllowedCategoryQuery:Order")
+                .GetSection("Application:Request:AllowedPaymentCategoryQuery:Order")
                 .Get<string[]>();
         }
 
@@ -207,5 +207,17 @@ namespace BudgetTracker.Controllers
 
             return NoContent();
         }
+
+        //public async Task<IActionResult> GetIncomeCategories(
+        //    [Required] string type,
+        //    string? orderBy,
+        //    string? order,
+        //    int page = 1,
+        //    int pageSize = 15)
+        //{
+
+        //    return Ok();
+        //}
+
     }
 }
