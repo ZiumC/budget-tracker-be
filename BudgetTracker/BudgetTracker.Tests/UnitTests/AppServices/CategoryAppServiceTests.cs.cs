@@ -23,6 +23,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 var mappingConfig = new MapperConfiguration(cfg =>
                 {
                     cfg.AddProfile(new PaymentCategoryMapperProfile());
+                    cfg.AddProfile(new IncomeCategoryMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;

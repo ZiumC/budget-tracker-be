@@ -193,7 +193,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
             return JsonConvert.DeserializeObject<ReturnPageDto>(responseBody);
         }
 
-        internal static async Task<GetPaymentCategoryDto[]?> GetCategoriesDtoAsync(
+        internal static async Task<GetPaymentCategoryDto[]?> GetPaymentCategoriesDtoAsync(
             this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -229,6 +229,25 @@ namespace BudgetTracker.Tests.Utils.Extensions
             }
 
             return JsonConvert.DeserializeObject<GetAssignmentDto?>(responseBody);
+        }
+
+        internal static async Task<GetIncomeCategoryDto[]?> GetIncomeCategoriesDtoAsync(
+            this HttpResponseMessage response)
+        {
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException("Should be success instead of error");
+            }
+
+            var responseBody = await new StreamReader(response.Content.ReadAsStream())
+                .ReadToEndAsync();
+
+            if (string.IsNullOrEmpty(responseBody))
+            {
+                return null;
+            }
+
+            return JsonConvert.DeserializeObject<GetIncomeCategoryDto[]>(responseBody);
         }
     }
 }

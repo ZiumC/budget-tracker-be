@@ -46,7 +46,7 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="type">Payment category type: needs, wants, savings (required).</param>
         /// <param name="orderBy">Order by: dateUpdated, name (optional).</param>
-        /// <param name="order">Sord data by ASC or DESC (optional when orderBy is present).</param>
+        /// <param name="order">Sort data by ASC or DESC (optional when orderBy is present).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">PageSize number (optional).</param>
         /// <returns>A payment categories object list.</returns>
@@ -213,6 +213,14 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Returns income categories
+        /// </summary>
+        /// <param name="orderBy">Order by: dateUpdated, name (optional).</param>
+        /// <param name="order">Sort data by ASC or DESC (optional when orderBy is present).</param>
+        /// <param name="page">Page number (optional).</param>
+        /// <param name="pageSize">PageSize number (optional).</param>
+        /// <returns>A income categories object list.</returns>
         [HttpGet(ApiRoutesConfig.Income)]
         public async Task<IActionResult> GetIncomeCategories(
             string? orderBy,
