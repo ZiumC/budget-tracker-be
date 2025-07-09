@@ -42,7 +42,7 @@
 
         public class IncomeCategorySeed
         {
-            public Guid Surplus = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781");
+            public Guid Savings = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781");
             public Guid Paycheck = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7");
         }
 

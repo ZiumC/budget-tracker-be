@@ -19,5 +19,12 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             Guid guid,
             PutPaymentCategoryDto paymentCategoryDto);
         public Task<ServiceStatus<bool>> DeletePaymentCategoryAsync(Guid guid);
+
+        public Task<ServiceStatus<IEnumerable<GetIncomeCategoryDto>>>
+            GetIncomeCategoriesAsync(
+                int page,
+                int pageSize,
+                string? orderBy,
+                string? order);
     }
 }

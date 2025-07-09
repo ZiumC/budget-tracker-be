@@ -41,8 +41,8 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 .GetSection("Application:Request:AllowedBudgetQuery:Order")
                 .Get<string[]>();
 
-            var allowedCategoryQuery = _config
-                .GetSection("Application:Request:AllowedCategoryQuery:Order")
+            var allowedPaymentCategoryQuery = _config
+                .GetSection("Application:Request:AllowedPaymentCategoryQuery:Order")
                 .Get<string[]>();
 
             var excludedOptionsQuery = _config
@@ -57,7 +57,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 allowedPlannedPaymentQuery == null ||
                 allowedIncomeQuery == null ||
                 allowedBudgetQuery == null ||
-                allowedCategoryQuery == null ||
+                allowedPaymentCategoryQuery == null ||
                 orderOptions == null ||
                 excludedOptionsQuery == null)
             {
@@ -68,7 +68,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
                 .Union(allowedIncomeQuery)
                 .Union(allowedBudgetQuery)
                 .Union(allowedPlannedPaymentQuery)
-                .Union(allowedCategoryQuery);
+                .Union(allowedPaymentCategoryQuery);
 
             if (!string.IsNullOrEmpty(orderByQueryValue))
             {

@@ -29,7 +29,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-            var responseCategories = await response.GetCategoriesDtoAsync();
+            var responseCategories = await response.GetPaymentCategoriesDtoAsync();
             responseCategories.Should().NotBeNull();
             responseCategories!.Count().Should().Be(3);
             responseCategories!.ElementAt(0).Id.Should().Be(DbSeed.PaymentCategory.Food);
@@ -63,7 +63,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-            var responseCategories = await response.GetCategoriesDtoAsync();
+            var responseCategories = await response.GetPaymentCategoriesDtoAsync();
             responseCategories.Should().NotBeNull();
             responseCategories!.Count().Should().Be(1);
             responseCategories!.ElementAt(0).IsNeeds.Should().BeFalse();
@@ -86,7 +86,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-            var responseCategories = await response.GetCategoriesDtoAsync();
+            var responseCategories = await response.GetPaymentCategoriesDtoAsync();
             responseCategories.Should().NotBeNull();
             responseCategories!.Count().Should().Be(1);
             responseCategories!.ElementAt(0).IsNeeds.Should().BeFalse();
@@ -255,6 +255,136 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid query (pagination)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenIncomeOrderByIsInvalid()
+        {
+            //Arrange
+            string orderBy = "aaaaaaaa";
+            string requestUri = $"/api/Categories/income" +
+                $"?page=1&pageSize=10&orderBy={orderBy}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be($"Invalid query (order by)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenIncomeOrderIsInvalid()
+        {
+            //Arrange
+            string order = "aaaaaaaa";
+            string requestUri = $"/api/Categories/income" +
+                $"?page=1&pageSize=10&order={order}&orderBy=name";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be($"Invalid query (order)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenIncomeOrderIsPresent()
+        {
+            //Arrange
+            string order = "asc";
+            string requestUri = $"/api/Categories/income" +
+                $"?page=1&pageSize=10&order={order}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be($"Invalid query (missing order by)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenIncomeOrderByIsNotAllowed()
+        {
+            //Arrange
+            string orderBy = "surplusFirst";
+            string requestUri = $"/api/Categories/income" +
+                $"?page=1&pageSize=10&orderBy={orderBy}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be($"Invalid query (order by '{orderBy}' is not allowed)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenIncomeCategoryPageIsOutOfRange()
+        {
+            //Arrange
+            int page = 100;
+            int pageSize = 1;
+            string requestUri = $"/api/Categories/income" +
+                $"?page={page}&pageSize={pageSize}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIncomeCategories()
+        {
+            //Arrange
+            string requestUri = $"/api/Categories/income" +
+                $"?page=1&pageSize=10";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var responseCategories = await response.GetIncomeCategoriesDtoAsync();
+            responseCategories.Should().NotBeNull();
+            responseCategories!.Count().Should().Be(2);
         }
     }
 }

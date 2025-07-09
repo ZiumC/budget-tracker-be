@@ -24,7 +24,7 @@ namespace BudgetTracker.Services.AppServices
             _categoryRepository = categoryRepository;
 
             string[]? categoryTypes = config
-                .GetSection("Application:Request:AllowedCategoryQuery:Types")
+                .GetSection("Application:Request:AllowedPaymentCategoryQuery:Types")
                 .Get<string[]>();
 
             if (categoryTypes == null || categoryTypes.Count() == 0)
@@ -196,6 +196,35 @@ namespace BudgetTracker.Services.AppServices
             {
                 Status = Status.SUCCESS,
                 Result = true
+            };
+        }
+
+        public async Task<ServiceStatus<IEnumerable<GetIncomeCategoryDto>>> GetIncomeCategoriesAsync(
+            int page,
+            int pageSize,
+            string? orderBy,
+            string? order)
+        {
+            var incomeCategoryEntities = await _categoryRepository
+                .GetIncomeCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
+
+            if (incomeCategoryEntities == null || incomeCategoryEntities.Count() == 0)
+            {
+                return new ServiceStatus<IEnumerable<GetIncomeCategoryDto>>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
+            return new ServiceStatus<IEnumerable<GetIncomeCategoryDto>>
+            {
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<GetIncomeCategoryDto[]>(incomeCategoryEntities)
             };
         }
     }

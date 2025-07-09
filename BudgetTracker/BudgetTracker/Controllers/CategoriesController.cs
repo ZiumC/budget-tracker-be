@@ -19,6 +19,7 @@ namespace BudgetTracker.Controllers
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedPaymentCategoryTypesQuery;
         private readonly string[]? _allowedPaymentCategoryOrderQuery;
+        private readonly string[]? _allowedIncomeCategoryOrderQuery;
 
         public CategoriesController(
             IConfiguration config,
@@ -29,10 +30,14 @@ namespace BudgetTracker.Controllers
             _errorResponse = new ErrorModelUtils();
 
             _allowedPaymentCategoryTypesQuery = _config
-                .GetSection("Application:Request:AllowedCategoryQuery:Types")
+                .GetSection("Application:Request:AllowedPaymentCategoryQuery:Types")
                 .Get<string[]>();
             _allowedPaymentCategoryOrderQuery = _config
-                .GetSection("Application:Request:AllowedCategoryQuery:Order")
+                .GetSection("Application:Request:AllowedPaymentCategoryQuery:Order")
+                .Get<string[]>();
+
+            _allowedIncomeCategoryOrderQuery = _config
+                .GetSection("Application:Request:AllowedIncomeCategoryQuery:Order")
                 .Get<string[]>();
         }
 
@@ -41,7 +46,7 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="type">Payment category type: needs, wants, savings (required).</param>
         /// <param name="orderBy">Order by: dateUpdated, name (optional).</param>
-        /// <param name="order">Sord data by ASC or DESC (optional when orderBy is present).</param>
+        /// <param name="order">Sort data by ASC or DESC (optional when orderBy is present).</param>
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">PageSize number (optional).</param>
         /// <returns>A payment categories object list.</returns>
@@ -207,5 +212,53 @@ namespace BudgetTracker.Controllers
 
             return NoContent();
         }
+
+        /// <summary>
+        /// Returns income categories
+        /// </summary>
+        /// <param name="orderBy">Order by: dateUpdated, name (optional).</param>
+        /// <param name="order">Sort data by ASC or DESC (optional when orderBy is present).</param>
+        /// <param name="page">Page number (optional).</param>
+        /// <param name="pageSize">PageSize number (optional).</param>
+        /// <returns>A income categories object list.</returns>
+        [HttpGet(ApiRoutesConfig.Income)]
+        public async Task<IActionResult> GetIncomeCategories(
+            string? orderBy,
+            string? order,
+            int page = 1,
+            int pageSize = 15)
+        {
+            if (!string.IsNullOrEmpty(orderBy) &&
+                !_allowedIncomeCategoryOrderQuery!.Contains(orderBy, StringComparer.OrdinalIgnoreCase))
+            {
+                string message = $"{_config["Application:ErrorMessages:Query"]} " +
+                    $"(order by '{orderBy}' is not allowed)";
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(HttpContext.Request.Path, message));
+            }
+
+            var serviceStatus = await _categoryAppService
+             .GetIncomeCategoriesAsync(
+                 page,
+                 pageSize,
+                 orderBy,
+                 order);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
+
     }
 }

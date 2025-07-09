@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Models.DatabaseModels;
+using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
 
 namespace BudgetTracker.Repositories.Interfaces
@@ -26,5 +27,10 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<Guid> CreateCategoryBaseEntityAsync(CategoryModel categoryBase);
         public Task<bool> UpdateCategoryBaseEntityDataAsync(CategoryModel categoryBase);
         public Task<bool> DeleteCategoryBaseAsync(CategoryModel categoryBase);
+        public Task<IEnumerable<IncomeCategoryModel>?> GetIncomeCategoryEntitiesAsync(
+            int page,
+            int pageSize,
+            string? orderBy,
+            string? order);
     }
 }

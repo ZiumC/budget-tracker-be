@@ -24,7 +24,7 @@ namespace BudgetTracker.Services.AppServices
             _paginationRepository = paginationRepository;
 
             string[]? categoryTypes = config
-                .GetSection("Application:Request:AllowedCategoryQuery:Types")
+                .GetSection("Application:Request:AllowedPaymentCategoryQuery:Types")
                 .Get<string[]>();
 
             if (categoryTypes == null || categoryTypes.Count() == 0)

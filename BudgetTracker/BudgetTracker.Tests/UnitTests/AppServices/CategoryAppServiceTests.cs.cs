@@ -23,6 +23,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 var mappingConfig = new MapperConfiguration(cfg =>
                 {
                     cfg.AddProfile(new PaymentCategoryMapperProfile());
+                    cfg.AddProfile(new IncomeCategoryMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
@@ -31,9 +32,9 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             if (_config == null)
             {
                 var inMemorySettings = new Dictionary<string, string> {
-                    {"Application:Request:AllowedCategoryQuery:Types:0", "Needs"},
-                    {"Application:Request:AllowedCategoryQuery:Types:1", "Wants"},
-                    {"Application:Request:AllowedCategoryQuery:Types:2", "Savings"}
+                    {"Application:Request:AllowedPaymentCategoryQuery:Types:0", "Needs"},
+                    {"Application:Request:AllowedPaymentCategoryQuery:Types:1", "Wants"},
+                    {"Application:Request:AllowedPaymentCategoryQuery:Types:2", "Savings"}
                 };
 
                 _config = new ConfigurationBuilder()
@@ -468,6 +469,59 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             paymentResult.Should().NotBeNull();
             paymentResult!.Id.Should().Be(paymentGuid);
+        }
+
+        [Fact]
+        public async Task GetIncomeCategoriesAsync_ReturnsSuccessStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            int page = 1;
+            int pageSize = 10;
+
+            //Act
+            var result = await categoryAppService.
+                GetIncomeCategoriesAsync(
+                    page,
+                    pageSize,
+                    null,
+                    null);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.ElementAt(0).Id.Should().Be(DbSeed.IncomeCategory.Savings);
+            result.Result!.ElementAt(1).Id.Should().Be(DbSeed.IncomeCategory.Paycheck);
+        }
+
+        [Fact]
+        public async Task GetIncomeCategoriesAsync__ReturnNotFoundStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            int page = 100;
+            int pageSize = 1;
+
+            //Act
+            var result = await categoryAppService.
+                GetIncomeCategoriesAsync(
+                    page,
+                    pageSize,
+                    null,
+                    null);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Result.Should().BeNullOrEmpty();
         }
     }
 }

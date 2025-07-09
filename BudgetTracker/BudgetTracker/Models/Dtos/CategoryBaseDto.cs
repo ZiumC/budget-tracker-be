@@ -13,7 +13,10 @@ namespace BudgetTracker.Models.Dtos
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
         [MaxLength(100, ErrorMessage = "Maximum length is {1}.")]
         public string Description { get; set; }
+    }
 
+    public class PaymentCategoryBase : CategoryBaseDto
+    {
         [Required(ErrorMessage = "Field is required.")]
         public bool IsNeeds { get; set; }
 
@@ -24,17 +27,23 @@ namespace BudgetTracker.Models.Dtos
         public bool IsSavings { get; set; }
     }
 
-    public class GetPaymentCategoryDto : CategoryBaseDto
+    public class GetPaymentCategoryDto : PaymentCategoryBase
     {
         public Guid Id { get; set; }
         public DateTime DateUpdated { get; set; }
     }
 
-    public class PostPaymentCategoryDto : CategoryBaseDto
+    public class PostPaymentCategoryDto : PaymentCategoryBase
     {
     }
 
-    public class PutPaymentCategoryDto : CategoryBaseDto
+    public class PutPaymentCategoryDto : PaymentCategoryBase
     {
+    }
+
+    public class GetIncomeCategoryDto : CategoryBaseDto
+    {
+        public Guid Id { get; set; }
+        public DateTime DateUpdated { get; set; }
     }
 }

@@ -30,9 +30,9 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             if (_config == null)
             {
                 var inMemorySettings = new Dictionary<string, string> {
-                {"Application:Request:AllowedCategoryQuery:Types:0", "Needs"},
-                {"Application:Request:AllowedCategoryQuery:Types:1", "Wants"},
-                {"Application:Request:AllowedCategoryQuery:Types:2", "Savings"}
+                {"Application:Request:AllowedPaymentCategoryQuery:Types:0", "Needs"},
+                {"Application:Request:AllowedPaymentCategoryQuery:Types:1", "Wants"},
+                {"Application:Request:AllowedPaymentCategoryQuery:Types:2", "Savings"}
             };
 
                 _config = new ConfigurationBuilder()
