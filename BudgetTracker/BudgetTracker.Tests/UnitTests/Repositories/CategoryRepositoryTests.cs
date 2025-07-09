@@ -335,5 +335,81 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             result.Should().BeTrue();
         }
+
+
+        [Fact]
+        public async Task GetIncomeCategoryEntitiesAsync_ReturnsIncomeCategoriesDefaultOrder()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryRepository = new CategoryRepository(dbContext);
+            int page = 1;
+            int pageSize = 15;
+
+            //Act
+            var result = await categoryRepository
+                .GetIncomeCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().NotBeNull();
+            result!.Count().Should().Be(2);
+            result!.ElementAt(0).Id.Should().Be(DbSeed.IncomeCategory.Savings);
+            result!.ElementAt(1).Id.Should().Be(DbSeed.IncomeCategory.Paycheck);
+        }
+
+        [Fact]
+        public async Task GetIncomeCategoryEntitiesAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryRepository = new CategoryRepository(dbContext);
+            int page = 100;
+            int pageSize = 1;
+
+            //Act
+            var result = await categoryRepository
+                .GetIncomeCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    null,
+                    null);
+
+            //Assert
+            result.Should().BeNullOrEmpty();
+            result!.Count().Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GetIncomeCategoryEntitiesAsync_ReturnsIncomeCategoriesNameOrderDesc()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryRepository = new CategoryRepository(dbContext);
+            int page = 1;
+            int pageSize = 15;
+            string orderBy = "name";
+            string order = "desc";
+
+            //Act
+            var result = await categoryRepository
+                .GetIncomeCategoryEntitiesAsync(
+                    page,
+                    pageSize,
+                    orderBy,
+                    order);
+
+            //Assert
+            result.Should().NotBeNull();
+            result!.Count().Should().Be(2);
+            result!.ElementAt(0).Id.Should().Be(DbSeed.IncomeCategory.Paycheck);
+            result!.ElementAt(1).Id.Should().Be(DbSeed.IncomeCategory.Savings);
+        }
     }
 }

@@ -336,7 +336,7 @@ namespace BudgetTracker.DbContexts
                 });
                 i.HasData(new IncomeCategoryModel
                 {
-                    Id = DbSeed.IncomeCategory.Surplus,
+                    Id = DbSeed.IncomeCategory.Savings,
                     Name = "Oszczędności",
                     DateUpdated = DateTime.Parse("02/01/2025"),
                     Description = "cos tam"
@@ -356,10 +356,10 @@ namespace BudgetTracker.DbContexts
 
                 i.HasData(new IncomeCategoryAssignmentModel
                 {
-                    Id = DbSeed.IncomeCategory.Surplus,
+                    Id = DbSeed.IncomeCategory.Savings,
                     DateUpdated = DateTime.Parse("02/01/2025"),
                     Comment = "test1233121",
-                    IdIncomeCategory = DbSeed.IncomeCategory.Surplus,
+                    IdIncomeCategory = DbSeed.IncomeCategory.Savings,
                     IdIncome = DbSeed.Income.Paycheck
                 });
             });
