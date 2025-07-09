@@ -1,0 +1,15 @@
+﻿using AutoMapper;
+using BudgetTracker.Models.DatabaseModels.Income;
+using BudgetTracker.Models.Dtos;
+
+namespace BudgetTracker.Infrastructure.MapperProfiles.Categories
+{
+    public class IncomeCategoryMapperProfile : Profile
+    {
+        public IncomeCategoryMapperProfile()
+        {
+            CreateMap<IncomeCategoryModel, GetIncomeCategoryDto>();
+            CreateMap<IncomeCategoryModel[], GetIncomeCategoryDto[]>();
+        }
+    }
+}

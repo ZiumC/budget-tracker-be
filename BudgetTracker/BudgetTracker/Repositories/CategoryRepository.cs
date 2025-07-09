@@ -13,6 +13,7 @@ namespace BudgetTracker.Repositories
     {
         private readonly MainDbContext _mainDbContext;
         private readonly Dictionary<string, Expression<Func<PaymentCategoryModel, object>>> _orderPaymentCategorySelectors;
+        private readonly Dictionary<string, Expression<Func<IncomeCategoryModel, object>>> _orderIncomeCategorySelectors;
 
         public CategoryRepository(MainDbContext mainDbContext)
         {
@@ -22,20 +23,32 @@ namespace BudgetTracker.Repositories
                  { DbOrderTypes.DateUpdated.ToLower(), i => i.DateUpdated },
                  { DbOrderTypes.Name.ToLower(), i => i.Name }
             };
+
+            _orderIncomeCategorySelectors = new Dictionary<string, Expression<Func<IncomeCategoryModel, object>>>
+            {
+                 { DbOrderTypes.DateUpdated.ToLower(), i => i.DateUpdated },
+                 { DbOrderTypes.Name.ToLower(), i => i.Name }
+            };
         }
 
-        private IQueryable<PaymentCategoryModel> GetOrderedPaymentCategoriesQuery(
+        private bool IsDescCategory(string? order)
+        {
+            bool isDescOrder = true;
+            if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbOrderTypes.Order))
+            {
+                isDescOrder = false;
+            }
+            return isDescOrder;
+        }
+
+        private IQueryable<PaymentCategoryModel> GetArrangedPaymentsQuery(
             IQueryable<PaymentCategoryModel> paymentCategoryQuery,
             string? orderBy,
             string? order)
         {
             if (!string.IsNullOrEmpty(orderBy))
             {
-                bool isDescOrder = true;
-                if (!string.IsNullOrEmpty(order) && !order.ToLower().Equals(DbOrderTypes.Order))
-                {
-                    isDescOrder = false;
-                }
+                bool isDescOrder = IsDescCategory(order);
 
                 if (_orderPaymentCategorySelectors.TryGetValue(orderBy.ToLower(), out var orderSelector))
                 {
@@ -51,6 +64,31 @@ namespace BudgetTracker.Repositories
             }
 
             return paymentCategoryQuery;
+        }
+
+        private IQueryable<IncomeCategoryModel> GetArrangedIncomesQuery(
+            IQueryable<IncomeCategoryModel> incomeCategoryQuery,
+            string? orderBy,
+            string? order)
+        {
+            if (!string.IsNullOrEmpty(orderBy))
+            {
+                bool isDescOrder = IsDescCategory(order);
+
+                if (_orderIncomeCategorySelectors.TryGetValue(orderBy.ToLower(), out var orderSelector))
+                {
+                    incomeCategoryQuery = isDescOrder ?
+                        incomeCategoryQuery.OrderByDescending(orderSelector) :
+                        incomeCategoryQuery.OrderBy(orderSelector);
+                }
+            }
+            else
+            {
+                incomeCategoryQuery = incomeCategoryQuery
+                    .OrderByDescending(p => p.DateUpdated);
+            }
+
+            return incomeCategoryQuery;
         }
 
         public async Task<PaymentCategoryAssignmentModel?> GetPaymentAssignmentEntityAsync(
@@ -80,7 +118,7 @@ namespace BudgetTracker.Repositories
                 .Where(pc => pc.IsNeeds)
                 .AsQueryable();
 
-            return await GetOrderedPaymentCategoriesQuery(
+            return await GetArrangedPaymentsQuery(
                     needsCategoriesQuery,
                     orderBy,
                     order)
@@ -100,7 +138,7 @@ namespace BudgetTracker.Repositories
                 .Where(pc => pc.IsWants)
                 .AsQueryable();
 
-            return await GetOrderedPaymentCategoriesQuery(
+            return await GetArrangedPaymentsQuery(
                     wantsCategoriesQuery,
                     orderBy,
                     order)
@@ -120,7 +158,7 @@ namespace BudgetTracker.Repositories
                 .Where(pc => pc.IsSavings)
                 .AsQueryable();
 
-            return await GetOrderedPaymentCategoriesQuery(
+            return await GetArrangedPaymentsQuery(
                     savingsCategoriesQuery,
                     orderBy,
                     order)
@@ -150,9 +188,23 @@ namespace BudgetTracker.Repositories
             return true;
         }
 
-        public Task<IEnumerable<IncomeCategoryModel>?> GetIncomeCategoryEntitiesAsync(int page, int pageSize, string? orderBy, string? order)
+        public async Task<IEnumerable<IncomeCategoryModel>?> GetIncomeCategoryEntitiesAsync(
+            int page,
+            int pageSize,
+            string? orderBy,
+            string? order)
         {
-            throw new NotImplementedException();
+            var incomeCategoriesQuery = _mainDbContext.Categories
+                .OfType<IncomeCategoryModel>()
+                .AsQueryable();
+
+            return await GetArrangedIncomesQuery(
+                    incomeCategoriesQuery,
+                    orderBy,
+                    order)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
         }
     }
 }
