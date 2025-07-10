@@ -411,5 +411,39 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result!.ElementAt(0).Id.Should().Be(DbSeed.IncomeCategory.Paycheck);
             result!.ElementAt(1).Id.Should().Be(DbSeed.IncomeCategory.Savings);
         }
+
+        [Fact]
+        public async Task GetIncomeCategoryEntityAsync_ReturnIncomeCategory()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryRepository = new CategoryRepository(dbContext);
+            Guid guid = DbSeed.IncomeCategory.Paycheck;
+
+            //Act
+            var result = await categoryRepository
+                .GetIncomeCategoryEntityAsync(guid);
+
+            //Assert
+            result.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task GetIncomeCategoryEntityAsync_ReturnNull()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryRepository = new CategoryRepository(dbContext);
+            Guid guid = Guid.NewGuid();
+
+            //Act
+            var result = await categoryRepository
+                .GetIncomeCategoryEntityAsync(guid);
+
+            //Assert
+            result.Should().BeNull();
+        }
     }
 }

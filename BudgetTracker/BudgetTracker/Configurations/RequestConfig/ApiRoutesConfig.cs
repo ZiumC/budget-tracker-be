@@ -16,6 +16,7 @@
         public const string GuidIncomes = $"{GuidPath}/incomes";
         public const string GuidIncome = $"{GuidPath}/income";
         public const string Income = $"income";
+        public const string IncomeGuid = $"income/{GuidPath}";
 
         public const string GuidPlanned = $"{GuidPath}/planned";
         public const string GuidPaymentsPlanned = $"{GuidPath}/payments/planned";

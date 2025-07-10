@@ -26,5 +26,8 @@ namespace BudgetTracker.Services.AppServices.Interfaces
                 int pageSize,
                 string? orderBy,
                 string? order);
+        public Task<ServiceStatus<bool>> UpdateIncomeCategoryAsync(
+            Guid guid,
+            PutIncomeCategoryDto incomeCategoryDto);
     }
 }
