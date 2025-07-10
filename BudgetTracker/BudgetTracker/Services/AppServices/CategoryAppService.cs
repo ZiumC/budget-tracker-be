@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Repositories.Interfaces;
@@ -243,9 +244,17 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            IncomeCategoryModel mappedCategory = _mapper.Map<IncomeCategoryModel>(incomeCategoryDto);
+            incomeCategoryEntity.Name = mappedCategory.Name;
+            incomeCategoryEntity.Description = mappedCategory.Description;
+            incomeCategoryEntity.DateUpdated = DateTime.Now;
+
             return new ServiceStatus<bool>
             {
-                Status = Status.SUCCESS
+                Status = Status.SUCCESS,
+                Result = await _categoryRepository
+                .UpdateCategoryBaseEntityDataAsync(
+                    incomeCategoryEntity)
             };
         }
     }
