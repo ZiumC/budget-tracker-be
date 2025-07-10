@@ -221,6 +221,9 @@ namespace BudgetTracker.Controllers
         /// <param name="page">Page number (optional).</param>
         /// <param name="pageSize">PageSize number (optional).</param>
         /// <returns>A income categories object list.</returns>
+        [SwaggerResponse(200, "Ok", typeof(GetPaymentCategoryDto[]))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Income)]
         public async Task<IActionResult> GetIncomeCategories(
             string? orderBy,
@@ -260,6 +263,15 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
+        /// <summary>
+        /// Updates income category
+        /// </summary>
+        /// <param name="guid">Income category guid.</param>
+        /// <param name="incomeCategoryDto">Income category data.</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPut(ApiRoutesConfig.IncomeGuid)]
         public async Task<IActionResult> UpdateIncomeCategory(
             Guid guid,
