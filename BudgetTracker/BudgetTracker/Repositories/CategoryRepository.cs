@@ -207,8 +207,6 @@ namespace BudgetTracker.Repositories
                 .ToListAsync();
         }
 
-
-        //write units 
         public async Task<IncomeCategoryModel?> GetIncomeCategoryEntityAsync(Guid id)
         {
             return await _mainDbContext.Categories

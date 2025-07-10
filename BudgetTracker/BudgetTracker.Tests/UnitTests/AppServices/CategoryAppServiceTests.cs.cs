@@ -523,5 +523,55 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result.Status.Should().Be(Status.NOT_FOUND);
             result.Result.Should().BeNullOrEmpty();
         }
+
+        [Fact]
+        public async Task UpdateIncomeCategoryAsync_ReturnNotFoundStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            Guid guid = Guid.NewGuid();
+            var incomeCategoryDto = new PutIncomeCategoryDto
+            {
+                Name = "test",
+                Description = "test"
+            };
+
+            //Act
+            var result = await categoryAppService
+                .UpdateIncomeCategoryAsync(guid, incomeCategoryDto);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task UpdateIncomeCategoryAsync_ReturnSuccessStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            Guid guid = DbSeed.IncomeCategory.Savings;
+            var incomeCategoryDto = new PutIncomeCategoryDto
+            {
+                Name = "test",
+                Description = "test"
+            };
+
+            //Act
+            var result = await categoryAppService
+                .UpdateIncomeCategoryAsync(guid, incomeCategoryDto);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+        }
     }
 }
