@@ -15,7 +15,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
         public PutCategoryTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
-        public async Task Should_ReturnNoContent_WhenPayloadIsValid()
+        public async Task Should_ReturnNoContent_WhenPutPaymentCategoryIsValid()
         {
             //Arrange
             Guid categoryGuid = DbSeed.PaymentCategory.Savings;
@@ -163,6 +163,103 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
 
             //Act
             var response = await Client.PutAsJsonAsync(requestUri, categoryPayload);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Model contains errors");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNoContent_WhenPutIncomeCategoryIsValid()
+        {
+            //Arrange
+            Guid guid = DbSeed.IncomeCategory.Savings;
+            string requestUri = $"/api/Categories/income/{guid}";
+            var putIncomeCategoryDto = new PutIncomeCategoryDto
+            {
+                Name = "string",
+                Description = "string"
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(requestUri, putIncomeCategoryDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenIncomeCategoryGuidNotExist()
+        {
+            //Arrange
+            Guid guid = Guid.NewGuid();
+            string requestUri = $"/api/Categories/income/{guid}";
+            var putIncomeCategoryDto = new PutIncomeCategoryDto
+            {
+                Name = "string",
+                Description = "string"
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(requestUri, putIncomeCategoryDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenIsPaymentCategoryInsteadOfIncome()
+        {
+            //Arrange
+            Guid guid = DbSeed.PaymentCategory.Savings;
+            string requestUri = $"/api/Categories/income/{guid}";
+            var putIncomeCategoryDto = new PutIncomeCategoryDto
+            {
+                Name = "string",
+                Description = "string"
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(requestUri, putIncomeCategoryDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnUnprocessableEntity_WhenPutIncomeCategoryIsInvalid()
+        {
+            //Arrange
+            Guid guid = Guid.NewGuid();
+            string requestUri = $"/api/Categories/income/{guid}";
+            var putIncomeCategoryDto = new PutIncomeCategoryDto
+            {
+                Name = ""
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(requestUri, putIncomeCategoryDto);
 
             //Assert
             response.Should().NotBeNull();

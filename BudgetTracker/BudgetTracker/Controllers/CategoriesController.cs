@@ -283,7 +283,7 @@ namespace BudgetTracker.Controllers
                     _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok();
+            return NoContent();
         }
     }
 }
