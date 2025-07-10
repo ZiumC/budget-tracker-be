@@ -206,5 +206,15 @@ namespace BudgetTracker.Repositories
                 .Take(pageSize)
                 .ToListAsync();
         }
+
+
+        //write units 
+        public async Task<IncomeCategoryModel?> GetIncomeCategoryEntityAsync(Guid id)
+        {
+            return await _mainDbContext.Categories
+                .OfType<IncomeCategoryModel>()
+                .Where(ic => ic.Id == id)
+                .FirstOrDefaultAsync();
+        }
     }
 }

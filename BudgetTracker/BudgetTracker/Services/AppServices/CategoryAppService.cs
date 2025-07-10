@@ -227,5 +227,26 @@ namespace BudgetTracker.Services.AppServices
                 Result = _mapper.Map<GetIncomeCategoryDto[]>(incomeCategoryEntities)
             };
         }
+
+        public async Task<ServiceStatus<bool>> UpdateIncomeCategoryAsync(
+            Guid guid,
+            PutIncomeCategoryDto incomeCategoryDto)
+        {
+            var incomeCategoryEntity = await _categoryRepository
+                .GetIncomeCategoryEntityAsync(guid);
+
+            if (incomeCategoryEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS
+            };
+        }
     }
 }

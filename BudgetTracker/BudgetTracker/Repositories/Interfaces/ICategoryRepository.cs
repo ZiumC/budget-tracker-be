@@ -32,5 +32,6 @@ namespace BudgetTracker.Repositories.Interfaces
             int pageSize,
             string? orderBy,
             string? order);
+        public Task<IncomeCategoryModel?> GetIncomeCategoryEntityAsync(Guid guid);
     }
 }

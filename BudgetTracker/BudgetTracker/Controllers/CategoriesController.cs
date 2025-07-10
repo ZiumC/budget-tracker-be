@@ -260,5 +260,31 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
+        [HttpPut(ApiRoutesConfig.IncomeGuid)]
+        public async Task<IActionResult> UpdateIncomeCategory(
+            Guid guid,
+            PutIncomeCategoryDto incomeCategoryDto)
+        {
+            var serviceStatus = await _categoryAppService
+                .UpdateIncomeCategoryAsync(
+                    guid,
+                    incomeCategoryDto);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok();
+        }
+
     }
 }
