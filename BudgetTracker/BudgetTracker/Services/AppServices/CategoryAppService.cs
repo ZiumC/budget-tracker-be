@@ -229,6 +229,21 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
+        public async Task<ServiceStatus<Guid>> CreateIncomeCategoryAsync(PostIncomeCategoryDto incomeCategoryDto)
+        {
+            IncomeCategoryModel mappedCategory = _mapper.Map<IncomeCategoryModel>(incomeCategoryDto);
+
+            mappedCategory.DateUpdated = DateTime.Now;
+
+            return new ServiceStatus<Guid>
+            {
+                Status = Status.SUCCESS,
+                Result = await _categoryRepository
+                    .CreateCategoryBaseEntityAsync(
+                        mappedCategory)
+            };
+        }
+
         public async Task<ServiceStatus<bool>> UpdateIncomeCategoryAsync(
             Guid guid,
             PutIncomeCategoryDto incomeCategoryDto)

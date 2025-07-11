@@ -12,6 +12,8 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Categories
             CreateMap<IncomeCategoryModel[], GetIncomeCategoryDto[]>();
 
             CreateMap<PutIncomeCategoryDto, IncomeCategoryModel>();
+
+            CreateMap<PostIncomeCategoryDto, IncomeCategoryModel>();
         }
     }
 }

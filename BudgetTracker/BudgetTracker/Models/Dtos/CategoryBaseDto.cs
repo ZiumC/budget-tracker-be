@@ -50,4 +50,8 @@ namespace BudgetTracker.Models.Dtos
     public class PutIncomeCategoryDto : CategoryBaseDto
     {
     }
+
+    public class PostIncomeCategoryDto : CategoryBaseDto
+    {
+    }
 }
