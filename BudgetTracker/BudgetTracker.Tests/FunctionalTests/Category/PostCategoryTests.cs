@@ -98,7 +98,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_WhenPayloadIsInvalid()
+        public async Task Should_ReturnUnprocessableEntity_WhenPaymentCategoryPayloadIsInvalid()
         {
             //Arrange
             string requestUri = $"/api/Categories/payment";
@@ -119,7 +119,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenPayloadIsValid()
+        public async Task Should_ReturnOk_WhenPaymentCategoryPayloadIsValid()
         {
             //Arrange
             string requestUri = $"/api/Categories/payment";
@@ -130,6 +130,47 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 IsWants = true,
                 IsSavings = false,
                 IsNeeds = false
+            };
+
+            //Act
+            var response = await Client.PostAsJsonAsync(requestUri, paymentCategoryDto);
+
+            //Assert
+            var returnedGuid = await response.GetReturnedGuidDtoAsync();
+            returnedGuid.Should().NotBeNull();
+            returnedGuid?.Id.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnUnprocessableEntity_WhenIncomeCategoryPayloadIsInvalid()
+        {
+            //Arrange
+            string requestUri = $"/api/Categories/income";
+            string paymentCategoryDto = "{\"name\":\"string\"}";
+
+            //Act
+            var response = await Client.PostAsJsonAsync(requestUri, paymentCategoryDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Model contains errors");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIncomeCategoryPayloadIsValid()
+        {
+            //Arrange
+            string requestUri = $"/api/Categories/income";
+            var paymentCategoryDto = new PostIncomeCategoryDto
+            {
+                Name = "string",
+                Description = "string",
             };
 
             //Act
