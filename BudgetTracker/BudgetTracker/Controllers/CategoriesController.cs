@@ -107,7 +107,7 @@ namespace BudgetTracker.Controllers
         /// <summary>
         /// Creates payment category
         /// </summary>
-        /// <param name="paymentCategoryDto">Category data (exactly one true flag).</param>
+        /// <param name="paymentCategoryDto">Payment category data (exactly one true flag).</param>
         /// <returns>Created object guid.</returns>
         [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
@@ -263,6 +263,13 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
+        /// <summary>
+        /// Creates income category
+        /// </summary>
+        /// <param name="incomeCategoryDto">Income category data</param>
+        [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
+        [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Income)]
         public async Task<IActionResult> CreateIncomeCategory(PostIncomeCategoryDto incomeCategoryDto)
         {
