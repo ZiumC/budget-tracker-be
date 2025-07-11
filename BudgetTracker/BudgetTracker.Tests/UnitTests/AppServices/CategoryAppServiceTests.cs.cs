@@ -525,6 +525,31 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
+        public async Task CreateIncomeCategoryAsync_ReturnSuccess()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            var postIncomeCategoryDto = new PostIncomeCategoryDto
+            {
+                Name = "Test",
+                Description = ""
+            };
+
+            //Act
+            var result = await categoryAppService.
+                CreateIncomeCategoryAsync(postIncomeCategoryDto);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().NotBeEmpty();
+        }
+
+        [Fact]
         public async Task UpdateIncomeCategoryAsync_ReturnNotFoundStatus()
         {
             //Arrange
