@@ -313,5 +313,21 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             categoriesCount.Should().Be(1);
         }
+
+        [Fact]
+        public async Task GetIncomeCategoriesCountAsync_ReturnsCategoriesCount()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paginationRepository = new PaginationRepository(dbContext);
+
+            //Act
+            var categoriesCount = await paginationRepository
+                .GetIncomeCategoriesCountAsync();
+
+            //Assert
+            categoriesCount.Should().Be(2);
+        }
     }
 }
