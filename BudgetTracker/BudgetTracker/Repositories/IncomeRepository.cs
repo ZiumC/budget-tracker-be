@@ -90,5 +90,12 @@ namespace BudgetTracker.Repositories
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
+
+        public async Task<IncomeCategoryAssignmentModel?> GetIncomeAssignmentEntityAsync(Guid guid)
+        {
+            return await _mainDbContext.IncomeCategoryAssignments
+                .Where(ica => ica.IdIncome == guid)
+                .FirstOrDefaultAsync();
+        }
     }
 }

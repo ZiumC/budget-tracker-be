@@ -13,15 +13,12 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class IncomesController : ControllerBase
     {
-        private readonly IConfiguration _config;
         private readonly IIncomeAppService _incomeAppService;
         private readonly ErrorModelUtils _errorResponse;
 
         public IncomesController(
-            IConfiguration config,
             IIncomeAppService incomeAppService)
         {
-            _config = config;
             _incomeAppService = incomeAppService;
             _errorResponse = new ErrorModelUtils();
         }
@@ -115,6 +112,21 @@ namespace BudgetTracker.Controllers
             }
 
             return NoContent();
+        }
+
+        [HttpGet(ApiRoutesConfig.GuidAssignment)]
+        public async Task<IActionResult> GetIncomeAssignment(Guid guid)
+        {
+            var serviceStatus = await _incomeAppService
+                .GetIncomeCategoryAssignmentAsync(guid);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok();
         }
     }
 }

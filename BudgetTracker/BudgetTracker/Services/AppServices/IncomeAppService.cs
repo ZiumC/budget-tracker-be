@@ -11,13 +11,16 @@ namespace BudgetTracker.Services.AppServices
     {
         private readonly IMapper _mapper;
         private readonly IIncomeRepository _incomeRepository;
+        private readonly ICategoryRepository _categoryRepository;
 
         public IncomeAppService(
             IMapper mapper,
-            IIncomeRepository incomeRepository)
+            IIncomeRepository incomeRepository,
+            ICategoryRepository categoryRepository)
         {
             _mapper = mapper;
             _incomeRepository = incomeRepository;
+            _categoryRepository = categoryRepository;
         }
 
         public async Task<ServiceStatus<GetIncomeDto>> GetIncomeAsync(Guid guid)
@@ -113,6 +116,55 @@ namespace BudgetTracker.Services.AppServices
             {
                 Status = Status.SUCCESS,
                 Result = true
+            };
+        }
+
+        //write units
+        public async Task<ServiceStatus<GetIncomeAssignmentDto>> GetIncomeCategoryAssignmentAsync(Guid guid)
+        {
+            IncomeModel? incomeEntity = await _incomeRepository
+                .GetIncomeEntityAsync(guid);
+
+            if (incomeEntity == null)
+            {
+                return new ServiceStatus<GetIncomeAssignmentDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
+            IncomeCategoryAssignmentModel? incomeAssignmentEntity = await _incomeRepository
+                .GetIncomeAssignmentEntityAsync(guid);
+
+            if (incomeAssignmentEntity == null)
+            {
+                return new ServiceStatus<GetIncomeAssignmentDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
+            //IncomeCategoryModel? incomeCategoryEntity = await _categoryRepository
+            //    .GetIncomeCategoryEntityAsync(incomeAssignmentEntity.IdCategory);
+
+            //if (incomeCategoryEntity == null)
+            //{
+            //    return new ServiceStatus<GetIncomeAssignmentDto>
+            //    {
+            //        Status = Status.NOT_FOUND,
+            //        Result = null
+            //    };
+            //}
+
+            var mappedAssignment = _mapper.Map<GetIncomeAssignmentDto>(incomeAssignmentEntity);
+            //mappedAssignment.Category = _mapper.Map<GetIncomeCategoryDto>(incomeCategoryEntity);
+
+            return new ServiceStatus<GetIncomeAssignmentDto>
+            {
+                Status = Status.SUCCESS,
+                Result = mappedAssignment
             };
         }
     }

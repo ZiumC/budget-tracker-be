@@ -8,7 +8,7 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Payments
     {
         public PaymentAssignmentProfile()
         {
-            CreateMap<PaymentCategoryAssignmentModel, GetAssignmentDto>();
+            CreateMap<PaymentCategoryAssignmentModel, GetPaymentAssignmentDto>();
         }
     }
 }
