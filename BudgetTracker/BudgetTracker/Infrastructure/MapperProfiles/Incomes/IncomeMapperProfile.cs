@@ -2,7 +2,7 @@
 using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.Dtos;
 
-namespace BudgetTracker.Infrastructure.MapperProfiles
+namespace BudgetTracker.Infrastructure.MapperProfiles.Incomes
 {
     public class IncomeMapperProfile : Profile
     {

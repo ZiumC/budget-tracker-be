@@ -98,6 +98,9 @@ namespace BudgetTracker.DbContexts
                 ica.HasKey(e => e.Id);
                 ica.Property(e => e.DateUpdated).IsRequired();
                 ica.Property(e => e.Comment).HasMaxLength(255);
+                ica.HasIndex(e => e.IdCategory).IsUnique(false);
+                ica.HasIndex(e => e.IdIncome).IsUnique(true);
+                ica.Property(e => e.IdIncome).IsRequired(false);
             });
 
 
@@ -350,16 +353,16 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.IncomeCategory.Paycheck,
                     DateUpdated = DateTime.Parse("29/12/2024"),
                     Comment = "",
-                    IdIncomeCategory = DbSeed.IncomeCategory.Paycheck,
-                    IdIncome = DbSeed.Income.Paycheck
+                    IdCategory = DbSeed.IncomeCategory.Paycheck,
+                    IdIncome = DbSeed.Income.Savings
                 });
 
                 i.HasData(new IncomeCategoryAssignmentModel
                 {
                     Id = DbSeed.IncomeCategory.Savings,
                     DateUpdated = DateTime.Parse("02/01/2025"),
-                    Comment = "test1233121",
-                    IdIncomeCategory = DbSeed.IncomeCategory.Savings,
+                    Comment = "Savings",
+                    IdCategory = DbSeed.IncomeCategory.Savings,
                     IdIncome = DbSeed.Income.Paycheck
                 });
             });

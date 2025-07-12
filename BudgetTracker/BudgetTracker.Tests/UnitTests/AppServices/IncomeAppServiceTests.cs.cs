@@ -35,7 +35,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var incomeAppService = new IncomeAppService(
                 _mapper,
-                new IncomeRepository(dbContext));
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid surplusIncomeGuid = DbSeed.Income.Surplus;
 
             //Act
@@ -58,7 +59,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var incomeAppService = new IncomeAppService(
                 _mapper,
-                new IncomeRepository(dbContext));
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
 
             //Act
@@ -77,7 +79,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var incomeAppService = new IncomeAppService(
                 _mapper,
-                new IncomeRepository(dbContext));
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
             var incomeDto = new PutIncomeDto
             {
@@ -103,7 +106,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var incomeAppService = new IncomeAppService(
                 _mapper,
-                new IncomeRepository(dbContext));
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid surplusIncomeGuid = DbSeed.Income.Surplus;
             var incomeDto = new PutIncomeDto
             {
@@ -129,7 +133,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var incomeAppService = new IncomeAppService(
                 _mapper,
-                new IncomeRepository(dbContext));
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid randomGuid = Guid.NewGuid();
 
             //Act
@@ -149,7 +154,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 .GetDatabaseContextAsync();
             var incomeAppService = new IncomeAppService(
                 _mapper,
-                new IncomeRepository(dbContext));
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext));
             Guid savingIncomeGuid = DbSeed.Income.Savings;
 
             //Act

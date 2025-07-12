@@ -146,20 +146,20 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            //IncomeCategoryModel? incomeCategoryEntity = await _categoryRepository
-            //    .GetIncomeCategoryEntityAsync(incomeAssignmentEntity.IdCategory);
+            IncomeCategoryModel? incomeCategoryEntity = await _categoryRepository
+                .GetIncomeCategoryEntityAsync(incomeAssignmentEntity.IdCategory);
 
-            //if (incomeCategoryEntity == null)
-            //{
-            //    return new ServiceStatus<GetIncomeAssignmentDto>
-            //    {
-            //        Status = Status.NOT_FOUND,
-            //        Result = null
-            //    };
-            //}
+            if (incomeCategoryEntity == null)
+            {
+                return new ServiceStatus<GetIncomeAssignmentDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
 
             var mappedAssignment = _mapper.Map<GetIncomeAssignmentDto>(incomeAssignmentEntity);
-            //mappedAssignment.Category = _mapper.Map<GetIncomeCategoryDto>(incomeCategoryEntity);
+            mappedAssignment.Category = _mapper.Map<GetIncomeCategoryDto>(incomeCategoryEntity);
 
             return new ServiceStatus<GetIncomeAssignmentDto>
             {
