@@ -598,5 +598,72 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
         }
+
+        [Fact]
+        public async Task DeleteIncomeCategoryAsync_ReturnsSuccessStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            Guid guid = DbSeed.IncomeCategory.Savings;
+
+            //Act
+            var result = await categoryAppService
+                .DeleteIncomeCategoryAsync(guid);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+        }
+
+        [Fact]
+        public async Task DeleteIncomeCategoryAsync_ReturnsNotFound()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            Guid guid = DbSeed.PaymentCategory.Vet;
+
+            //Act
+            var result = await categoryAppService
+                .DeleteIncomeCategoryAsync(guid);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task DeleteIncomeCategoryAsync_ReturnSuccessStatus_AndCheckIfCategoryExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryAppService = new CategoryAppService(
+                _mapper,
+                _config,
+                new CategoryRepository(dbContext));
+            var incomeRepository = new CategoryRepository(dbContext);
+
+            Guid incomeCategoryGuid = DbSeed.IncomeCategory.Paycheck;
+
+            //Act
+            var deleteResult = await categoryAppService
+                .DeleteIncomeCategoryAsync(incomeCategoryGuid);
+            var getDataResult = await incomeRepository
+                .GetIncomeCategoryEntityAsync(incomeCategoryGuid);
+
+            //Assert
+            deleteResult.Status.Should().Be(Status.SUCCESS);
+            deleteResult.Result.Should().BeTrue();
+
+            getDataResult.Should().BeNull();
+        }
     }
 }

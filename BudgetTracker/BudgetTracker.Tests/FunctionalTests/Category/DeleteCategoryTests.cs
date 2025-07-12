@@ -68,5 +68,63 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid guid");
         }
+
+        [Fact]
+        public async Task Should_ReturnNoContent_WhenIncomeCategoryExist()
+        {
+            //Arrange
+            Guid categoryGuid = DbSeed.IncomeCategory.Savings;
+            string requestUri = $"/api/Categories/income/{categoryGuid}";
+
+            //Act
+            var response = await Client.DeleteAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenIncomeCategoryGuidIsInvalid()
+        {
+            //Arrange
+            string invalidGuid = "dupoaduopapaa";
+            string requestUri = $"/api/Categories/income/{invalidGuid}";
+
+            //Act
+            var response = await Client.DeleteAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid guid");
+        }
+
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenIncomeCategoryNotExist()
+        {
+            //Arrange
+            Guid randomGuid = Guid.NewGuid();
+            string requestUri = $"/api/Categories/income/{randomGuid}";
+
+            //Act
+            var response = await Client.DeleteAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
     }
 }
