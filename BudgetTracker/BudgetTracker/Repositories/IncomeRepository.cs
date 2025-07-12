@@ -70,10 +70,48 @@ namespace BudgetTracker.Repositories
             return await getPaymentQuery;
         }
 
-        public async Task<Guid> CreateBudgetIncomeEntityAsync(IncomeModel newIncome)
+        public async Task<Guid?> CreateBudgetIncomeEntityAsync(
+            IncomeModel newIncome,
+            Guid idIncomeCategory,
+            string? assignmentComment)
         {
-            _mainDbContext.Income.Add(newIncome);
-            await _mainDbContext.SaveChangesAsync();
+            await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var incomeCategoryEntity = await _mainDbContext.Categories
+                    .OfType<IncomeCategoryModel>()
+                    .Where(c => c.Id == idIncomeCategory)
+                    .FirstOrDefaultAsync();
+
+                if (incomeCategoryEntity == null)
+                {
+                    await transaction.RollbackAsync();
+                    return null;
+                }
+
+                _mainDbContext.Income.Add(newIncome);
+                await _mainDbContext.SaveChangesAsync();
+
+                var categoryAssignment = new IncomeCategoryAssignmentModel
+                {
+                    DateUpdated = DateTime.Now,
+                    Comment = assignmentComment,
+                    IdCategory = idIncomeCategory,
+                    IdIncome = newIncome.Id
+                };
+
+                _mainDbContext.IncomeCategoryAssignments.Add(categoryAssignment);
+                await _mainDbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return null;
+            }
+
             return newIncome.Id;
         }
 

@@ -24,7 +24,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             {
                 Name = "testIncome",
                 Wage = 20m,
-                IsSurplus = false
+                IsSurplus = false,
+                IdIncomeCategory = DbSeed.IncomeCategory.Savings,
+                AssignmentComment = ""
             };
 
             //Act
@@ -77,6 +79,35 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
                 Name = "testtest",
                 Wage = 2m,
                 IsSurplus = false
+            };
+
+            //Act
+            var response = await Client.PostAsJsonAsync(requestUri, incomeDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIncomeCategoryNotExist()
+        {
+            //Arrange
+            Guid janBudgetGuid = DbSeed.Budget.Jan;
+            string requestUri = $"/api/Budgets/{janBudgetGuid}/income";
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "testIncome",
+                Wage = 20m,
+                IsSurplus = false,
+                IdIncomeCategory = Guid.NewGuid(),
+                AssignmentComment = ""
             };
 
             //Act

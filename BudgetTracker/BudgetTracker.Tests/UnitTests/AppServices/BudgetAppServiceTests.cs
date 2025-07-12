@@ -236,7 +236,9 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             {
                 Name = "aaatest",
                 Wage = 1,
-                IsSurplus = false
+                IsSurplus = false,
+                IdIncomeCategory = DbSeed.IncomeCategory.Savings,
+                AssignmentComment = ""
             };
 
             //Act
@@ -248,6 +250,38 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Status!.Should().Be(Status.SUCCESS);
             result.Result!.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public async Task CreateBudgetIncomeAsync_ReturnsNotFoundStatusWhenCategoryNotExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetAppService = new BudgetAppService(
+                _mapper,
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "aaatest",
+                Wage = 1,
+                IsSurplus = false,
+                IdIncomeCategory = Guid.NewGuid(),
+                AssignmentComment = ""
+            };
+
+            //Act
+            var result = await budgetAppService
+                .CreateBudgetIncomeAsync(
+                    febBudgetGuid,
+                    incomeDto);
+
+            //Assert
+            result.Status!.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]

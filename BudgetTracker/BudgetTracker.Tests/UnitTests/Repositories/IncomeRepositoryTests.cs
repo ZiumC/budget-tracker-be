@@ -215,6 +215,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetDatabaseContextAsync();
             var incomeRepository = new IncomeRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
+            Guid incomeCategory = DbSeed.IncomeCategory.Savings;
             var incomeEntity = new IncomeModel
             {
                 Name = "test",
@@ -227,7 +228,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await incomeRepository
                 .CreateBudgetIncomeEntityAsync(
-                    incomeEntity);
+                    incomeEntity,
+                    incomeCategory,
+                    "");
 
             //Assert
             result.Should().NotBeEmpty();

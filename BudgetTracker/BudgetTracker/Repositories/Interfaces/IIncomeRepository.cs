@@ -11,7 +11,10 @@ namespace BudgetTracker.Repositories.Interfaces
             int pageSize,
             string? orderBy,
             string? order);
-        public Task<Guid> CreateBudgetIncomeEntityAsync(IncomeModel newIncome);
+        public Task<Guid?> CreateBudgetIncomeEntityAsync(
+            IncomeModel newIncome,
+            Guid idIncomeCategory,
+            string? assignmentComment);
         public Task<bool> UpdateIncomeEntityDataAsync(IncomeModel income);
         public Task<bool> DeleteIncomeEntityAsync(IncomeModel income);
         public Task<IncomeCategoryAssignmentModel?> GetIncomeAssignmentEntityAsync(Guid guid);

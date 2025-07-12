@@ -175,15 +175,43 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            Guid idIncomeCategory = _mapper.Map<Guid>(postIncomeDto);
+            var incomeCategoryEntity = await _categoryRepository
+                .GetIncomeCategoryEntityAsync(idIncomeCategory);
+            if (incomeCategoryEntity == null)
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = "Income category not found"
+                };
+            }
+
             IncomeModel mappedIncome = _mapper.Map<IncomeModel>(postIncomeDto);
             mappedIncome.DateUpdated = DateTime.Now;
             mappedIncome.Budget = budgetEntity;
 
+            string? assignmentComment = _mapper.Map<string?>(postIncomeDto);
+
+            var createdEntityId = await _incomeRepository
+                .CreateBudgetIncomeEntityAsync(
+                    mappedIncome,
+                    idIncomeCategory,
+                    assignmentComment);
+
+            if (createdEntityId == null)
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.FAILURE,
+                    Message = "Repository error - changes not saved"
+                };
+            }
+
             return new ServiceStatus<Guid>
             {
                 Status = Status.SUCCESS,
-                Result = await _incomeRepository
-                    .CreateBudgetIncomeEntityAsync(mappedIncome)
+                Result = (Guid)createdEntityId
             };
 
         }
