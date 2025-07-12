@@ -126,7 +126,14 @@ namespace BudgetTracker.Controllers
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok();
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
     }
 }

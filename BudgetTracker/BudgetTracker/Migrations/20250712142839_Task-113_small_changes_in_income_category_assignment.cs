@@ -214,8 +214,8 @@ namespace BudgetTracker.Migrations
                 columns: new[] { "Id", "Comment", "DateUpdated", "IdCategory", "IdIncome" },
                 values: new object[,]
                 {
-                    { new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"), "Savings", new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"), new Guid("b92de00d-e308-41b1-877a-6febabe8cf18") },
-                    { new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"), "", new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"), new Guid("034526ce-d933-4397-819e-dab678286a59") }
+                    { new Guid("65ae9c8b-59c2-4192-8cb9-b0885d38ee97"), "", new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"), new Guid("034526ce-d933-4397-819e-dab678286a59") },
+                    { new Guid("6e24a82f-6d8a-47dc-b8bf-777ca6a1a15f"), "Savings", new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"), new Guid("b92de00d-e308-41b1-877a-6febabe8cf18") }
                 });
 
             migrationBuilder.InsertData(

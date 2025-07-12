@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Infrastructure.MapperProfiles.Incomes;
 using BudgetTracker.Infrastructure.MapperProfiles.Payments;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
