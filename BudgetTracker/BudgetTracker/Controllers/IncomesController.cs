@@ -13,15 +13,12 @@ namespace BudgetTracker.Controllers
     [ApiController]
     public class IncomesController : ControllerBase
     {
-        private readonly IConfiguration _config;
         private readonly IIncomeAppService _incomeAppService;
         private readonly ErrorModelUtils _errorResponse;
 
         public IncomesController(
-            IConfiguration config,
             IIncomeAppService incomeAppService)
         {
-            _config = config;
             _incomeAppService = incomeAppService;
             _errorResponse = new ErrorModelUtils();
         }
@@ -115,6 +112,35 @@ namespace BudgetTracker.Controllers
             }
 
             return NoContent();
+        }
+
+        /// <summary>
+        /// Returns income assignment by guid
+        /// </summary>
+        /// <param name="guid">Income unique identifier.</param>
+        [SwaggerResponse(200, "Ok", typeof(GetIncomeAssignmentDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [HttpGet(ApiRoutesConfig.GuidAssignment)]
+        public async Task<IActionResult> GetIncomeAssignment(Guid guid)
+        {
+            var serviceStatus = await _incomeAppService
+                .GetIncomeCategoryAssignmentAsync(guid);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
     }
 }

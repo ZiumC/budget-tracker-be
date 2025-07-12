@@ -215,6 +215,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetDatabaseContextAsync();
             var incomeRepository = new IncomeRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
+            Guid incomeCategory = DbSeed.IncomeCategory.Savings;
             var incomeEntity = new IncomeModel
             {
                 Name = "test",
@@ -227,14 +228,16 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await incomeRepository
                 .CreateBudgetIncomeEntityAsync(
-                    incomeEntity);
+                    incomeEntity,
+                    incomeCategory,
+                    "");
 
             //Assert
             result.Should().NotBeEmpty();
         }
 
         [Fact]
-        public async Task UpdateIncomeAsync_ReturnsSuccess()
+        public async Task UpdateOnlyIncomeAsync_ReturnsSuccess()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -249,7 +252,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeRepository
-                .UpdateIncomeEntityDataAsync(incomeEntity);
+                .UpdateIncomeEntityDataAsync(
+                    incomeEntity,
+                    null);
 
             //Assert
             result.Should().BeTrue();
@@ -338,6 +343,65 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetBudgetIncomesCountAsync(febBudgetGuid, null, null);
 
             paymentsCount.Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GetIncomeAssignmentEntityAsync_ReturnsIncomeAssignment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            Guid guid = DbSeed.Income.Paycheck;
+
+            //Act
+            var incomeAssignmentEntity = await incomeRepository
+                .GetIncomeAssignmentEntityAsync(guid);
+
+            //Assert
+            incomeAssignmentEntity!.Id.Should().Be(DbSeed.IncomeCategoryAssignment.Paycheck);
+            incomeAssignmentEntity!.IdIncome.Should().Be(DbSeed.Income.Paycheck);
+            incomeAssignmentEntity!.IdCategory.Should().Be(DbSeed.IncomeCategory.Paycheck);
+        }
+
+        [Fact]
+        public async Task GetIncomeAssignmentEntityAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            Guid guid = Guid.NewGuid();
+
+            //Act
+            var incomeAssignmentEntity = await incomeRepository
+                .GetIncomeAssignmentEntityAsync(guid);
+
+            //Assert
+            incomeAssignmentEntity.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task CreateIncomeAssignmentAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            var incomeAssignment = new IncomeCategoryAssignmentModel
+            {
+                IdCategory = DbSeed.IncomeCategory.Savings,
+                IdIncome = DbSeed.Income.Paycheck,
+                Comment = "AA",
+                DateUpdated = DateTime.UtcNow
+            };
+
+            //Act
+            var incomeAssignmentEntity = await incomeRepository
+                .CreateIncomeAssignmentAsync(incomeAssignment);
+
+            //Assert
+            incomeAssignmentEntity.Should().BeTrue();
         }
     }
 }

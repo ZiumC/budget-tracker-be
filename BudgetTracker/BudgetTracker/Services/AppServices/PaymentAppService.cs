@@ -73,17 +73,17 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var categoryAssignmentEntity = await _categoryRepository
-                .GetPaymentAssignmentEntityAsync(
-                    paymentEntity.Id);
+            var assignmentEntity = await _categoryRepository
+                .GetPaymentAssignmentEntityAsync(paymentEntity.Id);
+
             string? assignmentComment = _mapper.Map<string?>(paymentDto);
 
-            if (categoryAssignmentEntity != null)
+            if (assignmentEntity != null)
             {
-                categoryAssignmentEntity.Comment = assignmentComment;
-                categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
-                categoryAssignmentEntity.IdPayment = paymentEntity.Id;
-                categoryAssignmentEntity.IdCategory = categoryEntity.Id;
+                assignmentEntity.Comment = assignmentComment;
+                assignmentEntity.DateUpdated = DateTime.UtcNow;
+                assignmentEntity.IdPayment = paymentEntity.Id;
+                assignmentEntity.IdCategory = categoryEntity.Id;
             }
             else
             {
@@ -119,7 +119,7 @@ namespace BudgetTracker.Services.AppServices
             var isSuccessfullyUpdated = await _paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     paymentEntity,
-                    categoryAssignmentEntity);
+                    assignmentEntity);
 
             if (!isSuccessfullyUpdated)
             {
@@ -333,7 +333,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<GetAssignmentDto>> GetPaymentBaseAssignmentAsync(
+        public async Task<ServiceStatus<GetPaymentAssignmentDto>> GetPaymentBaseAssignmentAsync(
             Guid guid,
             bool isPlanned)
         {
@@ -350,7 +350,7 @@ namespace BudgetTracker.Services.AppServices
             }
             if (paymentEntity == null)
             {
-                return new ServiceStatus<GetAssignmentDto>
+                return new ServiceStatus<GetPaymentAssignmentDto>
                 {
                     Status = Status.NOT_FOUND,
                     Result = null
@@ -361,7 +361,7 @@ namespace BudgetTracker.Services.AppServices
                 .GetPaymentBaseAssignmentAsync(guid);
             if (paymentAssignmentEntity == null)
             {
-                return new ServiceStatus<GetAssignmentDto>
+                return new ServiceStatus<GetPaymentAssignmentDto>
                 {
                     Status = Status.NOT_FOUND,
                     Result = null
@@ -372,17 +372,17 @@ namespace BudgetTracker.Services.AppServices
                 .GetPaymentCategoryEntityAsync(paymentAssignmentEntity.IdCategory);
             if (categoryEntity == null)
             {
-                return new ServiceStatus<GetAssignmentDto>
+                return new ServiceStatus<GetPaymentAssignmentDto>
                 {
                     Status = Status.NOT_FOUND,
                     Result = null
                 };
             }
 
-            var mappedAssignment = _mapper.Map<GetAssignmentDto>(paymentAssignmentEntity);
+            var mappedAssignment = _mapper.Map<GetPaymentAssignmentDto>(paymentAssignmentEntity);
             mappedAssignment.Category = _mapper.Map<GetPaymentCategoryDto>(categoryEntity);
 
-            return new ServiceStatus<GetAssignmentDto>
+            return new ServiceStatus<GetPaymentAssignmentDto>
             {
                 Status = Status.SUCCESS,
                 Result = mappedAssignment

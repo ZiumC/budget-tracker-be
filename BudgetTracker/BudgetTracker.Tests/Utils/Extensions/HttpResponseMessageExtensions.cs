@@ -212,7 +212,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
             return JsonConvert.DeserializeObject<GetPaymentCategoryDto[]>(responseBody);
         }
 
-        internal static async Task<GetAssignmentDto?> GetPaymentAssignment(
+        internal static async Task<GetPaymentAssignmentDto?> GetPaymentAssignment(
             this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -228,7 +228,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<GetAssignmentDto?>(responseBody);
+            return JsonConvert.DeserializeObject<GetPaymentAssignmentDto?>(responseBody);
         }
 
         internal static async Task<GetIncomeCategoryDto[]?> GetIncomeCategoriesDtoAsync(

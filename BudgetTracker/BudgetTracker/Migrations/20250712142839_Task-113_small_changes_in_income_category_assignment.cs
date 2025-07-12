@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations
 {
     /// <inheritdoc />
-    public partial class Task109_implemented_income_category_tables : Migration
+    public partial class Task113_small_changes_in_income_category_assignment : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -103,16 +103,17 @@ namespace BudgetTracker.Migrations
                     Comment = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     DateUpdated = table.Column<DateTime>(type: "datetime2", nullable: false),
                     IdIncome = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                    IdIncomeCategory = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
+                    IdCategory = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_IncomeCategoryAssignments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_IncomeCategoryAssignments_Categories_IdIncomeCategory",
-                        column: x => x.IdIncomeCategory,
+                        name: "FK_IncomeCategoryAssignments_Categories_IdCategory",
+                        column: x => x.IdCategory,
                         principalTable: "Categories",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_IncomeCategoryAssignments_Income_IdIncome",
                         column: x => x.IdIncome,
@@ -210,11 +211,11 @@ namespace BudgetTracker.Migrations
 
             migrationBuilder.InsertData(
                 table: "IncomeCategoryAssignments",
-                columns: new[] { "Id", "Comment", "DateUpdated", "IdIncome", "IdIncomeCategory" },
+                columns: new[] { "Id", "Comment", "DateUpdated", "IdCategory", "IdIncome" },
                 values: new object[,]
                 {
-                    { new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"), "test1233121", new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"), new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781") },
-                    { new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"), "", new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"), new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7") }
+                    { new Guid("65ae9c8b-59c2-4192-8cb9-b0885d38ee97"), "", new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"), new Guid("034526ce-d933-4397-819e-dab678286a59") },
+                    { new Guid("6e24a82f-6d8a-47dc-b8bf-777ca6a1a15f"), "Savings", new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"), new Guid("b92de00d-e308-41b1-877a-6febabe8cf18") }
                 });
 
             migrationBuilder.InsertData(
@@ -235,16 +236,16 @@ namespace BudgetTracker.Migrations
                 column: "IdBudget");
 
             migrationBuilder.CreateIndex(
-                name: "IX_IncomeCategoryAssignments_IdIncome",
+                name: "IX_IncomeCategoryAssignments_IdCategory",
                 table: "IncomeCategoryAssignments",
-                column: "IdIncome");
+                column: "IdCategory");
 
             migrationBuilder.CreateIndex(
-                name: "IX_IncomeCategoryAssignments_IdIncomeCategory",
+                name: "IX_IncomeCategoryAssignments_IdIncome",
                 table: "IncomeCategoryAssignments",
-                column: "IdIncomeCategory",
+                column: "IdIncome",
                 unique: true,
-                filter: "[IdIncomeCategory] IS NOT NULL");
+                filter: "[IdIncome] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PaymentCategoryAssignments_IdCategory",

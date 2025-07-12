@@ -276,7 +276,7 @@ namespace BudgetTracker.Controllers
         /// Returns payment assignment by guid
         /// </summary>
         /// <param name="guid">Payment unique identifier.</param>
-        [SwaggerResponse(200, "Ok", typeof(GetAssignmentDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetPaymentAssignmentDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.GuidAssignment)]
@@ -305,7 +305,7 @@ namespace BudgetTracker.Controllers
         /// Returns planned payment assignment by guid
         /// </summary>
         /// <param name="guid">Planned payment unique identifier.</param>
-        [SwaggerResponse(200, "Ok", typeof(GetAssignmentDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetPaymentAssignmentDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.GuidPlannedAssignment)]

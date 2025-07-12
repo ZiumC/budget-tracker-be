@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20250629160010_Task-109_implemented_income_category_tables")]
-    partial class Task109_implemented_income_category_tables
+    [Migration("20250712142839_Task-113_small_changes_in_income_category_assignment")]
+    partial class Task113_small_changes_in_income_category_assignment
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -109,38 +109,38 @@ namespace BudgetTracker.Migrations
                     b.Property<DateTime>("DateUpdated")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid?>("IdIncome")
+                    b.Property<Guid>("IdCategory")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid?>("IdIncomeCategory")
+                    b.Property<Guid?>("IdIncome")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IdIncome");
+                    b.HasIndex("IdCategory");
 
-                    b.HasIndex("IdIncomeCategory")
+                    b.HasIndex("IdIncome")
                         .IsUnique()
-                        .HasFilter("[IdIncomeCategory] IS NOT NULL");
+                        .HasFilter("[IdIncome] IS NOT NULL");
 
                     b.ToTable("IncomeCategoryAssignments");
 
                     b.HasData(
                         new
                         {
-                            Id = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"),
+                            Id = new Guid("65ae9c8b-59c2-4192-8cb9-b0885d38ee97"),
                             Comment = "",
                             DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdIncome = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"),
-                            IdIncomeCategory = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7")
+                            IdCategory = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"),
+                            IdIncome = new Guid("034526ce-d933-4397-819e-dab678286a59")
                         },
                         new
                         {
-                            Id = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"),
-                            Comment = "test1233121",
+                            Id = new Guid("6e24a82f-6d8a-47dc-b8bf-777ca6a1a15f"),
+                            Comment = "Savings",
                             DateUpdated = new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdIncome = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"),
-                            IdIncomeCategory = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781")
+                            IdCategory = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"),
+                            IdIncome = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18")
                         });
                 });
 
@@ -514,13 +514,15 @@ namespace BudgetTracker.Migrations
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryAssignmentModel", b =>
                 {
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryModel", "IncomeCategory")
+                        .WithOne("IncomeAssignment")
+                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryAssignmentModel", "IdCategory")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("BudgetTracker.Models.DatabaseModels.Income.IncomeModel", "Income")
                         .WithMany()
                         .HasForeignKey("IdIncome");
-
-                    b.HasOne("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryModel", "IncomeCategory")
-                        .WithOne("IncomeAssignment")
-                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryAssignmentModel", "IdIncomeCategory");
 
                     b.Navigation("Income");
 

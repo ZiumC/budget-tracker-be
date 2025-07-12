@@ -70,23 +70,95 @@ namespace BudgetTracker.Repositories
             return await getPaymentQuery;
         }
 
-        public async Task<Guid> CreateBudgetIncomeEntityAsync(IncomeModel newIncome)
+        public async Task<Guid?> CreateBudgetIncomeEntityAsync(
+            IncomeModel newIncome,
+            Guid idIncomeCategory,
+            string? assignmentComment)
         {
-            _mainDbContext.Income.Add(newIncome);
-            await _mainDbContext.SaveChangesAsync();
+            await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                var incomeCategoryEntity = await _mainDbContext.Categories
+                    .OfType<IncomeCategoryModel>()
+                    .Where(c => c.Id == idIncomeCategory)
+                    .FirstOrDefaultAsync();
+
+                if (incomeCategoryEntity == null)
+                {
+                    await transaction.RollbackAsync();
+                    return null;
+                }
+
+                _mainDbContext.Income.Add(newIncome);
+                await _mainDbContext.SaveChangesAsync();
+
+                var categoryAssignment = new IncomeCategoryAssignmentModel
+                {
+                    DateUpdated = DateTime.Now,
+                    Comment = assignmentComment,
+                    IdCategory = idIncomeCategory,
+                    IdIncome = newIncome.Id
+                };
+
+                _mainDbContext.IncomeCategoryAssignments.Add(categoryAssignment);
+                await _mainDbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return null;
+            }
+
             return newIncome.Id;
         }
 
-        public async Task<bool> UpdateIncomeEntityDataAsync(IncomeModel income)
+        public async Task<bool> UpdateIncomeEntityDataAsync(
+            IncomeModel incomeData,
+            IncomeCategoryAssignmentModel? incomeCategoryAssignmentData)
         {
-            _mainDbContext.Income.Update(income);
-            await _mainDbContext.SaveChangesAsync();
-            return true;
+            await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                if (incomeCategoryAssignmentData != null)
+                {
+                    _mainDbContext.IncomeCategoryAssignments.Update(incomeCategoryAssignmentData);
+                    await _mainDbContext.SaveChangesAsync();
+                }
+
+                _mainDbContext.Income.Update(incomeData);
+                await _mainDbContext.SaveChangesAsync();
+
+                await transaction.CommitAsync();
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return false;
+            }
         }
 
         public async Task<bool> DeleteIncomeEntityAsync(IncomeModel income)
         {
             _mainDbContext.Remove(income);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<IncomeCategoryAssignmentModel?> GetIncomeAssignmentEntityAsync(Guid guid)
+        {
+            return await _mainDbContext.IncomeCategoryAssignments
+                .Where(ica => ica.IdIncome == guid)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<bool> CreateIncomeAssignmentAsync(IncomeCategoryAssignmentModel incomeAssignment)
+        {
+            _mainDbContext.IncomeCategoryAssignments.Add(incomeAssignment);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
