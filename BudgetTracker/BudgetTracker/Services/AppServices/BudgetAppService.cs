@@ -178,6 +178,7 @@ namespace BudgetTracker.Services.AppServices
             Guid idIncomeCategory = _mapper.Map<Guid>(postIncomeDto);
             var incomeCategoryEntity = await _categoryRepository
                 .GetIncomeCategoryEntityAsync(idIncomeCategory);
+
             if (incomeCategoryEntity == null)
             {
                 return new ServiceStatus<Guid>

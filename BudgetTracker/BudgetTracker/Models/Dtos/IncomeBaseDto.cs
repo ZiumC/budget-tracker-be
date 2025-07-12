@@ -36,5 +36,9 @@ namespace BudgetTracker.Models.Dtos
 
     public class PutIncomeDto : IncomeBaseDto
     {
+        [Required(ErrorMessage = "Field is required.")]
+        public Guid IdIncomeCategory { get; set; }
+        [MaxLength(255, ErrorMessage = "Maximum length is {1}.")]
+        public string? AssignmentComment { get; set; }
     }
 }

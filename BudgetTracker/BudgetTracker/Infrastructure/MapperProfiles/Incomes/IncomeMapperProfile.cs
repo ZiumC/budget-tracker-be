@@ -17,6 +17,11 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Incomes
                 .ConstructUsing(src => src.AssignmentComment);
             CreateMap<PostIncomeDto, Guid>()
                 .ConstructUsing(src => src.IdIncomeCategory);
+
+            CreateMap<PutIncomeDto, string?>()
+                .ConstructUsing(src => src.AssignmentComment);
+            CreateMap<PutIncomeDto, Guid>()
+                .ConstructUsing(src => src.IdIncomeCategory);
         }
     }
 }

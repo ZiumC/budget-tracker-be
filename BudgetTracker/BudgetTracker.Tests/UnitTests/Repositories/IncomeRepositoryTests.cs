@@ -237,7 +237,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task UpdateIncomeAsync_ReturnsSuccess()
+        public async Task UpdateOnlyIncomeAsync_ReturnsSuccess()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -252,7 +252,9 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await incomeRepository
-                .UpdateIncomeEntityDataAsync(incomeEntity);
+                .UpdateIncomeEntityDataAsync(
+                    incomeEntity,
+                    null);
 
             //Assert
             result.Should().BeTrue();

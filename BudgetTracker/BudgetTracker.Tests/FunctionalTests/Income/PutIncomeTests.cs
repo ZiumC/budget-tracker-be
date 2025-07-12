@@ -24,7 +24,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             {
                 Name = "aaaaaaaaaa",
                 Wage = 133.00m,
-                IsSurplus = false
+                IsSurplus = false,
+                IdIncomeCategory = DbSeed.IncomeCategory.Savings,
+                AssignmentComment = "ABC"
             };
 
             //Act
@@ -33,6 +35,35 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             //Assert
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenIncomeCategoryNotFound()
+        {
+            //Arrange
+            Guid surplusIncomeGuid = DbSeed.Income.Surplus;
+            string requestUri = $"/api/Incomes/{surplusIncomeGuid}";
+            var paymentDto = new PutIncomeDto
+            {
+                Name = "aaaaaaaaaa",
+                Wage = 133.00m,
+                IsSurplus = false,
+                IdIncomeCategory = DbSeed.PaymentCategory.Savings,
+                AssignmentComment = "ABC"
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
         }
 
         [Fact]

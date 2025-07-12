@@ -114,6 +114,13 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Returns income assignment by guid
+        /// </summary>
+        /// <param name="guid">Income unique identifier.</param>
+        [SwaggerResponse(200, "Ok", typeof(GetIncomeAssignmentDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.GuidAssignment)]
         public async Task<IActionResult> GetIncomeAssignment(Guid guid)
         {

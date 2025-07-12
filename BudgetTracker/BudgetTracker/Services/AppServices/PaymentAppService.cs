@@ -73,17 +73,17 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var categoryAssignmentEntity = await _categoryRepository
-                .GetPaymentAssignmentEntityAsync(
-                    paymentEntity.Id);
+            var assignmentEntity = await _categoryRepository
+                .GetPaymentAssignmentEntityAsync(paymentEntity.Id);
+
             string? assignmentComment = _mapper.Map<string?>(paymentDto);
 
-            if (categoryAssignmentEntity != null)
+            if (assignmentEntity != null)
             {
-                categoryAssignmentEntity.Comment = assignmentComment;
-                categoryAssignmentEntity.DateUpdated = DateTime.UtcNow;
-                categoryAssignmentEntity.IdPayment = paymentEntity.Id;
-                categoryAssignmentEntity.IdCategory = categoryEntity.Id;
+                assignmentEntity.Comment = assignmentComment;
+                assignmentEntity.DateUpdated = DateTime.UtcNow;
+                assignmentEntity.IdPayment = paymentEntity.Id;
+                assignmentEntity.IdCategory = categoryEntity.Id;
             }
             else
             {
@@ -119,7 +119,7 @@ namespace BudgetTracker.Services.AppServices
             var isSuccessfullyUpdated = await _paymentRepository
                 .UpdatPaymentBaseEntityAsync(
                     paymentEntity,
-                    categoryAssignmentEntity);
+                    assignmentEntity);
 
             if (!isSuccessfullyUpdated)
             {
