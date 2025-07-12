@@ -509,5 +509,67 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be($"Invalid query (type '{type}' is not allowed)");
         }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenIncomeCategoryPageSizeIsInvalid()
+        {
+            //Arrange
+            int pageSize = -1;
+            string requestUri = $"/api/Pagination/categories/income" +
+                $"?pageSize={pageSize}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (pagination)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIncomeCategoriesAreOnOnePage()
+        {
+            //Arrange
+            int pageSize = 2;
+            string requestUri = $"/api/Pagination/categories/income" +
+                $"?pageSize={pageSize}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var pageDto = await response.GetPageDtoAsync();
+            pageDto.Should().NotBeNull();
+            pageDto?.Pages.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIncomeCategoriesAreOnTwoPages()
+        {
+            //Arrange
+            int pageSize = 1;
+            string requestUri = $"/api/Pagination/categories/income" +
+                $"?pageSize={pageSize}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var pageDto = await response.GetPageDtoAsync();
+            pageDto.Should().NotBeNull();
+            pageDto?.Pages.Should().Be(2);
+        }
     }
 }
