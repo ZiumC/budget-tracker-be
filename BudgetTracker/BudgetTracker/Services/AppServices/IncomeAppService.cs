@@ -171,7 +171,6 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        //write units
         public async Task<ServiceStatus<GetIncomeAssignmentDto>> GetIncomeCategoryAssignmentAsync(Guid guid)
         {
             IncomeModel? incomeEntity = await _incomeRepository

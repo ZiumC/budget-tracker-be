@@ -344,5 +344,64 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             paymentsCount.Should().Be(0);
         }
+
+        [Fact]
+        public async Task GetIncomeAssignmentEntityAsync_ReturnsIncomeAssignment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            Guid guid = DbSeed.Income.Paycheck;
+
+            //Act
+            var incomeAssignmentEntity = await incomeRepository
+                .GetIncomeAssignmentEntityAsync(guid);
+
+            //Assert
+            incomeAssignmentEntity!.Id.Should().Be(DbSeed.IncomeCategoryAssignment.Paycheck);
+            incomeAssignmentEntity!.IdIncome.Should().Be(DbSeed.Income.Paycheck);
+            incomeAssignmentEntity!.IdCategory.Should().Be(DbSeed.IncomeCategory.Paycheck);
+        }
+
+        [Fact]
+        public async Task GetIncomeAssignmentEntityAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            Guid guid = Guid.NewGuid();
+
+            //Act
+            var incomeAssignmentEntity = await incomeRepository
+                .GetIncomeAssignmentEntityAsync(guid);
+
+            //Assert
+            incomeAssignmentEntity.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task CreateIncomeAssignmentAsync_ReturnsTrue()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            var incomeAssignment = new IncomeCategoryAssignmentModel
+            {
+                IdCategory = DbSeed.IncomeCategory.Savings,
+                IdIncome = DbSeed.Income.Paycheck,
+                Comment = "AA",
+                DateUpdated = DateTime.UtcNow
+            };
+
+            //Act
+            var incomeAssignmentEntity = await incomeRepository
+                .CreateIncomeAssignmentAsync(incomeAssignment);
+
+            //Assert
+            incomeAssignmentEntity.Should().BeTrue();
+        }
     }
 }

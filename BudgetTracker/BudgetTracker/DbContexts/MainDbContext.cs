@@ -350,19 +350,19 @@ namespace BudgetTracker.DbContexts
             {
                 i.HasData(new IncomeCategoryAssignmentModel
                 {
-                    Id = DbSeed.IncomeCategoryAssignment.Paycheck,
+                    Id = DbSeed.IncomeCategoryAssignment.Surplus,
                     DateUpdated = DateTime.Parse("29/12/2024"),
-                    Comment = "",
-                    IdCategory = DbSeed.IncomeCategory.Paycheck,
+                    Comment = "Savings",
+                    IdCategory = DbSeed.IncomeCategory.Savings,
                     IdIncome = DbSeed.Income.Savings
                 });
 
                 i.HasData(new IncomeCategoryAssignmentModel
                 {
-                    Id = DbSeed.IncomeCategoryAssignment.Surplus,
+                    Id = DbSeed.IncomeCategoryAssignment.Paycheck,
                     DateUpdated = DateTime.Parse("02/01/2025"),
-                    Comment = "Savings",
-                    IdCategory = DbSeed.IncomeCategory.Savings,
+                    Comment = "",
+                    IdCategory = DbSeed.IncomeCategory.Paycheck,
                     IdIncome = DbSeed.Income.Paycheck
                 });
             });

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
+using BudgetTracker.Infrastructure.MapperProfiles.Categories;
 using BudgetTracker.Infrastructure.MapperProfiles.Incomes;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
@@ -21,6 +22,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 var mappingConfig = new MapperConfiguration(cfg =>
                 {
                     cfg.AddProfile(new IncomeMapperProfile());
+                    cfg.AddProfile(new IncomeAssignmentProfile());
+                    cfg.AddProfile(new IncomeCategoryMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
@@ -196,6 +199,67 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
             result.Result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task GetIncomeCategoryAssignmentAsync_ReturnsSuccessStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeAppService = new IncomeAppService(
+                _mapper,
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid savingIncomeGuid = DbSeed.Income.Paycheck;
+
+            //Act
+            var result = await incomeAppService
+                .GetIncomeCategoryAssignmentAsync(savingIncomeGuid);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Id.Should().Be(DbSeed.IncomeCategoryAssignment.Paycheck);
+        }
+
+        [Fact]
+        public async Task GetIncomeCategoryAssignmentAsync_ReturnsNotFoundStatus_WhenIncomeNotExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeAppService = new IncomeAppService(
+                _mapper,
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid savingIncomeGuid = Guid.NewGuid();
+
+            //Act
+            var result = await incomeAppService
+                .GetIncomeCategoryAssignmentAsync(savingIncomeGuid);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task GetIncomeCategoryAssignmentAsync_ReturnsNotFoundStatus_WhenIncomeAssignmentNotExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeAppService = new IncomeAppService(
+                _mapper,
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid savingIncomeGuid = DbSeed.Income.Surplus;
+
+            //Act
+            var result = await incomeAppService
+                .GetIncomeCategoryAssignmentAsync(savingIncomeGuid);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
     }
 }
