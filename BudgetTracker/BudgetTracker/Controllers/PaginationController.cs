@@ -166,5 +166,23 @@ namespace BudgetTracker.Controllers
 
             return Ok(serviceStatus.Result);
         }
+
+        [HttpGet(ApiRoutesConfig.PaginateCategoriesIncome)]
+        public async Task<IActionResult> GetIncomeCategoryPages(
+            [Required] int pageSize)
+        {
+            var serviceStatus = await _paginationAppService
+                .GetIncomeCategoryPagesAsync(
+                    pageSize);
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
     }
 }

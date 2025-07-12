@@ -23,5 +23,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
         public Task<ServiceStatus<ReturnPageDto>> GetCategoryPagesAsync(
             string type,
             int pageSize);
+        public Task<ServiceStatus<ReturnPageDto>> GetIncomeCategoryPagesAsync(
+            int pageSize);
     }
 }

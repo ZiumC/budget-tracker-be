@@ -17,5 +17,6 @@
         public Task<int> GetNeedsCategoriesCountAsync();
         public Task<int> GetWantsCategoriesCountAsync();
         public Task<int> GetSavingsCategoriesCountAsync();
+        public Task<int> GetIncomeCategoriesCountAsync();
     }
 }
