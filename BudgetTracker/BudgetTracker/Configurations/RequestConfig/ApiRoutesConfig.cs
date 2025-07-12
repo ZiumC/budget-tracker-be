@@ -28,7 +28,7 @@
         public const string PaginateBudgetGuidPayments = $"budget/{GuidPath}/payments";
         public const string PaginateBudgetGuidPaymentsPlanned = $"budget/{GuidPath}/payments/planned";
         public const string PaginateBudgetGuidIncomes = $"budget/{GuidPath}/incomes";
-        public const string PaginateCategories = $"categories";
+        public const string PaginateCategoriesPayment = $"categories/payment";
         public const string PaginateCategoriesIncome = $"categories/income";
     }
 }

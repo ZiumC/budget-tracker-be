@@ -138,7 +138,7 @@ namespace BudgetTracker.Controllers
         /// <param name="pageSize">Page size (required).</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PaginateCategories)]
+        [HttpGet(ApiRoutesConfig.PaginateCategoriesPayment)]
         public async Task<IActionResult> GetCategoriesPages(
             [Required] string type,
             [Required] int pageSize)
