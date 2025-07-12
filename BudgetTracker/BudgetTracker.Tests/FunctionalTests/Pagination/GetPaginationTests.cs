@@ -430,7 +430,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             int pageSize = 1;
             string type = "needs";
-            string requestUri = $"/api/Pagination/categories" +
+            string requestUri = $"/api/Pagination/categories/payment" +
                 $"?type={type}&pageSize={pageSize}";
 
             //Act
@@ -451,7 +451,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             int pageSize = 1;
             string type = "wants";
-            string requestUri = $"/api/Pagination/categories" +
+            string requestUri = $"/api/Pagination/categories/payment" +
                 $"?type={type}&pageSize={pageSize}";
 
             //Act
@@ -472,7 +472,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             int pageSize = 10;
             string type = "savings";
-            string requestUri = $"/api/Pagination/categories" +
+            string requestUri = $"/api/Pagination/categories/payment" +
                 $"?type={type}&pageSize={pageSize}";
 
             //Act
@@ -493,7 +493,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
             //Arrange
             int pageSize = 1;
             string type = "aaaaa";
-            string requestUri = $"/api/Pagination/categories" +
+            string requestUri = $"/api/Pagination/categories/payment" +
                 $"?type={type}&pageSize={pageSize}";
 
             //Act
