@@ -131,5 +131,19 @@ namespace BudgetTracker.Services.AppServices
                 Result = _mapper.Map<ReturnPageDto>(pages)
             };
         }
+
+        public async Task<ServiceStatus<ReturnPageDto>> GetIncomeCategoryPagesAsync(int pageSize)
+        {
+            int categoriesCount = await _paginationRepository
+                    .GetIncomeCategoriesCountAsync();
+
+            int pages = (int)Math.Ceiling((double)categoriesCount / pageSize);
+
+            return new ServiceStatus<ReturnPageDto>
+            {
+                Status = Status.SUCCESS,
+                Result = _mapper.Map<ReturnPageDto>(pages)
+            };
+        }
     }
 }

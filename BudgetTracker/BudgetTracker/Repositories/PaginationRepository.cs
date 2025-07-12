@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.DbContexts;
+using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -112,6 +113,13 @@ namespace BudgetTracker.Repositories
             return await _mainDbContext.Categories
                 .OfType<PaymentCategoryModel>()
                 .Where(c => c.IsSavings)
+                .CountAsync();
+        }
+
+        public async Task<int> GetIncomeCategoriesCountAsync()
+        {
+            return await _mainDbContext.Categories
+                .OfType<IncomeCategoryModel>()
                 .CountAsync();
         }
     }

@@ -347,5 +347,49 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             result.Status.Should().Be(Status.SUCCESS);
             result.Result!.Pages.Should().Be(1);
         }
+
+        [Fact]
+        public async Task GetIncomeCategoryPagesAsync_ReturnsTotalOnePage()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paginationAppService = new PaginationAppService(
+                _mapper,
+                _config,
+                new PaginationRepository(dbContext));
+            int pageSize = 12;
+
+            //Act
+            var result = await paginationAppService
+                .GetIncomeCategoryPagesAsync(
+                    pageSize);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Pages.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task GetIncomeCategoryPagesAsync_ReturnsTotalTwoPages()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paginationAppService = new PaginationAppService(
+                _mapper,
+                _config,
+                new PaginationRepository(dbContext));
+            int pageSize = 1;
+
+            //Act
+            var result = await paginationAppService
+                .GetIncomeCategoryPagesAsync(
+                    pageSize);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result!.Pages.Should().Be(2);
+        }
     }
 }
