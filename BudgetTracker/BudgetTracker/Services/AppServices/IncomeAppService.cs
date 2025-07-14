@@ -113,6 +113,7 @@ namespace BudgetTracker.Services.AppServices
             incomeEntity.Name = mappedIncome.Name;
             incomeEntity.IsSurplus = mappedIncome.IsSurplus;
             incomeEntity.Wage = mappedIncome.Wage;
+            incomeEntity.Savings = mappedIncome.Savings;
             incomeEntity.DateUpdated = DateTime.Now;
 
 
