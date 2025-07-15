@@ -160,7 +160,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task DeleteIncomeAsync_ReturnsNotFound()
+        public async Task DeleteIncomeWithAssignmentAsync_ReturnsNotFound()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -181,7 +181,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task DeleteIncomeAsync_ReturnsSuccessStatus()
+        public async Task DeleteIncomeWithAssignmentAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
