@@ -96,7 +96,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> DeleteIncome(Guid guid)
         {
             var serviceStatus = await _incomeAppService
-                .DeleteIncomeAsync(guid);
+                .DeleteIncomeWithAssignmentAsync(guid);
 
             if (serviceStatus.Status == Status.NOT_FOUND)
             {

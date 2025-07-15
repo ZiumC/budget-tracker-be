@@ -173,7 +173,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await incomeAppService
-                .DeleteIncomeAsync(randomGuid);
+                .DeleteIncomeWithAssignmentAsync(randomGuid);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -194,7 +194,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await incomeAppService
-                .DeleteIncomeAsync(savingIncomeGuid);
+                .DeleteIncomeWithAssignmentAsync(savingIncomeGuid);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);

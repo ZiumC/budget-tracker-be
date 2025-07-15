@@ -214,5 +214,12 @@ namespace BudgetTracker.Repositories
                 .Where(ic => ic.Id == id)
                 .FirstOrDefaultAsync();
         }
+
+        public async Task<IncomeCategoryAssignmentModel?> GetIncomeAssignmentEntityAsync(Guid guid)
+        {
+            return await _mainDbContext.IncomeCategoryAssignments
+                .Where(ica => ica.IdIncome == guid)
+                .FirstOrDefaultAsync();
+        }
     }
 }

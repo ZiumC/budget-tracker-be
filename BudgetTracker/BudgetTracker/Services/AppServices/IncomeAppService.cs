@@ -138,7 +138,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> DeleteIncomeAsync(Guid guid)
+        public async Task<ServiceStatus<bool>> DeleteIncomeWithAssignmentAsync(Guid guid)
         {
             var incomeEntity = await _incomeRepository
                 .GetIncomeEntityAsync(guid);
@@ -152,8 +152,13 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            var incomeAssignmentEntity = await _categoryRepository
+                .GetIncomeAssignmentEntityAsync(guid);
+
             var isSuccessfullyDeleted = await _incomeRepository
-                .DeleteIncomeEntityAsync(incomeEntity);
+                .DeleteIncomeEntityAsync(
+                    incomeEntity,
+                    incomeAssignmentEntity);
 
             if (!isSuccessfullyDeleted)
             {
