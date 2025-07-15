@@ -160,7 +160,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task DeleteIncomeAsync_ReturnsNotFound()
+        public async Task DeleteIncomeWithAssignmentAsync_ReturnsNotFound()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -173,7 +173,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await incomeAppService
-                .DeleteIncomeAsync(randomGuid);
+                .DeleteIncomeWithAssignmentAsync(randomGuid);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -181,7 +181,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task DeleteIncomeAsync_ReturnsSuccessStatus()
+        public async Task DeleteIncomeWithAssignmentAsync_ReturnsSuccessStatus()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -194,7 +194,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
 
             //Act
             var result = await incomeAppService
-                .DeleteIncomeAsync(savingIncomeGuid);
+                .DeleteIncomeWithAssignmentAsync(savingIncomeGuid);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);

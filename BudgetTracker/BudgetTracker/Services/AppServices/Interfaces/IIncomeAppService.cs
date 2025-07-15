@@ -9,7 +9,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
         public Task<ServiceStatus<bool>> UpdateIncomeAsync(
             Guid guid,
             PutIncomeDto incomeDto);
-        public Task<ServiceStatus<bool>> DeleteIncomeAsync(Guid guid);
+        public Task<ServiceStatus<bool>> DeleteIncomeWithAssignmentAsync(Guid guid);
         public Task<ServiceStatus<GetIncomeAssignmentDto>> GetIncomeCategoryAssignmentAsync(Guid guid);
     }
 }

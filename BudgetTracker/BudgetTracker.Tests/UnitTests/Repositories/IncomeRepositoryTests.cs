@@ -267,16 +267,51 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
             var incomeRepository = new IncomeRepository(dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
             Guid savingIncomeGuid = DbSeed.Income.Savings;
 
             //Act
             var incomeEntity = await incomeRepository
                 .GetIncomeEntityAsync(savingIncomeGuid);
+            var incomeAssignment = await categoryRepository
+                .GetIncomeAssignmentEntityAsync(savingIncomeGuid);
             var result = await incomeRepository
-                .DeleteIncomeEntityAsync(incomeEntity!);
+                .DeleteIncomeEntityAsync(
+                    incomeEntity!,
+                    incomeAssignment!);
 
             //Assert
             result.Should().BeTrue();
+        }
+
+        [Fact]
+        public async Task DeleteIncomeAsync_ReturnsFail()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            var categoryRepository = new CategoryRepository(dbContext);
+            Guid savingIncomeGuid = DbSeed.Income.Savings;
+            var incomeAssignment = new IncomeCategoryAssignmentModel
+            {
+                Id = Guid.NewGuid(),
+                Comment = "",
+                DateUpdated = DateTime.UtcNow,
+                IdIncome = Guid.NewGuid(),
+                IdCategory = Guid.NewGuid()
+            };
+
+            //Act
+            var incomeEntity = await incomeRepository
+                .GetIncomeEntityAsync(savingIncomeGuid);
+            var result = await incomeRepository
+                .DeleteIncomeEntityAsync(
+                    incomeEntity!,
+                    incomeAssignment);
+
+            //Assert
+            result.Should().BeFalse();
         }
 
         [Fact]

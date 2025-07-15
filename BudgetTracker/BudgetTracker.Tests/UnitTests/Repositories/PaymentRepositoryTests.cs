@@ -438,6 +438,35 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
+        public async Task DeletePaymentAsync_ReturnsFail()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            Guid pillsPaymentGuid = DbSeed.Payment.Pills;
+            var paymentAssignment = new PaymentCategoryAssignmentModel
+            {
+                Id = Guid.NewGuid(),
+                Comment = "",
+                DateUpdated = DateTime.UtcNow,
+                IdPayment = Guid.NewGuid(),
+                IdCategory = Guid.NewGuid()
+            };
+
+            //Act
+            var paymentEntity = await paymentRepository
+                .GetPaymentEntityAsync(pillsPaymentGuid);
+            var result = await paymentRepository
+                .DeletePaymentBaseAsync(
+                    paymentEntity!,
+                    paymentAssignment);
+
+            //Assert
+            result.Should().BeFalse();
+        }
+
+        [Fact]
         public async Task GetBudgetPlannedPaymentsAsync_ReturnsJanPlannedPayments()
         {
             //Arrange

@@ -197,14 +197,25 @@ namespace BudgetTracker.Repositories
             PaymentBase payment,
             PaymentCategoryAssignmentModel? categoryAssignment)
         {
-            if (categoryAssignment != null)
+            await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
+            try
             {
-                _mainDbContext.PaymentCategoryAssignments.Remove(categoryAssignment);
+                if (categoryAssignment != null)
+                {
+                    _mainDbContext.PaymentCategoryAssignments.Remove(categoryAssignment);
+                    await _mainDbContext.SaveChangesAsync();
+                }
+
+                _mainDbContext.Payments.Remove(payment);
                 await _mainDbContext.SaveChangesAsync();
             }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return false;
+            }
 
-            _mainDbContext.Payments.Remove(payment);
-            await _mainDbContext.SaveChangesAsync();
+            await transaction.CommitAsync();
             return true;
         }
 

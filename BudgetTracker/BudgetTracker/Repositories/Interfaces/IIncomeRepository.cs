@@ -18,7 +18,9 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<bool> UpdateIncomeEntityDataAsync(
             IncomeModel income,
             IncomeCategoryAssignmentModel? incomeCategoryAssignmentData);
-        public Task<bool> DeleteIncomeEntityAsync(IncomeModel income);
+        public Task<bool> DeleteIncomeEntityAsync(
+            IncomeModel income,
+            IncomeCategoryAssignmentModel? incomeCategoryAssignment);
         public Task<IncomeCategoryAssignmentModel?> GetIncomeAssignmentEntityAsync(Guid guid);
         public Task<bool> CreateIncomeAssignmentAsync(
                 IncomeCategoryAssignmentModel newIncomeAssignment);

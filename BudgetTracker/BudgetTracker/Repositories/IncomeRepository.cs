@@ -142,10 +142,30 @@ namespace BudgetTracker.Repositories
             }
         }
 
-        public async Task<bool> DeleteIncomeEntityAsync(IncomeModel income)
+        public async Task<bool> DeleteIncomeEntityAsync(
+            IncomeModel income,
+            IncomeCategoryAssignmentModel? categoryAssignment)
         {
-            _mainDbContext.Remove(income);
-            await _mainDbContext.SaveChangesAsync();
+            await using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
+
+            try
+            {
+                if (categoryAssignment != null)
+                {
+                    _mainDbContext.IncomeCategoryAssignments.Remove(categoryAssignment);
+                    await _mainDbContext.SaveChangesAsync();
+                }
+
+                _mainDbContext.Remove(income);
+                await _mainDbContext.SaveChangesAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                return false;
+            }
+
+            await transaction.CommitAsync();
             return true;
         }
 
