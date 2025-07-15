@@ -70,5 +70,37 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             responseProblem?.Message.Should().Be("Invalid guid");
         }
 
+        [Fact]
+        public async Task Should_ReturnNoContent_WhenIncomeExistAndChecksIfAssignmentAlsoDeleted()
+        {
+            // Arrange
+            Guid paycheckIncomeGuid = DbSeed.Income.Paycheck;
+            Guid incomeCategory = DbSeed.IncomeCategory.Paycheck;
+            string incomeUri = $"/api/Incomes/{paycheckIncomeGuid}";
+            string assignmentUri = $"/api/Incomes/{paycheckIncomeGuid}/assignment";
+            string categoriesUri = $"/api/Categories/income" +
+                $"?page=1&pageSize=300";
+
+            //Act
+            var incomeDeleteReponse = await Client.DeleteAsync(incomeUri);
+            var assignmentResponse = await Client.GetAsync(assignmentUri);
+            var categoriesResponse = await Client.GetAsync(categoriesUri);
+
+            //Assert
+            incomeDeleteReponse.Should().NotBeNull();
+            incomeDeleteReponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            assignmentResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            var responseProblem = await assignmentResponse.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+
+            var categories = await categoriesResponse.GetIncomeCategoriesDtoAsync();
+            categories!
+                .Where(c => c.Id == incomeCategory)
+                .Should().NotBeNullOrEmpty();
+        }
     }
 }
