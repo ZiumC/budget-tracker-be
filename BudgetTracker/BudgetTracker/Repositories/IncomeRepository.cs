@@ -61,6 +61,31 @@ namespace BudgetTracker.Repositories
                 .ToListAsync();
         }
 
+        public async Task<Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>?> GetBudgetIncomeWithAssignmentEntitiesAsync(
+            Guid guid)
+        {
+            var queryResults = await _mainDbContext.Income
+                .Where(i => i.IdBudget == guid)
+                .Join(_mainDbContext.IncomeCategoryAssignments,
+                i => i.Id,
+                ica => ica.IdIncome,
+                (income, incomeCategoryAssignment) => new
+                {
+                    Income = income,
+                    IncomeCategoryAssignment = incomeCategoryAssignment
+                })
+                .ToListAsync();
+
+            var result = new Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>();
+
+            foreach (var queryResult in queryResults)
+            {
+                result.Add(queryResult.Income, queryResult.IncomeCategoryAssignment);
+            }
+
+            return result;
+        }
+
         public async Task<IncomeModel?> GetIncomeEntityAsync(Guid guid)
         {
             var getPaymentQuery = _mainDbContext.Income
