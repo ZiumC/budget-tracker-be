@@ -1,5 +1,5 @@
 ﻿using BudgetTracker.Infrastructure.Status;
-using BudgetTracker.Models.DatabaseModels.Income;
+using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
 
@@ -23,6 +23,7 @@ namespace BudgetTracker.Services.AppServices
         {
             var incomeAssignmentEntities = await _incomeRepository
                 .GetBudgetIncomeWithAssignmentEntitiesAsync(guid);
+
             if (incomeAssignmentEntities == null)
             {
                 return new ServiceStatus<Dictionary<string, decimal>>
@@ -32,20 +33,22 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            List<Guid> categoryIds = incomeAssignmentEntities.Values
+            var categoryIds = incomeAssignmentEntities.Values
                 .Select(v => v?.IdCategory)
-                .Where(v => v.HasValue)
-                .Select(v => v!.Value)
                 .Distinct()
                 .ToList();
 
-            List<IncomeCategoryModel> incomeCategories = new List<IncomeCategoryModel>();
-            foreach (Guid categoryId in categoryIds)
+            List<CategoryModel> incomeCategories = new List<CategoryModel>();
+            foreach (var categoryId in categoryIds)
             {
-                var category = await _categoryRepository.GetIncomeCategoryEntityAsync(categoryId);
-                if (category != null)
+                if (categoryId.HasValue)
                 {
-                    incomeCategories.Add(category);
+                    var category = await _categoryRepository
+                        .GetIncomeCategoryEntityAsync(categoryId.Value);
+                    if (category != null)
+                    {
+                        incomeCategories.Add(category);
+                    }
                 }
             }
 
@@ -58,12 +61,43 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            var sumByCategories = incomeAssignmentEntities
+                .Join(incomeCategories,
+                iae => iae.Value?.IdCategory,
+                ic => ic.Id,
+                (assignment, category) => new
+                {
+                    Category = category,
+                    Income = assignment.Key
+                })
+                .ToList()
+                .GroupBy(x => x.Category)
+                .Select(iae => new
+                {
+                    CategoryName = iae.Key.Name,
+                    Sum = iae.Sum(x => x.Income.Wage)
+                })
+                .ToList();
 
+            decimal sumByNonCategory = incomeAssignmentEntities
+                .Where(iae => iae.Value == null)
+                .Sum(x => x.Key.Wage);
+
+            var result = new Dictionary<string, decimal>();
+            foreach (var sumByCategory in sumByCategories)
+            {
+                result.Add(sumByCategory.CategoryName, sumByCategory.Sum);
+            }
+
+            if (sumByNonCategory > 0)
+            {
+                result.Add("Not assigned", sumByNonCategory);
+            }
 
             return new ServiceStatus<Dictionary<string, decimal>>
             {
                 Status = Status.SUCCESS,
-
+                Result = result
             };
         }
     }
