@@ -52,15 +52,6 @@ namespace BudgetTracker.Services.AppServices
                 }
             }
 
-            if (incomeCategories.Count() == 0)
-            {
-                return new ServiceStatus<Dictionary<string, decimal>>
-                {
-                    Status = Status.NOT_FOUND,
-
-                };
-            }
-
             var sumByCategories = incomeAssignmentEntities
                 .Join(incomeCategories,
                 iae => iae.Value?.IdCategory,
@@ -77,6 +68,7 @@ namespace BudgetTracker.Services.AppServices
                     CategoryName = iae.Key.Name,
                     Sum = iae.Sum(x => x.Income.Wage)
                 })
+                .OrderByDescending(x => x.Sum)
                 .ToList();
 
             decimal sumByNonCategory = incomeAssignmentEntities

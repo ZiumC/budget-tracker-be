@@ -1,8 +1,10 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace BudgetTracker.Controllers
 {
@@ -19,6 +21,13 @@ namespace BudgetTracker.Controllers
             _errorResponse = new ErrorModelUtils();
         }
 
+        /// <summary>
+        /// Returns a sum of income by custom category names.
+        /// </summary>
+        /// <param name="guid">Budget unique identifier.</param>
+        [SwaggerResponse(200, "Ok", typeof(Dictionary<string, decimal>))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.BudgetGuidIncomes)]
         public async Task<IActionResult> GetBudgetIncomeStats(Guid guid)
         {
@@ -30,6 +39,13 @@ namespace BudgetTracker.Controllers
             {
                 return NotFound(_errorResponse
                   .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return Ok(serviceStatus.Result);

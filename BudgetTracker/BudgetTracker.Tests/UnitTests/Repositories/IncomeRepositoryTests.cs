@@ -438,5 +438,23 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Assert
             incomeAssignmentEntity.Should().BeTrue();
         }
+
+        [Fact]
+        public async Task GetBudgetIncomeWithAssignmentEntitiesAsync_ReturnsIncomesWithAssignments()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var incomeAssignmentEneities = await incomeRepository
+                .GetBudgetIncomeWithAssignmentEntitiesAsync(guid);
+
+            //Assert
+            incomeAssignmentEneities.Keys.Should().HaveCount(3);
+            incomeAssignmentEneities.Values.Should().HaveCount(3);
+        }
     }
 }
