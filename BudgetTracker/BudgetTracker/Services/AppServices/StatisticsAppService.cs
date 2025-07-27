@@ -53,8 +53,9 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var sumByCategories = incomeAssignmentEntities
+                .Where(x => x.Value != null)
                 .Join(incomeCategories,
-                iae => iae.Value?.IdCategory,
+                iae => iae.Value!.IdCategory,
                 ic => ic.Id,
                 (assignment, category) => new
                 {
@@ -63,10 +64,10 @@ namespace BudgetTracker.Services.AppServices
                 })
                 .ToList()
                 .GroupBy(x => x.Category)
-                .Select(iae => new
+                .Select(x => new
                 {
-                    CategoryName = iae.Key.Name,
-                    Sum = iae.Sum(x => x.Income.Wage)
+                    CategoryName = x.Key.Name,
+                    Sum = x.Sum(x => x.Income.Wage)
                 })
                 .OrderByDescending(x => x.Sum)
                 .ToList();
@@ -84,6 +85,14 @@ namespace BudgetTracker.Services.AppServices
             if (sumByNonCategory > 0)
             {
                 result.Add("Not assigned", sumByNonCategory);
+            }
+
+            if (result.Count() == 0)
+            {
+                return new ServiceStatus<Dictionary<string, decimal>>
+                {
+                    Status = Status.NOT_FOUND,
+                };
             }
 
             return new ServiceStatus<Dictionary<string, decimal>>
