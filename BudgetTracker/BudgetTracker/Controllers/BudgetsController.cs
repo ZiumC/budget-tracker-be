@@ -104,7 +104,7 @@ namespace BudgetTracker.Controllers
         /// <summary>
         /// Returns planned playments by budget guid
         /// </summary>
-        /// <param name="guid">Budget unique identified.</param>
+        /// <param name="guid">Budget unique identifier.</param>
         /// <param name="orderBy">Order by: dateUpdated, estimated, realPrice, paidFirst (optional).</param>
         /// <param name="order">Sort data by ASC or DESC (optional when orderBy is present),</param>
         /// <param name="page">Page number (optional).</param>
