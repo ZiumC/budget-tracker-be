@@ -250,5 +250,37 @@ namespace BudgetTracker.Repositories
                 .Where(pca => pca.IdPayment == guid)
                 .FirstOrDefaultAsync();
         }
+
+        public async Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetBudgetPaymentWithAssignmentEntitiesAsync(
+            Guid guid)
+        {
+            var baseQuery = await _mainDbContext.Payments
+                .Where(p => p is PaymentModel && p.IdBudget == guid)
+                .OfType<PaymentModel>()
+                .GroupJoin(
+                    _mainDbContext.PaymentCategoryAssignments,
+                    right => right.Id,
+                    left => left.IdPayment,
+                    (right, matches) => new { right, matches }
+                )
+                .SelectMany(
+                    x => x.matches.DefaultIfEmpty(),
+                    (x, match) => new
+                    {
+                        Payment = x.right,
+                        PaymentAssignment = match
+                    }
+                )
+                .ToListAsync();
+
+            var result = new Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>();
+
+            foreach (var queryResult in baseQuery)
+            {
+                result.Add(queryResult.Payment, queryResult.PaymentAssignment);
+            }
+
+            return result;
+        }
     }
 }

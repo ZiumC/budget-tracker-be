@@ -8,14 +8,17 @@ namespace BudgetTracker.Services.AppServices
     public class StatisticsAppService : IStatisticsAppService
     {
         private readonly IIncomeRepository _incomeRepository;
+        private readonly IPaymentRepository _paymentRepository;
         private readonly ICategoryRepository _categoryRepository;
 
         public StatisticsAppService(
             IIncomeRepository incomeRepository,
-            ICategoryRepository categoryRepository)
+            ICategoryRepository categoryRepository,
+            IPaymentRepository paymentRepository)
         {
             _incomeRepository = incomeRepository;
             _categoryRepository = categoryRepository;
+            _paymentRepository = paymentRepository;
         }
 
         public async Task<ServiceStatus<Dictionary<string, decimal>>> GetBudgetIncomeStatisticsAsync(
@@ -96,6 +99,101 @@ namespace BudgetTracker.Services.AppServices
             }
 
             return new ServiceStatus<Dictionary<string, decimal>>
+            {
+                Status = Status.SUCCESS,
+                Result = result
+            };
+        }
+
+        public async Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetBudgetReguralPaymentStatisticsAsync(
+            Guid guid)
+        {
+            var paymentAssignmentEntities = await _paymentRepository
+                .GetBudgetPaymentWithAssignmentEntitiesAsync(guid);
+
+            if (paymentAssignmentEntities == null)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.NOT_FOUND,
+
+                };
+            }
+
+            var categoryIds = paymentAssignmentEntities.Values
+                .Select(v => v?.IdCategory)
+                .Distinct()
+                .ToList();
+
+            List<CategoryModel> paymentCategories = new List<CategoryModel>();
+            foreach (var categoryId in categoryIds)
+            {
+                if (categoryId.HasValue)
+                {
+                    var category = await _categoryRepository
+                        .GetPaymentCategoryEntityAsync(categoryId.Value);
+                    if (category != null)
+                    {
+                        paymentCategories.Add(category);
+                    }
+                }
+            }
+
+            var sumByCategories = paymentAssignmentEntities
+                .Where(x => x.Value != null)
+                .Join(paymentCategories,
+                iae => iae.Value!.IdCategory,
+                ic => ic.Id,
+                (assignment, category) => new
+                {
+                    Category = category,
+                    Payment = assignment.Key
+                })
+                .GroupBy(x => x.Category)
+                .Select(x => new
+                {
+                    CategoryName = x.Key.Name,
+                    PriceSum = x.Sum(x => x.Payment.Price),
+                    RefundSum = x.Sum(x => x.Payment.Refund),
+                })
+                .OrderByDescending(x => x.PriceSum)
+                .ToList();
+
+            var uncategorizedPayments = paymentAssignmentEntities
+                .Where(iae => iae.Value == null);
+
+            var result = new Dictionary<string, Dictionary<string, decimal>>();
+            foreach (var sumByCategory in sumByCategories)
+            {
+                result.Add(sumByCategory.CategoryName,
+                    new Dictionary<string, decimal>()
+                    {
+                        { "PriceSum", sumByCategory.PriceSum },
+                        { "RefundSum", sumByCategory.RefundSum }
+                    });
+            }
+
+            if (uncategorizedPayments.Count() > 0)
+            {
+                decimal priceSum = uncategorizedPayments.Sum(x => x.Key.Price);
+                decimal refundSum = uncategorizedPayments.Sum(x => x.Key.Refund);
+                result.Add("Not assigned",
+                    new Dictionary<string, decimal>()
+                    {
+                        { "PriceSum", priceSum },
+                        { "RefundSum", refundSum }
+                    });
+            }
+
+            if (result.Count() == 0)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
             {
                 Status = Status.SUCCESS,
                 Result = result
