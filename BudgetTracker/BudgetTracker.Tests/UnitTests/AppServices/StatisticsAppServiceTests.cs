@@ -76,5 +76,76 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
         }
+
+        [Fact]
+        public async Task GetBudgetReguralPaymentStatisticsAsync_ShouldReturnSuccess()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext));
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await statisticsAppService
+                .GetBudgetReguralPaymentStatisticsAsync(guid);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result?.Keys.Should().HaveCount(3);
+            result.Result?.Values.Should().HaveCount(3);
+            result.Result?.ElementAt(0).Key.ToString().Should().Be("Jedzenie");
+            result.Result?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(210.00m);
+            result.Result?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(0.00m);
+            result.Result?.ElementAt(1).Key.ToString().Should().Be("Weterynarz");
+            result.Result?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(180.00m);
+            result.Result?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(95.00m);
+            result.Result?.ElementAt(2).Key.ToString().Should().Be("Not assigned");
+            result.Result?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(285.22m);
+            result.Result?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(56.02m);
+        }
+
+        [Fact]
+        public async Task GetBudgetReguralPaymentStatisticsAsync_ShouldReturnNotFoundWhenBudgetIncomesNotExist()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext));
+            Guid guid = DbSeed.Budget.Feb;
+
+            //Act
+            var result = await statisticsAppService
+                .GetBudgetReguralPaymentStatisticsAsync(guid);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task GetBudgetReguralPaymentStatisticsAsync_ShouldReturnNotFound()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext));
+            Guid guid = Guid.NewGuid();
+
+            //Act
+            var result = await statisticsAppService
+                .GetBudgetReguralPaymentStatisticsAsync(guid);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
     }
 }
