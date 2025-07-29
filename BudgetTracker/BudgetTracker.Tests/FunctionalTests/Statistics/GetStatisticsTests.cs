@@ -15,7 +15,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         public GetStatisticsTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenStatsExists()
+        public async Task Should_ReturnOk_WhenIncomeStatsExists()
         {
             //Arrange 
             Guid guid = DbSeed.Budget.Jan;
@@ -37,7 +37,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         }
 
         [Fact]
-        public async Task Should_ReturnSuccess_WhenStatsExistsAndModified()
+        public async Task Should_ReturnSuccess_WhenIncomeWasAssignedToNotAssignedIncome()
         {
             //Arrange 
             Guid surplusGuid = DbSeed.Income.Surplus;
@@ -75,7 +75,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_WhenStatsNotExists()
+        public async Task Should_ReturnNotFound_WhenIncomeStatsNotExists()
         {
             //Arrange 
             Guid guid = DbSeed.Budget.Feb;
@@ -96,7 +96,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         }
 
         [Fact]
-        public async Task Should_ReturnBadRequest_WhenGuidIsInvalid()
+        public async Task Should_ReturnBadRequest_WhenGuidIsInvalidForIncomeStats()
         {
             //Arrange 
             string guid = "AAAAAAAA";
@@ -114,6 +114,26 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid guid");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenPaymentStatsExists()
+        {
+        }
+
+        [Fact]
+        public async Task Should_ReturnSuccess_WhenCategoryWasAssignedToNotAssignedPayment()
+        {
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenPaymentStatsNotFound()
+        {
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenGuidIsInvalidForPaymentStats()
+        {
         }
     }
 }
