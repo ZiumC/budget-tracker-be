@@ -17,7 +17,8 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
                 .GetDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
-                new CategoryRepository(dbContext));
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext));
             Guid guid = DbSeed.Budget.Jan;
 
             //Act
@@ -44,7 +45,8 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
                 .GetDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
-                new CategoryRepository(dbContext));
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext));
             Guid guid = DbSeed.Budget.Feb;
 
             //Act
@@ -63,7 +65,8 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
                 .GetDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
-                new CategoryRepository(dbContext));
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext));
             Guid guid = Guid.NewGuid();
 
             //Act
