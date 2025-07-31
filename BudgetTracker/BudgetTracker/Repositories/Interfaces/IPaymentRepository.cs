@@ -8,6 +8,8 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid);
         public Task<PaymentCategoryAssignmentModel?> GetPaymentBaseAssignmentAsync(
             Guid guid);
+        public Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetBudgetPaymentWithAssignmentEntitiesAsync(
+            Guid guid);
         public Task<IEnumerable<PaymentModel>?> GetBudgetPaymentEntitiesAsync(
             Guid guid,
             int page,

@@ -15,7 +15,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         public GetStatisticsTests(WebApplicationFactory<Program> factory) : base(factory) { }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenStatsExists()
+        public async Task Should_ReturnOk_WhenIncomeStatsExists()
         {
             //Arrange 
             Guid guid = DbSeed.Budget.Jan;
@@ -37,11 +37,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         }
 
         [Fact]
-        public async Task Should_ReturnSuccess_WhenStatsExistsAndModified()
+        public async Task Should_ReturnSuccess_WhenIncomeWasAssignedToNotAssignedIncome()
         {
             //Arrange 
             Guid surplusGuid = DbSeed.Income.Surplus;
-            string putSurplusUri = $"/api/Incomes/{surplusGuid}";
+            string putIncomeUri = $"/api/Incomes/{surplusGuid}";
             var putBody = new PostIncomeDto
             {
                 Name = "Nadwyżka",
@@ -56,15 +56,15 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string getStatisticsUri = $"/api/Statistics/budget/{budgetGuid}/incomes";
 
             //Act 
-            var putResponse = await Client.PutAsJsonAsync(putSurplusUri, putBody);
-            var getResponse = await Client.GetAsync(getStatisticsUri);
+            var incomeUpdateResponse = await Client.PutAsJsonAsync(putIncomeUri, putBody);
+            var statsResponse = await Client.GetAsync(getStatisticsUri);
 
             //Assert
-            putResponse.Should().NotBeNull();
-            putResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            incomeUpdateResponse.Should().NotBeNull();
+            incomeUpdateResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            getResponse.Should().NotBeNull();
-            var responseStatistics = await getResponse.GetStatisticsDtoAsync();
+            statsResponse.Should().NotBeNull();
+            var responseStatistics = await statsResponse.GetStatisticsDtoAsync();
             responseStatistics?.Keys.Should().HaveCount(2);
             responseStatistics?.Values.Should().HaveCount(2);
             responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Wypłata");
@@ -75,7 +75,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_WhenStatsNotExists()
+        public async Task Should_ReturnNotFound_WhenIncomeStatsNotExists()
         {
             //Arrange 
             Guid guid = DbSeed.Budget.Feb;
@@ -96,11 +96,120 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         }
 
         [Fact]
-        public async Task Should_ReturnBadRequest_WhenGuidIsInvalid()
+        public async Task Should_ReturnBadRequest_WhenGuidIsInvalidForIncomeStats()
         {
             //Arrange 
             string guid = "AAAAAAAA";
             string requestUri = $"/api/Statistics/budget/{guid}/incomes";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid guid");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenPaymentStatsExists()
+        {
+            //Arrange
+            Guid guid = DbSeed.Budget.Jan;
+            string requestUrl = $"/api/Statistics/budget/{guid}/payments";
+
+            //Act
+            var response = await Client.GetAsync(requestUrl);
+
+            //Assert
+            response.Should().NotBeNull();
+            var paymentStats = await response.GetPaymentStatisticsDtoAsync();
+
+            paymentStats?.ElementAt(0).Key.ToString().Should().Be("Jedzenie");
+            paymentStats?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(210.00m);
+            paymentStats?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(0.00m);
+            paymentStats?.ElementAt(1).Key.ToString().Should().Be("Weterynarz");
+            paymentStats?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(180.00m);
+            paymentStats?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(95.00m);
+            paymentStats?.ElementAt(2).Key.ToString().Should().Be("Not assigned");
+            paymentStats?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(285.22m);
+            paymentStats?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(56.02m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnSuccess_WhenCategoryWasAssignedToNotAssignedPayment()
+        {
+            //Arrange
+            Guid paymentGuid = DbSeed.Payment.Pills;
+            string putPaymentUrl = $"/api/Payments/{paymentGuid}";
+            var putBody = new PutReguralPaymentDto
+            {
+                Name = "Leki",
+                IsPaid = false,
+                Comment = "",
+                Price = 285.22m,
+                Refund = 56.02m,
+                IdPaymentCategory = DbSeed.PaymentCategory.Health,
+                AssignmentComment = ""
+            };
+
+            Guid budgetGuid = DbSeed.Budget.Jan;
+            string getStatisticsUri = $"/api/Statistics/budget/{budgetGuid}/payments";
+
+            //Act
+            var paymentUpdateResponse = await Client.PutAsJsonAsync(putPaymentUrl, putBody);
+            var statsResponse = await Client.GetAsync(getStatisticsUri);
+
+            //Assert
+            paymentUpdateResponse.Should().NotBeNull();
+            paymentUpdateResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            statsResponse.Should().NotBeNull();
+            var responseStatistics = await statsResponse.GetPaymentStatisticsDtoAsync();
+
+            responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Zdrowie");
+            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(285.22m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(56.02m);
+            responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Jedzenie");
+            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(210.00m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(0.00m);
+            responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Weterynarz");
+            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(180.00m);
+            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(95.00m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenPaymentStatsNotFound()
+        {
+            //Arrange 
+            Guid guid = DbSeed.Budget.Feb;
+            string requestUri = $"/api/Statistics/budget/{guid}/payments";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenGuidIsInvalidForPaymentStats()
+        {
+            //Arrange 
+            string guid = "AAAAAAAA";
+            string requestUri = $"/api/Statistics/budget/{guid}/payments";
 
             //Act
             var response = await Client.GetAsync(requestUri);

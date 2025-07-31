@@ -11,6 +11,7 @@
         public const string Payment = "payment";
         public const string PaymentGuid = $"payment/{GuidPath}";
         public const string GuidAssignment = $"{GuidPath}/assignment";
+        public const string BudgetGuidPayments = $"budget/{GuidPath}/payments";
 
 
         public const string GuidIncomes = $"{GuidPath}/incomes";
