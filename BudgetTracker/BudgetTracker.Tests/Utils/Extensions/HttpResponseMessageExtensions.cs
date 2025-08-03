@@ -98,26 +98,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
             return JsonConvert.DeserializeObject<GetPlannedPaymentDto[]>(responseBody);
         }
 
-        internal static async Task<Dictionary<string, decimal>?> GetStatisticsDtoAsync(
-            this HttpResponseMessage response)
-        {
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new InvalidOperationException("Should be success instead of error");
-            }
-
-            var responseBody = await new StreamReader(response.Content.ReadAsStream())
-                .ReadToEndAsync();
-
-            if (string.IsNullOrEmpty(responseBody))
-            {
-                return null;
-            }
-
-            return JsonConvert.DeserializeObject<Dictionary<string, decimal>>(responseBody);
-        }
-
-        internal static async Task<Dictionary<string, Dictionary<string, decimal>>?> GetPaymentStatisticsDtoAsync(
+        internal static async Task<Dictionary<string, Dictionary<string, decimal>>?> GetStatisticsDtoAsync(
             this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)

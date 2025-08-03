@@ -4,7 +4,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
 {
     public interface IStatisticsAppService
     {
-        public Task<ServiceStatus<Dictionary<string, decimal>>> GetBudgetIncomeStatisticsAsync(
+        public Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetBudgetIncomeStatisticsAsync(
             Guid guid);
         public Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetBudgetReguralPaymentStatisticsAsync(
             Guid guid);
