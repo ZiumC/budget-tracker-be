@@ -25,7 +25,7 @@ namespace BudgetTracker.Controllers
         /// Returns a sum of income by custom category names.
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
-        [SwaggerResponse(200, "Ok", typeof(Dictionary<string, decimal>))]
+        [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.BudgetGuidIncomes)]
