@@ -823,7 +823,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentRepository
-                .GetBudgetPaymentWithAssignmentEntitiesAsync(guid);
+                .GetBudgetReguralPaymentWithAssignmentEntitiesAsync(guid);
 
             //Assert
             result.Keys.Should().HaveCount(3);
@@ -842,7 +842,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentRepository
-                .GetBudgetPaymentWithAssignmentEntitiesAsync(guid);
+                .GetBudgetReguralPaymentWithAssignmentEntitiesAsync(guid);
 
             //Assert
             result.Keys.Should().HaveCount(0);
