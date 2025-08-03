@@ -30,11 +30,14 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             result.Result?.Keys.Should().HaveCount(3);
             result.Result?.Values.Should().HaveCount(3);
             result.Result?.ElementAt(0).Key.Should().BeSameAs("Wypłata");
-            result.Result?.ElementAt(0).Value.Should().Be(2355m);
+            result.Result?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(2355m);
+            result.Result?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(123m);
             result.Result?.ElementAt(1).Key.Should().BeSameAs("Oszczędności");
-            result.Result?.ElementAt(1).Value.Should().Be(2055m);
+            result.Result?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(2055m);
+            result.Result?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(0m);
             result.Result?.ElementAt(2).Key.Should().BeSameAs("Not assigned");
-            result.Result?.ElementAt(2).Value.Should().Be(121.22m);
+            result.Result?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(121.22m);
+            result.Result?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(0m);
         }
 
         [Fact]

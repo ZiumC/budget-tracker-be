@@ -29,11 +29,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             var responseStatistics = await response.GetStatisticsDtoAsync();
 
             responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Wypłata");
-            responseStatistics?.ElementAt(0).Value.Should().Be(2355m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(2355m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(123m);
             responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Oszczędności");
-            responseStatistics?.ElementAt(1).Value.Should().Be(2055m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(2055m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(0m);
             responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Not assigned");
-            responseStatistics?.ElementAt(2).Value.Should().Be(121.22m);
+            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(121.22m);
+            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(0m);
         }
 
         [Fact]
@@ -68,9 +71,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             responseStatistics?.Keys.Should().HaveCount(2);
             responseStatistics?.Values.Should().HaveCount(2);
             responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Wypłata");
-            responseStatistics?.ElementAt(0).Value.Should().Be(2355m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(2355m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(123m);
             responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Oszczędności");
-            responseStatistics?.ElementAt(1).Value.Should().Be(2176.22m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(2176.22m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(0m);
 
         }
 
@@ -128,7 +133,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
 
             //Assert
             response.Should().NotBeNull();
-            var paymentStats = await response.GetPaymentStatisticsDtoAsync();
+            var paymentStats = await response.GetStatisticsDtoAsync();
 
             paymentStats?.ElementAt(0).Key.ToString().Should().Be("Jedzenie");
             paymentStats?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(210.00m);
@@ -170,7 +175,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             paymentUpdateResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
             statsResponse.Should().NotBeNull();
-            var responseStatistics = await statsResponse.GetPaymentStatisticsDtoAsync();
+            var responseStatistics = await statsResponse.GetStatisticsDtoAsync();
 
             responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Zdrowie");
             responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(285.22m);

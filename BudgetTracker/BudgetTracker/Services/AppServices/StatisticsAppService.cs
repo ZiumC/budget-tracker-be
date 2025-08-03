@@ -21,7 +21,7 @@ namespace BudgetTracker.Services.AppServices
             _paymentRepository = paymentRepository;
         }
 
-        public async Task<ServiceStatus<Dictionary<string, decimal>>> GetBudgetIncomeStatisticsAsync(
+        public async Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetBudgetIncomeStatisticsAsync(
             Guid guid)
         {
             var incomeAssignmentEntities = await _incomeRepository
@@ -29,7 +29,7 @@ namespace BudgetTracker.Services.AppServices
 
             if (incomeAssignmentEntities == null)
             {
-                return new ServiceStatus<Dictionary<string, decimal>>
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
                 {
                     Status = Status.NOT_FOUND,
 
@@ -70,35 +70,47 @@ namespace BudgetTracker.Services.AppServices
                 .Select(x => new
                 {
                     CategoryName = x.Key.Name,
-                    Sum = x.Sum(x => x.Income.Wage)
+                    IncomeSum = x.Sum(x => x.Income.Wage),
+                    SavingsSum = x.Sum(x => x.Income.Savings)
+
                 })
-                .OrderByDescending(x => x.Sum)
+                .OrderByDescending(x => x.IncomeSum)
                 .ToList();
 
-            decimal sumByNonCategory = incomeAssignmentEntities
-                .Where(iae => iae.Value == null)
-                .Sum(x => x.Key.Wage);
+            var uncategorizedIncomess = incomeAssignmentEntities
+                .Where(iae => iae.Value == null);
 
-            var result = new Dictionary<string, decimal>();
+            var result = new Dictionary<string, Dictionary<string, decimal>>();
             foreach (var sumByCategory in sumByCategories)
             {
-                result.Add(sumByCategory.CategoryName, sumByCategory.Sum);
+                result.Add(sumByCategory.CategoryName, new Dictionary<string, decimal>()
+                {
+                    { "IncomeSum", sumByCategory.IncomeSum },
+                    { "SavingsSum", sumByCategory.SavingsSum }
+                });
             }
 
-            if (sumByNonCategory > 0)
+            if (uncategorizedIncomess.Count() > 0)
             {
-                result.Add("Not assigned", sumByNonCategory);
+                decimal incomeSum = uncategorizedIncomess.Sum(x => x.Key.Wage);
+                decimal savingsSum = uncategorizedIncomess.Sum(x => x.Key.Savings);
+                result.Add("Not assigned",
+                    new Dictionary<string, decimal>()
+                    {
+                        { "IncomeSum", incomeSum },
+                        { "SavingsSum", savingsSum }
+                    });
             }
 
             if (result.Count() == 0)
             {
-                return new ServiceStatus<Dictionary<string, decimal>>
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
                 {
                     Status = Status.NOT_FOUND,
                 };
             }
 
-            return new ServiceStatus<Dictionary<string, decimal>>
+            return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
             {
                 Status = Status.SUCCESS,
                 Result = result
