@@ -298,6 +298,15 @@ namespace BudgetTracker.Services.AppServices
                     });
             }
 
+            if (result.Count() == 0)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.NOT_FOUND,
+
+                };
+            }
+
             return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
             {
                 Status = Status.SUCCESS,
