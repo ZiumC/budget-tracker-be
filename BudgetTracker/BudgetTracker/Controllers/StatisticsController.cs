@@ -58,11 +58,34 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.BudgetGuidPayments)]
+        [HttpGet(ApiRoutesConfig.BudgetGuidReguralPayments)]
         public async Task<IActionResult> GetBudgetReguralPaymentStats(Guid guid)
         {
             var serviceStatus = await _statisticsAppService
                 .GetBudgetReguralPaymentStatisticsAsync(
+                    guid);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                  .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
+
+        [HttpGet(ApiRoutesConfig.BudgetGuidPlannedPayments)]
+        public async Task<IActionResult> GetBudgetPlannedPaymentStats(Guid guid)
+        {
+            var serviceStatus = await _statisticsAppService
+                .GetBudgetPlannedPaymentStatisticsAsync(
                     guid);
 
             if (serviceStatus.Status == Status.NOT_FOUND)

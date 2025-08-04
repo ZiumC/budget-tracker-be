@@ -251,10 +251,10 @@ namespace BudgetTracker.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetBudgetPaymentWithAssignmentEntitiesAsync(
+        public async Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetBudgetReguralPaymentWithAssignmentEntitiesAsync(
             Guid guid)
         {
-            var baseQuery = await _mainDbContext.Payments
+            var reguralPaymentQuery = await _mainDbContext.Payments
                 .Where(p => p is PaymentModel && p.IdBudget == guid)
                 .OfType<PaymentModel>()
                 .GroupJoin(
@@ -275,9 +275,41 @@ namespace BudgetTracker.Repositories
 
             var result = new Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>();
 
-            foreach (var queryResult in baseQuery)
+            foreach (var queryResult in reguralPaymentQuery)
             {
                 result.Add(queryResult.Payment, queryResult.PaymentAssignment);
+            }
+
+            return result;
+        }
+
+        public async Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(
+            Guid guid)
+        {
+            var plannedPaymentQuery = await _mainDbContext.Payments
+                .Where(p => p is PlannedPayment && p.IdBudget == guid)
+                .OfType<PlannedPayment>()
+                .GroupJoin(
+                    _mainDbContext.PaymentCategoryAssignments,
+                    right => right.Id,
+                    left => left.IdPayment,
+                    (right, matches) => new { right, matches }
+                )
+                .SelectMany(
+                    x => x.matches.DefaultIfEmpty(),
+                    (x, match) => new
+                    {
+                        PlannedPayment = x.right,
+                        PaymentAssignment = match
+                    }
+                )
+                .ToListAsync();
+
+            var result = new Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>();
+
+            foreach (var queryResult in plannedPaymentQuery)
+            {
+                result.Add(queryResult.PlannedPayment, queryResult.PaymentAssignment);
             }
 
             return result;
