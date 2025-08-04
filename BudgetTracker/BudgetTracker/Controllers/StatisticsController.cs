@@ -84,7 +84,24 @@ namespace BudgetTracker.Controllers
         [HttpGet(ApiRoutesConfig.BudgetGuidPlannedPayments)]
         public async Task<IActionResult> GetBudgetPlannedPaymentStats(Guid guid)
         {
-            return Ok();
+            var serviceStatus = await _statisticsAppService
+                .GetBudgetPlannedPaymentStatisticsAsync(
+                    guid);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                  .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
     }
 }

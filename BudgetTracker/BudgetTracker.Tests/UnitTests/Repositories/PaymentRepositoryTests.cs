@@ -848,5 +848,42 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result.Keys.Should().HaveCount(0);
             result.Values.Should().HaveCount(0);
         }
+
+        [Fact]
+        public async Task GetBudgetPlannedPaymentWithAssignmentEntitiesAsync_ReturnsEntities()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await paymentRepository
+                .GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(guid);
+
+            //Assert
+            result.Keys.Should().HaveCount(4);
+            result.Values.Should().HaveCount(4);
+            result.Values.Where(v => v == null).Should().HaveCount(1);
+        }
+
+        [Fact]
+        public async Task GetBudgetPlannedPaymentWithAssignmentEntitiesAsync_ReturnsEmpty()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            Guid guid = DbSeed.Budget.Feb;
+
+            //Act
+            var result = await paymentRepository
+                .GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(guid);
+
+            //Assert
+            result.Keys.Should().HaveCount(0);
+            result.Values.Should().HaveCount(0);
+        }
     }
 }
