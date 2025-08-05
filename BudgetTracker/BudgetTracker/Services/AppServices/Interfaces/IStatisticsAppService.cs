@@ -10,5 +10,8 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             Guid guid);
         public Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetBudgetPlannedPaymentStatisticsAsync(
             Guid guid);
+        public Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetIncomeStatsInRangeAsync(
+            string fromDate,
+            string toDate);
     }
 }
