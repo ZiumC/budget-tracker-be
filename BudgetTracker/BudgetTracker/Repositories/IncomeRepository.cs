@@ -213,5 +213,39 @@ namespace BudgetTracker.Repositories
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
+
+        public async Task<Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>> GetIncomeWithAssignmentEntitiesInRangeAsync(
+            DateTime fromDate,
+            DateTime toDate)
+        {
+            var query = await _mainDbContext.Budget
+                .Where(b => b.DateStart >= fromDate && b.DateStart <= toDate)
+                .Join(_mainDbContext.Income,
+                    budget => budget.Id,
+                    income => income.IdBudget,
+                    (budget, income) => new { budget, income })
+                .Select(x => x.income)
+                .GroupJoin(_mainDbContext.IncomeCategoryAssignments,
+                    income => income.Id,
+                    incomeCategory => incomeCategory.IdIncome,
+                    (income, incomeCategory) => new { income, incomeCategory })
+                .SelectMany(
+                    x => x.incomeCategory.DefaultIfEmpty(),
+                    (x, match) => new
+                    {
+                        Income = x.income,
+                        IncomeAssignment = match
+                    }
+                ).ToListAsync();
+
+            var result = new Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>();
+
+            foreach (var queryResult in query)
+            {
+                result.Add(queryResult.Income, queryResult.IncomeAssignment);
+            }
+
+            return result;
+        }
     }
 }

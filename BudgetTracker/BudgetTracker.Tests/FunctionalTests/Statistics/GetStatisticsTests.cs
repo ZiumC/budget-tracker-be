@@ -344,5 +344,127 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid guid");
         }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenBudgetIncomesNotFoundInRange()
+        {
+            //Arrange
+            string from = "01/10/2030";
+            string to = "01/10/2031";
+            string requestUri = $"/api/Statistics/incomes" +
+                $"?fromDate={from}&toDate={to}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenRangeIsInvalid()
+        {
+            //Arrange
+            string from = "01/10/2025";
+            string to = "99/10/2031";
+            string requestUri = $"/api/Statistics/incomes" +
+                $"?fromDate={from}&toDate={to}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (date)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenCreatedIncomeAndRangeIsValidForTwoBudgets()
+        {
+            //Arrange
+            Guid febGuid = DbSeed.Budget.Feb;
+            string postIncomeUri = $"/api/Budgets/{febGuid}/income";
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "Wyplata",
+                IsSurplus = false,
+                Wage = 5400.00m,
+                Savings = 1900.00m,
+                AssignmentComment = "",
+                IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
+            };
+
+            string from = "01/01/2025";
+            string to = "28/02/2025";
+            string getStatisticsUri = $"/api/Statistics/incomes" +
+                $"?fromDate={from}&toDate={to}";
+
+            //Act
+            var postIncomeResponse = await Client.PostAsJsonAsync(postIncomeUri, incomeDto);
+            var statsResponse = await Client.GetAsync(getStatisticsUri);
+
+            //Assert
+            statsResponse.Should().NotBeNull();
+            var responseStatistics = await statsResponse.GetStatisticsDtoAsync();
+
+            responseStatistics?.Count().Should().Be(3);
+            responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Wypłata");
+            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(7755m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(2023m);
+            responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Oszczędności");
+            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(2055m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(0m);
+            responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Not assigned");
+            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(121.22m);
+            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(0m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenCreatedIncomeAndRangeIsValidForOneBudget()
+        {
+            //Arrange
+            Guid febGuid = DbSeed.Budget.Feb;
+            string postIncomeUri = $"/api/Budgets/{febGuid}/income";
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "Wyplata",
+                IsSurplus = false,
+                Wage = 5400.00m,
+                Savings = 1900.00m,
+                AssignmentComment = "",
+                IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
+            };
+
+            string from = "01/02/2025";
+            string to = "28/02/2025";
+            string getStatisticsUri = $"/api/Statistics/incomes" +
+                $"?fromDate={from}&toDate={to}";
+
+            //Act
+            var postIncomeResponse = await Client.PostAsJsonAsync(postIncomeUri, incomeDto);
+            var statsResponse = await Client.GetAsync(getStatisticsUri);
+
+            //Assert
+            statsResponse.Should().NotBeNull();
+            var responseStatistics = await statsResponse.GetStatisticsDtoAsync();
+
+            responseStatistics?.Count().Should().Be(1);
+            responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Wypłata");
+            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(5400.00m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(1900.00m);
+        }
     }
 }

@@ -5,6 +5,7 @@ using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace BudgetTracker.Controllers
 {
@@ -13,12 +14,21 @@ namespace BudgetTracker.Controllers
     public class StatisticsController : ControllerBase
     {
         private readonly IStatisticsAppService _statisticsAppService;
+        private readonly string[]? _allowedStatisticsTypes;
         private readonly ErrorModelUtils _errorResponse;
+        private readonly IConfiguration _config;
 
-        public StatisticsController(IStatisticsAppService statisticsAppService)
+        public StatisticsController(
+            IConfiguration config,
+            IStatisticsAppService statisticsAppService)
         {
             _statisticsAppService = statisticsAppService;
             _errorResponse = new ErrorModelUtils();
+
+            _config = config;
+            _allowedStatisticsTypes = config
+                .GetSection("Application:Request:AllowedStatisticTypes:Types")
+                .Get<string[]>();
         }
 
         /// <summary>
@@ -81,12 +91,58 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
+        /// <summary>
+        /// Returns a sum of planned payments by custom category names.
+        /// </summary>
+        /// <param name="guid">Budget unique identifier.</param>
+        [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.BudgetGuidPlannedPayments)]
         public async Task<IActionResult> GetBudgetPlannedPaymentStats(Guid guid)
         {
             var serviceStatus = await _statisticsAppService
                 .GetBudgetPlannedPaymentStatisticsAsync(
                     guid);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                  .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
+
+        /// <summary>
+        /// Returns a sum of incomes by custom category names in budget range. 
+        /// </summary>
+        /// <param name="fromDate">Budget date in format dd/MM/yyyy</param>
+        /// <param name="toDate">Budget date in format dd/MM/yyyy</param>
+        [HttpGet(ApiRoutesConfig.Incomes)]
+        public async Task<IActionResult> GetStatisticsInRange(
+            [Required] string fromDate,
+            [Required] string toDate)
+        {
+            var serviceStatus = await _statisticsAppService
+                .GetIncomeStatsInRangeAsync(
+                    fromDate,
+                    toDate);
+
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
+            {
+                return BadRequest(_errorResponse
+                  .Create400ErrorModel(
+                    HttpContext.Request.Path,
+                    serviceStatus.Message));
+            }
 
             if (serviceStatus.Status == Status.NOT_FOUND)
             {

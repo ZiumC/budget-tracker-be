@@ -456,5 +456,43 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             incomeAssignmentEneities.Keys.Should().HaveCount(3);
             incomeAssignmentEneities.Values.Should().HaveCount(3);
         }
+
+        [Fact]
+        public async Task GetIncomeWithAssignmentEntitiesInRangeAsync_ReturnsEntities()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            DateTime from = DateTime.Parse("01/01/2025");
+            DateTime to = DateTime.Parse("01/02/2025");
+
+            //Act
+            var incomeAssignmentEneities = await incomeRepository
+                .GetIncomeWithAssignmentEntitiesInRangeAsync(from, to);
+
+            //Assert
+            incomeAssignmentEneities.Keys.Should().HaveCount(3);
+            incomeAssignmentEneities.Values.Should().HaveCount(3);
+        }
+
+        [Fact]
+        public async Task GetIncomeWithAssignmentEntitiesInRangeAsync_ReturnsEmptyEntities()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            DateTime from = DateTime.Parse("01/02/2025");
+            DateTime to = DateTime.Parse("01/04/2025");
+
+            //Act
+            var incomeAssignmentEneities = await incomeRepository
+                .GetIncomeWithAssignmentEntitiesInRangeAsync(from, to);
+
+            //Assert
+            incomeAssignmentEneities.Keys.Should().HaveCount(0);
+            incomeAssignmentEneities.Values.Should().HaveCount(0);
+        }
     }
 }
