@@ -24,7 +24,7 @@ namespace BudgetTracker.Services.AppServices
             _paymentRepository = paymentRepository;
         }
 
-        private async Task<List<CategoryModel>> GetUniqueIncomeCategories(List<Guid?> values)
+        private async Task<List<CategoryModel>> UniqueIncomeCategories(List<Guid?> values)
         {
             var categoryIds = values
                 .Distinct()
@@ -78,7 +78,7 @@ namespace BudgetTracker.Services.AppServices
             List<Guid?> categoryIds = incomeDictionary.Values
                 .Select(v => v?.IdCategory)
                 .ToList();
-            List<CategoryModel> incomeCategories = await GetUniqueIncomeCategories(categoryIds);
+            List<CategoryModel> incomeCategories = await UniqueIncomeCategories(categoryIds);
 
             return incomeDictionary
                  .Where(x => x.Value != null)
@@ -149,58 +149,6 @@ namespace BudgetTracker.Services.AppServices
 
                 };
             }
-
-            //List<Guid?> categoryIds = incomeAssignmentEntities.Values
-            //    .Select(v => v?.IdCategory)
-            //    .ToList();
-            //List<CategoryModel> incomeCategories = await GetUniqueIncomeCategories(categoryIds);
-
-            //var sumByCategories = incomeAssignmentEntities
-            //    .Where(x => x.Value != null)
-            //    .Join(incomeCategories,
-            //    iae => iae.Value!.IdCategory,
-            //    ic => ic.Id,
-            //    (assignment, category) => new
-            //    {
-            //        Category = category,
-            //        Income = assignment.Key
-            //    })
-            //    .ToList()
-            //    .GroupBy(x => x.Category)
-            //    .Select(x => new
-            //    {
-            //        CategoryName = x.Key.Name,
-            //        IncomeSum = x.Sum(x => x.Income.Wage),
-            //        SavingsSum = x.Sum(x => x.Income.Savings)
-
-            //    })
-            //    .OrderByDescending(x => x.IncomeSum)
-            //    .ToList();
-
-            //var uncategorizedIncomess = incomeAssignmentEntities
-            //    .Where(iae => iae.Value == null);
-
-            //var result = new Dictionary<string, Dictionary<string, decimal>>();
-            //foreach (var sumByCategory in sumByCategories)
-            //{
-            //    result.Add(sumByCategory.CategoryName, new Dictionary<string, decimal>()
-            //    {
-            //        { "IncomeSum", sumByCategory.IncomeSum },
-            //        { "SavingsSum", sumByCategory.SavingsSum }
-            //    });
-            //}
-
-            //if (uncategorizedIncomess.Count() > 0)
-            //{
-            //    decimal incomeSum = uncategorizedIncomess.Sum(x => x.Key.Wage);
-            //    decimal savingsSum = uncategorizedIncomess.Sum(x => x.Key.Savings);
-            //    result.Add("Not assigned",
-            //        new Dictionary<string, decimal>()
-            //        {
-            //            { "IncomeSum", incomeSum },
-            //            { "SavingsSum", savingsSum }
-            //        });
-            //}
 
             var groupedIncomeByCategories = await GroupIncomeSumByCategories(incomeAssignmentEntities);
 

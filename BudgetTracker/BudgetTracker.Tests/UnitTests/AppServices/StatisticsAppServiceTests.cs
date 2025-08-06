@@ -223,5 +223,63 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
         }
+
+        [Fact]
+        public async Task GetIncomeStatsInRangeAsync_ShouldReturnValidationFailure()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext));
+
+            //Act
+            var result = await statisticsAppService
+                .GetIncomeStatsInRangeAsync("31/12/2025", "");
+
+            //Assert
+            result.Status.Should().Be(Status.VALIDATION_FAILURE);
+        }
+        [Fact]
+        public async Task GetIncomeStatsInRangeAsync_ShouldReturnNotFound()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext));
+
+            //Act
+            var result = await statisticsAppService
+                .GetIncomeStatsInRangeAsync("01/12/1999", "01/12/1999");
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task GetIncomeStatsInRangeAsync_ShouldReturnSucess()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext));
+
+            //Act
+            var result = await statisticsAppService
+                .GetIncomeStatsInRangeAsync("01/01/2025", "01/02/2025");
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result.Should().HaveCount(3);
+        }
+
     }
 }
