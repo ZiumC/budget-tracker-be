@@ -16,5 +16,9 @@
         public decimal PriceSum { get; set; }
         public decimal RefundSum { get; set; }
     }
-
+    public class PlannedPaymentStatsDto : StatisticsBaseDto
+    {
+        public decimal EstimatedSum { get; set; }
+        public decimal PriceSum { get; set; }
+    }
 }
