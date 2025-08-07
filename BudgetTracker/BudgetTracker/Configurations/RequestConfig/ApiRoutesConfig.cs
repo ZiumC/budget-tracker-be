@@ -9,6 +9,7 @@
         public const string GuidPayment = $"{GuidPath}/payment";
         public const string GuidStatus = $"{GuidPath}/status";
         public const string Payment = "payment";
+        public const string Payments = "payments";
         public const string PaymentGuid = $"payment/{GuidPath}";
         public const string GuidAssignment = $"{GuidPath}/assignment";
         public const string BudgetGuidReguralPayments = $"budget/{GuidPath}/payments";
