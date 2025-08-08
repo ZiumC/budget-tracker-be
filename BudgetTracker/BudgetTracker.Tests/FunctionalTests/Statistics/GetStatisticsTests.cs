@@ -466,5 +466,221 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(5400.00m);
             responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(1900.00m);
         }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenBudgetReguralPaymntsNotFoundInRange()
+        {
+            //Arrange
+            string from = "01/10/2030";
+            string to = "01/10/2031";
+            string requestUri = $"/api/Statistics/payments" +
+                $"?fromDate={from}&toDate={to}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenCreatedReguralPaymentAndRangeIsValidForTwoBudgets()
+        {
+            //Arrange
+            Guid febGuid = DbSeed.Budget.Feb;
+            string postPaymentUri = $"/api/Budgets/{febGuid}/payment";
+            var paymentDto = new PostReguralPaymentDto
+            {
+                Name = "Wyplata",
+                IsPaid = false,
+                Price = 230.00m,
+                Refund = 0.00m,
+                AssignmentComment = "",
+                IdPaymentCategory = DbSeed.PaymentCategory.Food
+            };
+
+            string from = "01/01/2025";
+            string to = "28/02/2025";
+            string getStatisticsUri = $"/api/Statistics/payments" +
+                $"?fromDate={from}&toDate={to}";
+
+            //Act
+            var postIncomeResponse = await Client.PostAsJsonAsync(postPaymentUri, paymentDto);
+            var statsResponse = await Client.GetAsync(getStatisticsUri);
+
+            //Assert
+            statsResponse.Should().NotBeNull();
+            var responseStatistics = await statsResponse.GetStatisticsDtoAsync();
+
+            responseStatistics?.Count().Should().Be(3);
+            responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Jedzenie");
+            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(440.00m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(0.00m);
+            responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Weterynarz");
+            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(180.00m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(95.00m);
+            responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Not assigned");
+            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(285.22m);
+            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(56.02m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenCreatedReguralPaymentAndRangeIsValidForOneBudget()
+        {
+            //Arrange
+            Guid febGuid = DbSeed.Budget.Jan;
+            string postPaymentUri = $"/api/Budgets/{febGuid}/payment";
+            var paymentDto = new PostReguralPaymentDto
+            {
+                Name = "Jedzenie biedra",
+                IsPaid = false,
+                Price = 20.00m,
+                Refund = 1.00m,
+                AssignmentComment = "",
+                IdPaymentCategory = DbSeed.PaymentCategory.Food
+            };
+
+            string from = "01/01/2025";
+            string to = "30/01/2025";
+            string getStatisticsUri = $"/api/Statistics/payments" +
+                $"?fromDate={from}&toDate={to}";
+
+            //Act
+            var postIncomeResponse = await Client.PostAsJsonAsync(postPaymentUri, paymentDto);
+            var statsResponse = await Client.GetAsync(getStatisticsUri);
+
+            //Assert
+            statsResponse.Should().NotBeNull();
+            var responseStatistics = await statsResponse.GetStatisticsDtoAsync();
+
+            responseStatistics?.Count().Should().Be(3);
+            responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Jedzenie");
+            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(230.00m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(1.00m);
+            responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Weterynarz");
+            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(180.00m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(95.00m);
+            responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Not assigned");
+            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(285.22m);
+            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(56.02m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenBudgetPlannedPaymntsNotFoundInRange()
+        {
+            //Arrange
+            string from = "01/10/2030";
+            string to = "01/10/2031";
+            string requestUri = $"/api/Statistics/planned-payments" +
+                $"?fromDate={from}&toDate={to}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenCreatedPlannedPaymentAndRangeIsValidForTwoBudgets()
+        {
+            //Arrange
+            Guid febGuid = DbSeed.Budget.Feb;
+            string postPaymentUri = $"/api/Budgets/{febGuid}/payments/planned";
+            var paymentDto = new PostPlannedPaymentDto
+            {
+                Name = "Filtr oleju",
+                IsPaid = false,
+                Estimated = 30.00m,
+                RealPrice = 30.00m,
+                AssignmentComment = "",
+                IdPaymentCategory = DbSeed.PaymentCategory.Motorization
+            };
+
+            string from = "01/01/2025";
+            string to = "28/02/2025";
+            string getStatisticsUri = $"/api/Statistics/planned-payments" +
+                $"?fromDate={from}&toDate={to}";
+
+            //Act
+            var postIncomeResponse = await Client.PostAsJsonAsync(postPaymentUri, paymentDto);
+            var statsResponse = await Client.GetAsync(getStatisticsUri);
+
+            //Assert
+            statsResponse.Should().NotBeNull();
+            var responseStatistics = await statsResponse.GetStatisticsDtoAsync();
+
+            responseStatistics?.Count().Should().Be(4);
+            responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Weterynarz");
+            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(339.00m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(400.00m);
+            responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Motoryzacja");
+            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(330.01m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(284.01m);
+            responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Zdrowie");
+            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(200.00m);
+            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(600.00m);
+            responseStatistics?.ElementAt(3).Key.ToString().Should().Be("Not assigned");
+            responseStatistics?.ElementAt(3).Value.ElementAt(0).Value.Should().Be(123m);
+            responseStatistics?.ElementAt(3).Value.ElementAt(1).Value.Should().Be(123m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenCreatedPlannedPaymentAndRangeIsValidForOneBudget()
+        {
+            //Arrange
+            Guid janGuid = DbSeed.Budget.Jan;
+            string postPaymentUri = $"/api/Budgets/{janGuid}/payments/planned";
+            var paymentDto = new PostPlannedPaymentDto
+            {
+                Name = "Fenistil",
+                IsPaid = false,
+                Estimated = 20.00m,
+                RealPrice = 21.00m,
+                AssignmentComment = "",
+                IdPaymentCategory = DbSeed.PaymentCategory.Health
+            };
+
+            string from = "01/01/2025";
+            string to = "30/01/2025";
+            string getStatisticsUri = $"/api/Statistics/planned-payments" +
+                $"?fromDate={from}&toDate={to}";
+
+            //Act
+            var postIncomeResponse = await Client.PostAsJsonAsync(postPaymentUri, paymentDto);
+            var statsResponse = await Client.GetAsync(getStatisticsUri);
+
+            //Assert
+            statsResponse.Should().NotBeNull();
+            var responseStatistics = await statsResponse.GetStatisticsDtoAsync();
+
+            responseStatistics?.Count().Should().Be(4);
+            responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Weterynarz");
+            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(339.00m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(400.00m);
+            responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Motoryzacja");
+            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(300.01m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(254.01m);
+            responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Zdrowie");
+            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(221.00m);
+            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(620.00m);
+            responseStatistics?.ElementAt(3).Key.ToString().Should().Be("Not assigned");
+            responseStatistics?.ElementAt(3).Value.ElementAt(0).Value.Should().Be(123m);
+            responseStatistics?.ElementAt(3).Value.ElementAt(1).Value.Should().Be(123m);
+        }
     }
 }
