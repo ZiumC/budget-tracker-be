@@ -245,7 +245,6 @@ namespace BudgetTracker.Controllers
             }
 
             return Ok(serviceStatus.Result);
-            return Ok();
         }
     }
 }
