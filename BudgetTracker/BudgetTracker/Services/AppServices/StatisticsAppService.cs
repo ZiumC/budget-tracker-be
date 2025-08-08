@@ -2,6 +2,7 @@
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Models.DatabaseModels.Income;
+using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
@@ -48,7 +49,7 @@ namespace BudgetTracker.Services.AppServices
             return categories;
         }
 
-        private async Task<List<CategoryModel>> GetUniquePaymentCategories(List<Guid?> values)
+        private async Task<List<CategoryModel>> UniquePaymentCategories(List<Guid?> values)
         {
             var categoryIds = values
                 .Distinct()
@@ -72,7 +73,7 @@ namespace BudgetTracker.Services.AppServices
             return categories;
         }
 
-        private async Task<List<IncomeStatisticsDto>> GroupIncomeSumByCategories(
+        private async Task<List<IncomeStatsDto>> GroupIncomeSumByCategories(
             Dictionary<IncomeModel, IncomeCategoryAssignmentModel?> incomeDictionary)
         {
             List<Guid?> categoryIds = incomeDictionary.Values
@@ -92,7 +93,7 @@ namespace BudgetTracker.Services.AppServices
                  })
                  .ToList()
                  .GroupBy(x => x.Category)
-                 .Select(x => new IncomeStatisticsDto
+                 .Select(x => new IncomeStatsDto
                  {
                      CategoryName = x.Key.Name,
                      IncomeSum = x.Sum(x => x.Income.Wage),
@@ -103,8 +104,68 @@ namespace BudgetTracker.Services.AppServices
                  .ToList();
         }
 
-        private Dictionary<string, Dictionary<string, decimal>> TransformToDictionary(
-            List<IncomeStatisticsDto> groupedIncomes,
+        private async Task<List<ReguralPaymentStatsDto>> GroupReguralPaymentSumByCategories(
+            Dictionary<PaymentModel, PaymentCategoryAssignmentModel?> paymentDictionary)
+        {
+            List<Guid?> categoryIds = paymentDictionary.Values
+                .Select(v => v?.IdCategory)
+                .ToList();
+            List<CategoryModel> paymentCategories = await UniquePaymentCategories(categoryIds);
+
+            return paymentDictionary
+                 .Where(x => x.Value != null)
+                 .Join(paymentCategories,
+                 pac => pac.Value!.IdCategory,
+                 pc => pc.Id,
+                 (assignment, category) => new
+                 {
+                     Category = category,
+                     Payment = assignment.Key
+                 })
+                 .ToList()
+                 .GroupBy(x => x.Category)
+                 .Select(x => new ReguralPaymentStatsDto
+                 {
+                     CategoryName = x.Key.Name,
+                     PriceSum = x.Sum(x => x.Payment.Price),
+                     RefundSum = x.Sum(x => x.Payment.Refund)
+
+                 })
+                 .OrderByDescending(x => x.PriceSum)
+                 .ToList();
+        }
+
+        private async Task<List<PlannedPaymentStatsDto>> GroupPlannedPaymentSumByCategories(
+            Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?> paymentDictionary)
+        {
+            List<Guid?> categoryIds = paymentDictionary.Values
+                .Select(v => v?.IdCategory)
+                .ToList();
+            List<CategoryModel> paymentCategories = await UniquePaymentCategories(categoryIds);
+
+            return paymentDictionary
+                .Where(x => x.Value != null)
+                .Join(paymentCategories,
+                iae => iae.Value!.IdCategory,
+                ic => ic.Id,
+                (assignment, category) => new
+                {
+                    Category = category,
+                    Payment = assignment.Key
+                })
+                .GroupBy(x => x.Category)
+                .Select(x => new PlannedPaymentStatsDto
+                {
+                    CategoryName = x.Key.Name,
+                    PriceSum = x.Sum(x => x.Payment.RealPrice),
+                    EstimatedSum = x.Sum(x => x.Payment.Estimated),
+                })
+                .OrderByDescending(x => x.PriceSum)
+                .ToList();
+        }
+
+        private Dictionary<string, Dictionary<string, decimal>> TransformIncomesToDictionary(
+            List<IncomeStatsDto> groupedIncomes,
             Dictionary<IncomeModel, IncomeCategoryAssignmentModel?> incomeDictionary)
         {
             var result = new Dictionary<string, Dictionary<string, decimal>>();
@@ -135,13 +196,77 @@ namespace BudgetTracker.Services.AppServices
             return result;
         }
 
+        private Dictionary<string, Dictionary<string, decimal>> TransformReguralPaymentsToDictionary(
+            List<ReguralPaymentStatsDto> groupedPayments,
+            Dictionary<PaymentModel, PaymentCategoryAssignmentModel?> paymentDictionary)
+        {
+            var result = new Dictionary<string, Dictionary<string, decimal>>();
+            foreach (var sumByCategory in groupedPayments)
+            {
+                result.Add(sumByCategory.CategoryName, new Dictionary<string, decimal>()
+                 {
+                     { "PriceSum", sumByCategory.PriceSum },
+                     { "RefundSum", sumByCategory.RefundSum }
+                 });
+            }
+
+            var uncategorisedIncomes = paymentDictionary
+                .Where(i => i.Value == null);
+
+            if (uncategorisedIncomes.Count() > 0)
+            {
+                decimal incomeSum = uncategorisedIncomes.Sum(x => x.Key.Price);
+                decimal savingsSum = uncategorisedIncomes.Sum(x => x.Key.Refund);
+                result.Add("Not assigned",
+                    new Dictionary<string, decimal>()
+                    {
+                        { "IncomeSum", incomeSum },
+                        { "SavingsSum", savingsSum }
+                    });
+            }
+
+            return result;
+        }
+
+        private Dictionary<string, Dictionary<string, decimal>> TransformPlannedPaymentsToDictionary(
+            List<PlannedPaymentStatsDto> groupedPayments,
+            Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?> paymentDictionary)
+        {
+            var result = new Dictionary<string, Dictionary<string, decimal>>();
+            foreach (var sumByCategory in groupedPayments)
+            {
+                result.Add(sumByCategory.CategoryName, new Dictionary<string, decimal>()
+                 {
+                     { "PriceSum", sumByCategory.PriceSum },
+                     { "EstimatedSum", sumByCategory.EstimatedSum }
+                 });
+            }
+
+            var uncategorisedIncomes = paymentDictionary
+                .Where(i => i.Value == null);
+
+            if (uncategorisedIncomes.Count() > 0)
+            {
+                decimal incomeSum = uncategorisedIncomes.Sum(x => x.Key.Estimated);
+                decimal savingsSum = uncategorisedIncomes.Sum(x => x.Key.RealPrice);
+                result.Add("Not assigned",
+                    new Dictionary<string, decimal>()
+                    {
+                        { "PriceSum", savingsSum },
+                        { "EstimatedSum", incomeSum }
+                    });
+            }
+
+            return result;
+        }
+
         public async Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetBudgetIncomeStatisticsAsync(
             Guid guid)
         {
             var incomeAssignmentEntities = await _incomeRepository
                 .GetBudgetIncomeWithAssignmentEntitiesAsync(guid);
 
-            if (incomeAssignmentEntities == null)
+            if (incomeAssignmentEntities == null || incomeAssignmentEntities.Count() == 0)
             {
                 return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
                 {
@@ -151,8 +276,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var groupedIncomeByCategories = await GroupIncomeSumByCategories(incomeAssignmentEntities);
-
-            var result = TransformToDictionary(
+            var result = TransformIncomesToDictionary(
                 groupedIncomeByCategories,
                 incomeAssignmentEntities);
 
@@ -177,7 +301,7 @@ namespace BudgetTracker.Services.AppServices
             var paymentAssignmentEntities = await _paymentRepository
                 .GetBudgetReguralPaymentWithAssignmentEntitiesAsync(guid);
 
-            if (paymentAssignmentEntities == null)
+            if (paymentAssignmentEntities == null || paymentAssignmentEntities.Count() == 0)
             {
                 return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
                 {
@@ -186,56 +310,10 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            List<Guid?> categoryIds = paymentAssignmentEntities.Values
-                .Select(v => v?.IdCategory)
-                .ToList();
-            List<CategoryModel> paymentCategories = await GetUniquePaymentCategories(categoryIds);
-
-            var sumByCategories = paymentAssignmentEntities
-                .Where(x => x.Value != null)
-                .Join(paymentCategories,
-                iae => iae.Value!.IdCategory,
-                ic => ic.Id,
-                (assignment, category) => new
-                {
-                    Category = category,
-                    Payment = assignment.Key
-                })
-                .GroupBy(x => x.Category)
-                .Select(x => new
-                {
-                    CategoryName = x.Key.Name,
-                    PriceSum = x.Sum(x => x.Payment.Price),
-                    RefundSum = x.Sum(x => x.Payment.Refund),
-                })
-                .OrderByDescending(x => x.PriceSum)
-                .ToList();
-
-            var result = new Dictionary<string, Dictionary<string, decimal>>();
-            foreach (var sumByCategory in sumByCategories)
-            {
-                result.Add(sumByCategory.CategoryName,
-                    new Dictionary<string, decimal>()
-                    {
-                        { "PriceSum", sumByCategory.PriceSum },
-                        { "RefundSum", sumByCategory.RefundSum }
-                    });
-            }
-
-            var uncategorizedPayments = paymentAssignmentEntities
-                .Where(iae => iae.Value == null);
-
-            if (uncategorizedPayments.Count() > 0)
-            {
-                decimal priceSum = uncategorizedPayments.Sum(x => x.Key.Price);
-                decimal refundSum = uncategorizedPayments.Sum(x => x.Key.Refund);
-                result.Add("Not assigned",
-                    new Dictionary<string, decimal>()
-                    {
-                        { "PriceSum", priceSum },
-                        { "RefundSum", refundSum }
-                    });
-            }
+            var groupedPaymentsByCategories = await GroupReguralPaymentSumByCategories(paymentAssignmentEntities);
+            var result = TransformReguralPaymentsToDictionary(
+                groupedPaymentsByCategories,
+                paymentAssignmentEntities);
 
             if (result.Count() == 0)
             {
@@ -258,7 +336,7 @@ namespace BudgetTracker.Services.AppServices
             var paymentAssignmentEntities = await _paymentRepository
              .GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(guid);
 
-            if (paymentAssignmentEntities == null)
+            if (paymentAssignmentEntities == null || paymentAssignmentEntities.Count() == 0)
             {
                 return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
                 {
@@ -267,56 +345,10 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            List<Guid?> categoryIds = paymentAssignmentEntities.Values
-                .Select(v => v?.IdCategory)
-                .ToList();
-            List<CategoryModel> paymentCategories = await GetUniquePaymentCategories(categoryIds);
-
-            var sumByCategories = paymentAssignmentEntities
-                .Where(x => x.Value != null)
-                .Join(paymentCategories,
-                iae => iae.Value!.IdCategory,
-                ic => ic.Id,
-                (assignment, category) => new
-                {
-                    Category = category,
-                    Payment = assignment.Key
-                })
-                .GroupBy(x => x.Category)
-                .Select(x => new
-                {
-                    CategoryName = x.Key.Name,
-                    PriceSum = x.Sum(x => x.Payment.RealPrice),
-                    EstimatedSum = x.Sum(x => x.Payment.Estimated),
-                })
-                .OrderByDescending(x => x.PriceSum)
-                .ToList();
-
-            var result = new Dictionary<string, Dictionary<string, decimal>>();
-            foreach (var sumByCategory in sumByCategories)
-            {
-                result.Add(sumByCategory.CategoryName,
-                    new Dictionary<string, decimal>()
-                    {
-                        { "PriceSum", sumByCategory.PriceSum },
-                        { "EstimatedSum", sumByCategory.EstimatedSum }
-                    });
-            }
-
-            var uncategorizedPayments = paymentAssignmentEntities
-                .Where(iae => iae.Value == null);
-
-            if (uncategorizedPayments.Count() > 0)
-            {
-                decimal priceSum = uncategorizedPayments.Sum(x => x.Key.RealPrice);
-                decimal EstimatedSum = uncategorizedPayments.Sum(x => x.Key.Estimated);
-                result.Add("Not assigned",
-                    new Dictionary<string, decimal>()
-                    {
-                        { "PriceSum", priceSum },
-                        { "EstimatedSum", EstimatedSum }
-                    });
-            }
+            var groupedPaymentsByCategories = await GroupPlannedPaymentSumByCategories(paymentAssignmentEntities);
+            var result = TransformPlannedPaymentsToDictionary(
+                groupedPaymentsByCategories,
+                paymentAssignmentEntities);
 
             if (result.Count() == 0)
             {
@@ -365,9 +397,107 @@ namespace BudgetTracker.Services.AppServices
 
             var groupedIncomeByCategories = await GroupIncomeSumByCategories(incomeAssignmentEntities);
 
-            var result = TransformToDictionary(
+            var result = TransformIncomesToDictionary(
                 groupedIncomeByCategories,
                 incomeAssignmentEntities);
+
+            if (result.Count() == 0)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+            {
+                Status = Status.SUCCESS,
+                Result = result
+            };
+        }
+
+        public async Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetReguralPaymentStatsInRangeAsync(
+            string fromDate,
+            string toDate)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            if (!from.HasValue || !to.HasValue)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = "Date error"
+                };
+            }
+
+            var paymentAssignmentEntities = await _paymentRepository
+                .GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
+                    from.Value,
+                    to.Value);
+
+            if (paymentAssignmentEntities == null || paymentAssignmentEntities.Count() == 0)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            var groupedPaymentsByCategories = await GroupReguralPaymentSumByCategories(paymentAssignmentEntities);
+            var result = TransformReguralPaymentsToDictionary(
+                groupedPaymentsByCategories,
+                paymentAssignmentEntities);
+
+            if (result.Count() == 0)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+            {
+                Status = Status.SUCCESS,
+                Result = result
+            };
+        }
+
+        public async Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetPlannedPaymentStatsInRangeAsync(
+            string fromDate,
+            string toDate)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            if (!from.HasValue || !to.HasValue)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = "Date error"
+                };
+            }
+
+            var paymentAssignmentEntities = await _paymentRepository
+                .GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
+                    from.Value,
+                    to.Value);
+
+            if (paymentAssignmentEntities == null || paymentAssignmentEntities.Count() == 0)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            var groupedPaymentsByCategories = await GroupPlannedPaymentSumByCategories(paymentAssignmentEntities);
+            var result = TransformPlannedPaymentsToDictionary(
+                groupedPaymentsByCategories,
+                paymentAssignmentEntities);
 
             if (result.Count() == 0)
             {

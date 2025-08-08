@@ -9,6 +9,7 @@
         public const string GuidPayment = $"{GuidPath}/payment";
         public const string GuidStatus = $"{GuidPath}/status";
         public const string Payment = "payment";
+        public const string Payments = "payments";
         public const string PaymentGuid = $"payment/{GuidPath}";
         public const string GuidAssignment = $"{GuidPath}/assignment";
         public const string BudgetGuidReguralPayments = $"budget/{GuidPath}/payments";
@@ -22,6 +23,7 @@
         public const string IncomeGuid = $"income/{GuidPath}";
         public const string BudgetGuidIncomes = $"budget/{GuidPath}/incomes";
 
+        public const string PlannedPayments = "planned-payments";
         public const string GuidPlanned = $"{GuidPath}/planned";
         public const string GuidPaymentsPlanned = $"{GuidPath}/payments/planned";
         public const string GuidPlannedStatus = $"{GuidPath}/planned/status";

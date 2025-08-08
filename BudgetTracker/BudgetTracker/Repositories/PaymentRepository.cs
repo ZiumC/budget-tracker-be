@@ -314,5 +314,77 @@ namespace BudgetTracker.Repositories
 
             return result;
         }
+
+        public async Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
+            DateTime fromDate,
+            DateTime toDate)
+        {
+            var query = await _mainDbContext.Budget
+                .Where(b => b.DateStart >= fromDate && b.DateStart <= toDate)
+                .Join(_mainDbContext.Payments,
+                    budget => budget.Id,
+                    payment => payment.IdBudget,
+                    (budget, payment) => new { budget, payment })
+                .Where(x => x.payment is PaymentModel)
+                .Select(x => x.payment)
+                .OfType<PaymentModel>()
+                .GroupJoin(_mainDbContext.PaymentCategoryAssignments,
+                    payment => payment.Id,
+                    paymentCategory => paymentCategory.IdPayment,
+                    (payment, paymentCategory) => new { payment, paymentCategory })
+                .SelectMany(
+                    x => x.paymentCategory.DefaultIfEmpty(),
+                    (x, match) => new
+                    {
+                        Payment = x.payment,
+                        PaymentAssignment = match
+                    }
+                ).ToListAsync();
+
+            var result = new Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>();
+
+            foreach (var queryResult in query)
+            {
+                result.Add(queryResult.Payment, queryResult.PaymentAssignment);
+            }
+
+            return result;
+        }
+
+        public async Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
+            DateTime fromDate,
+            DateTime toDate)
+        {
+            var query = await _mainDbContext.Budget
+                .Where(b => b.DateStart >= fromDate && b.DateStart <= toDate)
+                .Join(_mainDbContext.Payments,
+                    budget => budget.Id,
+                    payment => payment.IdBudget,
+                    (budget, payment) => new { budget, payment })
+                .Where(x => x.payment is PlannedPayment)
+                .Select(x => x.payment)
+                .OfType<PlannedPayment>()
+                .GroupJoin(_mainDbContext.PaymentCategoryAssignments,
+                    payment => payment.Id,
+                    paymentCategory => paymentCategory.IdPayment,
+                    (payment, paymentCategory) => new { payment, paymentCategory })
+                .SelectMany(
+                    x => x.paymentCategory.DefaultIfEmpty(),
+                    (x, match) => new
+                    {
+                        Payment = x.payment,
+                        PaymentAssignment = match
+                    }
+                ).ToListAsync();
+
+            var result = new Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>();
+
+            foreach (var queryResult in query)
+            {
+                result.Add(queryResult.Payment, queryResult.PaymentAssignment);
+            }
+
+            return result;
+        }
     }
 }

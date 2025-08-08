@@ -12,6 +12,12 @@ namespace BudgetTracker.Repositories.Interfaces
             Guid guid);
         public Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(
             Guid guid);
+        public Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
+            DateTime from,
+            DateTime to);
+        public Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
+            DateTime from,
+            DateTime to);
         public Task<IEnumerable<PaymentModel>?> GetBudgetPaymentEntitiesAsync(
             Guid guid,
             int page,

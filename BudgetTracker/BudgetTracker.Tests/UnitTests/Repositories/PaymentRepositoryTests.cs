@@ -885,5 +885,91 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result.Keys.Should().HaveCount(0);
             result.Values.Should().HaveCount(0);
         }
+
+        [Fact]
+        public async Task GetReguralPaymentWithAssignmentEntitiesInRangeAsync_ReturnsEntities()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            DateTime from = DateTime.Parse("01/01/2025");
+            DateTime to = DateTime.Parse("01/02/2025");
+
+            //Act
+            var result = await paymentRepository
+                .GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
+                    from,
+                    to);
+
+            //Assert
+            result.Keys.Should().HaveCount(3);
+            result.Values.Should().HaveCount(3);
+            result.Values.Where(v => v == null).Should().HaveCount(1);
+        }
+
+        [Fact]
+        public async Task GetReguralPaymentWithAssignmentEntitiesInRangeAsync_ReturnsEmpty()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            DateTime from = DateTime.Parse("01/01/1999");
+            DateTime to = DateTime.Parse("01/02/2020");
+
+            //Act
+            var result = await paymentRepository
+                .GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
+                    from,
+                    to);
+
+            //Assert
+            result.Keys.Should().HaveCount(0);
+            result.Values.Should().HaveCount(0);
+        }
+
+        [Fact]
+        public async Task GetPlannedPaymentWithAssignmentEntitiesInRangeAsync_ReturnsEntities()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            DateTime from = DateTime.Parse("01/01/2025");
+            DateTime to = DateTime.Parse("01/02/2025");
+
+            //Act
+            var result = await paymentRepository
+                .GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
+                    from,
+                    to);
+
+            //Assert
+            result.Keys.Should().HaveCount(4);
+            result.Values.Should().HaveCount(4);
+            result.Values.Where(v => v == null).Should().HaveCount(1);
+        }
+
+        [Fact]
+        public async Task GetPlannedPaymentWithAssignmentEntitiesInRangeAsync_ReturnsEmpty()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            DateTime from = DateTime.Parse("01/01/1999");
+            DateTime to = DateTime.Parse("01/02/2020");
+
+            //Act
+            var result = await paymentRepository
+                .GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
+                    from,
+                    to);
+
+            //Assert
+            result.Keys.Should().HaveCount(0);
+            result.Values.Should().HaveCount(0);
+        }
     }
 }
