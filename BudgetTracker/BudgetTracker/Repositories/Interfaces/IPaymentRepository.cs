@@ -43,5 +43,8 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
             DateTime from,
             DateTime to);
+        public Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
+            DateTime from,
+            DateTime to);
     }
 }

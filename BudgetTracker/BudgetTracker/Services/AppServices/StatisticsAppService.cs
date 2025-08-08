@@ -266,7 +266,7 @@ namespace BudgetTracker.Services.AppServices
             var incomeAssignmentEntities = await _incomeRepository
                 .GetBudgetIncomeWithAssignmentEntitiesAsync(guid);
 
-            if (incomeAssignmentEntities == null)
+            if (incomeAssignmentEntities == null || incomeAssignmentEntities.Count() == 0)
             {
                 return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
                 {
@@ -447,6 +447,55 @@ namespace BudgetTracker.Services.AppServices
 
             var groupedPaymentsByCategories = await GroupReguralPaymentSumByCategories(paymentAssignmentEntities);
             var result = TransformReguralPaymentsToDictionary(
+                groupedPaymentsByCategories,
+                paymentAssignmentEntities);
+
+            if (result.Count() == 0)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+            {
+                Status = Status.SUCCESS,
+                Result = result
+            };
+        }
+
+        public async Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetPlannedPaymentStatsInRangeAsync(
+            string fromDate,
+            string toDate)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            if (!from.HasValue || !to.HasValue)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = "Date error"
+                };
+            }
+
+            var paymentAssignmentEntities = await _paymentRepository
+                .GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
+                    from.Value,
+                    to.Value);
+
+            if (paymentAssignmentEntities == null || paymentAssignmentEntities.Count() == 0)
+            {
+                return new ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            var groupedPaymentsByCategories = await GroupPlannedPaymentSumByCategories(paymentAssignmentEntities);
+            var result = TransformPlannedPaymentsToDictionary(
                 groupedPaymentsByCategories,
                 paymentAssignmentEntities);
 
