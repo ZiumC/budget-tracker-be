@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -115,26 +116,68 @@ namespace BudgetTracker.Repositories
         public async Task<bool> DeleteBudgetEntityAsync(BudgetModel budget)
         {
             using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
-            Guid budgetId = budget.Id;
             try
             {
-                var budgetEntity = await _mainDbContext.Budget
-                    .Where(b => b.Id == budgetId)
-                    .FirstOrDefaultAsync();
-
-                var paymentEntities = await _mainDbContext.Payments
-                    .Where(p => p.IdBudget == budgetId)
+                //Remove regural payments
+                var reguralPaymentEntities = await _mainDbContext.Payments
+                    .Where(p => p.IdBudget == budget.Id && p is PaymentModel)
                     .ToListAsync();
 
+                var reguralPaymentAssignmentEntities = reguralPaymentEntities
+                    .Join(
+                        _mainDbContext.PaymentCategoryAssignments,
+                        payments => payments.Id,
+                        assignments => assignments.IdPayment,
+                        (payments, assignments) => assignments);
+
+                _mainDbContext.PaymentCategoryAssignments
+                    .RemoveRange(reguralPaymentAssignmentEntities);
+                _mainDbContext.Payments
+                    .RemoveRange(reguralPaymentEntities);
+
+                //Remove planned payments
+                var plannedPaymentEntities = await _mainDbContext.Payments
+                    .Where(p => p.IdBudget == budget.Id && p is PlannedPayment)
+                    .ToListAsync();
+
+                var plannedPaymentAssignmentEntities = plannedPaymentEntities
+                    .Join(
+                        _mainDbContext.PaymentCategoryAssignments,
+                        payments => payments.Id,
+                        assignments => assignments.IdPayment,
+                        (payments, assignments) => assignments);
+
+                _mainDbContext.PaymentCategoryAssignments
+                    .RemoveRange(plannedPaymentAssignmentEntities);
+                _mainDbContext.Payments
+                    .RemoveRange(plannedPaymentEntities);
+
+                //Remove incomes
                 var incomeEntities = await _mainDbContext.Income
-                    .Where(i => i.IdBudget == budgetId)
+                    .Where(i => i.IdBudget == budget.Id)
                     .ToListAsync();
 
-                _mainDbContext.Income.RemoveRange(incomeEntities);
-                _mainDbContext.Payments.RemoveRange(paymentEntities);
+                var incomeAssignmentEntities = incomeEntities
+                    .Join(
+                    _mainDbContext.IncomeCategoryAssignments,
+                    incomes => incomes.Id,
+                    assignments => assignments.IdIncome,
+                    (incomes, assignments) => assignments);
+
+                _mainDbContext.IncomeCategoryAssignments
+                    .RemoveRange(incomeAssignmentEntities);
+                _mainDbContext.Income
+                    .RemoveRange(incomeEntities);
+
+                //Remove budget
+                var budgetEntity = await _mainDbContext.Budget
+                    .Where(b => b.Id == budget.Id)
+                    .FirstOrDefaultAsync();
                 _mainDbContext.Budget.Remove(budget);
+
                 await _mainDbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
+
                 return true;
             }
             catch
