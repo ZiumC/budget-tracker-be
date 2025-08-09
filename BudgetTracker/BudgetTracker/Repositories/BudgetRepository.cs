@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -115,23 +116,33 @@ namespace BudgetTracker.Repositories
         public async Task<bool> DeleteBudgetEntityAsync(BudgetModel budget)
         {
             using var transaction = await _mainDbContext.Database.BeginTransactionAsync();
-            Guid budgetId = budget.Id;
             try
             {
                 var budgetEntity = await _mainDbContext.Budget
-                    .Where(b => b.Id == budgetId)
+                    .Where(b => b.Id == budget.Id)
                     .FirstOrDefaultAsync();
 
-                var paymentEntities = await _mainDbContext.Payments
-                    .Where(p => p.IdBudget == budgetId)
+                var reguralPaymentEntities = await _mainDbContext.Payments
+                    .Where(p => p.IdBudget == budget.Id && p is PaymentModel)
                     .ToListAsync();
+
+                var reguralPaymentAssignmentEntities = reguralPaymentEntities
+                    .Join(
+                        _mainDbContext.PaymentCategoryAssignments,
+                        payments => payments.Id,
+                        assignments => assignments.IdPayment,
+                        (payments, assignments) => assignments);
 
                 var incomeEntities = await _mainDbContext.Income
-                    .Where(i => i.IdBudget == budgetId)
+                    .Where(i => i.IdBudget == budget.Id)
                     .ToListAsync();
 
+                _mainDbContext.PaymentCategoryAssignments
+                    .RemoveRange(reguralPaymentAssignmentEntities);
+                _mainDbContext.Payments
+                    .RemoveRange(reguralPaymentEntities);
+
                 _mainDbContext.Income.RemoveRange(incomeEntities);
-                _mainDbContext.Payments.RemoveRange(paymentEntities);
                 _mainDbContext.Budget.Remove(budget);
                 await _mainDbContext.SaveChangesAsync();
                 await transaction.CommitAsync();
