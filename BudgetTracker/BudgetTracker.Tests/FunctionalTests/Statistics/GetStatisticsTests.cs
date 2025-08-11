@@ -682,5 +682,71 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             responseStatistics?.ElementAt(3).Value.ElementAt(0).Value.Should().Be(123m);
             responseStatistics?.ElementAt(3).Value.ElementAt(1).Value.Should().Be(123m);
         }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenSumIsNonZero()
+        {
+            //Arrange
+            Guid guid = DbSeed.Budget.Jan;
+            string requestUri = $"/api/Statistics/budget/{guid}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var result = await response.GetBudgetStatisticsDtoAsync();
+            result?.PlannedPayment.Estimated.Should().Be(1377.01m);
+            result?.PlannedPayment.RealPrice.Should().Be(962.01m);
+            result?.RegularPayment.Price.Should().Be(675.22m);
+            result?.RegularPayment.Refund.Should().Be(151.02m);
+            result?.Income.Wage.Should().Be(4531.22m);
+            result?.Income.Savings.Should().Be(123.00m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenSumIsZero()
+        {
+            //Arrange
+            Guid guid = DbSeed.Budget.Feb;
+            string requestUri = $"/api/Statistics/budget/{guid}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var result = await response.GetBudgetStatisticsDtoAsync();
+            result?.PlannedPayment.Estimated.Should().Be(0.00m);
+            result?.PlannedPayment.RealPrice.Should().Be(0.00m);
+            result?.RegularPayment.Price.Should().Be(0.00m);
+            result?.RegularPayment.Refund.Should().Be(0.00m);
+            result?.Income.Wage.Should().Be(0.00m);
+            result?.Income.Savings.Should().Be(0.00m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()
+        {
+            //Arrange
+            string guid = "AAAAAAAA";
+            string requestUri = $"/api/Statistics/budget/{guid}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid guid");
+        }
     }
 }

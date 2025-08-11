@@ -1,8 +1,8 @@
-﻿namespace BudgetTracker.Models.Dtos
+﻿namespace BudgetTracker.Models.Dtos.Statistics
 {
     public class StatisticsBaseDto
     {
-        public string CategoryName { get; set; }
+        public required string CategoryName { get; set; }
     }
 
     public class IncomeStatsDto : StatisticsBaseDto
