@@ -218,5 +218,107 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result.Should().NotBe(0);
             result.Should().Be(2);
         }
+
+        [Fact]
+        public async Task GetBudgetIncomeWageSumAsync_ShouldReturnSum()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await budgetRepository
+                .GetBudgetIncomeWageSumAsync(guid);
+
+            //Assert
+            result.Should().Be(4531.22m);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomeSavingsSumAsync_ShouldReturnSum()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await budgetRepository
+                .GetBudgetIncomeSavingsSumAsync(guid);
+
+            //Assert
+            result.Should().Be(123.00m);
+        }
+
+        [Fact]
+        public async Task GetBudgetPlannedPaymentEstimatedSumAsync_ShouldReturnSum()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await budgetRepository
+                .GetBudgetPlannedPaymentEstimatedSumAsync(guid);
+
+            //Assert
+            result.Should().Be(1377.01m);
+        }
+
+        [Fact]
+        public async Task GetBudgetPlannedPaymentRealPriceSumAsync_ShouldReturnSum()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await budgetRepository
+                .GetBudgetPlannedPaymentRealPriceSumAsync(guid);
+
+            //Assert
+            result.Should().Be(962.01m);
+        }
+
+        [Fact]
+        public async Task GetBudgetRegularPaymentPriceSumAsync_ShouldReturnSum()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await budgetRepository
+                .GetBudgetRegularPaymentPriceSumAsync(guid);
+
+            //Assert
+            result.Should().Be(675.22m);
+        }
+
+        [Fact]
+        public async Task GetBudgetRegularPaymentRefundSumAsync_ShouldReturnSum()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await budgetRepository
+                .GetBudgetRegularPaymentRefundSumAsync(guid);
+
+            //Assert
+            result.Should().Be(151.02m);
+        }
     }
 }
