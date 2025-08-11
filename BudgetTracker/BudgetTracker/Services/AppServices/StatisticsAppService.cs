@@ -3,7 +3,7 @@ using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
-using BudgetTracker.Models.Dtos;
+using BudgetTracker.Models.Dtos.Statistics;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
 
@@ -14,15 +14,18 @@ namespace BudgetTracker.Services.AppServices
         private readonly IIncomeRepository _incomeRepository;
         private readonly IPaymentRepository _paymentRepository;
         private readonly ICategoryRepository _categoryRepository;
+        private readonly IBudgetRepository _budgetRepository;
 
         public StatisticsAppService(
             IIncomeRepository incomeRepository,
             ICategoryRepository categoryRepository,
-            IPaymentRepository paymentRepository)
+            IPaymentRepository paymentRepository,
+            IBudgetRepository budgetRepository)
         {
             _incomeRepository = incomeRepository;
             _categoryRepository = categoryRepository;
             _paymentRepository = paymentRepository;
+            _budgetRepository = budgetRepository;
         }
 
         private async Task<List<CategoryModel>> UniqueIncomeCategories(List<Guid?> values)
@@ -511,6 +514,49 @@ namespace BudgetTracker.Services.AppServices
             {
                 Status = Status.SUCCESS,
                 Result = result
+            };
+        }
+
+        public async Task<ServiceStatus<BudgetStatisticsDto>> GetBudgetSumAsync(Guid guid)
+        {
+            var budgetPlannedPaymentEstimateSum = await _budgetRepository
+                .GetBudgetPlannedPaymentEstimatedSumAsync(guid);
+            var budgetPlannedPaymentRealPriceSum = await _budgetRepository
+                .GetBudgetPlannedPaymentRealPriceSumAsync(guid);
+
+            var budgetRegularPaymentPriceSum = await _budgetRepository
+                .GetBudgetRegularPaymentPriceSumAsync(guid);
+            var budgetRegularPaymentRefundSum = await _budgetRepository
+                .GetBudgetRegularPaymentRefundSumAsync(guid);
+
+            var budgetIncomeWageSum = await _budgetRepository
+                .GetBudgetIncomeWageSumAsync(guid);
+            var budgetIncomeSavingsSum = await _budgetRepository
+                .GetBudgetIncomeSavingsSumAsync(guid);
+
+            return new ServiceStatus<BudgetStatisticsDto>
+            {
+                Status = Status.SUCCESS,
+                Result = new BudgetStatisticsDto
+                {
+                    PlannedPayment = new BudgetStatisticsDto.PlannedPaymentStats
+                    {
+                        Estimated = budgetPlannedPaymentEstimateSum,
+                        RealPrice = budgetPlannedPaymentRealPriceSum
+                    },
+
+                    RegularPayment = new BudgetStatisticsDto.RegularPaymentStats
+                    {
+                        Price = budgetRegularPaymentPriceSum,
+                        Refund = budgetRegularPaymentRefundSum
+                    },
+
+                    Income = new BudgetStatisticsDto.IncomeStats
+                    {
+                        Wage = budgetIncomeWageSum,
+                        Savings = budgetIncomeSavingsSum
+                    }
+                }
             };
         }
     }

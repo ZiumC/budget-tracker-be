@@ -21,5 +21,11 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<bool> UpdateBudgetEntityDataAsync(BudgetModel budget);
         public Task<bool> DeleteBudgetEntityAsync(BudgetModel budget);
         public Task<int> GetBudgetsCountAsync();
+        public Task<decimal> GetBudgetIncomeWageSumAsync(Guid guid);
+        public Task<decimal> GetBudgetIncomeSavingsSumAsync(Guid guid);
+        public Task<decimal> GetBudgetPlannedPaymentEstimatedSumAsync(Guid guid);
+        public Task<decimal> GetBudgetPlannedPaymentRealPriceSumAsync(Guid guid);
+        public Task<decimal> GetBudgetRegularPaymentPriceSumAsync(Guid guid);
+        public Task<decimal> GetBudgetRegularPaymentRefundSumAsync(Guid guid);
     }
 }

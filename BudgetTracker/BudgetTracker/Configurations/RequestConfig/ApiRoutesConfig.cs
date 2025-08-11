@@ -29,7 +29,8 @@
         public const string GuidPlannedStatus = $"{GuidPath}/planned/status";
         public const string GuidPlannedAssignment = $"{GuidPath}/planned/assignment";
 
-        public const string Budgets = "budgets";
+        public const string Budgets = $"budgets";
+        public const string BudgetGuid = $"budget/{GuidPath}";
 
         public const string PaginateBudgetGuidPayments = $"budget/{GuidPath}/payments";
         public const string PaginateBudgetGuidPaymentsPlanned = $"budget/{GuidPath}/payments/planned";

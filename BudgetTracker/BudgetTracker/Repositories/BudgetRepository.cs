@@ -191,5 +191,57 @@ namespace BudgetTracker.Repositories
         {
             return await _mainDbContext.Budget.CountAsync();
         }
+
+        public async Task<decimal> GetBudgetIncomeWageSumAsync(Guid guid)
+        {
+            return await _mainDbContext.Income
+                .Where(i => i.IdBudget == guid)
+                .Select(x => x.Wage)
+                .SumAsync();
+        }
+
+        public async Task<decimal> GetBudgetIncomeSavingsSumAsync(Guid guid)
+        {
+            return await _mainDbContext.Income
+                .Where(i => i.IdBudget == guid)
+                .Select(x => x.Savings)
+                .SumAsync();
+        }
+
+        public async Task<decimal> GetBudgetRegularPaymentPriceSumAsync(Guid guid)
+        {
+            return await _mainDbContext.Payments
+                .Where(i => i.IdBudget == guid && i is PaymentModel)
+                .OfType<PaymentModel>()
+                .Select(x => x.Price)
+                .SumAsync();
+        }
+
+        public async Task<decimal> GetBudgetRegularPaymentRefundSumAsync(Guid guid)
+        {
+            return await _mainDbContext.Payments
+                .Where(i => i.IdBudget == guid && i is PaymentModel)
+                .OfType<PaymentModel>()
+                .Select(x => x.Refund)
+                .SumAsync();
+        }
+
+        public async Task<decimal> GetBudgetPlannedPaymentEstimatedSumAsync(Guid guid)
+        {
+            return await _mainDbContext.Payments
+                .Where(i => i.IdBudget == guid && i is PlannedPayment)
+                .OfType<PlannedPayment>()
+                .Select(x => x.Estimated)
+                .SumAsync();
+        }
+
+        public async Task<decimal> GetBudgetPlannedPaymentRealPriceSumAsync(Guid guid)
+        {
+            return await _mainDbContext.Payments
+                .Where(i => i.IdBudget == guid && i is PlannedPayment)
+                .OfType<PlannedPayment>()
+                .Select(x => x.RealPrice)
+                .SumAsync();
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.Dtos.Statistics;
 
 namespace BudgetTracker.Services.AppServices.Interfaces
 {
@@ -19,5 +20,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
         public Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetPlannedPaymentStatsInRangeAsync(
             string fromDate,
             string toDate);
+        public Task<ServiceStatus<BudgetStatisticsDto>> GetBudgetSumAsync(
+            Guid guid);
     }
 }
