@@ -223,8 +223,8 @@ namespace BudgetTracker.Services.AppServices
                 result.Add("Not assigned",
                     new Dictionary<string, decimal>()
                     {
-                        { "IncomeSum", incomeSum },
-                        { "SavingsSum", savingsSum }
+                        { "PriceSum", incomeSum },
+                        { "RefundSum", savingsSum }
                     });
             }
 
