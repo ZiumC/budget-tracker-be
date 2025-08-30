@@ -36,7 +36,7 @@ namespace BudgetTracker.Controllers
         /// Return total sum of planned payments, regurar payments and incomes
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
-        [SwaggerResponse(200, "Ok", typeof(BudgetStatisticsDto))]
+        [SwaggerResponse(200, "Ok", typeof(StatisticsDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Statistics.Budget)]
         public async Task<IActionResult> GetBudgetSum(Guid guid)
@@ -145,8 +145,12 @@ namespace BudgetTracker.Controllers
         }
 
         [HttpGet(ApiRoutesConfig.Statistics.BudgetCategories)]
-        public async Task<IActionResult> GetBudgetGeneralCategoriesStats(Guid guid)
+        public async Task<IActionResult> GetBudgetCategoriesStats(Guid guid)
         {
+            var serviceStatus = await _statisticsAppService
+                .GetBudgetCategoryStatisticsAsync(
+                    guid);
+
             return Ok();
         }
 

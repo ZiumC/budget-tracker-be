@@ -27,5 +27,6 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<decimal> GetBudgetPlannedPaymentRealPriceSumAsync(Guid guid);
         public Task<decimal> GetBudgetRegularPaymentPriceSumAsync(Guid guid);
         public Task<decimal> GetBudgetRegularPaymentRefundSumAsync(Guid guid);
+        public Task<decimal> GetBudgetNeedsCategorySumAsync(Guid guid);
     }
 }

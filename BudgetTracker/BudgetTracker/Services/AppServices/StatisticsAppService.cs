@@ -517,7 +517,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<BudgetStatisticsDto>> GetBudgetSumAsync(Guid guid)
+        public async Task<ServiceStatus<StatisticsDto>> GetBudgetSumAsync(Guid guid)
         {
             var budgetPlannedPaymentEstimateSum = await _budgetRepository
                 .GetBudgetPlannedPaymentEstimatedSumAsync(guid);
@@ -534,30 +534,38 @@ namespace BudgetTracker.Services.AppServices
             var budgetIncomeSavingsSum = await _budgetRepository
                 .GetBudgetIncomeSavingsSumAsync(guid);
 
-            return new ServiceStatus<BudgetStatisticsDto>
+            return new ServiceStatus<StatisticsDto>
             {
                 Status = Status.SUCCESS,
-                Result = new BudgetStatisticsDto
+                Result = new StatisticsDto
                 {
-                    PlannedPayment = new BudgetStatisticsDto.PlannedPaymentStats
+                    PlannedPayment = new StatisticsDto.PlannedPaymentStats
                     {
                         Estimated = budgetPlannedPaymentEstimateSum,
                         RealPrice = budgetPlannedPaymentRealPriceSum
                     },
 
-                    RegularPayment = new BudgetStatisticsDto.RegularPaymentStats
+                    RegularPayment = new StatisticsDto.RegularPaymentStats
                     {
                         Price = budgetRegularPaymentPriceSum,
                         Refund = budgetRegularPaymentRefundSum
                     },
 
-                    Income = new BudgetStatisticsDto.IncomeStats
+                    Income = new StatisticsDto.IncomeStats
                     {
                         Wage = budgetIncomeWageSum,
                         Savings = budgetIncomeSavingsSum
                     }
                 }
             };
+        }
+
+        public async Task<ServiceStatus<CategoryStatisticsDto>> GetBudgetCategoryStatisticsAsync(Guid guid)
+        {
+            var budgetNeedsPayments = await _budgetRepository
+                .GetBudgetNeedsCategorySumAsync(guid);
+
+            throw new NotImplementedException();
         }
     }
 }
