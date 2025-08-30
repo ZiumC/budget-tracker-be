@@ -137,7 +137,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpPatch(ApiRoutesConfig.GuidStatus)]
+        [HttpPatch(ApiRoutesConfig.Payment.Status)]
         public async Task<IActionResult> ChangePaymentStauts(
             Guid guid,
             PaymentStatusDto paymentDto)
@@ -171,7 +171,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpDelete(ApiRoutesConfig.GuidPlanned)]
+        [HttpDelete(ApiRoutesConfig.Payment.Planned)]
         public async Task<IActionResult> DeletePlannedPayment(Guid guid)
         {
             var serviceStatus = await _paymentAppService
@@ -201,7 +201,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpPatch(ApiRoutesConfig.GuidPlannedStatus)]
+        [HttpPatch(ApiRoutesConfig.Payment.PlannedStatus)]
         public async Task<IActionResult> ChangePlannedPaymentStaus(
             Guid guid,
             PaymentStatusDto plannedPaymentDto)
@@ -237,7 +237,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPut(ApiRoutesConfig.GuidPlanned)]
+        [HttpPut(ApiRoutesConfig.Payment.Planned)]
         public async Task<IActionResult> UpdatePlannedPayment(
             Guid guid,
             PutPlannedPaymentDto plannedPaymentDto)
@@ -279,7 +279,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetPaymentAssignmentDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.GuidAssignment)]
+        [HttpGet(ApiRoutesConfig.Payment.Assignment)]
         public async Task<IActionResult> GetPaymentAssignment(Guid guid)
         {
             var serviceStatus = await _paymentAppService
@@ -308,7 +308,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetPaymentAssignmentDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.GuidPlannedAssignment)]
+        [HttpGet(ApiRoutesConfig.Payment.PlannedAssignment)]
         public async Task<IActionResult> GetPlannedPaymentAssignment(Guid guid)
         {
             var serviceStatus = await _paymentAppService

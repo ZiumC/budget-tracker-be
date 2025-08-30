@@ -121,7 +121,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetIncomeAssignmentDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.GuidAssignment)]
+        [HttpGet(ApiRoutesConfig.Income.Assignment)]
         public async Task<IActionResult> GetIncomeAssignment(Guid guid)
         {
             var serviceStatus = await _incomeAppService

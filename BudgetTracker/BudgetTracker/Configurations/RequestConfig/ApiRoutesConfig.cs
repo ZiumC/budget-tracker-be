@@ -6,43 +6,55 @@
 
         public static class Budget
         {
-            private const string BudgetPath = "budget";
+            public const string Payment = $"{GuidPath}/payment";
+            public const string Payments = $"{GuidPath}/payments";
+            public const string PlannedPayments = $"{Payments}/planned";
+            public const string Income = $"{GuidPath}/income";
+            public const string Incomes = $"{GuidPath}/incomes";
+        }
 
-            public const string Budgets = $"budgets";
-            public const string Guid = $"{BudgetPath}/{GuidPath}";
-            public const string GuidCategories = $"{BudgetPath}/{GuidPath}/categories";
+        public static class Category
+        {
+            public const string Payment = "payment";
+            public const string PaymentGuid = $"payment/{GuidPath}";
+            public const string Income = "income";
+            public const string IncomeGuid = $"income/{GuidPath}";
+        }
+
+        public static class Income
+        {
+            public const string Assignment = $"{GuidPath}/assignment";
         }
 
 
-        public const string GuidPayments = $"{GuidPath}/payments";
-        public const string GuidPayment = $"{GuidPath}/payment";
-        public const string GuidStatus = $"{GuidPath}/status";
-        public const string Payment = "payment";
-        public const string Payments = "payments";
-        public const string PaymentGuid = $"payment/{GuidPath}";
-        public const string GuidAssignment = $"{GuidPath}/assignment";
-        public const string BudgetGuidReguralPayments = $"budget/{GuidPath}/payments";
-        public const string BudgetGuidPlannedPayments = $"budget/{GuidPath}/planned-payments";
+        public class Pagination
+        {
+            public const string BudgetPayments = $"budget/{GuidPath}/payments";
+            public const string BudgetIncomes = $"budget/{GuidPath}/incomes";
+            public const string BudgetPlannedPayments = $"{BudgetPayments}/planned";
+            public const string CategoryPayment = "categories/payment";
+            public const string CategoryIncome = "categories/income";
+        }
 
+        public static class Payment
+        {
+            public const string Status = $"{GuidPath}/status";
+            public const string Planned = $"{GuidPath}/planned";
+            public const string PlannedStatus = $"{Planned}/status";
+            public const string Assignment = $"{GuidPath}/assignment";
+            public const string PlannedAssignment = $"{GuidPath}/planned/assignment";
+        }
 
-        public const string GuidIncomes = $"{GuidPath}/incomes";
-        public const string GuidIncome = $"{GuidPath}/income";
-        public const string Income = $"income";
-        public const string Incomes = $"incomes";
-        public const string IncomeGuid = $"income/{GuidPath}";
-        public const string BudgetGuidIncomes = $"budget/{GuidPath}/incomes";
-
-        public const string PlannedPayments = "planned-payments";
-        public const string GuidPlanned = $"{GuidPath}/planned";
-        public const string GuidPaymentsPlanned = $"{GuidPath}/payments/planned";
-        public const string GuidPlannedStatus = $"{GuidPath}/planned/status";
-        public const string GuidPlannedAssignment = $"{GuidPath}/planned/assignment";
-
-
-        public const string PaginateBudgetGuidPayments = $"budget/{GuidPath}/payments";
-        public const string PaginateBudgetGuidPaymentsPlanned = $"budget/{GuidPath}/payments/planned";
-        public const string PaginateBudgetGuidIncomes = $"budget/{GuidPath}/incomes";
-        public const string PaginateCategoriesPayment = $"categories/payment";
-        public const string PaginateCategoriesIncome = $"categories/income";
+        public static class Statistics
+        {
+            public const string Budget = $"budget/{GuidPath}";
+            public const string BudgetIncomes = $"{Budget}/incomes";
+            public const string BudgetPayments = $"{Budget}/payments";
+            public const string BudgetPlannedPayments = $"{BudgetPayments}/planned";
+            public const string BudgetCategories = $"{Budget}/categories";
+            public const string Incomes = "incomes";
+            public const string Payments = "payments";
+            public const string PlannedPayments = $"{Payments}/planned";
+        }
     }
 }

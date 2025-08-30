@@ -235,7 +235,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         {
             //Arrange
             Guid guid = DbSeed.Budget.Jan;
-            string requestUrl = $"/api/Statistics/budget/{guid}/planned-payments";
+            string requestUrl = $"/api/Statistics/budget/{guid}/payments/planned";
 
             //Act
             var response = await Client.GetAsync(requestUrl);
@@ -279,7 +279,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             };
 
             Guid budgetGuid = DbSeed.Budget.Jan;
-            string getStatisticsUri = $"/api/Statistics/budget/{budgetGuid}/planned-payments";
+            string getStatisticsUri = $"/api/Statistics/budget/{budgetGuid}/payments/planned";
 
             //Act
             var paymentUpdateResponse = await Client.PutAsJsonAsync(putPaymentUrl, putBody);
@@ -308,7 +308,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         {
             //Arrange 
             Guid guid = DbSeed.Budget.Feb;
-            string requestUri = $"/api/Statistics/budget/{guid}/planned-payments";
+            string requestUri = $"/api/Statistics/budget/{guid}/payments/planned";
 
             //Act
             var response = await Client.GetAsync(requestUri);
@@ -329,7 +329,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         {
             //Arrange 
             string guid = "AAAAAAAA";
-            string requestUri = $"/api/Statistics/budget/{guid}/planned-payments";
+            string requestUri = $"/api/Statistics/budget/{guid}/payments/planned";
 
             //Act
             var response = await Client.GetAsync(requestUri);
@@ -578,7 +578,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             //Arrange
             string from = "01/10/2030";
             string to = "01/10/2031";
-            string requestUri = $"/api/Statistics/planned-payments" +
+            string requestUri = $"/api/Statistics/payments/planned" +
                 $"?fromDate={from}&toDate={to}";
 
             //Act
@@ -613,7 +613,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
 
             string from = "01/01/2025";
             string to = "28/02/2025";
-            string getStatisticsUri = $"/api/Statistics/planned-payments" +
+            string getStatisticsUri = $"/api/Statistics/payments/planned" +
                 $"?fromDate={from}&toDate={to}";
 
             //Act
@@ -657,7 +657,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
 
             string from = "01/01/2025";
             string to = "30/01/2025";
-            string getStatisticsUri = $"/api/Statistics/planned-payments" +
+            string getStatisticsUri = $"/api/Statistics/payments/planned" +
                 $"?fromDate={from}&toDate={to}";
 
             //Act

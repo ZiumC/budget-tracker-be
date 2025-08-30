@@ -53,7 +53,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetPaymentCategoryDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.Payment)]
+        [HttpGet(ApiRoutesConfig.Category.Payment)]
         public async Task<IActionResult> GetPaymentCategories(
             [Required] string type,
             string? orderBy,
@@ -112,7 +112,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.Payment)]
+        [HttpPost(ApiRoutesConfig.Category.Payment)]
         public async Task<IActionResult> CreatePaymentCategory(PostPaymentCategoryDto paymentCategoryDto)
         {
 
@@ -149,7 +149,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPut(ApiRoutesConfig.PaymentGuid)]
+        [HttpPut(ApiRoutesConfig.Category.PaymentGuid)]
         public async Task<IActionResult> UpdatePaymentCategory(
             Guid guid,
             PutPaymentCategoryDto paymentCategoryDto)
@@ -191,7 +191,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpDelete(ApiRoutesConfig.PaymentGuid)]
+        [HttpDelete(ApiRoutesConfig.Category.PaymentGuid)]
         public async Task<IActionResult> DeletePaymentCategory(Guid guid)
         {
             var serviceStatus = await _categoryAppService
@@ -224,7 +224,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(GetPaymentCategoryDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.Income)]
+        [HttpGet(ApiRoutesConfig.Category.Income)]
         public async Task<IActionResult> GetIncomeCategories(
             string? orderBy,
             string? order,
@@ -270,7 +270,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(ReturnGuidDto))]
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.Income)]
+        [HttpPost(ApiRoutesConfig.Category.Income)]
         public async Task<IActionResult> CreateIncomeCategory(PostIncomeCategoryDto incomeCategoryDto)
         {
             var serviceStatus = await _categoryAppService
@@ -298,7 +298,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPut(ApiRoutesConfig.IncomeGuid)]
+        [HttpPut(ApiRoutesConfig.Category.IncomeGuid)]
         public async Task<IActionResult> UpdateIncomeCategory(
             Guid guid,
             PutIncomeCategoryDto incomeCategoryDto)
@@ -324,7 +324,7 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
-        [HttpDelete(ApiRoutesConfig.IncomeGuid)]
+        [HttpDelete(ApiRoutesConfig.Category.IncomeGuid)]
         public async Task<IActionResult> DeleteIncomeCategory(Guid guid)
         {
             var serviceStatus = await _categoryAppService

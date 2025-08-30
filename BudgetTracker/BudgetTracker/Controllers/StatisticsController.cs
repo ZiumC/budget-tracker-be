@@ -38,7 +38,7 @@ namespace BudgetTracker.Controllers
         /// <param name="guid">Budget unique identifier.</param>
         [SwaggerResponse(200, "Ok", typeof(BudgetStatisticsDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.Budget.Guid)]
+        [HttpGet(ApiRoutesConfig.Statistics.Budget)]
         public async Task<IActionResult> GetBudgetSum(Guid guid)
         {
             var serviceStatus = await _statisticsAppService
@@ -61,7 +61,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.BudgetGuidIncomes)]
+        [HttpGet(ApiRoutesConfig.Statistics.BudgetIncomes)]
         public async Task<IActionResult> GetBudgetIncomeStats(Guid guid)
         {
             var serviceStatus = await _statisticsAppService
@@ -91,7 +91,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.BudgetGuidReguralPayments)]
+        [HttpGet(ApiRoutesConfig.Statistics.BudgetPayments)]
         public async Task<IActionResult> GetBudgetReguralPaymentStats(Guid guid)
         {
             var serviceStatus = await _statisticsAppService
@@ -121,7 +121,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.BudgetGuidPlannedPayments)]
+        [HttpGet(ApiRoutesConfig.Statistics.BudgetPlannedPayments)]
         public async Task<IActionResult> GetBudgetPlannedPaymentStats(Guid guid)
         {
             var serviceStatus = await _statisticsAppService
@@ -144,7 +144,7 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
-        [HttpGet(ApiRoutesConfig.Budget.GuidCategories)]
+        [HttpGet(ApiRoutesConfig.Statistics.BudgetCategories)]
         public async Task<IActionResult> GetBudgetGeneralCategoriesStats(Guid guid)
         {
             return Ok();
@@ -158,7 +158,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.Incomes)]
+        [HttpGet(ApiRoutesConfig.Statistics.Incomes)]
         public async Task<IActionResult> GetIncomeStatisticsInRange(
             [Required] string fromDate,
             [Required] string toDate)
@@ -200,7 +200,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.Payments)]
+        [HttpGet(ApiRoutesConfig.Statistics.Payments)]
         public async Task<IActionResult> GetReguralPaymentStatisticsInRange(
             [Required] string fromDate,
             [Required] string toDate)
@@ -242,7 +242,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PlannedPayments)]
+        [HttpGet(ApiRoutesConfig.Statistics.PlannedPayments)]
         public async Task<IActionResult> GetPlannedPaymentStatisticsInRange(
             [Required] string fromDate,
             [Required] string toDate)
