@@ -1,7 +1,9 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
+using BudgetTracker.Infrastructure.Type;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.Records;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -244,10 +246,13 @@ namespace BudgetTracker.Repositories
                 .SumAsync();
         }
 
-        public async Task<decimal> GetBudgetNeedsCategorySumAsync(Guid guid)
+        public async Task<IEnumerable<PaymentsAssignmentsCategories>?> GetBudgetPaidPaymentsAsync(
+            Guid guid,
+            CategoryType type)
         {
 
-            var needsPayments = await _mainDbContext.Payments
+            var paymentsQuery = _mainDbContext.Payments
+                .AsQueryable()
                 .Where(
                     payment => payment.IdBudget == guid &&
                     payment.IsPaid == true)
@@ -255,37 +260,47 @@ namespace BudgetTracker.Repositories
                     _mainDbContext.PaymentCategoryAssignments,
                     payment => payment.Id,
                     assignment => assignment.IdPayment,
-                    (payment, assignment) => new { Payment = payment, Assignment = assignment })
+                    (payment, assignment) => new
+                    {
+                        Payment = payment,
+                        Assignment = assignment
+                    })
                 .Join(
                     _mainDbContext.Categories,
                     paymentAssignment => paymentAssignment.Assignment.IdCategory,
                     category => category.Id,
-                    (paymentAssignment, category) => new { paymentAssignment.Payment, paymentAssignment.Assignment, Category = category })
-                .Select(x => new
+                    (paymentAssignment, category) => new
+                    {
+                        paymentAssignment.Payment,
+                        paymentAssignment.Assignment,
+                        Category = category
+                    })
+                .Select(x => new PaymentsAssignmentsCategories
                 {
                     Payment = x.Payment,
                     Assignment = x.Assignment,
                     Category = (PaymentCategoryModel)x.Category
-                })
-                .Where(x => x.Category.IsNeeds)
-                .ToListAsync();
+                });
 
-            var regularPayments = needsPayments
-                .Select(x => x.Payment)
-                .OfType<PaymentModel>();
+            switch (type)
+            {
+                case CategoryType.NEEDS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsNeeds)
+                        .ToListAsync();
 
-            var plannedPayments = needsPayments
-                .Select(x => x.Payment)
-                .OfType<PlannedPayment>();
+                case CategoryType.WANTS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsWants)
+                        .ToListAsync();
 
-            decimal reguralPriceSum = regularPayments
-                .Select(x => x.Price).Sum();
-            decimal reguralRefundSum = regularPayments
-                .Select(x => x.Refund).Sum();
-            decimal plannedRealPriceSum = plannedPayments
-                .Select(x => x.RealPrice).Sum();
-
-            return (reguralPriceSum - reguralRefundSum) + plannedRealPriceSum;
+                case CategoryType.SAVINGS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsSavings)
+                        .ToListAsync();
+                default:
+                    return null;
+            }
         }
     }
 }

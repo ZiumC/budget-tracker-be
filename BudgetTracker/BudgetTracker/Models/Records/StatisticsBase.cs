@@ -1,22 +1,22 @@
-﻿namespace BudgetTracker.Models.Dtos.Statistics
+﻿namespace BudgetTracker.Models.Records
 {
-    public class StatisticsBaseDto
+    public record StatisticsBase
     {
         public required string CategoryName { get; set; }
     }
 
-    public class IncomeStatsDto : StatisticsBaseDto
+    public record IncomeStatsDto : StatisticsBase
     {
         public decimal IncomeSum { get; set; }
         public decimal SavingsSum { get; set; }
     }
 
-    public class ReguralPaymentStatsDto : StatisticsBaseDto
+    public record ReguralPaymentStatsDto : StatisticsBase
     {
         public decimal PriceSum { get; set; }
         public decimal RefundSum { get; set; }
     }
-    public class PlannedPaymentStatsDto : StatisticsBaseDto
+    public record PlannedPaymentStatsDto : StatisticsBase
     {
         public decimal EstimatedSum { get; set; }
         public decimal PriceSum { get; set; }

@@ -1,6 +1,6 @@
 ﻿namespace BudgetTracker.Models.Dtos.Statistics
 {
-    public class CategoryStatisticsDto
+    public class GetCategoryStatsSumDto  
     {
         public decimal Needs { get; set; }
         public decimal Wants { get; set; }

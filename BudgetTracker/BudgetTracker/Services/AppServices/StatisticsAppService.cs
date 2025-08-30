@@ -1,9 +1,11 @@
 ﻿using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Infrastructure.Type;
 using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos.Statistics;
+using BudgetTracker.Models.Records;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
 
@@ -263,6 +265,29 @@ namespace BudgetTracker.Services.AppServices
             return result;
         }
 
+        private decimal SumPayments(IEnumerable<PaymentsAssignmentsCategories> budgetPayments)
+        {
+            var regularPayments = budgetPayments
+               .Select(x => x.Payment)
+               .OfType<PaymentModel>();
+
+            decimal reguralPriceSum = regularPayments
+                .Select(x => x.Price).Sum();
+            decimal reguralRefundSum = regularPayments
+                .Select(x => x.Refund).Sum();
+
+            return reguralPriceSum - reguralRefundSum;
+        }
+
+        private decimal SumPlannedPayments(IEnumerable<PaymentsAssignmentsCategories> budgetPayments)
+        {
+            var plannedPayments = budgetPayments
+                .Select(x => x.Payment)
+                .OfType<PlannedPayment>();
+
+            return plannedPayments.Select(x => x.RealPrice).Sum();
+        }
+
         public async Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetBudgetIncomeStatisticsAsync(
             Guid guid)
         {
@@ -517,7 +542,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<StatisticsDto>> GetBudgetSumAsync(Guid guid)
+        public async Task<ServiceStatus<GetStatsBaseSumDto>> GetBudgetSumAsync(Guid guid)
         {
             var budgetPlannedPaymentEstimateSum = await _budgetRepository
                 .GetBudgetPlannedPaymentEstimatedSumAsync(guid);
@@ -534,24 +559,24 @@ namespace BudgetTracker.Services.AppServices
             var budgetIncomeSavingsSum = await _budgetRepository
                 .GetBudgetIncomeSavingsSumAsync(guid);
 
-            return new ServiceStatus<StatisticsDto>
+            return new ServiceStatus<GetStatsBaseSumDto>
             {
                 Status = Status.SUCCESS,
-                Result = new StatisticsDto
+                Result = new GetStatsBaseSumDto
                 {
-                    PlannedPayment = new StatisticsDto.PlannedPaymentStats
+                    PlannedPayment = new GetStatsBaseSumDto.PlannedPaymentSum
                     {
                         Estimated = budgetPlannedPaymentEstimateSum,
                         RealPrice = budgetPlannedPaymentRealPriceSum
                     },
 
-                    RegularPayment = new StatisticsDto.RegularPaymentStats
+                    RegularPayment = new GetStatsBaseSumDto.RegularPaymentSum
                     {
                         Price = budgetRegularPaymentPriceSum,
                         Refund = budgetRegularPaymentRefundSum
                     },
 
-                    Income = new StatisticsDto.IncomeStats
+                    Income = new GetStatsBaseSumDto.IncomeSum
                     {
                         Wage = budgetIncomeWageSum,
                         Savings = budgetIncomeSavingsSum
@@ -560,12 +585,46 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<CategoryStatisticsDto>> GetBudgetCategoryStatisticsAsync(Guid guid)
+        public async Task<ServiceStatus<GetCategoryStatsSumDto>> GetBudgetCategoryStatisticsAsync(Guid guid)
         {
-            var budgetNeedsPayments = await _budgetRepository
-                .GetBudgetNeedsCategorySumAsync(guid);
+            decimal needsResult = 0;
+            decimal wantsResult = 0;
+            decimal savingsResult = 0;
 
-            throw new NotImplementedException();
+            var budgetNeedsPayments = await _budgetRepository
+                .GetBudgetPaidPaymentsAsync(guid, CategoryType.NEEDS);
+
+            var budgetWantsPayments = await _budgetRepository
+                .GetBudgetPaidPaymentsAsync(guid, CategoryType.WANTS);
+
+            var budgetSavingsPayments = await _budgetRepository
+                .GetBudgetPaidPaymentsAsync(guid, CategoryType.SAVINGS);
+
+            if (budgetNeedsPayments == null ||
+                budgetWantsPayments == null ||
+                budgetSavingsPayments == null)
+            {
+                return new ServiceStatus<GetCategoryStatsSumDto>()
+                {
+                    Message = "Category not supported",
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+            needsResult = SumPayments(budgetNeedsPayments) + SumPlannedPayments(budgetNeedsPayments);
+            wantsResult = SumPayments(budgetWantsPayments) + SumPlannedPayments(budgetWantsPayments);
+            savingsResult = SumPayments(budgetSavingsPayments) + SumPlannedPayments(budgetSavingsPayments);
+
+            return new ServiceStatus<GetCategoryStatsSumDto>()
+            {
+                Status = Status.SUCCESS,
+                Result = new GetCategoryStatsSumDto
+                {
+                    Needs = needsResult,
+                    Wants = wantsResult,
+                    Savings = savingsResult,
+                }
+            };
         }
     }
 }

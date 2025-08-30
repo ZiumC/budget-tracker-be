@@ -36,7 +36,7 @@ namespace BudgetTracker.Controllers
         /// Return total sum of planned payments, regurar payments and incomes
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
-        [SwaggerResponse(200, "Ok", typeof(StatisticsDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetStatsBaseSumDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Statistics.Budget)]
         public async Task<IActionResult> GetBudgetSum(Guid guid)
@@ -144,6 +144,14 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
+
+        /// <summary>
+        /// Returns a sum of categories by needs, wants and savings.
+        /// </summary>
+        /// <param name="guid">Budget unique identifier.</param>
+        [SwaggerResponse(200, "Ok", typeof(GetCategoryStatsSumDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Statistics.BudgetCategories)]
         public async Task<IActionResult> GetBudgetCategoriesStats(Guid guid)
         {
@@ -151,7 +159,22 @@ namespace BudgetTracker.Controllers
                 .GetBudgetCategoryStatisticsAsync(
                     guid);
 
-            return Ok();
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path,
+                        serviceStatus.Message));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>

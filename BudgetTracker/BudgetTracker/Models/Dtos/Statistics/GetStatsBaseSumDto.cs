@@ -1,22 +1,22 @@
 ﻿namespace BudgetTracker.Models.Dtos.Statistics
 {
-    public class StatisticsDto
+    public class GetStatsBaseSumDto
     {
-        public required PlannedPaymentStats PlannedPayment { get; set; }
-        public required RegularPaymentStats RegularPayment { get; set; }
-        public required IncomeStats Income { get; set; }
+        public required PlannedPaymentSum PlannedPayment { get; set; }
+        public required RegularPaymentSum RegularPayment { get; set; }
+        public required IncomeSum Income { get; set; }
 
-        public class PlannedPaymentStats
+        public class PlannedPaymentSum
         {
             public decimal Estimated { get; set; }
             public decimal RealPrice { get; set; }
         }
-        public class RegularPaymentStats
+        public class RegularPaymentSum
         {
             public decimal Price { get; set; }
             public decimal Refund { get; set; }
         }
-        public class IncomeStats
+        public class IncomeSum
         {
             public decimal Wage { get; set; }
             public decimal Savings { get; set; }

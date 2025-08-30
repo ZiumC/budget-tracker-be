@@ -118,7 +118,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
             return JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, decimal>>>(responseBody);
         }
 
-        internal static async Task<StatisticsDto?> GetBudgetStatisticsDtoAsync(
+        internal static async Task<GetStatsBaseSumDto?> GetBudgetStatisticsDtoAsync(
             this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -134,7 +134,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<StatisticsDto>(responseBody);
+            return JsonConvert.DeserializeObject<GetStatsBaseSumDto>(responseBody);
         }
 
         internal static async Task<GetIncomeDto[]?> GetIncomesDtoAsync(

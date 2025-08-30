@@ -1,4 +1,6 @@
-﻿using BudgetTracker.Models.DatabaseModel;
+﻿using BudgetTracker.Infrastructure.Type;
+using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.Records;
 
 namespace BudgetTracker.Repositories.Interfaces
 {
@@ -27,6 +29,8 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<decimal> GetBudgetPlannedPaymentRealPriceSumAsync(Guid guid);
         public Task<decimal> GetBudgetRegularPaymentPriceSumAsync(Guid guid);
         public Task<decimal> GetBudgetRegularPaymentRefundSumAsync(Guid guid);
-        public Task<decimal> GetBudgetNeedsCategorySumAsync(Guid guid);
+        public Task<IEnumerable<PaymentsAssignmentsCategories>?> GetBudgetPaidPaymentsAsync(
+            Guid guid,
+            CategoryType type);
     }
 }
