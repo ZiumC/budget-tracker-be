@@ -33,6 +33,28 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
+        /// Return total sum of planned payments, regurar payments and incomes
+        /// </summary>
+        /// <param name="guid">Budget unique identifier.</param>
+        [SwaggerResponse(200, "Ok", typeof(BudgetStatisticsDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [HttpGet(ApiRoutesConfig.Budget.Guid)]
+        public async Task<IActionResult> GetBudgetSum(Guid guid)
+        {
+            var serviceStatus = await _statisticsAppService
+                .GetBudgetSumAsync(guid);
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
+
+        /// <summary>
         /// Returns a sum of income by custom category names.
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
@@ -120,6 +142,12 @@ namespace BudgetTracker.Controllers
             }
 
             return Ok(serviceStatus.Result);
+        }
+
+        [HttpGet(ApiRoutesConfig.Budget.GuidCategories)]
+        public async Task<IActionResult> GetBudgetGeneralCategoriesStats(Guid guid)
+        {
+            return Ok();
         }
 
         /// <summary>
@@ -237,28 +265,6 @@ namespace BudgetTracker.Controllers
                 return NotFound(_errorResponse
                   .Create404ErrorModel(HttpContext.Request.Path));
             }
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            return Ok(serviceStatus.Result);
-        }
-
-        /// <summary>
-        /// Return total sum of planned payments, regurar payments and incomes
-        /// </summary>
-        /// <param name="guid">Budget unique identifier.</param>
-        [SwaggerResponse(200, "Ok", typeof(BudgetStatisticsDto))]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.BudgetGuid)]
-        public async Task<IActionResult> GetBudgetSum(Guid guid)
-        {
-            var serviceStatus = await _statisticsAppService
-                .GetBudgetSumAsync(guid);
 
             if (serviceStatus.Status != Status.SUCCESS)
             {

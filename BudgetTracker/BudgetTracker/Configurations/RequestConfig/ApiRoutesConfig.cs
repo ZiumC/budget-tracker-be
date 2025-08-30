@@ -2,8 +2,17 @@
 {
     public static class ApiRoutesConfig
     {
-
         public const string GuidPath = "{" + ParamNamesConfig.GuidParamName + "}";
+
+        public static class Budget
+        {
+            private const string BudgetPath = "budget";
+
+            public const string Budgets = $"budgets";
+            public const string Guid = $"{BudgetPath}/{GuidPath}";
+            public const string GuidCategories = $"{BudgetPath}/{GuidPath}/categories";
+        }
+
 
         public const string GuidPayments = $"{GuidPath}/payments";
         public const string GuidPayment = $"{GuidPath}/payment";
@@ -29,8 +38,6 @@
         public const string GuidPlannedStatus = $"{GuidPath}/planned/status";
         public const string GuidPlannedAssignment = $"{GuidPath}/planned/assignment";
 
-        public const string Budgets = $"budgets";
-        public const string BudgetGuid = $"budget/{GuidPath}";
 
         public const string PaginateBudgetGuidPayments = $"budget/{GuidPath}/payments";
         public const string PaginateBudgetGuidPaymentsPlanned = $"budget/{GuidPath}/payments/planned";
