@@ -159,14 +159,6 @@ namespace BudgetTracker.Controllers
                 .GetBudgetCategoryStatisticsAsync(
                     guid);
 
-            if (serviceStatus.Status == Status.ENTITY_FAILURE)
-            {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path,
-                        serviceStatus.Message));
-            }
-
             if (serviceStatus.Status != Status.SUCCESS)
             {
                 return StatusCode(

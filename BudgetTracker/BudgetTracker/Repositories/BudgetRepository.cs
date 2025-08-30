@@ -2,6 +2,7 @@
 using BudgetTracker.DbContexts;
 using BudgetTracker.Infrastructure.Type;
 using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Records;
 using BudgetTracker.Repositories.Interfaces;
@@ -246,7 +247,7 @@ namespace BudgetTracker.Repositories
                 .SumAsync();
         }
 
-        public async Task<IEnumerable<PaymentsAssignmentsCategories>?> GetBudgetPaidPaymentsAsync(
+        public async Task<IEnumerable<PaymentsAssignmentsCategories>> GetBudgetPaidPaymentsAsync(
             Guid guid,
             CategoryType type)
         {
@@ -299,8 +300,15 @@ namespace BudgetTracker.Repositories
                         .Where(p => p.Category.IsSavings)
                         .ToListAsync();
                 default:
-                    return null;
+                    throw new Exception($"Category {type} not supported");
             }
+        }
+
+        public async Task<IEnumerable<IncomeModel>> GetBudgetIncomesWithSavingsAsync(Guid guid)
+        {
+            return await _mainDbContext.Income
+                .Where(i => i.IdBudget == guid && i.Savings > 0)
+                .ToListAsync();
         }
     }
 }

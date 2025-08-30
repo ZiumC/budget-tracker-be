@@ -600,20 +600,16 @@ namespace BudgetTracker.Services.AppServices
             var budgetSavingsPayments = await _budgetRepository
                 .GetBudgetPaidPaymentsAsync(guid, CategoryType.SAVINGS);
 
-            if (budgetNeedsPayments == null ||
-                budgetWantsPayments == null ||
-                budgetSavingsPayments == null)
-            {
-                return new ServiceStatus<GetCategoryStatsSumDto>()
-                {
-                    Message = "Category not supported",
-                    Status = Status.ENTITY_FAILURE
-                };
-            }
+            var budgetIncomesWithSavings = await _budgetRepository
+                .GetBudgetIncomesWithSavingsAsync(guid);
+
+            decimal incomeSavings = budgetIncomesWithSavings
+                .Select(x => x.Savings)
+                .Sum();
 
             needsResult = SumPayments(budgetNeedsPayments) + SumPlannedPayments(budgetNeedsPayments);
             wantsResult = SumPayments(budgetWantsPayments) + SumPlannedPayments(budgetWantsPayments);
-            savingsResult = SumPayments(budgetSavingsPayments) + SumPlannedPayments(budgetSavingsPayments);
+            savingsResult = SumPayments(budgetSavingsPayments) + SumPlannedPayments(budgetSavingsPayments) + incomeSavings;
 
             return new ServiceStatus<GetCategoryStatsSumDto>()
             {
