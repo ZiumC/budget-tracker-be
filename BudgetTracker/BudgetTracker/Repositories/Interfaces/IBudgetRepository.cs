@@ -30,9 +30,17 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<decimal> GetBudgetPlannedPaymentRealPriceSumAsync(Guid guid);
         public Task<decimal> GetBudgetRegularPaymentPriceSumAsync(Guid guid);
         public Task<decimal> GetBudgetRegularPaymentRefundSumAsync(Guid guid);
-        public Task<IEnumerable<IncomeModel>> GetBudgetIncomesWithSavingsAsync(Guid guid);
-        public Task<IEnumerable<PaymentsAssignmentsCategories>> GetBudgetPaidPaymentsAsync(
+        public Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInBudgetAsync(Guid guid);
+        public Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInRangeAsync(
+            DateTime fromDate,
+            DateTime toDate);
+        public Task<IEnumerable<PaymentsAssignmentsCategories>> GetPaidPaymentsInBudgetAsync(
             Guid guid,
             CategoryType type);
+        public Task<IEnumerable<PaymentsAssignmentsCategories>> GePaidPaymentsInBudgetRangeAsync(
+            DateTime fromDate,
+            DateTime toDate,
+            CategoryType type);
+
     }
 }

@@ -146,7 +146,7 @@ namespace BudgetTracker.Controllers
 
 
         /// <summary>
-        /// Returns a sum of categories by needs, wants and savings.
+        /// Returns a sum of general categories in budget (needs, wants, savings).
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
         [SwaggerResponse(200, "Ok", typeof(GetCategoryStatsSumDto))]
@@ -295,19 +295,38 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Returns a sum of general categories in budget range. 
+        /// Returns a sum of general categories in budget range (needs, wants, savings).
         /// </summary>
         /// <param name="fromDate">Budget date in format dd/MM/yyyy</param>
         /// <param name="toDate">Budget date in format dd/MM/yyyy</param>
         [SwaggerResponse(200, "Ok", typeof(GetCategoryStatsSumDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Statistics.Categories)]
         public async Task<IActionResult> GetCategoriesStatsInRange(
             [Required] string fromDate,
             [Required] string toDate)
         {
-            return Ok();
+            var serviceStatus = await _statisticsAppService
+                .GetBudgetCategoryStatisticsAsync(
+                    fromDate,
+                    toDate);
+
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
+            {
+                return BadRequest(_errorResponse
+                  .Create400ErrorModel(
+                        HttpContext.Request.Path,
+                        serviceStatus.Message));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
     }
 }

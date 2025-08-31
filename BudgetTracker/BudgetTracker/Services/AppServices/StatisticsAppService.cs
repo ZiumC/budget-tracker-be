@@ -591,25 +591,88 @@ namespace BudgetTracker.Services.AppServices
             decimal wantsResult = 0;
             decimal savingsResult = 0;
 
-            var budgetNeedsPayments = await _budgetRepository
-                .GetBudgetPaidPaymentsAsync(guid, CategoryType.NEEDS);
+            var needsPaymentsInBudget = await _budgetRepository
+                .GetPaidPaymentsInBudgetAsync(guid, CategoryType.NEEDS);
 
-            var budgetWantsPayments = await _budgetRepository
-                .GetBudgetPaidPaymentsAsync(guid, CategoryType.WANTS);
+            var wantsPaymentsInBudget = await _budgetRepository
+                .GetPaidPaymentsInBudgetAsync(guid, CategoryType.WANTS);
 
-            var budgetSavingsPayments = await _budgetRepository
-                .GetBudgetPaidPaymentsAsync(guid, CategoryType.SAVINGS);
+            var savingsPaymentsInBudget = await _budgetRepository
+                .GetPaidPaymentsInBudgetAsync(guid, CategoryType.SAVINGS);
 
-            var budgetIncomesWithSavings = await _budgetRepository
-                .GetBudgetIncomesWithSavingsAsync(guid);
+            var incomesWithSavingsInBudget = await _budgetRepository
+                .GetIncomesWithSavingsInBudgetAsync(guid);
 
-            decimal incomeSavings = budgetIncomesWithSavings
+            decimal incomeSavings = incomesWithSavingsInBudget
                 .Select(x => x.Savings)
                 .Sum();
 
-            needsResult = SumPayments(budgetNeedsPayments) + SumPlannedPayments(budgetNeedsPayments);
-            wantsResult = SumPayments(budgetWantsPayments) + SumPlannedPayments(budgetWantsPayments);
-            savingsResult = SumPayments(budgetSavingsPayments) + SumPlannedPayments(budgetSavingsPayments) + incomeSavings;
+            needsResult = SumPayments(needsPaymentsInBudget) + SumPlannedPayments(needsPaymentsInBudget);
+            wantsResult = SumPayments(wantsPaymentsInBudget) + SumPlannedPayments(wantsPaymentsInBudget);
+            savingsResult = SumPayments(savingsPaymentsInBudget) + SumPlannedPayments(savingsPaymentsInBudget) + incomeSavings;
+
+            return new ServiceStatus<GetCategoryStatsSumDto>()
+            {
+                Status = Status.SUCCESS,
+                Result = new GetCategoryStatsSumDto
+                {
+                    Needs = needsResult,
+                    Wants = wantsResult,
+                    Savings = savingsResult,
+                }
+            };
+        }
+
+        public async Task<ServiceStatus<GetCategoryStatsSumDto>> GetBudgetCategoryStatisticsAsync(
+            string fromDate,
+            string toDate)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            if (!from.HasValue || !to.HasValue)
+            {
+                return new ServiceStatus<GetCategoryStatsSumDto>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = "Dates error"
+                };
+            }
+
+            decimal needsResult = 0;
+            decimal wantsResult = 0;
+            decimal savingsResult = 0;
+
+            var needsPaymentsInRange = await _budgetRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    from.Value,
+                    to.Value,
+                    CategoryType.NEEDS);
+
+            var wantsPaymentsInRange = await _budgetRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    from.Value,
+                    to.Value,
+                    CategoryType.WANTS);
+
+            var savingsPaymentsInRange = await _budgetRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    from.Value,
+                    to.Value,
+                    CategoryType.SAVINGS);
+
+            var incomesWithSavingsInRange = await _budgetRepository
+                .GetIncomesWithSavingsInRangeAsync(
+                    from.Value,
+                    to.Value);
+
+            decimal incomeSavings = incomesWithSavingsInRange
+                .Select(x => x.Savings)
+                .Sum();
+
+            needsResult = SumPayments(needsPaymentsInRange) + SumPlannedPayments(needsPaymentsInRange);
+            wantsResult = SumPayments(wantsPaymentsInRange) + SumPlannedPayments(wantsPaymentsInRange);
+            savingsResult = SumPayments(savingsPaymentsInRange) + SumPlannedPayments(savingsPaymentsInRange) + incomeSavings;
 
             return new ServiceStatus<GetCategoryStatsSumDto>()
             {

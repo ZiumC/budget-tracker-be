@@ -247,7 +247,7 @@ namespace BudgetTracker.Repositories
                 .SumAsync();
         }
 
-        public async Task<IEnumerable<PaymentsAssignmentsCategories>> GetBudgetPaidPaymentsAsync(
+        public async Task<IEnumerable<PaymentsAssignmentsCategories>> GetPaidPaymentsInBudgetAsync(
             Guid guid,
             CategoryType type)
         {
@@ -304,10 +304,90 @@ namespace BudgetTracker.Repositories
             }
         }
 
-        public async Task<IEnumerable<IncomeModel>> GetBudgetIncomesWithSavingsAsync(Guid guid)
+        public async Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInBudgetAsync(Guid guid)
         {
             return await _mainDbContext.Income
                 .Where(i => i.IdBudget == guid && i.Savings > 0)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<PaymentsAssignmentsCategories>> GePaidPaymentsInBudgetRangeAsync(
+            DateTime fromDate,
+            DateTime toDate,
+            CategoryType type)
+        {
+            var paymentsQuery = _mainDbContext.Budget
+                .AsQueryable()
+                .Where(
+                    budget => budget.DateStart >= fromDate &&
+                    budget.DateEnd <= toDate)
+                .Join(
+                    _mainDbContext.Payments,
+                    budget => budget.Id,
+                    payment => payment.IdBudget,
+                    (budget, payment) => payment)
+                .Where(x => x.IsPaid == true)
+                .Join(
+                    _mainDbContext.PaymentCategoryAssignments,
+                    payment => payment.Id,
+                    assignment => assignment.IdPayment,
+                    (payment, assignment) => new
+                    {
+                        Payment = payment,
+                        Assignment = assignment
+                    })
+                .Join(
+                _mainDbContext.Categories,
+                    paymentAssignment => paymentAssignment.Assignment.IdCategory,
+                    category => category.Id,
+                    (paymentAssignment, category) => new
+                    {
+                        paymentAssignment.Payment,
+                        paymentAssignment.Assignment,
+                        Category = category,
+                    })
+                .Select(x => new PaymentsAssignmentsCategories
+                {
+                    Payment = x.Payment,
+                    Assignment = x.Assignment,
+                    Category = (PaymentCategoryModel)x.Category
+                });
+
+            switch (type)
+            {
+                case CategoryType.NEEDS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsNeeds)
+                        .ToListAsync();
+
+                case CategoryType.WANTS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsWants)
+                        .ToListAsync();
+
+                case CategoryType.SAVINGS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsSavings)
+                        .ToListAsync();
+                default:
+                    throw new Exception($"Category {type} not supported");
+            }
+        }
+
+        public async Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInRangeAsync(
+            DateTime fromDate,
+            DateTime toDate)
+        {
+            return await _mainDbContext.Budget
+                .Where(
+                    budget => budget.DateStart >= fromDate &&
+                    budget.DateEnd <= toDate)
+                .Join(
+                    _mainDbContext.Income,
+                    budget => budget.Id,
+                    income => income.IdBudget,
+                    (budget, income) => income)
+                .Where(x => x.Savings >= 0)
                 .ToListAsync();
         }
     }
