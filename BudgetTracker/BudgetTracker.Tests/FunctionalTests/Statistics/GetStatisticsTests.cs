@@ -748,5 +748,118 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid guid");
         }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenAddedNewIncomeThatContainsSavings()
+        {
+            //Arrange
+            Guid janGuid = DbSeed.Budget.Jan;
+            string incomeRequestUrl = $"/api/Budgets/{janGuid}/income";
+            string statisticsRequestUrl = $"/api/Statistics/budget/{janGuid}/categories";
+            var postIncomeDto = new PostIncomeDto
+            {
+                Name = "test",
+                Wage = 1332m,
+                Savings = 500m,
+                IsSurplus = true,
+                IdIncomeCategory = DbSeed.IncomeCategory.Savings,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var postResponse = await Client.PostAsJsonAsync(incomeRequestUrl, postIncomeDto);
+            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+
+            //Assert
+            postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            statsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var statsResult = await statsResponse.GetBudgetCategoryStatsDtoAsync();
+            statsResult?.Needs.Should().Be(549.0m);
+            statsResult?.Wants.Should().Be(0.0m);
+            statsResult?.Savings.Should().Be(623.0m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenAddedNewPayment()
+        {
+            //Arrange
+            Guid janGuid = DbSeed.Budget.Jan;
+            string paymentRequestUrl = $"/api/Budgets/{janGuid}/payment";
+            string statisticsRequestUrl = $"/api/Statistics/budget/{janGuid}/categories";
+            var postPaymentDto = new PostReguralPaymentDto
+            {
+                Name = "test",
+                Price = 420m,
+                Refund = 100m,
+                IsPaid = true,
+                IdPaymentCategory = DbSeed.PaymentCategory.Motorization,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var postResponse = await Client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
+            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+
+            //Assert
+            postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            statsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var statsResult = await statsResponse.GetBudgetCategoryStatsDtoAsync();
+            statsResult?.Needs.Should().Be(549.0m);
+            statsResult?.Wants.Should().Be(320.0m);
+            statsResult?.Savings.Should().Be(123.0m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenAddedNewPaymentAndItIsSavings()
+        {
+            //Arrange
+            Guid janGuid = DbSeed.Budget.Jan;
+            string paymentRequestUrl = $"/api/Budgets/{janGuid}/payment";
+            string statisticsRequestUrl = $"/api/Statistics/budget/{janGuid}/categories";
+            var postPaymentDto = new PostReguralPaymentDto
+            {
+                Name = "test",
+                Price = 420m,
+                Refund = 120m,
+                IsPaid = true,
+                IdPaymentCategory = DbSeed.PaymentCategory.Savings,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var postResponse = await Client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
+            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+
+            //Assert
+            postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            statsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var statsResult = await statsResponse.GetBudgetCategoryStatsDtoAsync();
+            statsResult?.Needs.Should().Be(549.0m);
+            statsResult?.Wants.Should().Be(0.0m);
+            statsResult?.Savings.Should().Be(423.0m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenGuidIsInvalid()
+        {
+            //Arrange
+            string guid = "AAAAAAAA";
+            string requestUri = $"/api/Statistics/budget/{guid}/categories";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid guid");
+        }
     }
 }

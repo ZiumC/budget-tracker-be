@@ -151,7 +151,6 @@ namespace BudgetTracker.Controllers
         /// <param name="guid">Budget unique identifier.</param>
         [SwaggerResponse(200, "Ok", typeof(GetCategoryStatsSumDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Statistics.BudgetCategories)]
         public async Task<IActionResult> GetBudgetCategoriesStats(Guid guid)
         {

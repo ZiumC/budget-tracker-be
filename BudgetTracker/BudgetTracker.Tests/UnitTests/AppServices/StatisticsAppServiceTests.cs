@@ -490,5 +490,53 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             result.Result?.Income.Wage.Should().Be(0.00m);
             result.Result?.Income.Savings.Should().Be(0.00m);
         }
+
+        [Fact]
+        public async Task GetBudgetCategoryStatisticsAsync_ShouldReturnSuccess()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new BudgetRepository(dbContext));
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await statisticsAppService
+                .GetBudgetCategoryStatisticsAsync(guid);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result?.Needs.Should().Be(549.0m);
+            result.Result?.Wants.Should().Be(0m);
+            result.Result?.Savings.Should().Be(123m);
+        }
+
+        [Fact]
+        public async Task GetBudgetCategoryStatisticsAsync_ShouldReturnSuccessWhenIsRandomGuid()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new BudgetRepository(dbContext));
+            Guid guid = Guid.NewGuid();
+
+            //Act
+            var result = await statisticsAppService
+                .GetBudgetCategoryStatisticsAsync(guid);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result?.Needs.Should().Be(0m);
+            result.Result?.Wants.Should().Be(0m);
+            result.Result?.Savings.Should().Be(0m);
+        }
     }
 }
