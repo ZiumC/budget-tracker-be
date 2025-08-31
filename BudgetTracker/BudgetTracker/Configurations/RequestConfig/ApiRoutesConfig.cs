@@ -54,6 +54,7 @@
             public const string BudgetCategories = $"{Budget}/categories";
             public const string Incomes = "incomes";
             public const string Payments = "payments";
+            public const string Categories = "categories";
             public const string PlannedPayments = $"{Payments}/planned";
         }
     }

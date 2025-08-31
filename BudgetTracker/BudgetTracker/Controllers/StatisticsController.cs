@@ -293,5 +293,21 @@ namespace BudgetTracker.Controllers
 
             return Ok(serviceStatus.Result);
         }
+
+        /// <summary>
+        /// Returns a sum of general categories in budget range. 
+        /// </summary>
+        /// <param name="fromDate">Budget date in format dd/MM/yyyy</param>
+        /// <param name="toDate">Budget date in format dd/MM/yyyy</param>
+        [SwaggerResponse(200, "Ok", typeof(GetCategoryStatsSumDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [HttpGet(ApiRoutesConfig.Statistics.Categories)]
+        public async Task<IActionResult> GetCategoriesStatsInRange(
+            [Required] string fromDate,
+            [Required] string toDate)
+        {
+            return Ok();
+        }
     }
 }
