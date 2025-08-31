@@ -31,5 +31,9 @@ namespace BudgetTracker.Repositories.Interfaces
             DateTime toDate);
 
         public Task<IEnumerable<IncomeModel>> GetBudgetIncomesAsync(Guid guid);
+        public Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInBudgetAsync(Guid guid);
+        public Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInRangeAsync(
+            DateTime fromDate,
+            DateTime toDate);
     }
 }

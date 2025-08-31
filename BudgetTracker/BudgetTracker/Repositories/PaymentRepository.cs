@@ -1,6 +1,8 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
+using BudgetTracker.Infrastructure.Type;
 using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.Records;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -392,6 +394,126 @@ namespace BudgetTracker.Repositories
             return await _mainDbContext.Payments
                 .Where(p => p.IdBudget == guid)
                 .ToListAsync();
+        }
+
+        public async Task<IEnumerable<PaymentsAssignmentsCategories>> GetPaidPaymentsInBudgetAsync(
+    Guid guid,
+    CategoryType type)
+        {
+
+            var paymentsQuery = _mainDbContext.Payments
+                .AsQueryable()
+                .Where(
+                    payment => payment.IdBudget == guid &&
+                    payment.IsPaid == true)
+                .Join(
+                    _mainDbContext.PaymentCategoryAssignments,
+                    payment => payment.Id,
+                    assignment => assignment.IdPayment,
+                    (payment, assignment) => new
+                    {
+                        Payment = payment,
+                        Assignment = assignment
+                    })
+                .Join(
+                    _mainDbContext.Categories,
+                    paymentAssignment => paymentAssignment.Assignment.IdCategory,
+                    category => category.Id,
+                    (paymentAssignment, category) => new
+                    {
+                        paymentAssignment.Payment,
+                        paymentAssignment.Assignment,
+                        Category = category
+                    })
+                .Select(x => new PaymentsAssignmentsCategories
+                {
+                    Payment = x.Payment,
+                    Assignment = x.Assignment,
+                    Category = (PaymentCategoryModel)x.Category
+                });
+
+            switch (type)
+            {
+                case CategoryType.NEEDS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsNeeds)
+                        .ToListAsync();
+
+                case CategoryType.WANTS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsWants)
+                        .ToListAsync();
+
+                case CategoryType.SAVINGS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsSavings)
+                        .ToListAsync();
+                default:
+                    throw new Exception($"Category {type} not supported");
+            }
+        }
+
+        public async Task<IEnumerable<PaymentsAssignmentsCategories>> GePaidPaymentsInBudgetRangeAsync(
+            DateTime fromDate,
+            DateTime toDate,
+            CategoryType type)
+        {
+            var paymentsQuery = _mainDbContext.Budget
+                .AsQueryable()
+                .Where(
+                    budget => budget.DateStart >= fromDate &&
+                    budget.DateStart <= toDate)
+                .Join(
+                    _mainDbContext.Payments,
+                    budget => budget.Id,
+                    payment => payment.IdBudget,
+                    (budget, payment) => payment)
+                .Where(x => x.IsPaid == true)
+                .Join(
+                    _mainDbContext.PaymentCategoryAssignments,
+                    payment => payment.Id,
+                    assignment => assignment.IdPayment,
+                    (payment, assignment) => new
+                    {
+                        Payment = payment,
+                        Assignment = assignment
+                    })
+                .Join(
+                _mainDbContext.Categories,
+                    paymentAssignment => paymentAssignment.Assignment.IdCategory,
+                    category => category.Id,
+                    (paymentAssignment, category) => new
+                    {
+                        paymentAssignment.Payment,
+                        paymentAssignment.Assignment,
+                        Category = category,
+                    })
+                .Select(x => new PaymentsAssignmentsCategories
+                {
+                    Payment = x.Payment,
+                    Assignment = x.Assignment,
+                    Category = (PaymentCategoryModel)x.Category
+                });
+
+            switch (type)
+            {
+                case CategoryType.NEEDS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsNeeds)
+                        .ToListAsync();
+
+                case CategoryType.WANTS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsWants)
+                        .ToListAsync();
+
+                case CategoryType.SAVINGS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsSavings)
+                        .ToListAsync();
+                default:
+                    throw new Exception($"Category {type} not supported");
+            }
         }
     }
 }

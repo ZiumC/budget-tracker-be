@@ -610,16 +610,22 @@ namespace BudgetTracker.Services.AppServices
             decimal wantsResult = 0;
             decimal savingsResult = 0;
 
-            var needsPaymentsInBudget = await _budgetRepository
-                .GetPaidPaymentsInBudgetAsync(guid, CategoryType.NEEDS);
+            var needsPaymentsInBudget = await _paymentRepository
+                .GetPaidPaymentsInBudgetAsync(
+                    guid,
+                    CategoryType.NEEDS);
 
-            var wantsPaymentsInBudget = await _budgetRepository
-                .GetPaidPaymentsInBudgetAsync(guid, CategoryType.WANTS);
+            var wantsPaymentsInBudget = await _paymentRepository
+                .GetPaidPaymentsInBudgetAsync(
+                    guid,
+                    CategoryType.WANTS);
 
-            var savingsPaymentsInBudget = await _budgetRepository
-                .GetPaidPaymentsInBudgetAsync(guid, CategoryType.SAVINGS);
+            var savingsPaymentsInBudget = await _paymentRepository
+                .GetPaidPaymentsInBudgetAsync(
+                    guid,
+                    CategoryType.SAVINGS);
 
-            var incomesWithSavingsInBudget = await _budgetRepository
+            var incomesWithSavingsInBudget = await _incomeRepository
                 .GetIncomesWithSavingsInBudgetAsync(guid);
 
             decimal incomeSavings = incomesWithSavingsInBudget
@@ -662,25 +668,25 @@ namespace BudgetTracker.Services.AppServices
             decimal wantsResult = 0;
             decimal savingsResult = 0;
 
-            var needsPaymentsInRange = await _budgetRepository
+            var needsPaymentsInRange = await _paymentRepository
                 .GePaidPaymentsInBudgetRangeAsync(
                     from.Value,
                     to.Value,
                     CategoryType.NEEDS);
 
-            var wantsPaymentsInRange = await _budgetRepository
+            var wantsPaymentsInRange = await _paymentRepository
                 .GePaidPaymentsInBudgetRangeAsync(
                     from.Value,
                     to.Value,
                     CategoryType.WANTS);
 
-            var savingsPaymentsInRange = await _budgetRepository
+            var savingsPaymentsInRange = await _paymentRepository
                 .GePaidPaymentsInBudgetRangeAsync(
                     from.Value,
                     to.Value,
                     CategoryType.SAVINGS);
 
-            var incomesWithSavingsInRange = await _budgetRepository
+            var incomesWithSavingsInRange = await _incomeRepository
                 .GetIncomesWithSavingsInRangeAsync(
                     from.Value,
                     to.Value);

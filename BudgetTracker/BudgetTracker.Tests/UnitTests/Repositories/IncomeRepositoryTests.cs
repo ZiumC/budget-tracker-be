@@ -494,5 +494,48 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             incomeAssignmentEneities.Keys.Should().HaveCount(0);
             incomeAssignmentEneities.Values.Should().HaveCount(0);
         }
+
+        [Fact]
+        public async Task GetIncomesWithSavingsInBudgetAsync_ShouldReturnIncomesInBudget()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await incomeRepository
+                .GetIncomesWithSavingsInBudgetAsync(guid);
+
+            //Assert
+            result
+                .Where(x => x.Savings == 0).ToList().Count()
+                .Should().Be(0);
+            result.Count().Should().BeGreaterThanOrEqualTo(1);
+        }
+
+        [Fact]
+        public async Task GetIncomesWithSavingsInBudgetAsync_ShouldReturnIncomesInRange()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            DateTime fromDate = DateTime.Parse("01.01.2025");
+            DateTime toDate = DateTime.Parse("01.02.2025");
+
+            //Act
+            var result = await incomeRepository
+                .GetIncomesWithSavingsInRangeAsync(
+                    fromDate,
+                    toDate);
+
+            //Assert
+            result
+                .Where(x => x.Savings == 0).ToList().Count()
+                .Should().Be(0);
+            result.Count().Should().BeGreaterThanOrEqualTo(1);
+        }
     }
 }

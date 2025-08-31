@@ -254,5 +254,30 @@ namespace BudgetTracker.Repositories
                 .Where(i => i.IdBudget == guid)
                 .ToListAsync();
         }
+
+        public async Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInBudgetAsync(Guid guid)
+        {
+            return await _mainDbContext.Income
+                .Where(i => i.IdBudget == guid && i.Savings > 0)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInRangeAsync(
+            DateTime fromDate,
+            DateTime toDate)
+        {
+
+            return await _mainDbContext.Budget
+                .Where(
+                    budget => budget.DateStart >= fromDate &&
+                    budget.DateStart <= toDate)
+                .Join(
+                    _mainDbContext.Income,
+                    budget => budget.Id,
+                    income => income.IdBudget,
+                    (budget, income) => income)
+                .Where(x => x.Savings > 0)
+                .ToListAsync();
+        }
     }
 }

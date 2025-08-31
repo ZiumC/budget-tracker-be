@@ -1,4 +1,6 @@
-﻿using BudgetTracker.Models.DatabaseModels.Payment;
+﻿using BudgetTracker.Infrastructure.Type;
+using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.Records;
 
 namespace BudgetTracker.Repositories.Interfaces
 {
@@ -46,5 +48,12 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<bool> CreatePaymentAssignmentAsync(
             PaymentCategoryAssignmentModel newPaymentAssignment);
         public Task<IEnumerable<PaymentBase>> GetBudgetPaymentsBaseAsync(Guid guid);
+        public Task<IEnumerable<PaymentsAssignmentsCategories>> GetPaidPaymentsInBudgetAsync(
+            Guid guid,
+            CategoryType type);
+        public Task<IEnumerable<PaymentsAssignmentsCategories>> GePaidPaymentsInBudgetRangeAsync(
+            DateTime fromDate,
+            DateTime toDate,
+            CategoryType type);
     }
 }

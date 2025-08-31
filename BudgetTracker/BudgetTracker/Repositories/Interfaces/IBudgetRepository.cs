@@ -1,7 +1,4 @@
-﻿using BudgetTracker.Infrastructure.Type;
-using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Models.DatabaseModels.Income;
-using BudgetTracker.Models.Records;
+﻿using BudgetTracker.Models.DatabaseModel;
 
 namespace BudgetTracker.Repositories.Interfaces
 {
@@ -24,17 +21,5 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<bool> UpdateBudgetEntityDataAsync(BudgetModel budget);
         public Task<bool> DeleteBudgetEntityAsync(BudgetModel budget);
         public Task<int> GetBudgetsCountAsync();
-        public Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInBudgetAsync(Guid guid);
-        public Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInRangeAsync(
-            DateTime fromDate,
-            DateTime toDate);
-        public Task<IEnumerable<PaymentsAssignmentsCategories>> GetPaidPaymentsInBudgetAsync(
-            Guid guid,
-            CategoryType type);
-        public Task<IEnumerable<PaymentsAssignmentsCategories>> GePaidPaymentsInBudgetRangeAsync(
-            DateTime fromDate,
-            DateTime toDate,
-            CategoryType type);
-
     }
 }
