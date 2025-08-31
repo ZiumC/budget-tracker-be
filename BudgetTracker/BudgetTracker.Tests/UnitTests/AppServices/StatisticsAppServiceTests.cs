@@ -492,7 +492,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         }
 
         [Fact]
-        public async Task GetBudgetCategoryStatisticsAsync_ShouldReturnSuccess()
+        public async Task GetBudgetCategoryStatisticsAsync_ShouldReturnSuccess_WhenIsBudget()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -516,7 +516,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         }
 
         [Fact]
-        public async Task GetBudgetCategoryStatisticsAsync_ShouldReturnSuccessWhenIsRandomGuid()
+        public async Task GetBudgetCategoryStatisticsAsync_ShouldReturnSuccess_WhenIsRandomGuid()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -537,6 +537,61 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             result.Result?.Needs.Should().Be(0m);
             result.Result?.Wants.Should().Be(0m);
             result.Result?.Savings.Should().Be(0m);
+        }
+
+        [Fact]
+        public async Task GetBudgetCategoryStatisticsAsync_ShouldReturnSuccess_WhenIsRange()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new BudgetRepository(dbContext));
+            string fromDate = "01.01.2025";
+            string toDate = "01.02.2025";
+
+            //Act
+            var result = await statisticsAppService
+                .GetBudgetCategoryStatisticsAsync(
+                    fromDate,
+                    toDate);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+            result.Result?.Needs.Should().Be(549.0m);
+            result.Result?.Wants.Should().Be(0m);
+            result.Result?.Savings.Should().Be(123m);
+        }
+
+        [Fact]
+        public async Task GetBudgetCategoryStatisticsAsync_ShouldReturnValidationFailure_WhenIsInvalidRange()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new BudgetRepository(dbContext));
+            string exampleDate = "01.02.2025";
+
+            //Act
+            var result1 = await statisticsAppService
+                .GetBudgetCategoryStatisticsAsync(
+                    "",
+                    exampleDate);
+            var result2 = await statisticsAppService
+                .GetBudgetCategoryStatisticsAsync(
+                    exampleDate,
+                    "");
+
+            //Assert
+            result1.Status.Should().Be(Status.VALIDATION_FAILURE);
+            result2.Status.Should().Be(Status.VALIDATION_FAILURE);
         }
     }
 }

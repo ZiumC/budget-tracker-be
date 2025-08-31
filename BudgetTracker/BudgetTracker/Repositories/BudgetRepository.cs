@@ -390,7 +390,7 @@ namespace BudgetTracker.Repositories
                     budget => budget.Id,
                     income => income.IdBudget,
                     (budget, income) => income)
-                .Where(x => x.Savings >= 0)
+                .Where(x => x.Savings > 0)
                 .ToListAsync();
         }
     }

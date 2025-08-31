@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Infrastructure.Type;
 using BudgetTracker.Models.DatabaseModel;
 using BudgetTracker.Repositories;
 using BudgetTracker.Tests.DbContexts;
@@ -319,6 +320,130 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             result.Should().Be(151.02m);
+        }
+
+        [Fact]
+        public async Task GetIncomesWithSavingsInBudgetAsync_ShouldReturnIncomesInBudget()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await budgetRepository
+                .GetIncomesWithSavingsInBudgetAsync(guid);
+
+            //Assert
+            result
+                .Where(x => x.Savings == 0).ToList().Count()
+                .Should().Be(0);
+            result.Count().Should().BeGreaterThanOrEqualTo(1);
+        }
+
+        [Fact]
+        public async Task GetIncomesWithSavingsInBudgetAsync_ShouldReturnIncomesInRange()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            DateTime fromDate = DateTime.Parse("01.01.2025");
+            DateTime toDate = DateTime.Parse("01.02.2025");
+
+            //Act
+            var result = await budgetRepository
+                .GetIncomesWithSavingsInRangeAsync(
+                    fromDate,
+                    toDate);
+
+            //Assert
+            result
+                .Where(x => x.Savings == 0).ToList().Count()
+                .Should().Be(0);
+            result.Count().Should().BeGreaterThanOrEqualTo(1);
+        }
+
+        [Fact]
+        public async Task GetPaidPaymentsInBudgetAsync_ShouldReturnPaymentsInBudget()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var needsResult = await budgetRepository
+                .GetPaidPaymentsInBudgetAsync(
+                    guid,
+                    CategoryType.NEEDS);
+            var wantsResult = await budgetRepository
+                .GetPaidPaymentsInBudgetAsync(
+                    guid,
+                    CategoryType.WANTS);
+            var savingsResult = await budgetRepository
+                .GetPaidPaymentsInBudgetAsync(
+                    guid,
+                    CategoryType.SAVINGS);
+
+            //Assert
+            needsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            needsResult.Count().Should().BeGreaterThanOrEqualTo(1);
+            wantsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            wantsResult.Count().Should().BeGreaterThanOrEqualTo(0);
+            savingsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            savingsResult.Count().Should().BeGreaterThanOrEqualTo(0);
+        }
+
+        [Fact]
+        public async Task GetPaidPaymentsInBudgetAsync_ShouldReturnPaymentsInRange()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+            DateTime fromDate = DateTime.Parse("01.01.2025");
+            DateTime toDate = DateTime.Parse("01.02.2025");
+
+            //Act
+            var needsResult = await budgetRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    fromDate,
+                    toDate,
+                    CategoryType.NEEDS);
+            var wantsResult = await budgetRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    fromDate,
+                    toDate,
+                    CategoryType.WANTS);
+            var savingsResult = await budgetRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    fromDate,
+                    toDate,
+                    CategoryType.SAVINGS);
+
+            //Assert
+            needsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            needsResult.Count().Should().BeGreaterThanOrEqualTo(1);
+            wantsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            wantsResult.Count().Should().BeGreaterThanOrEqualTo(0);
+            savingsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            savingsResult.Count().Should().BeGreaterThanOrEqualTo(0);
         }
     }
 }
