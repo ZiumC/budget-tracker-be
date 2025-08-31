@@ -320,7 +320,7 @@ namespace BudgetTracker.Repositories
                 .AsQueryable()
                 .Where(
                     budget => budget.DateStart >= fromDate &&
-                    budget.DateEnd <= toDate)
+                    budget.DateStart <= toDate)
                 .Join(
                     _mainDbContext.Payments,
                     budget => budget.Id,
@@ -374,14 +374,17 @@ namespace BudgetTracker.Repositories
             }
         }
 
+
+
         public async Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInRangeAsync(
             DateTime fromDate,
             DateTime toDate)
         {
+
             return await _mainDbContext.Budget
                 .Where(
                     budget => budget.DateStart >= fromDate &&
-                    budget.DateEnd <= toDate)
+                    budget.DateStart <= toDate)
                 .Join(
                     _mainDbContext.Income,
                     budget => budget.Id,

@@ -750,7 +750,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenAddedNewIncomeThatContainsSavings()
+        public async Task Should_ReturnOk_WhenAddedIncomeWithSavingsInBudget()
         {
             //Arrange
             Guid janGuid = DbSeed.Budget.Jan;
@@ -781,7 +781,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenAddedNewPayment()
+        public async Task Should_ReturnOk_WhenAddedPaymentInBudget()
         {
             //Arrange
             Guid janGuid = DbSeed.Budget.Jan;
@@ -812,7 +812,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenAddedNewPaymentAndItIsSavings()
+        public async Task Should_ReturnOk_WhenAddedPaymentTypeOfSavingsInBudget()
         {
             //Arrange
             Guid janGuid = DbSeed.Budget.Jan;
@@ -860,6 +860,172 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid guid");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenAddedIncomeWithSavingsInRange()
+        {
+            //Arrange
+            Guid febGuid = DbSeed.Budget.Feb;
+            string fromDate = "01.01.2025";
+            string toDate = "01.02.2025";
+            string incomeRequestUrl = $"/api/Budgets/{febGuid}/income";
+            string statisticsRequestUrl = $"/api/Statistics/categories?" +
+                $"fromDate={fromDate}&toDate={toDate}";
+            var postIncomeDto = new PostIncomeDto
+            {
+                Name = "test",
+                Wage = 1332m,
+                Savings = 500m,
+                IsSurplus = true,
+                IdIncomeCategory = DbSeed.IncomeCategory.Savings,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var postResponse = await Client.PostAsJsonAsync(incomeRequestUrl, postIncomeDto);
+            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+
+            //Assert
+            postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            statsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var statsResult = await statsResponse.GetBudgetCategoryStatsDtoAsync();
+            statsResult?.Needs.Should().Be(549.0m);
+            statsResult?.Wants.Should().Be(0.0m);
+            statsResult?.Savings.Should().Be(623.0m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenAddedPaymentInRange()
+        {
+            //Arrange
+            Guid febGuid = DbSeed.Budget.Feb;
+            string fromDate = "01.01.2025";
+            string toDate = "01.02.2025";
+            string paymentRequestUrl = $"/api/Budgets/{febGuid}/payment";
+            string statisticsRequestUrl = $"/api/Statistics/categories?" +
+                $"fromDate={fromDate}&toDate={toDate}";
+            var postPaymentDto = new PostReguralPaymentDto
+            {
+                Name = "test",
+                Price = 420m,
+                Refund = 100m,
+                IsPaid = true,
+                IdPaymentCategory = DbSeed.PaymentCategory.Motorization,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var postResponse = await Client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
+            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+
+            //Assert
+            postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            statsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var statsResult = await statsResponse.GetBudgetCategoryStatsDtoAsync();
+            statsResult?.Needs.Should().Be(549.0m);
+            statsResult?.Wants.Should().Be(320.0m);
+            statsResult?.Savings.Should().Be(123.0m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenAddedPaymentTypeOfSavingsInRange()
+        {
+            //Arrange
+            Guid febGuid = DbSeed.Budget.Feb;
+            string fromDate = "01.01.2025";
+            string toDate = "01.02.2025";
+            string paymentRequestUrl = $"/api/Budgets/{febGuid}/payment";
+            string statisticsRequestUrl = $"/api/Statistics/categories?" +
+                $"fromDate={fromDate}&toDate={toDate}";
+            var postPaymentDto = new PostReguralPaymentDto
+            {
+                Name = "test",
+                Price = 420m,
+                Refund = 120m,
+                IsPaid = true,
+                IdPaymentCategory = DbSeed.PaymentCategory.Savings,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var postResponse = await Client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
+            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+
+            //Assert
+            postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            statsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var statsResult = await statsResponse.GetBudgetCategoryStatsDtoAsync();
+            statsResult?.Needs.Should().Be(549.0m);
+            statsResult?.Wants.Should().Be(0.0m);
+            statsResult?.Savings.Should().Be(423.0m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenStatsRangeInvalid()
+        {
+            //Arrange
+            string fromDate = "01.02.2025";
+            string toDate = "01.01.2025";
+            string requestUri = $"/api/Statistics/categories?" +
+                $"fromDate={fromDate}&toDate={toDate}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid query (date)");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenToDateIsMissing()
+        {
+            //Arrange
+            string fromDate = "01.02.2025";
+            string requestUri = $"/api/Statistics/categories?" +
+                $"fromDate={fromDate}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Model contains errors");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenFromDateIsMissing()
+        {
+            //Arrange
+            string toDate = "01.02.2025";
+            string requestUri = $"/api/Statistics/categories?" +
+                $"toDate={toDate}";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Model contains errors");
         }
     }
 }
