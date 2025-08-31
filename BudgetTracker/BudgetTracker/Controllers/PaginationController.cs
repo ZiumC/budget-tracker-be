@@ -41,7 +41,7 @@ namespace BudgetTracker.Controllers
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PaginateBudgetGuidPayments)]
+        [HttpGet(ApiRoutesConfig.Pagination.BudgetPayments)]
         public async Task<IActionResult> GetBudgetPaymentsPages(
             Guid guid,
             [Required] int pageSize,
@@ -74,7 +74,7 @@ namespace BudgetTracker.Controllers
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PaginateBudgetGuidIncomes)]
+        [HttpGet(ApiRoutesConfig.Pagination.BudgetIncomes)]
         public async Task<IActionResult> GetBudgetIncomesPages(
             Guid guid,
             [Required] int pageSize,
@@ -107,7 +107,7 @@ namespace BudgetTracker.Controllers
         /// <param name="toDate">Date in format dd/MM/yyyy (optional)</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PaginateBudgetGuidPaymentsPlanned)]
+        [HttpGet(ApiRoutesConfig.Pagination.BudgetPlannedPayments)]
         public async Task<IActionResult> GetBudgetPlannedPaymentsPages(
             Guid guid,
             [Required] int pageSize,
@@ -138,7 +138,7 @@ namespace BudgetTracker.Controllers
         /// <param name="pageSize">Page size (required).</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PaginateCategoriesPayment)]
+        [HttpGet(ApiRoutesConfig.Pagination.CategoryPayment)]
         public async Task<IActionResult> GetCategoriesPages(
             [Required] string type,
             [Required] int pageSize)
@@ -173,7 +173,7 @@ namespace BudgetTracker.Controllers
         /// <param name="pageSize">Page size (required).</param>
         [SwaggerResponse(200, "Ok", typeof(ReturnPageDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.PaginateCategoriesIncome)]
+        [HttpGet(ApiRoutesConfig.Pagination.CategoryIncome)]
         public async Task<IActionResult> GetIncomeCategoryPages(
             [Required] int pageSize)
         {

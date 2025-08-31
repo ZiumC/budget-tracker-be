@@ -1,9 +1,11 @@
 ﻿using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Infrastructure.Type;
 using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos.Statistics;
+using BudgetTracker.Models.Records;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
 
@@ -263,6 +265,29 @@ namespace BudgetTracker.Services.AppServices
             return result;
         }
 
+        private decimal SumPayments(IEnumerable<PaymentsAssignmentsCategories> budgetPayments)
+        {
+            var regularPayments = budgetPayments
+               .Select(x => x.Payment)
+               .OfType<PaymentModel>();
+
+            decimal reguralPriceSum = regularPayments
+                .Select(x => x.Price).Sum();
+            decimal reguralRefundSum = regularPayments
+                .Select(x => x.Refund).Sum();
+
+            return reguralPriceSum - reguralRefundSum;
+        }
+
+        private decimal SumPlannedPayments(IEnumerable<PaymentsAssignmentsCategories> budgetPayments)
+        {
+            var plannedPayments = budgetPayments
+                .Select(x => x.Payment)
+                .OfType<PlannedPayment>();
+
+            return plannedPayments.Select(x => x.RealPrice).Sum();
+        }
+
         public async Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetBudgetIncomeStatisticsAsync(
             Guid guid)
         {
@@ -517,7 +542,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<BudgetStatisticsDto>> GetBudgetSumAsync(Guid guid)
+        public async Task<ServiceStatus<GetStatsBaseSumDto>> GetBudgetSumAsync(Guid guid)
         {
             var budgetPlannedPaymentEstimateSum = await _budgetRepository
                 .GetBudgetPlannedPaymentEstimatedSumAsync(guid);
@@ -534,28 +559,129 @@ namespace BudgetTracker.Services.AppServices
             var budgetIncomeSavingsSum = await _budgetRepository
                 .GetBudgetIncomeSavingsSumAsync(guid);
 
-            return new ServiceStatus<BudgetStatisticsDto>
+            return new ServiceStatus<GetStatsBaseSumDto>
             {
                 Status = Status.SUCCESS,
-                Result = new BudgetStatisticsDto
+                Result = new GetStatsBaseSumDto
                 {
-                    PlannedPayment = new BudgetStatisticsDto.PlannedPaymentStats
+                    PlannedPayment = new GetStatsBaseSumDto.PlannedPaymentSum
                     {
                         Estimated = budgetPlannedPaymentEstimateSum,
                         RealPrice = budgetPlannedPaymentRealPriceSum
                     },
 
-                    RegularPayment = new BudgetStatisticsDto.RegularPaymentStats
+                    RegularPayment = new GetStatsBaseSumDto.RegularPaymentSum
                     {
                         Price = budgetRegularPaymentPriceSum,
                         Refund = budgetRegularPaymentRefundSum
                     },
 
-                    Income = new BudgetStatisticsDto.IncomeStats
+                    Income = new GetStatsBaseSumDto.IncomeSum
                     {
                         Wage = budgetIncomeWageSum,
                         Savings = budgetIncomeSavingsSum
                     }
+                }
+            };
+        }
+
+        public async Task<ServiceStatus<GetCategoryStatsSumDto>> GetBudgetCategoryStatisticsAsync(Guid guid)
+        {
+            decimal needsResult = 0;
+            decimal wantsResult = 0;
+            decimal savingsResult = 0;
+
+            var needsPaymentsInBudget = await _budgetRepository
+                .GetPaidPaymentsInBudgetAsync(guid, CategoryType.NEEDS);
+
+            var wantsPaymentsInBudget = await _budgetRepository
+                .GetPaidPaymentsInBudgetAsync(guid, CategoryType.WANTS);
+
+            var savingsPaymentsInBudget = await _budgetRepository
+                .GetPaidPaymentsInBudgetAsync(guid, CategoryType.SAVINGS);
+
+            var incomesWithSavingsInBudget = await _budgetRepository
+                .GetIncomesWithSavingsInBudgetAsync(guid);
+
+            decimal incomeSavings = incomesWithSavingsInBudget
+                .Select(x => x.Savings)
+                .Sum();
+
+            needsResult = SumPayments(needsPaymentsInBudget) + SumPlannedPayments(needsPaymentsInBudget);
+            wantsResult = SumPayments(wantsPaymentsInBudget) + SumPlannedPayments(wantsPaymentsInBudget);
+            savingsResult = SumPayments(savingsPaymentsInBudget) + SumPlannedPayments(savingsPaymentsInBudget) + incomeSavings;
+
+            return new ServiceStatus<GetCategoryStatsSumDto>()
+            {
+                Status = Status.SUCCESS,
+                Result = new GetCategoryStatsSumDto
+                {
+                    Needs = needsResult,
+                    Wants = wantsResult,
+                    Savings = savingsResult,
+                }
+            };
+        }
+
+        public async Task<ServiceStatus<GetCategoryStatsSumDto>> GetBudgetCategoryStatisticsAsync(
+            string fromDate,
+            string toDate)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            if (!from.HasValue || !to.HasValue)
+            {
+                return new ServiceStatus<GetCategoryStatsSumDto>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = "Dates error"
+                };
+            }
+
+            decimal needsResult = 0;
+            decimal wantsResult = 0;
+            decimal savingsResult = 0;
+
+            var needsPaymentsInRange = await _budgetRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    from.Value,
+                    to.Value,
+                    CategoryType.NEEDS);
+
+            var wantsPaymentsInRange = await _budgetRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    from.Value,
+                    to.Value,
+                    CategoryType.WANTS);
+
+            var savingsPaymentsInRange = await _budgetRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    from.Value,
+                    to.Value,
+                    CategoryType.SAVINGS);
+
+            var incomesWithSavingsInRange = await _budgetRepository
+                .GetIncomesWithSavingsInRangeAsync(
+                    from.Value,
+                    to.Value);
+
+            decimal incomeSavings = incomesWithSavingsInRange
+                .Select(x => x.Savings)
+                .Sum();
+
+            needsResult = SumPayments(needsPaymentsInRange) + SumPlannedPayments(needsPaymentsInRange);
+            wantsResult = SumPayments(wantsPaymentsInRange) + SumPlannedPayments(wantsPaymentsInRange);
+            savingsResult = SumPayments(savingsPaymentsInRange) + SumPlannedPayments(savingsPaymentsInRange) + incomeSavings;
+
+            return new ServiceStatus<GetCategoryStatsSumDto>()
+            {
+                Status = Status.SUCCESS,
+                Result = new GetCategoryStatsSumDto
+                {
+                    Needs = needsResult,
+                    Wants = wantsResult,
+                    Savings = savingsResult,
                 }
             };
         }

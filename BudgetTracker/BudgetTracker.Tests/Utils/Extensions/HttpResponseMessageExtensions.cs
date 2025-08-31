@@ -118,7 +118,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
             return JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, decimal>>>(responseBody);
         }
 
-        internal static async Task<BudgetStatisticsDto?> GetBudgetStatisticsDtoAsync(
+        internal static async Task<GetStatsBaseSumDto?> GetBudgetStatisticsDtoAsync(
             this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -134,7 +134,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<BudgetStatisticsDto>(responseBody);
+            return JsonConvert.DeserializeObject<GetStatsBaseSumDto>(responseBody);
         }
 
         internal static async Task<GetIncomeDto[]?> GetIncomesDtoAsync(
@@ -287,6 +287,25 @@ namespace BudgetTracker.Tests.Utils.Extensions
             }
 
             return JsonConvert.DeserializeObject<GetIncomeCategoryDto[]>(responseBody);
+        }
+
+        internal static async Task<GetCategoryStatsSumDto?> GetBudgetCategoryStatsDtoAsync(
+                this HttpResponseMessage response)
+        {
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException("Should be success instead of error");
+            }
+
+            var responseBody = await new StreamReader(response.Content.ReadAsStream())
+                .ReadToEndAsync();
+
+            if (string.IsNullOrEmpty(responseBody))
+            {
+                return null;
+            }
+
+            return JsonConvert.DeserializeObject<GetCategoryStatsSumDto>(responseBody);
         }
     }
 }
