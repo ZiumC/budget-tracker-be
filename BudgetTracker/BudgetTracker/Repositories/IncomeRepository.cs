@@ -247,5 +247,12 @@ namespace BudgetTracker.Repositories
 
             return result;
         }
+
+        public async Task<IEnumerable<IncomeModel>> GetBudgetIncomesAsync(Guid guid)
+        {
+            return await _mainDbContext.Income
+                .Where(i => i.IdBudget == guid)
+                .ToListAsync();
+        }
     }
 }

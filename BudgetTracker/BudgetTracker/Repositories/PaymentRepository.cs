@@ -386,5 +386,12 @@ namespace BudgetTracker.Repositories
 
             return result;
         }
+
+        public async Task<IEnumerable<PaymentBase>> GetBudgetPaymentsBaseAsync(Guid guid)
+        {
+            return await _mainDbContext.Payments
+                .Where(p => p.IdBudget == guid)
+                .ToListAsync();
+        }
     }
 }

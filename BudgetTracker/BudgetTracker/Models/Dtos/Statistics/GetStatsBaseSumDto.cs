@@ -2,16 +2,16 @@
 {
     public class GetStatsBaseSumDto
     {
-        public required PlannedPaymentSum PlannedPayment { get; set; }
-        public required RegularPaymentSum RegularPayment { get; set; }
+        public required PlannedSum PlannedPayment { get; set; }
+        public required RegularSum RegularPayment { get; set; }
         public required IncomeSum Income { get; set; }
 
-        public class PlannedPaymentSum
+        public class PlannedSum
         {
             public decimal Estimated { get; set; }
             public decimal RealPrice { get; set; }
         }
-        public class RegularPaymentSum
+        public class RegularSum
         {
             public decimal Price { get; set; }
             public decimal Refund { get; set; }

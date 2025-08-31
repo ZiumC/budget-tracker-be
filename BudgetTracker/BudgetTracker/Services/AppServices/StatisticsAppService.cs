@@ -544,42 +544,61 @@ namespace BudgetTracker.Services.AppServices
 
         public async Task<ServiceStatus<GetStatsBaseSumDto>> GetBudgetSumAsync(Guid guid)
         {
-            var budgetPlannedPaymentEstimateSum = await _budgetRepository
-                .GetBudgetPlannedPaymentEstimatedSumAsync(guid);
-            var budgetPlannedPaymentRealPriceSum = await _budgetRepository
-                .GetBudgetPlannedPaymentRealPriceSumAsync(guid);
+            var budgetPayments = await _paymentRepository
+                .GetBudgetPaymentsBaseAsync(guid);
 
-            var budgetRegularPaymentPriceSum = await _budgetRepository
-                .GetBudgetRegularPaymentPriceSumAsync(guid);
-            var budgetRegularPaymentRefundSum = await _budgetRepository
-                .GetBudgetRegularPaymentRefundSumAsync(guid);
+            var budgetIncomes = await _incomeRepository
+                .GetBudgetIncomesAsync(guid);
 
-            var budgetIncomeWageSum = await _budgetRepository
-                .GetBudgetIncomeWageSumAsync(guid);
-            var budgetIncomeSavingsSum = await _budgetRepository
-                .GetBudgetIncomeSavingsSumAsync(guid);
+            decimal estimatedSum = budgetPayments
+                .OfType<PlannedPayment>()
+                .Select(x => x.Estimated)
+                .Sum();
+
+            decimal realPriceSum = budgetPayments
+                .OfType<PlannedPayment>()
+                .Select(x => x.RealPrice)
+                .Sum();
+
+            decimal priceSum = budgetPayments
+                .OfType<PaymentModel>()
+                .Select(x => x.Price)
+                .Sum();
+
+            decimal refundSum = budgetPayments
+                .OfType<PaymentModel>()
+                .Select(x => x.Refund)
+                .Sum();
+
+            decimal wageSum = budgetIncomes
+                .Select(x => x.Wage)
+                .Sum();
+
+            decimal savingsSum = budgetIncomes
+                .Select(x => x.Savings)
+                .Sum();
 
             return new ServiceStatus<GetStatsBaseSumDto>
             {
                 Status = Status.SUCCESS,
                 Result = new GetStatsBaseSumDto
                 {
-                    PlannedPayment = new GetStatsBaseSumDto.PlannedPaymentSum
+                    PlannedPayment = new GetStatsBaseSumDto.PlannedSum
                     {
-                        Estimated = budgetPlannedPaymentEstimateSum,
-                        RealPrice = budgetPlannedPaymentRealPriceSum
+                        Estimated = estimatedSum,
+                        RealPrice = realPriceSum
                     },
 
-                    RegularPayment = new GetStatsBaseSumDto.RegularPaymentSum
+                    RegularPayment = new GetStatsBaseSumDto.RegularSum
                     {
-                        Price = budgetRegularPaymentPriceSum,
-                        Refund = budgetRegularPaymentRefundSum
+                        Price = priceSum,
+                        Refund = refundSum
                     },
 
                     Income = new GetStatsBaseSumDto.IncomeSum
                     {
-                        Wage = budgetIncomeWageSum,
-                        Savings = budgetIncomeSavingsSum
+                        Wage = wageSum,
+                        Savings = savingsSum
                     }
                 }
             };

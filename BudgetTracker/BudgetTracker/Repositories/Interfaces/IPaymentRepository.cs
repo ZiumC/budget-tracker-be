@@ -45,5 +45,6 @@ namespace BudgetTracker.Repositories.Interfaces
 
         public Task<bool> CreatePaymentAssignmentAsync(
             PaymentCategoryAssignmentModel newPaymentAssignment);
+        public Task<IEnumerable<PaymentBase>> GetBudgetPaymentsBaseAsync(Guid guid);
     }
 }
