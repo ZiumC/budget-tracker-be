@@ -78,7 +78,7 @@ namespace BudgetTracker.Services.AppServices
             return categories;
         }
 
-        private async Task<List<IncomeStatsDto>> GroupIncomeSumByCategories(
+        private async Task<List<IncomeStatistics>> GroupIncomeSumByCategories(
             Dictionary<IncomeModel, IncomeCategoryAssignmentModel?> incomeDictionary)
         {
             List<Guid?> categoryIds = incomeDictionary.Values
@@ -98,7 +98,7 @@ namespace BudgetTracker.Services.AppServices
                  })
                  .ToList()
                  .GroupBy(x => x.Category)
-                 .Select(x => new IncomeStatsDto
+                 .Select(x => new IncomeStatistics
                  {
                      CategoryName = x.Key.Name,
                      IncomeSum = x.Sum(x => x.Income.Wage),
@@ -109,7 +109,7 @@ namespace BudgetTracker.Services.AppServices
                  .ToList();
         }
 
-        private async Task<List<ReguralPaymentStatsDto>> GroupReguralPaymentSumByCategories(
+        private async Task<List<ReguralPaymentStatistics>> GroupReguralPaymentSumByCategories(
             Dictionary<PaymentModel, PaymentCategoryAssignmentModel?> paymentDictionary)
         {
             List<Guid?> categoryIds = paymentDictionary.Values
@@ -129,7 +129,7 @@ namespace BudgetTracker.Services.AppServices
                  })
                  .ToList()
                  .GroupBy(x => x.Category)
-                 .Select(x => new ReguralPaymentStatsDto
+                 .Select(x => new ReguralPaymentStatistics
                  {
                      CategoryName = x.Key.Name,
                      PriceSum = x.Sum(x => x.Payment.Price),
@@ -140,7 +140,7 @@ namespace BudgetTracker.Services.AppServices
                  .ToList();
         }
 
-        private async Task<List<PlannedPaymentStatsDto>> GroupPlannedPaymentSumByCategories(
+        private async Task<List<PlannedPaymentStatistics>> GroupPlannedPaymentSumByCategories(
             Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?> paymentDictionary)
         {
             List<Guid?> categoryIds = paymentDictionary.Values
@@ -159,7 +159,7 @@ namespace BudgetTracker.Services.AppServices
                     Payment = assignment.Key
                 })
                 .GroupBy(x => x.Category)
-                .Select(x => new PlannedPaymentStatsDto
+                .Select(x => new PlannedPaymentStatistics
                 {
                     CategoryName = x.Key.Name,
                     PriceSum = x.Sum(x => x.Payment.RealPrice),
@@ -170,7 +170,7 @@ namespace BudgetTracker.Services.AppServices
         }
 
         private Dictionary<string, Dictionary<string, decimal>> TransformIncomesToDictionary(
-            List<IncomeStatsDto> groupedIncomes,
+            List<IncomeStatistics> groupedIncomes,
             Dictionary<IncomeModel, IncomeCategoryAssignmentModel?> incomeDictionary)
         {
             var result = new Dictionary<string, Dictionary<string, decimal>>();
@@ -202,7 +202,7 @@ namespace BudgetTracker.Services.AppServices
         }
 
         private Dictionary<string, Dictionary<string, decimal>> TransformReguralPaymentsToDictionary(
-            List<ReguralPaymentStatsDto> groupedPayments,
+            List<ReguralPaymentStatistics> groupedPayments,
             Dictionary<PaymentModel, PaymentCategoryAssignmentModel?> paymentDictionary)
         {
             var result = new Dictionary<string, Dictionary<string, decimal>>();
@@ -234,7 +234,7 @@ namespace BudgetTracker.Services.AppServices
         }
 
         private Dictionary<string, Dictionary<string, decimal>> TransformPlannedPaymentsToDictionary(
-            List<PlannedPaymentStatsDto> groupedPayments,
+            List<PlannedPaymentStatistics> groupedPayments,
             Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?> paymentDictionary)
         {
             var result = new Dictionary<string, Dictionary<string, decimal>>();

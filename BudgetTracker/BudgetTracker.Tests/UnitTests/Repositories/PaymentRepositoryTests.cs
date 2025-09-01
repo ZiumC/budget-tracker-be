@@ -974,6 +974,28 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
+        public async Task GetBudgetPaymentsBaseAsync_ShouldReturnEntities()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var paymentsBase = await paymentRepository
+                .GetBudgetPaymentsBaseAsync(guid);
+
+            //Assert
+            paymentsBase
+                .Where(x => x is PaymentModel).ToList().Count()
+                .Should().BeGreaterThanOrEqualTo(1);
+            paymentsBase
+                .Where(x => x is PlannedPayment).ToList().Count()
+                .Should().BeGreaterThanOrEqualTo(1);
+        }
+
+        [Fact]
         public async Task GetPaidPaymentsInBudgetAsync_ShouldReturnPaymentsInBudget()
         {
             //Arrange
