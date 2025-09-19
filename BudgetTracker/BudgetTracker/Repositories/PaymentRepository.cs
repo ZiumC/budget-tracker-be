@@ -253,36 +253,21 @@ namespace BudgetTracker.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetBudgetReguralPaymentWithAssignmentEntitiesAsync(
+        public async Task<IEnumerable<PaymentsCategories>> GetBudgetPaymentCategoryEntitiesAsync(
             Guid guid)
         {
-            var reguralPaymentQuery = await _mainDbContext.Payments
-                .Where(p => p is PaymentModel && p.IdBudget == guid)
-                .OfType<PaymentModel>()
-                .GroupJoin(
-                    _mainDbContext.PaymentCategoryAssignments,
-                    right => right.Id,
-                    left => left.IdPayment,
-                    (right, matches) => new { right, matches }
-                )
-                .SelectMany(
-                    x => x.matches.DefaultIfEmpty(),
-                    (x, match) => new
-                    {
-                        Payment = x.right,
-                        PaymentAssignment = match
-                    }
-                )
-                .ToListAsync();
-
-            var result = new Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>();
-
-            foreach (var queryResult in reguralPaymentQuery)
-            {
-                result.Add(queryResult.Payment, queryResult.PaymentAssignment);
-            }
-
-            return result;
+            var query = from p in _mainDbContext.Payments
+                        where p.IdBudget == guid
+                        join pca in _mainDbContext.PaymentCategoryAssignments on p.Id equals pca.IdPayment into assignmentGroup
+                        from pca in assignmentGroup.DefaultIfEmpty()
+                        join c in _mainDbContext.Categories on pca.IdCategory equals c.Id into categoryGroup
+                        from c in categoryGroup.DefaultIfEmpty()
+                        select new PaymentsCategories
+                        {
+                            Payment = p,
+                            Category = c
+                        };
+            return await query.ToListAsync();
         }
 
         public async Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(
@@ -397,8 +382,8 @@ namespace BudgetTracker.Repositories
         }
 
         public async Task<IEnumerable<PaymentsAssignmentsCategories>> GetPaidPaymentsInBudgetAsync(
-    Guid guid,
-    CategoryType type)
+            Guid guid,
+            PaymentCategoryEnum type)
         {
 
             var paymentsQuery = _mainDbContext.Payments
@@ -434,17 +419,17 @@ namespace BudgetTracker.Repositories
 
             switch (type)
             {
-                case CategoryType.NEEDS:
+                case PaymentCategoryEnum.NEEDS:
                     return await paymentsQuery
                         .Where(p => p.Category.IsNeeds)
                         .ToListAsync();
 
-                case CategoryType.WANTS:
+                case PaymentCategoryEnum.WANTS:
                     return await paymentsQuery
                         .Where(p => p.Category.IsWants)
                         .ToListAsync();
 
-                case CategoryType.SAVINGS:
+                case PaymentCategoryEnum.SAVINGS:
                     return await paymentsQuery
                         .Where(p => p.Category.IsSavings)
                         .ToListAsync();
@@ -456,7 +441,7 @@ namespace BudgetTracker.Repositories
         public async Task<IEnumerable<PaymentsAssignmentsCategories>> GePaidPaymentsInBudgetRangeAsync(
             DateTime fromDate,
             DateTime toDate,
-            CategoryType type)
+            PaymentCategoryEnum type)
         {
             var paymentsQuery = _mainDbContext.Budget
                 .AsQueryable()
@@ -497,17 +482,17 @@ namespace BudgetTracker.Repositories
 
             switch (type)
             {
-                case CategoryType.NEEDS:
+                case PaymentCategoryEnum.NEEDS:
                     return await paymentsQuery
                         .Where(p => p.Category.IsNeeds)
                         .ToListAsync();
 
-                case CategoryType.WANTS:
+                case PaymentCategoryEnum.WANTS:
                     return await paymentsQuery
                         .Where(p => p.Category.IsWants)
                         .ToListAsync();
 
-                case CategoryType.SAVINGS:
+                case PaymentCategoryEnum.SAVINGS:
                     return await paymentsQuery
                         .Where(p => p.Category.IsSavings)
                         .ToListAsync();

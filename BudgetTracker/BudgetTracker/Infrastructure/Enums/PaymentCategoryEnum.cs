@@ -1,6 +1,6 @@
 ﻿namespace BudgetTracker.Infrastructure.Type
 {
-    public enum CategoryType
+    public enum PaymentCategoryEnum
     {
         NEEDS = 0,
         WANTS = 1,

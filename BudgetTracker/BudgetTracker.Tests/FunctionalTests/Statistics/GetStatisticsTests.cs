@@ -135,15 +135,15 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             response.Should().NotBeNull();
             var paymentStats = await response.GetStatisticsDtoAsync();
 
-            paymentStats?.ElementAt(0).Key.ToString().Should().Be("Jedzenie");
-            paymentStats?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(210.00m);
-            paymentStats?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(0.00m);
-            paymentStats?.ElementAt(1).Key.ToString().Should().Be("Weterynarz");
-            paymentStats?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(180.00m);
-            paymentStats?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(95.00m);
-            paymentStats?.ElementAt(2).Key.ToString().Should().Be("Not assigned");
-            paymentStats?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(285.22m);
-            paymentStats?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(56.02m);
+            paymentStats?.ElementAt(0).Key.ToString().Should().Be("Not assigned");
+            paymentStats?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(285.22m);
+            paymentStats?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(56.02m);
+            paymentStats?.ElementAt(1).Key.ToString().Should().Be("Jedzenie");
+            paymentStats?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(210.00m);
+            paymentStats?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(0.00m);
+            paymentStats?.ElementAt(2).Key.ToString().Should().Be("Weterynarz");
+            paymentStats?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(180.00m);
+            paymentStats?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(95.00m);
         }
 
         [Fact]

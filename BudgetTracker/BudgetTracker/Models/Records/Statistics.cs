@@ -2,21 +2,21 @@
 {
     public record Statistics
     {
-        public required string CategoryName { get; set; }
+        public string? CategoryName { get; set; }
     }
 
-    public record IncomeStatistics : Statistics
+    public record IncomeStatisticsSum : Statistics
     {
         public decimal IncomeSum { get; set; }
         public decimal SavingsSum { get; set; }
     }
 
-    public record ReguralPaymentStatistics : Statistics
+    public record RegularPaymentStatisticsSum : Statistics
     {
         public decimal PriceSum { get; set; }
         public decimal RefundSum { get; set; }
     }
-    public record PlannedPaymentStatistics : Statistics
+    public record PlannedPaymentStatisticsSum : Statistics
     {
         public decimal EstimatedSum { get; set; }
         public decimal PriceSum { get; set; }
