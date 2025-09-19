@@ -10,9 +10,9 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid);
         public Task<PaymentCategoryAssignmentModel?> GetPaymentBaseAssignmentAsync(
             Guid guid);
-        public Task<IEnumerable<PaymentsCategories>> GetBudgetPaymentCategoryEntitiesAsync(
+        public Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesAsync(
             Guid guid);
-        public Task<IEnumerable<PaymentsCategories>> GetBudgetPaymentCategoryEntitiesInRangeAsync(
+        public Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesInRangeAsync(
             DateTime from,
             DateTime to);
         public Task<IEnumerable<PaymentModel>?> GetBudgetPaymentEntitiesAsync(

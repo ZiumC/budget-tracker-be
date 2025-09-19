@@ -440,7 +440,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetIncomeWithAssignmentEntitiesAsync_ReturnsIncomesWithAssignments()
+        public async Task GetBudgetIncomeCategoryEntitiesAsync_ReturnsIncomesWithAssignments()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -450,11 +450,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var incomeAssignmentEneities = await incomeRepository
-                .GetBudgetIncomeWithAssignmentEntitiesAsync(guid);
+                .GetBudgetIncomeCategoryEntitiesAsync(guid);
 
             //Assert
-            incomeAssignmentEneities.Keys.Should().HaveCount(3);
-            incomeAssignmentEneities.Values.Should().HaveCount(3);
+            incomeAssignmentEneities.Should().HaveCount(3);
         }
 
         [Fact]

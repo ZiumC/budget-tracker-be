@@ -3,7 +3,7 @@ using BudgetTracker.Models.DatabaseModels.Payment;
 
 namespace BudgetTracker.Models.Records
 {
-    public record PaymentsCategories
+    public record PaymentCategory
     {
         public required PaymentBase Payment { get; set; }
         public CategoryModel? Category { get; set; }

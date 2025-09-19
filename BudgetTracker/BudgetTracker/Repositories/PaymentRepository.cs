@@ -253,7 +253,7 @@ namespace BudgetTracker.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<IEnumerable<PaymentsCategories>> GetBudgetPaymentCategoryEntitiesAsync(
+        public async Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesAsync(
             Guid guid)
         {
             var query = from p in _mainDbContext.Payments
@@ -262,7 +262,7 @@ namespace BudgetTracker.Repositories
                         from pca in assignmentGroup.DefaultIfEmpty()
                         join c in _mainDbContext.Categories on pca.IdCategory equals c.Id into categoryGroup
                         from c in categoryGroup.DefaultIfEmpty()
-                        select new PaymentsCategories
+                        select new PaymentCategory
                         {
                             Payment = p,
                             Category = c
@@ -271,7 +271,7 @@ namespace BudgetTracker.Repositories
             return await query.ToListAsync();
         }
 
-        public async Task<IEnumerable<PaymentsCategories>> GetBudgetPaymentCategoryEntitiesInRangeAsync(
+        public async Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesInRangeAsync(
             DateTime dateFrom,
             DateTime dateTo)
         {
@@ -282,50 +282,13 @@ namespace BudgetTracker.Repositories
                         from pca in assignmentGroup.DefaultIfEmpty()
                         join c in _mainDbContext.Categories on pca.IdCategory equals c.Id into categoryGroup
                         from c in categoryGroup.DefaultIfEmpty()
-                        select new PaymentsCategories
+                        select new PaymentCategory
                         {
                             Payment = p,
                             Category = c
                         };
 
             return await query.ToListAsync();
-        }
-
-
-        public async Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
-            DateTime fromDate,
-            DateTime toDate)
-        {
-            var query = await _mainDbContext.Budget
-                .Where(b => b.DateStart >= fromDate && b.DateStart <= toDate)
-                .Join(_mainDbContext.Payments,
-                    budget => budget.Id,
-                    payment => payment.IdBudget,
-                    (budget, payment) => new { budget, payment })
-                .Where(x => x.payment is PlannedPayment)
-                .Select(x => x.payment)
-                .OfType<PlannedPayment>()
-                .GroupJoin(_mainDbContext.PaymentCategoryAssignments,
-                    payment => payment.Id,
-                    paymentCategory => paymentCategory.IdPayment,
-                    (payment, paymentCategory) => new { payment, paymentCategory })
-                .SelectMany(
-                    x => x.paymentCategory.DefaultIfEmpty(),
-                    (x, match) => new
-                    {
-                        Payment = x.payment,
-                        PaymentAssignment = match
-                    }
-                ).ToListAsync();
-
-            var result = new Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>();
-
-            foreach (var queryResult in query)
-            {
-                result.Add(queryResult.Payment, queryResult.PaymentAssignment);
-            }
-
-            return result;
         }
 
         public async Task<IEnumerable<PaymentBase>> GetBudgetPaymentsBaseAsync(Guid guid)
