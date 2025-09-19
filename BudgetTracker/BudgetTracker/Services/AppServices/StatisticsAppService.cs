@@ -13,15 +13,12 @@ namespace BudgetTracker.Services.AppServices
     {
         private readonly IIncomeRepository _incomeRepository;
         private readonly IPaymentRepository _paymentRepository;
-        private readonly ICategoryRepository _categoryRepository;
 
         public StatisticsAppService(
             IIncomeRepository incomeRepository,
-            ICategoryRepository categoryRepository,
             IPaymentRepository paymentRepository)
         {
             _incomeRepository = incomeRepository;
-            _categoryRepository = categoryRepository;
             _paymentRepository = paymentRepository;
         }
 
@@ -73,33 +70,42 @@ namespace BudgetTracker.Services.AppServices
                     break;
                 default:
                     throw new Exception($"Repository type '{paymentType}' is unknown");
-
             }
 
             return result;
         }
 
-        private decimal SumPayments(IEnumerable<PaymentsAssignmentsCategories> budgetPayments)
+        private decimal SumPaymentResource(
+            IEnumerable<PaymentsAssignmentsCategories> payments,
+            ResourceEnum type)
         {
-            var regularPayments = budgetPayments
-               .Select(x => x.Payment)
-               .OfType<PaymentModel>();
+            decimal result = 0;
+            switch (type)
+            {
+                case ResourceEnum.PLANNED_PAYMENTS:
+                    result = payments
+                        .Select(x => x.Payment)
+                        .OfType<PlannedPayment>()
+                        .Select(x => x.RealPrice)
+                        .Sum();
+                    break;
+                case ResourceEnum.REGULAR_PAYMENTS:
+                    var regularPayments = payments
+                       .Select(x => x.Payment)
+                       .OfType<PaymentModel>();
 
-            decimal reguralPriceSum = regularPayments
-                .Select(x => x.Price).Sum();
-            decimal reguralRefundSum = regularPayments
-                .Select(x => x.Refund).Sum();
+                    decimal reguralPriceSum = regularPayments
+                        .Select(x => x.Price).Sum();
+                    decimal reguralRefundSum = regularPayments
+                        .Select(x => x.Refund).Sum();
 
-            return reguralPriceSum - reguralRefundSum;
-        }
+                    result = reguralPriceSum - reguralRefundSum;
+                    break;
+                default:
+                    throw new Exception($"Resource type '{type}' is not supported");
+            }
 
-        private decimal SumPlannedPayments(IEnumerable<PaymentsAssignmentsCategories> budgetPayments)
-        {
-            var plannedPayments = budgetPayments
-                .Select(x => x.Payment)
-                .OfType<PlannedPayment>();
-
-            return plannedPayments.Select(x => x.RealPrice).Sum();
+            return result;
         }
 
         public async Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetBudgetIncomeStatisticsAsync(
@@ -518,9 +524,16 @@ namespace BudgetTracker.Services.AppServices
                 .Select(x => x.Savings)
                 .Sum();
 
-            needsResult = SumPayments(needsPaymentsInBudget) + SumPlannedPayments(needsPaymentsInBudget);
-            wantsResult = SumPayments(wantsPaymentsInBudget) + SumPlannedPayments(wantsPaymentsInBudget);
-            savingsResult = SumPayments(savingsPaymentsInBudget) + SumPlannedPayments(savingsPaymentsInBudget) + incomeSavings;
+            needsResult =
+                SumPaymentResource(needsPaymentsInBudget, ResourceEnum.REGULAR_PAYMENTS)
+                + SumPaymentResource(needsPaymentsInBudget, ResourceEnum.PLANNED_PAYMENTS);
+
+            wantsResult = SumPaymentResource(wantsPaymentsInBudget, ResourceEnum.REGULAR_PAYMENTS)
+                + SumPaymentResource(wantsPaymentsInBudget, ResourceEnum.PLANNED_PAYMENTS);
+
+            savingsResult = SumPaymentResource(savingsPaymentsInBudget, ResourceEnum.REGULAR_PAYMENTS)
+                + SumPaymentResource(savingsPaymentsInBudget, ResourceEnum.PLANNED_PAYMENTS)
+                + incomeSavings;
 
             return new ServiceStatus<GetCategoryStatsSumDto>()
             {
@@ -581,9 +594,16 @@ namespace BudgetTracker.Services.AppServices
                 .Select(x => x.Savings)
                 .Sum();
 
-            needsResult = SumPayments(needsPaymentsInRange) + SumPlannedPayments(needsPaymentsInRange);
-            wantsResult = SumPayments(wantsPaymentsInRange) + SumPlannedPayments(wantsPaymentsInRange);
-            savingsResult = SumPayments(savingsPaymentsInRange) + SumPlannedPayments(savingsPaymentsInRange) + incomeSavings;
+            needsResult =
+                SumPaymentResource(needsPaymentsInRange, ResourceEnum.REGULAR_PAYMENTS)
+                + SumPaymentResource(needsPaymentsInRange, ResourceEnum.PLANNED_PAYMENTS);
+
+            wantsResult = SumPaymentResource(wantsPaymentsInRange, ResourceEnum.REGULAR_PAYMENTS)
+                + SumPaymentResource(wantsPaymentsInRange, ResourceEnum.PLANNED_PAYMENTS);
+
+            savingsResult = SumPaymentResource(savingsPaymentsInRange, ResourceEnum.REGULAR_PAYMENTS)
+                + SumPaymentResource(savingsPaymentsInRange, ResourceEnum.PLANNED_PAYMENTS)
+                + incomeSavings;
 
             return new ServiceStatus<GetCategoryStatsSumDto>()
             {
