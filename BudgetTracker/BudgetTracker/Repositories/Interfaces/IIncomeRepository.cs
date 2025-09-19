@@ -26,10 +26,9 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<bool> CreateIncomeAssignmentAsync(
                 IncomeCategoryAssignmentModel newIncomeAssignment);
         public Task<IEnumerable<IncomeCategory>> GetBudgetIncomeCategoryEntitiesAsync(Guid guid);
-        public Task<Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>> GetIncomeWithAssignmentEntitiesInRangeAsync(
+        public Task<IEnumerable<IncomeCategory>> GetBudgetIncomeCategoryEntitiesInRangeAsync(
             DateTime fromDate,
             DateTime toDate);
-
         public Task<IEnumerable<IncomeModel>> GetBudgetIncomesAsync(Guid guid);
         public Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInBudgetAsync(Guid guid);
         public Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInRangeAsync(

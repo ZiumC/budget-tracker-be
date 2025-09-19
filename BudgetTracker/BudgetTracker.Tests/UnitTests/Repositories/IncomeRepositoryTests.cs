@@ -468,11 +468,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var incomeAssignmentEneities = await incomeRepository
-                .GetIncomeWithAssignmentEntitiesInRangeAsync(from, to);
+                .GetBudgetIncomeCategoryEntitiesInRangeAsync(
+                    from,
+                    to);
 
             //Assert
-            incomeAssignmentEneities.Keys.Should().HaveCount(3);
-            incomeAssignmentEneities.Values.Should().HaveCount(3);
+            incomeAssignmentEneities.Should().HaveCount(3);
         }
 
         [Fact]
@@ -487,11 +488,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var incomeAssignmentEneities = await incomeRepository
-                .GetIncomeWithAssignmentEntitiesInRangeAsync(from, to);
+                .GetBudgetIncomeCategoryEntitiesInRangeAsync(
+                    from,
+                    to);
 
             //Assert
-            incomeAssignmentEneities.Keys.Should().HaveCount(0);
-            incomeAssignmentEneities.Values.Should().HaveCount(0);
+            incomeAssignmentEneities.Should().HaveCount(0);
         }
 
         [Fact]
