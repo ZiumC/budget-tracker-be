@@ -104,15 +104,15 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             result.Status.Should().Be(Status.SUCCESS);
             result.Result?.Keys.Should().HaveCount(3);
             result.Result?.Values.Should().HaveCount(3);
+            result.Result?.ElementAt(0).Key.ToString().Should().Be("Not assigned");
+            result.Result?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(285.22m);
+            result.Result?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(56.02m);
             result.Result?.ElementAt(1).Key.ToString().Should().Be("Jedzenie");
             result.Result?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(210.00m);
             result.Result?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(0.00m);
             result.Result?.ElementAt(2).Key.ToString().Should().Be("Weterynarz");
             result.Result?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(180.00m);
             result.Result?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(95.00m);
-            result.Result?.ElementAt(0).Key.ToString().Should().Be("Not assigned");
-            result.Result?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(285.22m);
-            result.Result?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(56.02m);
         }
 
         [Fact]
@@ -312,15 +312,15 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
             result.Result.Should().HaveCount(3);
-            result.Result?.ElementAt(0).Key.ToString().Should().Be("Jedzenie");
-            result.Result?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(210.00m);
-            result.Result?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(0.00m);
-            result.Result?.ElementAt(1).Key.ToString().Should().Be("Weterynarz");
-            result.Result?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(180.00m);
-            result.Result?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(95.00m);
-            result.Result?.ElementAt(2).Key.ToString().Should().Be("Not assigned");
-            result.Result?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(285.22m);
-            result.Result?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(56.02m);
+            result.Result?.ElementAt(0).Key.ToString().Should().Be("Not assigned");
+            result.Result?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(285.22m);
+            result.Result?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(56.02m);
+            result.Result?.ElementAt(1).Key.ToString().Should().Be("Jedzenie");
+            result.Result?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(210.00m);
+            result.Result?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(0.00m);
+            result.Result?.ElementAt(2).Key.ToString().Should().Be("Weterynarz");
+            result.Result?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(180.00m);
+            result.Result?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(95.00m);
         }
 
         [Fact]

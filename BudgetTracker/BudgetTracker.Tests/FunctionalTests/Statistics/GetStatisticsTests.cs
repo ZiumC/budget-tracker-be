@@ -523,12 +523,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Jedzenie");
             responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(440.00m);
             responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(0.00m);
-            responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Weterynarz");
-            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(180.00m);
-            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(95.00m);
-            responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Not assigned");
-            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(285.22m);
-            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(56.02m);
+            responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Not assigned");
+            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(285.22m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(56.02m);
+            responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Weterynarz");
+            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(180.00m);
+            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(95.00m);
         }
 
         [Fact]
@@ -561,15 +561,15 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             var responseStatistics = await statsResponse.GetStatisticsDtoAsync();
 
             responseStatistics?.Count().Should().Be(3);
-            responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Jedzenie");
-            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(230.00m);
-            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(1.00m);
-            responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Weterynarz");
-            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(180.00m);
-            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(95.00m);
-            responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Not assigned");
-            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(285.22m);
-            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(56.02m);
+            responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Not assigned");
+            responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(285.22m);
+            responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(56.02m);
+            responseStatistics?.ElementAt(1).Key.ToString().Should().Be("Jedzenie");
+            responseStatistics?.ElementAt(1).Value.ElementAt(0).Value.Should().Be(230.00m);
+            responseStatistics?.ElementAt(1).Value.ElementAt(1).Value.Should().Be(1.00m);
+            responseStatistics?.ElementAt(2).Key.ToString().Should().Be("Weterynarz");
+            responseStatistics?.ElementAt(2).Value.ElementAt(0).Value.Should().Be(180.00m);
+            responseStatistics?.ElementAt(2).Value.ElementAt(1).Value.Should().Be(95.00m);
         }
 
         [Fact]

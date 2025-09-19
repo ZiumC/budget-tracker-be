@@ -267,76 +267,30 @@ namespace BudgetTracker.Repositories
                             Payment = p,
                             Category = c
                         };
+
             return await query.ToListAsync();
         }
 
-        public async Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(
-            Guid guid)
+        public async Task<IEnumerable<PaymentsCategories>> GetBudgetPaymentCategoryEntitiesInRangeAsync(
+            DateTime dateFrom,
+            DateTime dateTo)
         {
-            var plannedPaymentQuery = await _mainDbContext.Payments
-                .Where(p => p is PlannedPayment && p.IdBudget == guid)
-                .OfType<PlannedPayment>()
-                .GroupJoin(
-                    _mainDbContext.PaymentCategoryAssignments,
-                    right => right.Id,
-                    left => left.IdPayment,
-                    (right, matches) => new { right, matches }
-                )
-                .SelectMany(
-                    x => x.matches.DefaultIfEmpty(),
-                    (x, match) => new
-                    {
-                        PlannedPayment = x.right,
-                        PaymentAssignment = match
-                    }
-                )
-                .ToListAsync();
+            var query = from b in _mainDbContext.Budget
+                        where b.DateStart >= dateFrom && b.DateStart <= dateTo
+                        join p in _mainDbContext.Payments on b.Id equals p.IdBudget
+                        join pca in _mainDbContext.PaymentCategoryAssignments on p.Id equals pca.IdPayment into assignmentGroup
+                        from pca in assignmentGroup.DefaultIfEmpty()
+                        join c in _mainDbContext.Categories on pca.IdCategory equals c.Id into categoryGroup
+                        from c in categoryGroup.DefaultIfEmpty()
+                        select new PaymentsCategories
+                        {
+                            Payment = p,
+                            Category = c
+                        };
 
-            var result = new Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>();
-
-            foreach (var queryResult in plannedPaymentQuery)
-            {
-                result.Add(queryResult.PlannedPayment, queryResult.PaymentAssignment);
-            }
-
-            return result;
+            return await query.ToListAsync();
         }
 
-        public async Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
-            DateTime fromDate,
-            DateTime toDate)
-        {
-            var query = await _mainDbContext.Budget
-                .Where(b => b.DateStart >= fromDate && b.DateStart <= toDate)
-                .Join(_mainDbContext.Payments,
-                    budget => budget.Id,
-                    payment => payment.IdBudget,
-                    (budget, payment) => new { budget, payment })
-                .Where(x => x.payment is PaymentModel)
-                .Select(x => x.payment)
-                .OfType<PaymentModel>()
-                .GroupJoin(_mainDbContext.PaymentCategoryAssignments,
-                    payment => payment.Id,
-                    paymentCategory => paymentCategory.IdPayment,
-                    (payment, paymentCategory) => new { payment, paymentCategory })
-                .SelectMany(
-                    x => x.paymentCategory.DefaultIfEmpty(),
-                    (x, match) => new
-                    {
-                        Payment = x.payment,
-                        PaymentAssignment = match
-                    }
-                ).ToListAsync();
-
-            var result = new Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>();
-
-            foreach (var queryResult in query)
-            {
-                result.Add(queryResult.Payment, queryResult.PaymentAssignment);
-            }
-
-            return result;
-        }
 
         public async Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
             DateTime fromDate,
