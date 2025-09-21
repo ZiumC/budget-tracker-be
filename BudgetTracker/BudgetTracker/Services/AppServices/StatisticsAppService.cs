@@ -452,6 +452,12 @@ namespace BudgetTracker.Services.AppServices
                 .Select(x => x.RealPrice)
                 .Sum();
 
+            decimal plannedPaidSum = budgetPayments
+                .OfType<PlannedPayment>()
+                .Where(x => x.IsPaid)
+                .Select(x => x.RealPrice)
+                .Sum();
+
             decimal priceSum = budgetPayments
                 .OfType<PaymentModel>()
                 .Select(x => x.Price)
@@ -460,6 +466,12 @@ namespace BudgetTracker.Services.AppServices
             decimal refundSum = budgetPayments
                 .OfType<PaymentModel>()
                 .Select(x => x.Refund)
+                .Sum();
+
+            var regularPaidSum = budgetPayments
+                .OfType<PaymentModel>()
+                .Where(x => x.IsPaid)
+                .Select(x => x.Price - x.Refund)
                 .Sum();
 
             decimal wageSum = budgetIncomes
@@ -478,13 +490,15 @@ namespace BudgetTracker.Services.AppServices
                     PlannedPayment = new GetStatsBaseSumDto.PlannedSum
                     {
                         Estimated = estimatedSum,
-                        RealPrice = realPriceSum
+                        RealPrice = realPriceSum,
+                        Paid = plannedPaidSum
                     },
 
                     RegularPayment = new GetStatsBaseSumDto.RegularSum
                     {
                         Price = priceSum,
-                        Refund = refundSum
+                        Refund = refundSum,
+                        Paid = regularPaidSum
                     },
 
                     Income = new GetStatsBaseSumDto.IncomeSum
