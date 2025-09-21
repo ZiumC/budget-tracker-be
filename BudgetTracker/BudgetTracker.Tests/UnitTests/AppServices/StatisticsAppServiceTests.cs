@@ -420,8 +420,10 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             result.Status.Should().Be(Status.SUCCESS);
             result.Result?.PlannedPayment.Estimated.Should().Be(1377.01m);
             result.Result?.PlannedPayment.RealPrice.Should().Be(962.01m);
+            result.Result?.PlannedPayment.Paid.Should().Be(462m);
             result.Result?.RegularPayment.Price.Should().Be(675.22m);
             result.Result?.RegularPayment.Refund.Should().Be(151.02m);
+            result.Result?.RegularPayment.Paid.Should().Be(210m);
             result.Result?.Income.Wage.Should().Be(4531.22m);
             result.Result?.Income.Savings.Should().Be(123.00m);
         }
@@ -445,8 +447,10 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             result.Status.Should().Be(Status.SUCCESS);
             result.Result?.PlannedPayment.Estimated.Should().Be(0.00m);
             result.Result?.PlannedPayment.RealPrice.Should().Be(0.00m);
+            result.Result?.PlannedPayment.Paid.Should().Be(0.00m);
             result.Result?.RegularPayment.Price.Should().Be(0.00m);
             result.Result?.RegularPayment.Refund.Should().Be(0.00m);
+            result.Result?.RegularPayment.Paid.Should().Be(0.00m);
             result.Result?.Income.Wage.Should().Be(0.00m);
             result.Result?.Income.Savings.Should().Be(0.00m);
         }

@@ -10,11 +10,13 @@
         {
             public decimal Estimated { get; set; }
             public decimal RealPrice { get; set; }
+            public decimal Paid { get; set; }
         }
         public class RegularSum
         {
             public decimal Price { get; set; }
             public decimal Refund { get; set; }
+            public decimal Paid { get; set; }
         }
         public class IncomeSum
         {
