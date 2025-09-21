@@ -444,15 +444,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
                 .GetBudgetSumAsync(guid);
 
             //Assert
-            result.Status.Should().Be(Status.SUCCESS);
-            result.Result?.PlannedPayment.Estimated.Should().Be(0.00m);
-            result.Result?.PlannedPayment.RealPrice.Should().Be(0.00m);
-            result.Result?.PlannedPayment.Paid.Should().Be(0.00m);
-            result.Result?.RegularPayment.Price.Should().Be(0.00m);
-            result.Result?.RegularPayment.Refund.Should().Be(0.00m);
-            result.Result?.RegularPayment.Paid.Should().Be(0.00m);
-            result.Result?.Income.Wage.Should().Be(0.00m);
-            result.Result?.Income.Savings.Should().Be(0.00m);
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
@@ -493,10 +485,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
                 .GetBudgetCategoryStatisticsAsync(guid);
 
             //Assert
-            result.Status.Should().Be(Status.SUCCESS);
-            result.Result?.Needs.Should().Be(0m);
-            result.Result?.Wants.Should().Be(0m);
-            result.Result?.Savings.Should().Be(0m);
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]

@@ -707,7 +707,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenSumIsZero()
+        public async Task Should_ReturnNotFound_WhenBudgetIsEmptyOrNotExist()
         {
             //Arrange
             Guid guid = DbSeed.Budget.Feb;
@@ -718,15 +718,13 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
 
-            var result = await response.GetBudgetStatisticsDtoAsync();
-            result?.PlannedPayment.Estimated.Should().Be(0.00m);
-            result?.PlannedPayment.RealPrice.Should().Be(0.00m);
-            result?.RegularPayment.Price.Should().Be(0.00m);
-            result?.RegularPayment.Refund.Should().Be(0.00m);
-            result?.Income.Wage.Should().Be(0.00m);
-            result?.Income.Savings.Should().Be(0.00m);
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
         }
 
         [Fact]
@@ -860,6 +858,26 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Invalid guid");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WheBudgetIsEmptyOrNotExist()
+        {
+            //Arrange
+            Guid guid = Guid.NewGuid();
+            string requestUri = $"/api/Statistics/budget/{guid}/categories";
+
+            //Act
+            var response = await Client.GetAsync(requestUri);
+
+            //Assert
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().BeNullOrEmpty();
         }
 
         [Fact]

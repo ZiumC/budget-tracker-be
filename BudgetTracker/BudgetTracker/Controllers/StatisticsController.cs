@@ -38,11 +38,18 @@ namespace BudgetTracker.Controllers
         /// <param name="guid">Budget unique identifier.</param>
         [SwaggerResponse(200, "Ok", typeof(GetStatsBaseSumDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Statistics.Budget)]
         public async Task<IActionResult> GetBudgetSum(Guid guid)
         {
             var serviceStatus = await _statisticsAppService
                 .GetBudgetSumAsync(guid);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
 
             if (serviceStatus.Status != Status.SUCCESS)
             {
@@ -151,12 +158,19 @@ namespace BudgetTracker.Controllers
         /// <param name="guid">Budget unique identifier.</param>
         [SwaggerResponse(200, "Ok", typeof(GetCategoryStatsSumDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Statistics.BudgetCategories)]
         public async Task<IActionResult> GetBudgetCategoriesStats(Guid guid)
         {
             var serviceStatus = await _statisticsAppService
                 .GetBudgetCategoryStatisticsAsync(
                     guid);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
 
             if (serviceStatus.Status != Status.SUCCESS)
             {

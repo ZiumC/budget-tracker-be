@@ -442,6 +442,16 @@ namespace BudgetTracker.Services.AppServices
             var budgetIncomes = await _incomeRepository
                 .GetBudgetIncomesAsync(guid);
 
+            if ((budgetIncomes == null || budgetIncomes.Count() == 0)
+                && (budgetPayments == null || budgetIncomes.Count() == 0))
+            {
+                return new ServiceStatus<GetStatsBaseSumDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
             decimal estimatedSum = budgetPayments
                 .OfType<PlannedPayment>()
                 .Select(x => x.Estimated)
@@ -533,6 +543,18 @@ namespace BudgetTracker.Services.AppServices
 
             var incomesWithSavingsInBudget = await _incomeRepository
                 .GetIncomesWithSavingsInBudgetAsync(guid);
+
+            if ((needsPaymentsInBudget == null || needsPaymentsInBudget.Count() == 0)
+                && (wantsPaymentsInBudget == null || wantsPaymentsInBudget.Count() == 0)
+                && (savingsPaymentsInBudget == null || savingsPaymentsInBudget.Count() == 0)
+                && (incomesWithSavingsInBudget == null || incomesWithSavingsInBudget.Count() == 0))
+            {
+                return new ServiceStatus<GetCategoryStatsSumDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
 
             decimal incomeSavings = incomesWithSavingsInBudget
                 .Select(x => x.Savings)
