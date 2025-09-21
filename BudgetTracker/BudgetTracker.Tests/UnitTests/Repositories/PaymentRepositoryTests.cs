@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Infrastructure.Type;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Repositories;
 using BudgetTracker.Tests.DbContexts;
@@ -813,7 +814,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetPaymentWithAssignmentEntitiesAsync_ReturnsEntities()
+        public async Task GetBudgetPaymentCategoryEntitiesAsync_ReturnsEntities_WhenIsPlanned()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -823,34 +824,18 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentRepository
-                .GetBudgetReguralPaymentWithAssignmentEntitiesAsync(guid);
+                .GetBudgetPaymentCategoryEntitiesAsync(guid);
+            result = result
+                .Where(v => v.Payment is PlannedPayment)
+                .ToList();
 
             //Assert
-            result.Keys.Should().HaveCount(3);
-            result.Values.Should().HaveCount(3);
-            result.Values.Where(v => v == null).Should().HaveCount(1);
+            result.Should().HaveCount(4);
+            result.Where(v => v.Category == null).Should().HaveCount(1);
         }
 
         [Fact]
-        public async Task GetBudgetPaymentWithAssignmentEntitiesAsync_ReturnsEmpty()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paymentRepository = new PaymentRepository(dbContext);
-            Guid guid = DbSeed.Budget.Feb;
-
-            //Act
-            var result = await paymentRepository
-                .GetBudgetReguralPaymentWithAssignmentEntitiesAsync(guid);
-
-            //Assert
-            result.Keys.Should().HaveCount(0);
-            result.Values.Should().HaveCount(0);
-        }
-
-        [Fact]
-        public async Task GetBudgetPlannedPaymentWithAssignmentEntitiesAsync_ReturnsEntities()
+        public async Task GetBudgetPaymentCategoryEntitiesAsync_ReturnsEntities_WhenIsReguar()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -860,16 +845,18 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentRepository
-                .GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(guid);
+                .GetBudgetPaymentCategoryEntitiesAsync(guid);
+            result = result
+                .Where(v => v.Payment is PaymentModel)
+                .ToList();
 
             //Assert
-            result.Keys.Should().HaveCount(4);
-            result.Values.Should().HaveCount(4);
-            result.Values.Where(v => v == null).Should().HaveCount(1);
+            result.Should().HaveCount(3);
+            result.Where(v => v.Category == null).Should().HaveCount(1);
         }
 
         [Fact]
-        public async Task GetBudgetPlannedPaymentWithAssignmentEntitiesAsync_ReturnsEmpty()
+        public async Task GetBudgetPaymentCategoryEntitiesAsync_ReturnsEmpty()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -879,15 +866,14 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentRepository
-                .GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(guid);
+                .GetBudgetPaymentCategoryEntitiesAsync(guid);
 
             //Assert
-            result.Keys.Should().HaveCount(0);
-            result.Values.Should().HaveCount(0);
+            result.Should().HaveCount(0);
         }
 
         [Fact]
-        public async Task GetReguralPaymentWithAssignmentEntitiesInRangeAsync_ReturnsEntities()
+        public async Task GetBudgetPaymentCategoryEntitiesInRangeAsync_ReturnsEntities_WhenIsRegular()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -898,61 +884,45 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentRepository
-                .GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
+                .GetBudgetPaymentCategoryEntitiesInRangeAsync(
                     from,
                     to);
+            result = result
+                .Where(v => v.Payment is PaymentModel)
+                .ToList();
 
             //Assert
-            result.Keys.Should().HaveCount(3);
-            result.Values.Should().HaveCount(3);
-            result.Values.Where(v => v == null).Should().HaveCount(1);
+            result.Should().HaveCount(3);
+            result.Where(v => v.Category == null).Should().HaveCount(1);
         }
 
         [Fact]
-        public async Task GetReguralPaymentWithAssignmentEntitiesInRangeAsync_ReturnsEmpty()
-        {
-            //Arrange
-            var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
-            var paymentRepository = new PaymentRepository(dbContext);
-            DateTime from = DateTime.Parse("01/01/1999");
-            DateTime to = DateTime.Parse("01/02/2020");
-
-            //Act
-            var result = await paymentRepository
-                .GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
-                    from,
-                    to);
-
-            //Assert
-            result.Keys.Should().HaveCount(0);
-            result.Values.Should().HaveCount(0);
-        }
-
-        [Fact]
-        public async Task GetPlannedPaymentWithAssignmentEntitiesInRangeAsync_ReturnsEntities()
+        public async Task GetBudgetPaymentCategoryEntitiesInRangeAsync_ReturnsEntities_WhenIsPlanned()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             DateTime from = DateTime.Parse("01/01/2025");
-            DateTime to = DateTime.Parse("01/02/2025");
+            DateTime to = DateTime.Parse("01/01/2025");
 
             //Act
             var result = await paymentRepository
-                .GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
+                .GetBudgetPaymentCategoryEntitiesInRangeAsync(
                     from,
                     to);
 
+            result = result
+                .Where(v => v.Payment is PlannedPayment)
+                .ToList();
+
             //Assert
-            result.Keys.Should().HaveCount(4);
-            result.Values.Should().HaveCount(4);
-            result.Values.Where(v => v == null).Should().HaveCount(1);
+            result.Should().HaveCount(4);
+            result.Where(v => v.Category == null).Should().HaveCount(1);
         }
 
         [Fact]
-        public async Task GetPlannedPaymentWithAssignmentEntitiesInRangeAsync_ReturnsEmpty()
+        public async Task GetBudgetPaymentCategoryEntitiesInRangeAsync_ReturnsEmpty()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -963,13 +933,115 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var result = await paymentRepository
-                .GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
+                .GetBudgetPaymentCategoryEntitiesInRangeAsync(
                     from,
                     to);
 
             //Assert
-            result.Keys.Should().HaveCount(0);
-            result.Values.Should().HaveCount(0);
+            result.Should().HaveCount(0);
+        }
+
+        [Fact]
+        public async Task GetBudgetPaymentsBaseAsync_ShouldReturnEntities()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var paymentsBase = await paymentRepository
+                .GetBudgetPaymentsBaseAsync(guid);
+
+            //Assert
+            paymentsBase
+                .Where(x => x is PaymentModel).ToList().Count()
+                .Should().BeGreaterThanOrEqualTo(1);
+            paymentsBase
+                .Where(x => x is PlannedPayment).ToList().Count()
+                .Should().BeGreaterThanOrEqualTo(1);
+        }
+
+        [Fact]
+        public async Task GetPaidPaymentsInBudgetAsync_ShouldReturnPaymentsInBudget()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var needsResult = await paymentRepository
+                .GetPaidPaymentsInBudgetAsync(
+                    guid,
+                    PaymentCategoryEnum.NEEDS);
+            var wantsResult = await paymentRepository
+                .GetPaidPaymentsInBudgetAsync(
+                    guid,
+                    PaymentCategoryEnum.WANTS);
+            var savingsResult = await paymentRepository
+                .GetPaidPaymentsInBudgetAsync(
+                    guid,
+                    PaymentCategoryEnum.SAVINGS);
+
+            //Assert
+            needsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            needsResult.Count().Should().BeGreaterThanOrEqualTo(1);
+            wantsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            wantsResult.Count().Should().BeGreaterThanOrEqualTo(0);
+            savingsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            savingsResult.Count().Should().BeGreaterThanOrEqualTo(0);
+        }
+
+        [Fact]
+        public async Task GetPaidPaymentsInBudgetAsync_ShouldReturnPaymentsInRange()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var paymentRepository = new PaymentRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+            DateTime fromDate = DateTime.Parse("01.01.2025");
+            DateTime toDate = DateTime.Parse("01.02.2025");
+
+            //Act
+            var needsResult = await paymentRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    fromDate,
+                    toDate,
+                    PaymentCategoryEnum.NEEDS);
+            var wantsResult = await paymentRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    fromDate,
+                    toDate,
+                    PaymentCategoryEnum.WANTS);
+            var savingsResult = await paymentRepository
+                .GePaidPaymentsInBudgetRangeAsync(
+                    fromDate,
+                    toDate,
+                    PaymentCategoryEnum.SAVINGS);
+
+            //Assert
+            needsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            needsResult.Count().Should().BeGreaterThanOrEqualTo(1);
+            wantsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            wantsResult.Count().Should().BeGreaterThanOrEqualTo(0);
+            savingsResult
+                .Where(x => x.Payment.IsPaid == false).ToList().Count()
+                .Should().Be(0);
+            savingsResult.Count().Should().BeGreaterThanOrEqualTo(0);
         }
     }
 }

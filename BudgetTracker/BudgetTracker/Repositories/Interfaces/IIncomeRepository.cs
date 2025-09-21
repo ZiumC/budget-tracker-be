@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Models.DatabaseModels.Income;
+using BudgetTracker.Models.Records;
 
 namespace BudgetTracker.Repositories.Interfaces
 {
@@ -11,8 +12,6 @@ namespace BudgetTracker.Repositories.Interfaces
             int pageSize,
             string? orderBy,
             string? order);
-        public Task<Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>> GetBudgetIncomeWithAssignmentEntitiesAsync(
-             Guid guid);
         public Task<Guid?> CreateBudgetIncomeEntityAsync(
             IncomeModel newIncome,
             Guid idIncomeCategory,
@@ -26,7 +25,13 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<IncomeCategoryAssignmentModel?> GetIncomeAssignmentEntityAsync(Guid guid);
         public Task<bool> CreateIncomeAssignmentAsync(
                 IncomeCategoryAssignmentModel newIncomeAssignment);
-        public Task<Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>> GetIncomeWithAssignmentEntitiesInRangeAsync(
+        public Task<IEnumerable<IncomeCategory>> GetBudgetIncomeCategoryEntitiesAsync(Guid guid);
+        public Task<IEnumerable<IncomeCategory>> GetBudgetIncomeCategoryEntitiesInRangeAsync(
+            DateTime fromDate,
+            DateTime toDate);
+        public Task<IEnumerable<IncomeModel>> GetBudgetIncomesAsync(Guid guid);
+        public Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInBudgetAsync(Guid guid);
+        public Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInRangeAsync(
             DateTime fromDate,
             DateTime toDate);
     }

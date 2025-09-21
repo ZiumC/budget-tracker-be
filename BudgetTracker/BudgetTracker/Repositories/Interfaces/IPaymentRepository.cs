@@ -1,4 +1,6 @@
-﻿using BudgetTracker.Models.DatabaseModels.Payment;
+﻿using BudgetTracker.Infrastructure.Type;
+using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.Records;
 
 namespace BudgetTracker.Repositories.Interfaces
 {
@@ -8,14 +10,9 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid);
         public Task<PaymentCategoryAssignmentModel?> GetPaymentBaseAssignmentAsync(
             Guid guid);
-        public Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetBudgetReguralPaymentWithAssignmentEntitiesAsync(
+        public Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesAsync(
             Guid guid);
-        public Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(
-            Guid guid);
-        public Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
-            DateTime from,
-            DateTime to);
-        public Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
+        public Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesInRangeAsync(
             DateTime from,
             DateTime to);
         public Task<IEnumerable<PaymentModel>?> GetBudgetPaymentEntitiesAsync(
@@ -45,5 +42,13 @@ namespace BudgetTracker.Repositories.Interfaces
 
         public Task<bool> CreatePaymentAssignmentAsync(
             PaymentCategoryAssignmentModel newPaymentAssignment);
+        public Task<IEnumerable<PaymentBase>> GetBudgetPaymentsBaseAsync(Guid guid);
+        public Task<IEnumerable<PaymentsAssignmentsCategories>> GetPaidPaymentsInBudgetAsync(
+            Guid guid,
+            PaymentCategoryEnum type);
+        public Task<IEnumerable<PaymentsAssignmentsCategories>> GePaidPaymentsInBudgetRangeAsync(
+            DateTime fromDate,
+            DateTime toDate,
+            PaymentCategoryEnum type);
     }
 }

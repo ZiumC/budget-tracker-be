@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModels.Income;
+using BudgetTracker.Models.Records;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -60,38 +61,6 @@ namespace BudgetTracker.Repositories
                 .Take(pageSize)
                 .ToListAsync();
         }
-
-        public async Task<Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>> GetBudgetIncomeWithAssignmentEntitiesAsync(
-            Guid guid)
-        {
-
-            var query = await _mainDbContext.Income
-                .Where(i => i.IdBudget == guid)
-                .GroupJoin(
-                    _mainDbContext.IncomeCategoryAssignments,
-                    right => right.Id,
-                    left => left.IdIncome,
-                    (right, matches) => new { right, matches }
-                )
-                .SelectMany(
-                    x => x.matches.DefaultIfEmpty(),
-                    (x, match) => new
-                    {
-                        Income = x.right,
-                        IncomeAssignment = match
-                    }
-                ).ToListAsync();
-
-            var result = new Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>();
-
-            foreach (var queryResult in query)
-            {
-                result.Add(queryResult.Income, queryResult.IncomeAssignment);
-            }
-
-            return result;
-        }
-
         public async Task<IncomeModel?> GetIncomeEntityAsync(Guid guid)
         {
             var getPaymentQuery = _mainDbContext.Income
@@ -214,38 +183,73 @@ namespace BudgetTracker.Repositories
             return true;
         }
 
-        public async Task<Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>> GetIncomeWithAssignmentEntitiesInRangeAsync(
+        public async Task<IEnumerable<IncomeModel>> GetBudgetIncomesAsync(Guid guid)
+        {
+            return await _mainDbContext.Income
+                .Where(i => i.IdBudget == guid)
+                .ToListAsync();
+        }
+        public async Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInBudgetAsync(Guid guid)
+        {
+            return await _mainDbContext.Income
+                .Where(i => i.IdBudget == guid && i.Savings > 0)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<IncomeModel>> GetIncomesWithSavingsInRangeAsync(
             DateTime fromDate,
             DateTime toDate)
         {
-            var query = await _mainDbContext.Budget
-                .Where(b => b.DateStart >= fromDate && b.DateStart <= toDate)
-                .Join(_mainDbContext.Income,
+
+            return await _mainDbContext.Budget
+                .Where(
+                    budget => budget.DateStart >= fromDate &&
+                    budget.DateStart <= toDate)
+                .Join(
+                    _mainDbContext.Income,
                     budget => budget.Id,
                     income => income.IdBudget,
-                    (budget, income) => new { budget, income })
-                .Select(x => x.income)
-                .GroupJoin(_mainDbContext.IncomeCategoryAssignments,
-                    income => income.Id,
-                    incomeCategory => incomeCategory.IdIncome,
-                    (income, incomeCategory) => new { income, incomeCategory })
-                .SelectMany(
-                    x => x.incomeCategory.DefaultIfEmpty(),
-                    (x, match) => new
-                    {
-                        Income = x.income,
-                        IncomeAssignment = match
-                    }
-                ).ToListAsync();
+                    (budget, income) => income)
+                .Where(x => x.Savings > 0)
+                .ToListAsync();
+        }
 
-            var result = new Dictionary<IncomeModel, IncomeCategoryAssignmentModel?>();
+        public async Task<IEnumerable<IncomeCategory>> GetBudgetIncomeCategoryEntitiesAsync(
+            Guid guid)
+        {
+            var query = from i in _mainDbContext.Income
+                        where i.IdBudget == guid
+                        join ica in _mainDbContext.IncomeCategoryAssignments on i.Id equals ica.IdIncome into assignmentGroup
+                        from ica in assignmentGroup.DefaultIfEmpty()
+                        join c in _mainDbContext.Categories on ica.IdCategory equals c.Id into categoryGroup
+                        from c in categoryGroup.DefaultIfEmpty()
+                        select new IncomeCategory
+                        {
+                            Income = i,
+                            Category = c
+                        };
 
-            foreach (var queryResult in query)
-            {
-                result.Add(queryResult.Income, queryResult.IncomeAssignment);
-            }
+            return await query.ToListAsync();
+        }
 
-            return result;
+        public async Task<IEnumerable<IncomeCategory>> GetBudgetIncomeCategoryEntitiesInRangeAsync(
+            DateTime fromDate,
+            DateTime toDate)
+        {
+            var query = from b in _mainDbContext.Budget
+                        where b.DateStart >= fromDate && b.DateEnd <= toDate
+                        join i in _mainDbContext.Income on b.Id equals i.IdBudget
+                        join ica in _mainDbContext.IncomeCategoryAssignments on i.Id equals ica.IdIncome into assignmentGroup
+                        from ica in assignmentGroup.DefaultIfEmpty()
+                        join c in _mainDbContext.Categories on ica.IdCategory equals c.Id into categoryGroup
+                        from c in categoryGroup.DefaultIfEmpty()
+                        select new IncomeCategory
+                        {
+                            Income = i,
+                            Category = c
+                        };
+
+            return await query.ToListAsync();
         }
     }
 }

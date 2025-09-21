@@ -440,7 +440,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         }
 
         [Fact]
-        public async Task GetBudgetIncomeWithAssignmentEntitiesAsync_ReturnsIncomesWithAssignments()
+        public async Task GetBudgetIncomeCategoryEntitiesAsync_ReturnsIncomesWithAssignments()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -450,11 +450,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var incomeAssignmentEneities = await incomeRepository
-                .GetBudgetIncomeWithAssignmentEntitiesAsync(guid);
+                .GetBudgetIncomeCategoryEntitiesAsync(guid);
 
             //Assert
-            incomeAssignmentEneities.Keys.Should().HaveCount(3);
-            incomeAssignmentEneities.Values.Should().HaveCount(3);
+            incomeAssignmentEneities.Should().HaveCount(3);
         }
 
         [Fact]
@@ -469,11 +468,12 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var incomeAssignmentEneities = await incomeRepository
-                .GetIncomeWithAssignmentEntitiesInRangeAsync(from, to);
+                .GetBudgetIncomeCategoryEntitiesInRangeAsync(
+                    from,
+                    to);
 
             //Assert
-            incomeAssignmentEneities.Keys.Should().HaveCount(3);
-            incomeAssignmentEneities.Values.Should().HaveCount(3);
+            incomeAssignmentEneities.Should().HaveCount(3);
         }
 
         [Fact]
@@ -488,11 +488,72 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Act
             var incomeAssignmentEneities = await incomeRepository
-                .GetIncomeWithAssignmentEntitiesInRangeAsync(from, to);
+                .GetBudgetIncomeCategoryEntitiesInRangeAsync(
+                    from,
+                    to);
 
             //Assert
-            incomeAssignmentEneities.Keys.Should().HaveCount(0);
-            incomeAssignmentEneities.Values.Should().HaveCount(0);
+            incomeAssignmentEneities.Should().HaveCount(0);
+        }
+
+        [Fact]
+        public async Task GetBudgetIncomesAsync_ShouldReturnIncomeEntities()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await incomeRepository
+                .GetBudgetIncomesAsync(guid);
+
+            //Assert
+            result.Count().Should().BeGreaterThanOrEqualTo(1);
+        }
+
+        [Fact]
+        public async Task GetIncomesWithSavingsInBudgetAsync_ShouldReturnIncomesInBudget()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            Guid guid = DbSeed.Budget.Jan;
+
+            //Act
+            var result = await incomeRepository
+                .GetIncomesWithSavingsInBudgetAsync(guid);
+
+            //Assert
+            result
+                .Where(x => x.Savings == 0).ToList().Count()
+                .Should().Be(0);
+            result.Count().Should().BeGreaterThanOrEqualTo(1);
+        }
+
+        [Fact]
+        public async Task GetIncomesWithSavingsInBudgetAsync_ShouldReturnIncomesInRange()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeRepository = new IncomeRepository(dbContext);
+            DateTime fromDate = DateTime.Parse("01.01.2025");
+            DateTime toDate = DateTime.Parse("01.02.2025");
+
+            //Act
+            var result = await incomeRepository
+                .GetIncomesWithSavingsInRangeAsync(
+                    fromDate,
+                    toDate);
+
+            //Assert
+            result
+                .Where(x => x.Savings == 0).ToList().Count()
+                .Should().Be(0);
+            result.Count().Should().BeGreaterThanOrEqualTo(1);
         }
     }
 }

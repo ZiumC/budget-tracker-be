@@ -1,6 +1,8 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
+using BudgetTracker.Infrastructure.Type;
 using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.Records;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -251,140 +253,169 @@ namespace BudgetTracker.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetBudgetReguralPaymentWithAssignmentEntitiesAsync(
+        public async Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesAsync(
             Guid guid)
         {
-            var reguralPaymentQuery = await _mainDbContext.Payments
-                .Where(p => p is PaymentModel && p.IdBudget == guid)
-                .OfType<PaymentModel>()
-                .GroupJoin(
-                    _mainDbContext.PaymentCategoryAssignments,
-                    right => right.Id,
-                    left => left.IdPayment,
-                    (right, matches) => new { right, matches }
-                )
-                .SelectMany(
-                    x => x.matches.DefaultIfEmpty(),
-                    (x, match) => new
-                    {
-                        Payment = x.right,
-                        PaymentAssignment = match
-                    }
-                )
-                .ToListAsync();
+            var query = from p in _mainDbContext.Payments
+                        where p.IdBudget == guid
+                        join pca in _mainDbContext.PaymentCategoryAssignments on p.Id equals pca.IdPayment into assignmentGroup
+                        from pca in assignmentGroup.DefaultIfEmpty()
+                        join c in _mainDbContext.Categories on pca.IdCategory equals c.Id into categoryGroup
+                        from c in categoryGroup.DefaultIfEmpty()
+                        select new PaymentCategory
+                        {
+                            Payment = p,
+                            Category = c
+                        };
 
-            var result = new Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>();
-
-            foreach (var queryResult in reguralPaymentQuery)
-            {
-                result.Add(queryResult.Payment, queryResult.PaymentAssignment);
-            }
-
-            return result;
+            return await query.ToListAsync();
         }
 
-        public async Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetBudgetPlannedPaymentWithAssignmentEntitiesAsync(
-            Guid guid)
+        public async Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesInRangeAsync(
+            DateTime dateFrom,
+            DateTime dateTo)
         {
-            var plannedPaymentQuery = await _mainDbContext.Payments
-                .Where(p => p is PlannedPayment && p.IdBudget == guid)
-                .OfType<PlannedPayment>()
-                .GroupJoin(
-                    _mainDbContext.PaymentCategoryAssignments,
-                    right => right.Id,
-                    left => left.IdPayment,
-                    (right, matches) => new { right, matches }
-                )
-                .SelectMany(
-                    x => x.matches.DefaultIfEmpty(),
-                    (x, match) => new
-                    {
-                        PlannedPayment = x.right,
-                        PaymentAssignment = match
-                    }
-                )
-                .ToListAsync();
+            var query = from b in _mainDbContext.Budget
+                        where b.DateStart >= dateFrom && b.DateStart <= dateTo
+                        join p in _mainDbContext.Payments on b.Id equals p.IdBudget
+                        join pca in _mainDbContext.PaymentCategoryAssignments on p.Id equals pca.IdPayment into assignmentGroup
+                        from pca in assignmentGroup.DefaultIfEmpty()
+                        join c in _mainDbContext.Categories on pca.IdCategory equals c.Id into categoryGroup
+                        from c in categoryGroup.DefaultIfEmpty()
+                        select new PaymentCategory
+                        {
+                            Payment = p,
+                            Category = c
+                        };
 
-            var result = new Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>();
-
-            foreach (var queryResult in plannedPaymentQuery)
-            {
-                result.Add(queryResult.PlannedPayment, queryResult.PaymentAssignment);
-            }
-
-            return result;
+            return await query.ToListAsync();
         }
 
-        public async Task<Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>> GetReguralPaymentWithAssignmentEntitiesInRangeAsync(
+        public async Task<IEnumerable<PaymentBase>> GetBudgetPaymentsBaseAsync(Guid guid)
+        {
+            return await _mainDbContext.Payments
+                .Where(p => p.IdBudget == guid)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<PaymentsAssignmentsCategories>> GetPaidPaymentsInBudgetAsync(
+            Guid guid,
+            PaymentCategoryEnum type)
+        {
+
+            var paymentsQuery = _mainDbContext.Payments
+                .AsQueryable()
+                .Where(
+                    payment => payment.IdBudget == guid &&
+                    payment.IsPaid == true)
+                .Join(
+                    _mainDbContext.PaymentCategoryAssignments,
+                    payment => payment.Id,
+                    assignment => assignment.IdPayment,
+                    (payment, assignment) => new
+                    {
+                        Payment = payment,
+                        Assignment = assignment
+                    })
+                .Join(
+                    _mainDbContext.Categories,
+                    paymentAssignment => paymentAssignment.Assignment.IdCategory,
+                    category => category.Id,
+                    (paymentAssignment, category) => new
+                    {
+                        paymentAssignment.Payment,
+                        paymentAssignment.Assignment,
+                        Category = category
+                    })
+                .Select(x => new PaymentsAssignmentsCategories
+                {
+                    Payment = x.Payment,
+                    Assignment = x.Assignment,
+                    Category = (PaymentCategoryModel)x.Category
+                });
+
+            switch (type)
+            {
+                case PaymentCategoryEnum.NEEDS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsNeeds)
+                        .ToListAsync();
+
+                case PaymentCategoryEnum.WANTS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsWants)
+                        .ToListAsync();
+
+                case PaymentCategoryEnum.SAVINGS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsSavings)
+                        .ToListAsync();
+                default:
+                    throw new Exception($"Category {type} not supported");
+            }
+        }
+
+        public async Task<IEnumerable<PaymentsAssignmentsCategories>> GePaidPaymentsInBudgetRangeAsync(
             DateTime fromDate,
-            DateTime toDate)
+            DateTime toDate,
+            PaymentCategoryEnum type)
         {
-            var query = await _mainDbContext.Budget
-                .Where(b => b.DateStart >= fromDate && b.DateStart <= toDate)
-                .Join(_mainDbContext.Payments,
+            var paymentsQuery = _mainDbContext.Budget
+                .AsQueryable()
+                .Where(
+                    budget => budget.DateStart >= fromDate &&
+                    budget.DateStart <= toDate)
+                .Join(
+                    _mainDbContext.Payments,
                     budget => budget.Id,
                     payment => payment.IdBudget,
-                    (budget, payment) => new { budget, payment })
-                .Where(x => x.payment is PaymentModel)
-                .Select(x => x.payment)
-                .OfType<PaymentModel>()
-                .GroupJoin(_mainDbContext.PaymentCategoryAssignments,
+                    (budget, payment) => payment)
+                .Where(x => x.IsPaid == true)
+                .Join(
+                    _mainDbContext.PaymentCategoryAssignments,
                     payment => payment.Id,
-                    paymentCategory => paymentCategory.IdPayment,
-                    (payment, paymentCategory) => new { payment, paymentCategory })
-                .SelectMany(
-                    x => x.paymentCategory.DefaultIfEmpty(),
-                    (x, match) => new
+                    assignment => assignment.IdPayment,
+                    (payment, assignment) => new
                     {
-                        Payment = x.payment,
-                        PaymentAssignment = match
-                    }
-                ).ToListAsync();
-
-            var result = new Dictionary<PaymentModel, PaymentCategoryAssignmentModel?>();
-
-            foreach (var queryResult in query)
-            {
-                result.Add(queryResult.Payment, queryResult.PaymentAssignment);
-            }
-
-            return result;
-        }
-
-        public async Task<Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>> GetPlannedPaymentWithAssignmentEntitiesInRangeAsync(
-            DateTime fromDate,
-            DateTime toDate)
-        {
-            var query = await _mainDbContext.Budget
-                .Where(b => b.DateStart >= fromDate && b.DateStart <= toDate)
-                .Join(_mainDbContext.Payments,
-                    budget => budget.Id,
-                    payment => payment.IdBudget,
-                    (budget, payment) => new { budget, payment })
-                .Where(x => x.payment is PlannedPayment)
-                .Select(x => x.payment)
-                .OfType<PlannedPayment>()
-                .GroupJoin(_mainDbContext.PaymentCategoryAssignments,
-                    payment => payment.Id,
-                    paymentCategory => paymentCategory.IdPayment,
-                    (payment, paymentCategory) => new { payment, paymentCategory })
-                .SelectMany(
-                    x => x.paymentCategory.DefaultIfEmpty(),
-                    (x, match) => new
+                        Payment = payment,
+                        Assignment = assignment
+                    })
+                .Join(
+                _mainDbContext.Categories,
+                    paymentAssignment => paymentAssignment.Assignment.IdCategory,
+                    category => category.Id,
+                    (paymentAssignment, category) => new
                     {
-                        Payment = x.payment,
-                        PaymentAssignment = match
-                    }
-                ).ToListAsync();
+                        paymentAssignment.Payment,
+                        paymentAssignment.Assignment,
+                        Category = category,
+                    })
+                .Select(x => new PaymentsAssignmentsCategories
+                {
+                    Payment = x.Payment,
+                    Assignment = x.Assignment,
+                    Category = (PaymentCategoryModel)x.Category
+                });
 
-            var result = new Dictionary<PlannedPayment, PaymentCategoryAssignmentModel?>();
-
-            foreach (var queryResult in query)
+            switch (type)
             {
-                result.Add(queryResult.Payment, queryResult.PaymentAssignment);
-            }
+                case PaymentCategoryEnum.NEEDS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsNeeds)
+                        .ToListAsync();
 
-            return result;
+                case PaymentCategoryEnum.WANTS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsWants)
+                        .ToListAsync();
+
+                case PaymentCategoryEnum.SAVINGS:
+                    return await paymentsQuery
+                        .Where(p => p.Category.IsSavings)
+                        .ToListAsync();
+                default:
+                    throw new Exception($"Category {type} not supported");
+            }
         }
     }
 }
