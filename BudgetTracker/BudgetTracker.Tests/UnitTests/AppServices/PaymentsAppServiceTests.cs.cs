@@ -585,7 +585,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                     paymentGuid,
                     false);
             var categoryResult = await categoryRepository
-                .GetPaymentCategoryEntityAsync(categoryGuid);
+                .GetCategoryBaseEntityAsync(categoryGuid);
             var getAssignmentResult = await paymentAppService
                 .GetPaymentBaseAssignmentAsync(paymentGuid, false);
 

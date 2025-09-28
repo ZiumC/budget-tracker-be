@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20250727190321_Task-130_fixing_seeded_data_in_db")]
-    partial class Task130_fixing_seeded_data_in_db
+    [Migration("20250927095920_Task-151_Rollback")]
+    partial class Task151_Rollback
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

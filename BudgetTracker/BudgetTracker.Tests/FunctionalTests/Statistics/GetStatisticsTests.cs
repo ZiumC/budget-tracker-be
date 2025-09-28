@@ -292,6 +292,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             statsResponse.Should().NotBeNull();
             var responseStatistics = await statsResponse.GetStatisticsDtoAsync();
 
+            responseStatistics?.Count().Should().Be(3);
             responseStatistics?.ElementAt(0).Key.ToString().Should().Be("Motoryzacja");
             responseStatistics?.ElementAt(0).Value.ElementAt(0).Value.Should().Be(423.01m);
             responseStatistics?.ElementAt(0).Value.ElementAt(1).Value.Should().Be(377.01m);

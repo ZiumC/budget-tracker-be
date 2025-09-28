@@ -509,7 +509,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
             result.Result?.Needs.Should().Be(549.0m);
-            result.Result?.Wants.Should().Be(0m);
+            result.Result?.Wants.Should().Be(0.0m);
             result.Result?.Savings.Should().Be(123m);
         }
 
