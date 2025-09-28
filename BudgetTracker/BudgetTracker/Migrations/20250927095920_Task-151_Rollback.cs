@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations
 {
     /// <inheritdoc />
-    public partial class Task130_fixing_seeded_data_in_db : Migration
+    public partial class Task151_Rollback : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

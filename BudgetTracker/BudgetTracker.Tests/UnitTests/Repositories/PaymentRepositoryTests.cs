@@ -285,7 +285,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 IsPaid = false,
             };
             var paymentAssignmentEntity = await categoryRepository
-                .GetPaymentAssignmentEntityAsync(dogPaymentGuid);
+                .GetPaymentAssignmentEntityAsyncByPaymentId(dogPaymentGuid);
 
             //Act
             var result = await paymentRepository
@@ -405,7 +405,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentEntity = await paymentRepository
                 .GetPaymentEntityAsync(foodPaymentGuid);
             var paymentAssignment = await categoryRepository
-                .GetPaymentAssignmentEntityAsync(foodPaymentGuid);
+                .GetPaymentAssignmentEntityAsyncByPaymentId(foodPaymentGuid);
 
             //Act
             var result = await paymentRepository
@@ -665,7 +665,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 IsPaid = true,
             };
             var paymentAssignmentEntity = await categoryRepository
-                .GetPaymentAssignmentEntityAsync(categoryAssignmentGuid);
+                .GetPaymentAssignmentEntityAsyncByPaymentId(categoryAssignmentGuid);
 
             //Act
             var result = await paymentRepository
@@ -762,7 +762,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                 .GetPlannedPaymentEntityAsync(vetPaymentGuid);
 
             var paymentAssignmentEntity = await categoryRepository
-                .GetPaymentAssignmentEntityAsync(vetPaymentGuid);
+                .GetPaymentAssignmentEntityAsyncByPaymentId(vetPaymentGuid);
 
             var result = await paymentRepository
                 .DeletePaymentBaseAsync(

@@ -266,7 +266,7 @@ namespace BudgetTracker.Services.AppServices
 
             Guid idPaymentCategory = _mapper.Map<Guid>(newPaymentDto);
             var categoryEntity = await _categoryRepository
-                .GetPaymentCategoryEntityAsync(idPaymentCategory);
+                .GetCategoryBaseEntityAsync(idPaymentCategory);
 
             if (categoryEntity == null)
             {
@@ -323,7 +323,7 @@ namespace BudgetTracker.Services.AppServices
 
             Guid idPaymentCategory = _mapper.Map<Guid>(newPlannedPaymentDto);
             var categoryEntity = await _categoryRepository
-                .GetPaymentCategoryEntityAsync(idPaymentCategory);
+                .GetCategoryBaseEntityAsync(idPaymentCategory);
 
             if (categoryEntity == null)
             {

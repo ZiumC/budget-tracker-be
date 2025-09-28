@@ -62,7 +62,7 @@ namespace BudgetTracker.Services.AppServices
 
             Guid idPaymentCategory = _mapper.Map<Guid>(paymentDto);
             var categoryEntity = await _categoryRepository
-                .GetPaymentCategoryEntityAsync(idPaymentCategory);
+                .GetCategoryBaseEntityAsync(idPaymentCategory);
 
             if (categoryEntity == null)
             {
@@ -74,7 +74,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var assignmentEntity = await _categoryRepository
-                .GetPaymentAssignmentEntityAsync(paymentEntity.Id);
+                .GetPaymentAssignmentEntityAsyncByPaymentId(paymentEntity.Id);
 
             string? assignmentComment = _mapper.Map<string?>(paymentDto);
 
@@ -164,7 +164,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var paymentAssignmentEntity = await _categoryRepository
-                .GetPaymentAssignmentEntityAsync(guid);
+                .GetPaymentAssignmentEntityAsyncByPaymentId(guid);
 
             var isSuccessfullyDeleted = await _paymentRepository
                 .DeletePaymentBaseAsync(
@@ -244,7 +244,6 @@ namespace BudgetTracker.Services.AppServices
             var plannedPaymentEntity = await _paymentRepository
                 .GetPlannedPaymentEntityAsync(guid);
 
-
             if (plannedPaymentEntity == null)
             {
                 return new ServiceStatus<bool>
@@ -256,7 +255,7 @@ namespace BudgetTracker.Services.AppServices
 
             Guid idPaymentCategory = _mapper.Map<Guid>(plannedPaymentDto);
             var categoryEntity = await _categoryRepository
-                .GetPaymentCategoryEntityAsync(idPaymentCategory);
+                .GetCategoryBaseEntityAsync(idPaymentCategory);
 
             if (categoryEntity == null)
             {
@@ -268,7 +267,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var categoryAssignmentEntity = await _categoryRepository
-                .GetPaymentAssignmentEntityAsync(
+                .GetPaymentAssignmentEntityAsyncByPaymentId(
                     plannedPaymentEntity.Id);
 
             string? assignmentComment = _mapper.Map<string?>(plannedPaymentDto);
@@ -369,7 +368,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var categoryEntity = await _categoryRepository
-                .GetPaymentCategoryEntityAsync(paymentAssignmentEntity.IdCategory);
+                .GetCategoryBaseEntityAsync(paymentAssignmentEntity.IdCategory);
             if (categoryEntity == null)
             {
                 return new ServiceStatus<GetPaymentAssignmentDto>

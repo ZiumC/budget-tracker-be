@@ -443,7 +443,7 @@ namespace BudgetTracker.Services.AppServices
                 .GetBudgetIncomesAsync(guid);
 
             if ((budgetIncomes == null || budgetIncomes.Count() == 0)
-                && (budgetPayments == null || budgetIncomes.Count() == 0))
+                && (budgetPayments == null || budgetPayments.Count() == 0))
             {
                 return new ServiceStatus<GetStatsBaseSumDto>
                 {

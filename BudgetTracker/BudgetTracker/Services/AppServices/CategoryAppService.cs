@@ -130,7 +130,7 @@ namespace BudgetTracker.Services.AppServices
             PutPaymentCategoryDto paymentCategoryDto)
         {
             var paymentCategoryEntity = await _categoryRepository
-                .GetPaymentCategoryEntityAsync(guid);
+                .GetCategoryBaseEntityAsync(guid);
 
             if (paymentCategoryEntity == null)
             {
@@ -181,7 +181,9 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var isSuccessfullyDeleted = await _categoryRepository
-                .DeleteCategoryBaseAsync(paymentCategoryEntity);
+                .DeletePaymentCategoryAsync(
+                    paymentCategoryEntity,
+                    paymentCategoryEntity.PaymentAssignment?.IdPayment);
 
             if (!isSuccessfullyDeleted)
             {
@@ -288,7 +290,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var isSuccessfullyDeleted = await _categoryRepository
-                .DeleteCategoryBaseAsync(incomeCategoryEntity);
+                .DeleteIncomeCategoryAsync(incomeCategoryEntity);
 
             if (!isSuccessfullyDeleted)
             {
