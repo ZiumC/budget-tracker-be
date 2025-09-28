@@ -7,10 +7,10 @@ namespace BudgetTracker.Repositories.Interfaces
     public interface ICategoryRepository
     {
         public Task<PaymentCategoryModel?> GetCategoryBaseEntityAsync(Guid guid);
-        public Task<PaymentCategoryAssignmentModel?> GetPaymentAssignmentEntityAsyncByPaymentId(
-            Guid guid);
-        public Task<PaymentCategoryModel?> GetPaymentCategoryEntityAsync(
-            Guid guid);
+        public Task<PaymentCategoryAssignmentModel?> GetPaymentAssignmentEntityAsync(
+            Guid paymentGuid);
+        public Task<IEnumerable<Guid?>> GetPaymentCategoryAssignmentEntitiesAsync(
+            Guid categoryGuid);
         public Task<IEnumerable<PaymentCategoryModel>?> GetNeedsCategoryEntitiesAsync(
             int page,
             int pageSize,
@@ -31,7 +31,7 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<bool> DeleteIncomeCategoryAsync(CategoryModel incomeCategory);
         public Task<bool> DeletePaymentCategoryAsync(
             CategoryModel paymentCategory,
-            Guid? paymentGuid);
+            IEnumerable<Guid?> paymentGuids);
         public Task<IEnumerable<IncomeCategoryModel>?> GetIncomeCategoryEntitiesAsync(
             int page,
             int pageSize,

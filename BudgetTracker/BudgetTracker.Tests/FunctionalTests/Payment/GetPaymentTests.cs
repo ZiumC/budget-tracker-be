@@ -609,8 +609,6 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             responseProblem?.Message.Should().BeNullOrEmpty();
         }
 
-
-
         [Fact]
         public async Task Should_ReturnOk_WhenCategoryWasDeletedAndUpdatedPaymentToNotPaid()
         {

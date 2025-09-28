@@ -169,7 +169,7 @@ namespace BudgetTracker.Services.AppServices
         public async Task<ServiceStatus<bool>> DeletePaymentCategoryAsync(Guid guid)
         {
             var paymentCategoryEntity = await _categoryRepository
-                .GetPaymentCategoryEntityAsync(guid);
+                .GetCategoryBaseEntityAsync(guid);
 
             if (paymentCategoryEntity == null)
             {
@@ -180,10 +180,13 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            var assignedPaymentEntities = await _categoryRepository
+                .GetPaymentCategoryAssignmentEntitiesAsync(guid);
+
             var isSuccessfullyDeleted = await _categoryRepository
                 .DeletePaymentCategoryAsync(
                     paymentCategoryEntity,
-                    paymentCategoryEntity.PaymentAssignment?.IdPayment);
+                    assignedPaymentEntities);
 
             if (!isSuccessfullyDeleted)
             {

@@ -74,7 +74,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var assignmentEntity = await _categoryRepository
-                .GetPaymentAssignmentEntityAsyncByPaymentId(paymentEntity.Id);
+                .GetPaymentAssignmentEntityAsync(paymentEntity.Id);
 
             string? assignmentComment = _mapper.Map<string?>(paymentDto);
 
@@ -164,7 +164,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var paymentAssignmentEntity = await _categoryRepository
-                .GetPaymentAssignmentEntityAsyncByPaymentId(guid);
+                .GetPaymentAssignmentEntityAsync(guid);
 
             var isSuccessfullyDeleted = await _paymentRepository
                 .DeletePaymentBaseAsync(
@@ -267,7 +267,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var categoryAssignmentEntity = await _categoryRepository
-                .GetPaymentAssignmentEntityAsyncByPaymentId(
+                .GetPaymentAssignmentEntityAsync(
                     plannedPaymentEntity.Id);
 
             string? assignmentComment = _mapper.Map<string?>(plannedPaymentDto);
