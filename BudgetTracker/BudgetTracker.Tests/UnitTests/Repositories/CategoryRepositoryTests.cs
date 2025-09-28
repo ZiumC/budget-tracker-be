@@ -9,7 +9,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
     public class CategoryRepositoryTests
     {
         [Fact]
-        public async Task GetPaymentCategoryEntityAsync_ReturnsNull()
+        public async Task GetCategoryBaseEntityAsync_ReturnsNull()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -464,6 +464,41 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             //Act
             var result = await categoryRepository
                 .GetIncomeCategoryEntityAsync(guid);
+
+            //Assert
+            result.Should().BeNull();
+        }
+
+        [Fact]
+        public async Task GetPaymentCategoryEntityAsync_ReturnsCategoryWithPaymentAssignment()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryRepository = new CategoryRepository(dbContext);
+            Guid guid = DbSeed.PaymentCategory.Food;
+
+            //Act
+            var result = await categoryRepository
+                .GetPaymentCategoryEntityAsync(guid);
+
+            //Assert
+            result.Should().NotBeNull();
+            result?.PaymentAssignment.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task GetPaymentCategoryEntityAsync_ReturnsNull()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var categoryRepository = new CategoryRepository(dbContext);
+            Guid guid = Guid.NewGuid();
+
+            //Act
+            var result = await categoryRepository
+                .GetPaymentCategoryEntityAsync(guid);
 
             //Assert
             result.Should().BeNull();

@@ -55,7 +55,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
         }
 
         [Fact]
-        public async Task Should_ReturnPaymentDto_WhenPaymentGuidIsValid()
+        public async Task Should_ReturnOk_WhenPaymentGuidIsValid()
         {
             //Arrange
             Guid foodPaymentGuid = DbSeed.Payment.Food;
@@ -607,6 +607,31 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             responseProblem?.Title.Should().Be("Not Found");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
             responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenCategoryWasDeletedAndUpdatedPaymentToNotPaid()
+        {
+            //Arrange
+            Guid categoryGuid = DbSeed.PaymentCategory.Food;
+            Guid paymentGuid = DbSeed.Payment.Food;
+            string deleteCategoryRequestUri = $"/api/Categories/payment/{categoryGuid}";
+            string getPaymentRequestUri = $"/api/Payments/{paymentGuid}";
+
+            //Act
+            var categoryResponse = await Client.DeleteAsync(deleteCategoryRequestUri);
+            var paymentResponse = await Client.GetAsync(getPaymentRequestUri);
+
+            //Assert
+            categoryResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            paymentResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var responsePayment = await paymentResponse.GetPaymentDtoAsync();
+            responsePayment.Should().NotBeNull();
+            responsePayment?.Id.Should().Be(paymentGuid);
+            responsePayment?.IsPaid.Should().Be(false);
         }
     }
 }
