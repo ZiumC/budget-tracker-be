@@ -218,6 +218,15 @@ namespace BudgetTracker.Controllers
                     .Create404ErrorModel(HttpContext.Request.Path));
             }
 
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
+            {
+                return UnprocessableEntity(
+                    _errorResponse.Create422ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Model"])
+                    );
+            }
+
             if (serviceStatus.Status != Status.SUCCESS)
             {
                 return StatusCode(
@@ -254,6 +263,15 @@ namespace BudgetTracker.Controllers
             }
 
             if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                return UnprocessableEntity(
+                    _errorResponse.Create422ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Model"])
+                    );
+            }
+
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
             {
                 return UnprocessableEntity(
                     _errorResponse.Create422ErrorModel(

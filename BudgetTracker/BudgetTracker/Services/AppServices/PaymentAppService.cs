@@ -213,7 +213,22 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            paymentBaseEntity.IsPaid = _mapper.Map<PaymentStatusDto>(paymentDto).IsPaid;
+            bool isPaidDto = _mapper.Map<PaymentStatusDto>(paymentDto).IsPaid;
+            if (isPlanned && isPaidDto)
+            {
+                var plannedPAymentEntity = (PlannedPayment)paymentBaseEntity;
+                if (plannedPAymentEntity.RealPrice <= 0)
+                {
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.VALIDATION_FAILURE,
+                        Message = "Paid status can't be true when real price is 0.00 PLN",
+                        Result = false
+                    };
+                }
+            }
+
+            paymentBaseEntity.IsPaid = isPaidDto;
             paymentBaseEntity.DateUpdated = DateTime.Now;
 
             var isSuccessfullyUpdated = await _paymentRepository
@@ -241,6 +256,18 @@ namespace BudgetTracker.Services.AppServices
             Guid guid,
             PutPlannedPaymentDto plannedPaymentDto)
         {
+            PlannedPayment mappedPlannedPayment = _mapper.Map<PlannedPayment>(plannedPaymentDto);
+
+            if (mappedPlannedPayment.IsPaid && mappedPlannedPayment.RealPrice <= 0)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = "Paid status can't be true when real price is 0.00 PLN",
+                    Result = false
+                };
+            }
+
             var plannedPaymentEntity = await _paymentRepository
                 .GetPlannedPaymentEntityAsync(guid);
 
@@ -302,7 +329,6 @@ namespace BudgetTracker.Services.AppServices
                 }
             }
 
-            PlannedPayment mappedPlannedPayment = _mapper.Map<PlannedPayment>(plannedPaymentDto);
             plannedPaymentEntity.Name = mappedPlannedPayment.Name;
             plannedPaymentEntity.Estimated = mappedPlannedPayment.Estimated;
             plannedPaymentEntity.RealPrice = mappedPlannedPayment.RealPrice;

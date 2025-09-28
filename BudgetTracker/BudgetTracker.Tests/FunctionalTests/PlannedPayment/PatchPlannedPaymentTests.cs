@@ -114,6 +114,43 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
         }
 
         [Fact]
+        public async Task Should_ReturnUnprocessableEntity_WhenStatusIsInvalidAndRealPriseIs0()
+        {
+            //Arrange
+            Guid vetPlannedPaymentGuid = DbSeed.PlannedPayment.Vet;
+            string putPaymentDataRequestUri = $"/api/Payments/{vetPlannedPaymentGuid}/planned";
+            string patchStatusRequestUri = $"/api/Payments/{vetPlannedPaymentGuid}/planned/status";
+            var plannedPaymentStatusDto = new
+            {
+                IsPaid = true
+            };
+            var plannedPaymentDto = new PutPlannedPaymentDto
+            {
+                Name = "aaaa",
+                IsPaid = false,
+                Comment = "",
+                Estimated = 10m,
+                RealPrice = 0m,
+                IdPaymentCategory = DbSeed.PaymentCategory.Vet,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var plannedPaymentDataResponse = await Client.PutAsJsonAsync(putPaymentDataRequestUri, plannedPaymentDto);
+            var plannedPaymentStatusResponse = await Client.PatchAsJsonAsync(patchStatusRequestUri, plannedPaymentStatusDto);
+
+            //Assert
+            plannedPaymentDataResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            plannedPaymentStatusResponse.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            var responseProblem = await plannedPaymentStatusResponse.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Model contains errors");
+        }
+
+        [Fact]
         public async Task Should_ReturnNoContent_WhenPlannedPaymentIsValid()
         {
             //Arrange
