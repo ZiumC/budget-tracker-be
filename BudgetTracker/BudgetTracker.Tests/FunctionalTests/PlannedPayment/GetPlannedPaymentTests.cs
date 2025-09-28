@@ -1,10 +1,12 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 {
@@ -342,6 +344,38 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             responseProblem?.Title.Should().Be("Not Found");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
             responseProblem?.Message.Should().BeNullOrEmpty();
+        }
+
+        [Fact]
+        public async Task Should_ReturnUnprocessableEntity_WhenPaidStatusIsTrueAndRealPriceIs0()
+        {
+            //Arrange
+            Guid plannedPaymentGuid = DbSeed.PlannedPayment.Vet;
+            string requestUri = $"/api/Payments/{plannedPaymentGuid}/planned";
+            var plannedPaymentBody = new PostPlannedPaymentDto
+            {
+                Name = "test",
+                IsPaid = true,
+                Comment = "",
+                Estimated = 0m,
+                RealPrice = 0m,
+                IdPaymentCategory = DbSeed.PaymentCategory.Savings
+            };
+
+            //Act
+            var response = await Client.PutAsJsonAsync(
+                requestUri,
+                plannedPaymentBody);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Model contains errors");
         }
     }
 }

@@ -561,14 +561,14 @@ namespace BudgetTracker.Services.AppServices
                 .Sum();
 
             needsResult =
-                SumPaymentResource(needsPaymentsInBudget, ResourceEnum.REGULAR_PAYMENTS)
-                + SumPaymentResource(needsPaymentsInBudget, ResourceEnum.PLANNED_PAYMENTS);
+                SumPaymentResource(needsPaymentsInBudget!, ResourceEnum.REGULAR_PAYMENTS)
+                + SumPaymentResource(needsPaymentsInBudget!, ResourceEnum.PLANNED_PAYMENTS);
 
-            wantsResult = SumPaymentResource(wantsPaymentsInBudget, ResourceEnum.REGULAR_PAYMENTS)
-                + SumPaymentResource(wantsPaymentsInBudget, ResourceEnum.PLANNED_PAYMENTS);
+            wantsResult = SumPaymentResource(wantsPaymentsInBudget!, ResourceEnum.REGULAR_PAYMENTS)
+                + SumPaymentResource(wantsPaymentsInBudget!, ResourceEnum.PLANNED_PAYMENTS);
 
-            savingsResult = SumPaymentResource(savingsPaymentsInBudget, ResourceEnum.REGULAR_PAYMENTS)
-                + SumPaymentResource(savingsPaymentsInBudget, ResourceEnum.PLANNED_PAYMENTS)
+            savingsResult = SumPaymentResource(savingsPaymentsInBudget!, ResourceEnum.REGULAR_PAYMENTS)
+                + SumPaymentResource(savingsPaymentsInBudget!, ResourceEnum.PLANNED_PAYMENTS)
                 + incomeSavings;
 
             return new ServiceStatus<GetCategoryStatsSumDto>()
