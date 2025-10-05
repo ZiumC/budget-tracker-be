@@ -485,11 +485,17 @@ namespace BudgetTracker.Services.AppServices
                 .Sum();
 
             decimal wageSum = budgetIncomes
+                .Where(x => !x.IsSurplus)
                 .Select(x => x.Wage)
                 .Sum();
 
             decimal savingsSum = budgetIncomes
                 .Select(x => x.Savings)
+                .Sum();
+
+            decimal surplusSum = budgetIncomes
+                .Where(x => x.IsSurplus)
+                .Select(x => x.Wage)
                 .Sum();
 
             return new ServiceStatus<GetStatsBaseSumDto>
@@ -514,7 +520,8 @@ namespace BudgetTracker.Services.AppServices
                     Income = new GetStatsBaseSumDto.IncomeSum
                     {
                         Wage = wageSum,
-                        Savings = savingsSum
+                        Savings = savingsSum,
+                        Surplus = surplusSum
                     }
                 }
             };
