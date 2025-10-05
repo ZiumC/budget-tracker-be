@@ -424,8 +424,9 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             result.Result?.RegularPayment.Price.Should().Be(675.22m);
             result.Result?.RegularPayment.Refund.Should().Be(151.02m);
             result.Result?.RegularPayment.Paid.Should().Be(210m);
-            result.Result?.Income.Wage.Should().Be(4531.22m);
+            result.Result?.Income.Wage.Should().Be(4410m);
             result.Result?.Income.Savings.Should().Be(123.00m);
+            result.Result?.Income.Surplus.Should().Be(121.22m);
         }
 
         [Fact]

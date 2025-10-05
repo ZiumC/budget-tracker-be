@@ -703,8 +703,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             result?.PlannedPayment.RealPrice.Should().Be(962.01m);
             result?.RegularPayment.Price.Should().Be(675.22m);
             result?.RegularPayment.Refund.Should().Be(151.02m);
-            result?.Income.Wage.Should().Be(4531.22m);
+            result?.Income.Wage.Should().Be(4410m);
             result?.Income.Savings.Should().Be(123.00m);
+            result?.Income.Surplus.Should().Be(121.22m);
         }
 
         [Fact]
