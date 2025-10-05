@@ -81,7 +81,7 @@ namespace BudgetTracker.Controllers
 
             if (serviceStatus.Status == Status.VALIDATION_FAILURE)
             {
-                return NotFound(_errorResponse
+                return UnprocessableEntity(_errorResponse
                     .Create422ErrorModel(
                         HttpContext.Request.Path,
                         _config["Application:ErrorMessages:Model"]));
