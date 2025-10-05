@@ -220,6 +220,39 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
+        public async Task CreateBudgetIncomeAsync_ReturnsValidationFailureStatus()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetAppService = new BudgetAppService(
+                _mapper,
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "aaatest",
+                Wage = 1,
+                Savings = 3,
+                IsSurplus = false,
+                IdIncomeCategory = DbSeed.IncomeCategory.Savings,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var result = await budgetAppService
+                .CreateBudgetIncomeAsync(
+                    febBudgetGuid,
+                    incomeDto);
+
+            //Assert
+            result.Status!.Should().Be(Status.VALIDATION_FAILURE);
+        }
+
+        [Fact]
         public async Task CreateBudgetIncomeAsync_ReturnsSuccessStatus()
         {
             //Arrange

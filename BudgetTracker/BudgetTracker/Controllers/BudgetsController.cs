@@ -319,6 +319,14 @@ namespace BudgetTracker.Controllers
                     HttpContext.Request.Path));
             }
 
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
+            {
+                return NotFound(_errorResponse
+                    .Create422ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Model"]));
+            }
+
             if (serviceStatus.Status != Status.SUCCESS)
             {
                 return StatusCode(
