@@ -18,6 +18,9 @@ namespace BudgetTracker.Models.Dtos
 
         [Required(ErrorMessage = "Field is required.")]
         public bool IsSurplus { get; set; }
+
+        [Required(ErrorMessage = "Field is required.")]
+        public bool ForSavings { get; set; }
     }
 
     public class GetIncomeDto : IncomeBaseDto

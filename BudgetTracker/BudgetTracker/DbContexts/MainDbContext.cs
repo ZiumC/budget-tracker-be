@@ -43,6 +43,7 @@ namespace BudgetTracker.DbContexts
                 i.Property(e => e.Savings).IsRequired().HasColumnType("money");
                 i.Property(e => e.DateUpdated).IsRequired();
                 i.Property(e => e.IsSurplus).IsRequired().HasColumnType("bit");
+                i.Property(e => e.ForSavings).IsRequired().HasColumnType("bit");
             });
 
             modelBuilder.Entity<PaymentBase>(p =>
@@ -304,6 +305,7 @@ namespace BudgetTracker.DbContexts
                     Savings = 0.00m,
                     DateUpdated = DateTime.Parse("29/12/2024"),
                     IsSurplus = true,
+                    ForSavings = true,
                     IdBudget = budgetGuid
                 });
                 i.HasData(new IncomeModel
@@ -314,6 +316,7 @@ namespace BudgetTracker.DbContexts
                     Savings = 123m,
                     DateUpdated = DateTime.Parse("11/01/2025"),
                     IsSurplus = false,
+                    ForSavings = false,
                     IdBudget = budgetGuid
                 });
                 i.HasData(new IncomeModel
@@ -324,6 +327,7 @@ namespace BudgetTracker.DbContexts
                     Savings = 0.00m,
                     DateUpdated = DateTime.Parse("10/01/2025"),
                     IsSurplus = false,
+                    ForSavings = false,
                     IdBudget = budgetGuid
                 });
             });

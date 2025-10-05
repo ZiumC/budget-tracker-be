@@ -150,6 +150,9 @@ namespace BudgetTracker.Migrations
                     b.Property<DateTime>("DateUpdated")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("ForSavings")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("IdBudget")
                         .HasColumnType("uniqueidentifier");
 
@@ -178,6 +181,7 @@ namespace BudgetTracker.Migrations
                         {
                             Id = new Guid("8676499e-db07-4586-a469-f7983b527d9f"),
                             DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ForSavings = true,
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsSurplus = true,
                             Name = "Nadwyżka",
@@ -188,6 +192,7 @@ namespace BudgetTracker.Migrations
                         {
                             Id = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"),
                             DateUpdated = new DateTime(2025, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ForSavings = false,
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsSurplus = false,
                             Name = "Wypłata",
@@ -198,6 +203,7 @@ namespace BudgetTracker.Migrations
                         {
                             Id = new Guid("034526ce-d933-4397-819e-dab678286a59"),
                             DateUpdated = new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            ForSavings = false,
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsSurplus = false,
                             Name = "Oszczednosci",
