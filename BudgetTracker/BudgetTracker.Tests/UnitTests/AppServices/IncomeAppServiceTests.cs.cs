@@ -146,7 +146,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 Name = "testrest",
                 Wage = 2,
                 Savings = 3,
-                IsSurplus = true,
+                IsSurplus = false,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
                 AssignmentComment = ""
             };

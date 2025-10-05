@@ -176,7 +176,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var mappedIncomeDto = _mapper.Map<PostIncomeDto>(postIncomeDto);
-            if (mappedIncomeDto.Savings > mappedIncomeDto.Wage)
+            if (mappedIncomeDto.Savings > mappedIncomeDto.Wage && !mappedIncomeDto.IsSurplus)
             {
                 return new ServiceStatus<Guid>
                 {

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations
 {
     /// <inheritdoc />
-    public partial class Task151_Rollback : Migration
+    public partial class Task165_AddedColumnToIncomeModel : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -55,6 +55,7 @@ namespace BudgetTracker.Migrations
                     Savings = table.Column<decimal>(type: "money", nullable: false),
                     DateUpdated = table.Column<DateTime>(type: "datetime2", nullable: false),
                     IsSurplus = table.Column<bool>(type: "bit", nullable: false),
+                    ForSavings = table.Column<bool>(type: "bit", nullable: false),
                     IdBudget = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
@@ -180,12 +181,12 @@ namespace BudgetTracker.Migrations
 
             migrationBuilder.InsertData(
                 table: "Income",
-                columns: new[] { "Id", "DateUpdated", "IdBudget", "IsSurplus", "Name", "Savings", "Wage" },
+                columns: new[] { "Id", "DateUpdated", "ForSavings", "IdBudget", "IsSurplus", "Name", "Savings", "Wage" },
                 values: new object[,]
                 {
-                    { new Guid("034526ce-d933-4397-819e-dab678286a59"), new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Oszczednosci", 0.00m, 2055m },
-                    { new Guid("8676499e-db07-4586-a469-f7983b527d9f"), new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), true, "Nadwyżka", 0.00m, 121.22m },
-                    { new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"), new DateTime(2025, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Wypłata", 123m, 2355m }
+                    { new Guid("034526ce-d933-4397-819e-dab678286a59"), new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), false, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Oszczednosci", 0.00m, 2055m },
+                    { new Guid("8676499e-db07-4586-a469-f7983b527d9f"), new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified), true, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), true, "Nadwyżka", 0.00m, 121.22m },
+                    { new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"), new DateTime(2025, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified), false, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Wypłata", 123m, 2355m }
                 });
 
             migrationBuilder.InsertData(

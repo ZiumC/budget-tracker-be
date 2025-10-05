@@ -11,6 +11,7 @@ namespace BudgetTracker.Models.DatabaseModels.Income
         public decimal Savings { get; set; }
         public DateTime DateUpdated { get; set; }
         public bool IsSurplus { get; set; }
+        public bool ForSavings { get; set; }
 
         public Guid IdBudget { get; set; }
         [ForeignKey(nameof(IdBudget))]
