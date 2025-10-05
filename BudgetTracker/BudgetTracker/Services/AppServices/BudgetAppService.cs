@@ -175,9 +175,17 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            Guid idIncomeCategory = _mapper.Map<Guid>(postIncomeDto);
+            var mappedIncomeDto = _mapper.Map<PostIncomeDto>(postIncomeDto);
+            if (mappedIncomeDto.Savings > mappedIncomeDto.Wage)
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                };
+            }
+
             var incomeCategoryEntity = await _categoryRepository
-                .GetIncomeCategoryEntityAsync(idIncomeCategory);
+                .GetIncomeCategoryEntityAsync(mappedIncomeDto.IdIncomeCategory);
 
             if (incomeCategoryEntity == null)
             {
@@ -192,12 +200,12 @@ namespace BudgetTracker.Services.AppServices
             mappedIncome.DateUpdated = DateTime.Now;
             mappedIncome.Budget = budgetEntity;
 
-            string? assignmentComment = _mapper.Map<string?>(postIncomeDto);
+            string? assignmentComment = mappedIncomeDto.AssignmentComment;
 
             var createdEntityId = await _incomeRepository
                 .CreateBudgetIncomeEntityAsync(
                     mappedIncome,
-                    idIncomeCategory,
+                    mappedIncomeDto.IdIncomeCategory,
                     assignmentComment);
 
             if (createdEntityId == null)

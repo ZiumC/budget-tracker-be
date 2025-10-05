@@ -14,12 +14,15 @@ namespace BudgetTracker.Controllers
     public class IncomesController : ControllerBase
     {
         private readonly IIncomeAppService _incomeAppService;
+        private readonly IConfiguration _config;
         private readonly ErrorModelUtils _errorResponse;
 
         public IncomesController(
-            IIncomeAppService incomeAppService)
+            IIncomeAppService incomeAppService,
+            IConfiguration config)
         {
             _incomeAppService = incomeAppService;
+            _config = config;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -61,6 +64,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPut(ApiRoutesConfig.GuidPath)]
         public async Task<IActionResult> UpdateIncome(Guid guid, PutIncomeDto incomeDto)
         {
@@ -73,6 +77,14 @@ namespace BudgetTracker.Controllers
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
+            {
+                return NotFound(_errorResponse
+                    .Create422ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Model"]));
             }
 
             if (serviceStatus.Status != Status.SUCCESS)

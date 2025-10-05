@@ -59,9 +59,19 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            Guid idIncomeCategory = _mapper.Map<Guid>(putIncomeDto);
+            var mappedIncomeDto = _mapper.Map<PutIncomeDto>(putIncomeDto);
+            if (mappedIncomeDto.Savings > mappedIncomeDto.Wage)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = "Savings can't be grater than Wage",
+                    Result = false
+                };
+            }
+
             var categoryEntity = await _categoryRepository
-                .GetIncomeCategoryEntityAsync(idIncomeCategory);
+                .GetIncomeCategoryEntityAsync(mappedIncomeDto.IdIncomeCategory);
 
             if (categoryEntity == null)
             {
@@ -75,7 +85,7 @@ namespace BudgetTracker.Services.AppServices
             var assignmentEntity = await _incomeRepository
                 .GetIncomeAssignmentEntityAsync(incomeEntity.Id);
 
-            string? assignmentComment = _mapper.Map<string?>(putIncomeDto);
+            string? assignmentComment = mappedIncomeDto.AssignmentComment;
 
             if (assignmentEntity != null)
             {
