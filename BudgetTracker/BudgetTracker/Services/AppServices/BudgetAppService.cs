@@ -176,12 +176,23 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var mappedIncomeDto = _mapper.Map<PostIncomeDto>(postIncomeDto);
-            if (mappedIncomeDto.Savings > mappedIncomeDto.Wage && !mappedIncomeDto.IsSurplus)
+            if (!mappedIncomeDto.IsSurplus)
             {
-                return new ServiceStatus<Guid>
+                if (mappedIncomeDto.Savings > mappedIncomeDto.Wage)
                 {
-                    Status = Status.VALIDATION_FAILURE,
-                };
+                    return new ServiceStatus<Guid>
+                    {
+                        Status = Status.VALIDATION_FAILURE,
+                    };
+                }
+
+                if (mappedIncomeDto.ForSavings)
+                {
+                    return new ServiceStatus<Guid>
+                    {
+                        Status = Status.VALIDATION_FAILURE,
+                    };
+                }
             }
 
             var incomeCategoryEntity = await _categoryRepository

@@ -89,7 +89,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             {
                 Name = "testrest",
                 Wage = 2,
-                IsSurplus = true
+                IsSurplus = true,
+                ForSavings = false
             };
 
             //Act
@@ -117,6 +118,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 Name = "testrest",
                 Wage = 2,
                 IsSurplus = true,
+                ForSavings = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
                 AssignmentComment = ""
             };
@@ -131,7 +133,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task UpdateIncomeAsync_ReturnsValidationFailureStatus()
+        public async Task UpdateIncomeAsync_ReturnsValidationFailureStatus_WhenSavingsIsGtWage()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -147,6 +149,37 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 Wage = 2,
                 Savings = 3,
                 IsSurplus = false,
+                ForSavings = false,
+                IdIncomeCategory = DbSeed.IncomeCategory.Savings,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var result = await incomeAppService
+                .UpdateIncomeAsync(surplusIncomeGuid, incomeDto);
+
+            //Assert
+            result.Status.Should().Be(Status.VALIDATION_FAILURE);
+        }
+
+        [Fact]
+        public async Task UpdateIncomeAsync_ReturnsValidationFailureStatus_WhenForSavingsIsTrue()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var incomeAppService = new IncomeAppService(
+                _mapper,
+                new IncomeRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid surplusIncomeGuid = DbSeed.Income.Surplus;
+            var incomeDto = new PutIncomeDto
+            {
+                Name = "testrest",
+                Wage = 2,
+                Savings = 3,
+                IsSurplus = false,
+                ForSavings = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
                 AssignmentComment = ""
             };

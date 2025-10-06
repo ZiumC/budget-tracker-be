@@ -60,14 +60,27 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var mappedIncomeDto = _mapper.Map<PutIncomeDto>(putIncomeDto);
-            if (mappedIncomeDto.Savings > mappedIncomeDto.Wage && !mappedIncomeDto.IsSurplus)
+            if (!mappedIncomeDto.IsSurplus)
             {
-                return new ServiceStatus<bool>
+                if (mappedIncomeDto.Savings > mappedIncomeDto.Wage)
                 {
-                    Status = Status.VALIDATION_FAILURE,
-                    Message = "Savings can't be grater than Wage",
-                    Result = false
-                };
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.VALIDATION_FAILURE,
+                        Message = "Savings can't be grater than Wage",
+                        Result = false
+                    };
+                }
+
+                if (mappedIncomeDto.ForSavings)
+                {
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.VALIDATION_FAILURE,
+                        Message = "For savings can't be set",
+                        Result = false
+                    };
+                }
             }
 
             var categoryEntity = await _categoryRepository

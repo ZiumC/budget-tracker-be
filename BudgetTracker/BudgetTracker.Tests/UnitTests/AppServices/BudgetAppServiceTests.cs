@@ -220,7 +220,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         }
 
         [Fact]
-        public async Task CreateBudgetIncomeAsync_ReturnsValidationFailureStatus()
+        public async Task CreateBudgetIncomeAsync_ReturnsValidationFailureStatus_WhenSavingsGtWage()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -238,6 +238,41 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
                 Wage = 1,
                 Savings = 3,
                 IsSurplus = false,
+                ForSavings = false,
+                IdIncomeCategory = DbSeed.IncomeCategory.Savings,
+                AssignmentComment = ""
+            };
+
+            //Act
+            var result = await budgetAppService
+                .CreateBudgetIncomeAsync(
+                    febBudgetGuid,
+                    incomeDto);
+
+            //Assert
+            result.Status!.Should().Be(Status.VALIDATION_FAILURE);
+        }
+
+        [Fact]
+        public async Task CreateBudgetIncomeAsync_ReturnsValidationFailureStatus_WhenForSavingsIsTrue()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetAppService = new BudgetAppService(
+                _mapper,
+                new BudgetRepository(dbContext),
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new CategoryRepository(dbContext));
+            Guid febBudgetGuid = DbSeed.Budget.Feb;
+            var incomeDto = new PostIncomeDto
+            {
+                Name = "aaatest",
+                Wage = 1,
+                Savings = 0,
+                IsSurplus = false,
+                ForSavings = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
                 AssignmentComment = ""
             };
@@ -269,7 +304,8 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
             {
                 Name = "aaatest",
                 Wage = 1,
-                IsSurplus = false,
+                IsSurplus = true,
+                ForSavings = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
                 AssignmentComment = ""
             };
