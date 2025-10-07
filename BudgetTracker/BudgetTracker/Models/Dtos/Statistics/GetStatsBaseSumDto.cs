@@ -22,7 +22,8 @@
         {
             public decimal Wage { get; set; }
             public decimal Savings { get; set; }
-            public decimal Surplus { get; set; }
+            public decimal BudgetSurplus { get; set; }
+            public decimal SavingsSurplus { get; set; }
         }
     }
 }
