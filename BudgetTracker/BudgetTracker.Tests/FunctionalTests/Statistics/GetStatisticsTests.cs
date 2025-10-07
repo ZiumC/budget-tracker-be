@@ -705,7 +705,65 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             result?.RegularPayment.Refund.Should().Be(151.02m);
             result?.Income.Wage.Should().Be(4410m);
             result?.Income.Savings.Should().Be(123.00m);
-            result?.Income.Surplus.Should().Be(121.22m);
+            result?.Income.BudgetSurplus.Should().Be(0m);
+            result?.Income.SavingsSurplus.Should().Be(0m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIncomesHasBeenAdded()
+        {
+            //Arrange
+            Guid guid = DbSeed.Budget.Feb;
+            string getStatisticsUri = $"/api/Statistics/budget/{guid}";
+            string postIncomesUri = $"/api/Budgets/{guid}/income";
+
+            var regularIncome = new PostIncomeDto
+            {
+                Name = "Income with savings",
+                IsSurplus = false,
+                ForSavings = false,
+                Wage = 100,
+                Savings = 10,
+                IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
+            };
+
+            var surplusIncomeForBudget = new PostIncomeDto
+            {
+                Name = "Surplus income with savings for budget",
+                IsSurplus = true,
+                ForSavings = false,
+                Wage = 100,
+                Savings = 10,
+                IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
+            };
+
+            var surplusIncomeForSavings = new PostIncomeDto
+            {
+                Name = "Surplus income for savings",
+                IsSurplus = true,
+                ForSavings = true,
+                Savings = 10,
+                IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
+            };
+
+            //Act
+            var regularIncomeRespnse = await Client.PostAsJsonAsync(postIncomesUri, regularIncome);
+            var surplusIncomeForBudgetRespnse = await Client.PostAsJsonAsync(postIncomesUri, surplusIncomeForBudget);
+            var surplusIncomeForSavingsRespnse = await Client.PostAsJsonAsync(postIncomesUri, surplusIncomeForSavings);
+            var statisticsResponse = await Client.GetAsync(getStatisticsUri);
+
+
+            //Assert
+            regularIncomeRespnse.StatusCode.Should().Be(HttpStatusCode.OK);
+            surplusIncomeForBudgetRespnse.StatusCode.Should().Be(HttpStatusCode.OK);
+            surplusIncomeForSavingsRespnse.StatusCode.Should().Be(HttpStatusCode.OK);
+            statisticsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var result = await statisticsResponse.GetBudgetStatisticsDtoAsync();
+            result?.Income.Wage.Should().Be(100m);
+            result?.Income.Savings.Should().Be(20m);
+            result?.Income.BudgetSurplus.Should().Be(100m);
+            result?.Income.SavingsSurplus.Should().Be(10m);
         }
 
         [Fact]
