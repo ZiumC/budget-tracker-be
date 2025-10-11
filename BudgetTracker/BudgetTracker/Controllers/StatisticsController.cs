@@ -183,132 +183,6 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Returns a sum of incomes by categories in budget range. 
-        /// </summary>
-        /// <param name="fromDate">Budget date in format dd/MM/yyyy</param>
-        /// <param name="toDate">Budget date in format dd/MM/yyyy</param>
-        [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.Statistics.Incomes)]
-        public async Task<IActionResult> GetIncomeStatisticsInRange(
-            [Required] string fromDate,
-            [Required] string toDate)
-        {
-            var serviceStatus = await _statisticsAppService
-                .GetIncomeStatsInRangeAsync(
-                    fromDate,
-                    toDate);
-
-            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
-            {
-                return BadRequest(_errorResponse
-                  .Create400ErrorModel(
-                    HttpContext.Request.Path,
-                    serviceStatus.Message));
-            }
-
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return NotFound(_errorResponse
-                  .Create404ErrorModel(HttpContext.Request.Path));
-            }
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            return Ok(serviceStatus.Result);
-        }
-
-        /// <summary>
-        /// Returns a sum of regural payment by categories in budget range. 
-        /// </summary>
-        /// <param name="fromDate">Budget date in format dd/MM/yyyy</param>
-        /// <param name="toDate">Budget date in format dd/MM/yyyy</param>
-        [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.Statistics.Payments)]
-        public async Task<IActionResult> GetReguralPaymentStatisticsInRange(
-            [Required] string fromDate,
-            [Required] string toDate)
-        {
-            var serviceStatus = await _statisticsAppService
-                .GetReguralPaymentStatsInRangeAsync(
-                    fromDate,
-                    toDate);
-
-            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
-            {
-                return BadRequest(_errorResponse
-                  .Create400ErrorModel(
-                    HttpContext.Request.Path,
-                    serviceStatus.Message));
-            }
-
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return NotFound(_errorResponse
-                  .Create404ErrorModel(HttpContext.Request.Path));
-            }
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            return Ok(serviceStatus.Result);
-        }
-
-        /// <summary>
-        /// Returns a sum of planned payment by categories in budget range. 
-        /// </summary>
-        /// <param name="fromDate">Budget date in format dd/MM/yyyy</param>
-        /// <param name="toDate">Budget date in format dd/MM/yyyy</param>
-        [SwaggerResponse(200, "Ok", typeof(Dictionary<string, Dictionary<string, decimal>>))]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [SwaggerResponse(404, "Not found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.Statistics.PlannedPayments)]
-        public async Task<IActionResult> GetPlannedPaymentStatisticsInRange(
-            [Required] string fromDate,
-            [Required] string toDate)
-        {
-            var serviceStatus = await _statisticsAppService
-                .GetPlannedPaymentStatsInRangeAsync(
-                    fromDate,
-                    toDate);
-
-            if (serviceStatus.Status == Status.VALIDATION_FAILURE)
-            {
-                return BadRequest(_errorResponse
-                  .Create400ErrorModel(
-                    HttpContext.Request.Path,
-                    serviceStatus.Message));
-            }
-
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return NotFound(_errorResponse
-                  .Create404ErrorModel(HttpContext.Request.Path));
-            }
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            return Ok(serviceStatus.Result);
-        }
-
-        /// <summary>
         /// Returns a sum of general categories in budget range (needs, wants, savings).
         /// </summary>
         /// <param name="fromDate">Budget date in format dd/MM/yyyy</param>
@@ -321,7 +195,7 @@ namespace BudgetTracker.Controllers
             [Required] string toDate)
         {
             var serviceStatus = await _statisticsAppService
-                .GetBudgetCategoryStatisticsAsync(
+                .GetBudgetCategoryStatisticsInRangeAsync(
                     fromDate,
                     toDate);
 
