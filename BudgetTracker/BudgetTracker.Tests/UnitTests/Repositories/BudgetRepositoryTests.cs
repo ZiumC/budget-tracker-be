@@ -218,5 +218,49 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             result.Should().NotBe(0);
             result.Should().Be(2);
         }
+
+        [Fact]
+        public async Task GetBudgetEntitiesAsync_ReturnsBudgetEntities()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            DateTime from = DateTime.Parse("01/01/2025");
+            DateTime to = DateTime.Parse("01/03/2025");
+
+            //Act
+            var result = await budgetRepository
+                .GetBudgetEntitiesAsync(
+                    from,
+                    to);
+
+            //Assert
+            result.Count().Should().Be(2);
+            result.ElementAt(0).Payments?.Count().Should().Be(7);
+            result.ElementAt(0).Incomes?.Count().Should().Be(3);
+            result.ElementAt(1).Payments?.Count().Should().Be(0);
+            result.ElementAt(1).Incomes?.Count().Should().Be(0);
+        }
+
+        [Fact]
+        public async Task GetBudgetEntitiesAsync_ReturnsEmptyList()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var budgetRepository = new BudgetRepository(dbContext);
+            DateTime from = DateTime.Parse("01/01/2045");
+            DateTime to = DateTime.Parse("01/03/2055");
+
+            //Act
+            var result = await budgetRepository
+                .GetBudgetEntitiesAsync(
+                    from,
+                    to);
+
+            //Assert
+            result.Count().Should().Be(0);
+        }
     }
 }

@@ -417,7 +417,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<IEnumerable<GetBudgetStatisticsSumDto>>> GetBudgetSumAsync(
+        public async Task<ServiceStatus<IEnumerable<GetBudgetStatisticsSumDto>>> GetBudgetSumInRangeAsync(
             string? fromDate,
             string? toDate)
         {

@@ -13,7 +13,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             Guid guid);
         public Task<ServiceStatus<GetStatisticsSumDto>> GetBudgetSumAsync(
             Guid guid);
-        public Task<ServiceStatus<IEnumerable<GetBudgetStatisticsSumDto>>> GetBudgetSumAsync(
+        public Task<ServiceStatus<IEnumerable<GetBudgetStatisticsSumDto>>> GetBudgetSumInRangeAsync(
             string? fromDate,
             string? toDate);
         public Task<ServiceStatus<GetCategoryStatisticsSumDto>> GetBudgetCategoryStatisticsAsync(
