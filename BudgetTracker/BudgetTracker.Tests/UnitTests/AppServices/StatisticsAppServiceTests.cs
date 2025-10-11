@@ -370,5 +370,79 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
             result1.Status.Should().Be(Status.VALIDATION_FAILURE);
             result2.Status.Should().Be(Status.VALIDATION_FAILURE);
         }
+
+        [Fact]
+        public async Task GetBudgetSumInRangeAsync_ShouldRerurnValidationFailure_WhenIsInvalidRange()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new BudgetRepository(dbContext));
+            string exampleDate = "01.02.2025";
+
+            //Act
+            var result1 = await statisticsAppService
+                .GetBudgetSumInRangeAsync(
+                    "",
+                    exampleDate);
+
+            var result2 = await statisticsAppService
+                .GetBudgetSumInRangeAsync(
+                    exampleDate,
+                    "");
+
+            //Assert
+            result1.Status.Should().Be(Status.VALIDATION_FAILURE);
+            result2.Status.Should().Be(Status.VALIDATION_FAILURE);
+        }
+
+        [Fact]
+        public async Task GetBudgetSumInRangeAsync_ShouldRerurnNotFound()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new BudgetRepository(dbContext));
+            string from = "01.02.2055";
+            string to = "01.03.2055";
+
+            //Act
+            var result = await statisticsAppService
+                .GetBudgetSumInRangeAsync(
+                    from,
+                    to);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task GetBudgetSumInRangeAsync_ShouldReturnSuccess()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetDatabaseContextAsync();
+            var statisticsAppService = new StatisticsAppService(
+                new IncomeRepository(dbContext),
+                new PaymentRepository(dbContext),
+                new BudgetRepository(dbContext));
+            string from = "01.02.2025";
+            string to = "01.02.2025";
+
+            //Act
+            var result = await statisticsAppService
+                .GetBudgetSumInRangeAsync(
+                    from,
+                    to);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+        }
     }
 }
