@@ -395,8 +395,7 @@ namespace BudgetTracker.Services.AppServices
             var budgetIncomes = await _incomeRepository
                 .GetBudgetIncomesAsync(guid);
 
-            if ((budgetIncomes == null || budgetIncomes.Count() == 0)
-                && (budgetPayments == null || budgetPayments.Count() == 0))
+            if (budgetIncomes.Count() == 0 && budgetPayments.Count() == 0)
             {
                 return new ServiceStatus<GetStatisticsSumDto>
                 {
@@ -406,64 +405,6 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var statistics = new BudgetStatistics();
-
-            //decimal estimatedSum = budgetPayments
-            //    .OfType<PlannedPayment>()
-            //    .Select(x => x.Estimated)
-            //    .Sum();
-
-            //decimal realPriceSum = budgetPayments
-            //    .OfType<PlannedPayment>()
-            //    .Select(x => x.RealPrice)
-            //    .Sum();
-
-            //decimal plannedPaidSum = budgetPayments
-            //    .OfType<PlannedPayment>()
-            //    .Where(x => x.IsPaid)
-            //    .Select(x => x.RealPrice)
-            //    .Sum();
-
-            //decimal priceSum = budgetPayments
-            //    .OfType<PaymentModel>()
-            //    .Select(x => x.Price)
-            //    .Sum();
-
-            //decimal refundSum = budgetPayments
-            //    .OfType<PaymentModel>()
-            //    .Select(x => x.Refund)
-            //    .Sum();
-
-            //var regularPaidSum = budgetPayments
-            //    .OfType<PaymentModel>()
-            //    .Where(x => x.IsPaid)
-            //    .Select(x => x.Price - x.Refund)
-            //    .Sum();
-
-            //decimal wageSum = budgetIncomes
-            //    .Where(x => !x.IsSurplus)
-            //    .Select(x => x.Wage)
-            //    .Sum();
-
-            //decimal savingsSum = budgetIncomes
-            //    .Where(x => !x.IsSurplus)
-            //    .Select(x => x.Savings)
-            //    .Sum();
-
-            //savingsSum = savingsSum + budgetIncomes
-            //    .Where(x => x.IsSurplus && !x.ForSavings)
-            //    .Select(x => x.Savings)
-            //    .Sum();
-
-            //decimal budgetSurplusSum = budgetIncomes
-            //    .Where(x => x.IsSurplus && !x.ForSavings)
-            //    .Select(x => x.Wage)
-            //    .Sum();
-
-            //decimal savingsSurplusSum = budgetIncomes
-            //    .Where(x => x.IsSurplus && x.ForSavings)
-            //    .Select(x => x.Savings)
-            //    .Sum();
-
             return new ServiceStatus<GetStatisticsSumDto>
             {
                 Status = Status.SUCCESS,
@@ -497,8 +438,36 @@ namespace BudgetTracker.Services.AppServices
                     from.Value,
                     to.Value);
 
+            if (budgetEntities == null || budgetEntities.Count() == 0)
+            {
+                return new ServiceStatus<IEnumerable<GetBudgetStatisticsSumDto>>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
 
-            throw new NotImplementedException();
+            var statistics = new BudgetStatistics();
+            var result = new List<GetBudgetStatisticsSumDto>();
+            foreach (var budgetEntiy in budgetEntities)
+            {
+                result.Add(new GetBudgetStatisticsSumDto
+                {
+                    BudgetName = budgetEntiy.Name,
+                    DateStart = budgetEntiy.DateStart,
+                    Statistics = new GetStatisticsSumDto
+                    {
+                        PlannedPayment = statistics.SumStatisticsPlannedPayment(budgetEntiy.Payments),
+                        RegularPayment = statistics.SumStatisticsRegularPayment(budgetEntiy.Payments),
+                        Income = statistics.SumStatisticsIncome(budgetEntiy.Incomes)
+                    }
+                });
+            }
+
+            return new ServiceStatus<IEnumerable<GetBudgetStatisticsSumDto>>
+            {
+                Status = Status.SUCCESS,
+                Result = result
+            };
         }
     }
 }

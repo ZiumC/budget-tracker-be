@@ -7,8 +7,18 @@ namespace BudgetTracker.Infrastructure.Statistics
     public class BudgetStatistics
     {
         public GetStatisticsSumDto.PlannedSum SumStatisticsPlannedPayment(
-            IEnumerable<PaymentBase> payments)
+            IEnumerable<PaymentBase>? payments)
         {
+            if (payments == null)
+            {
+                return new GetStatisticsSumDto.PlannedSum
+                {
+                    Estimated = 0,
+                    RealPrice = 0,
+                    Paid = 0
+                };
+            }
+
             decimal estimatedSum = payments
                 .OfType<PlannedPayment>()
                 .Select(x => x.Estimated)
@@ -34,8 +44,18 @@ namespace BudgetTracker.Infrastructure.Statistics
         }
 
         public GetStatisticsSumDto.RegularSum SumStatisticsRegularPayment(
-            IEnumerable<PaymentBase> payments)
+            IEnumerable<PaymentBase>? payments)
         {
+            if (payments == null)
+            {
+                return new GetStatisticsSumDto.RegularSum
+                {
+                    Price = 0,
+                    Refund = 0,
+                    Paid = 0
+                };
+            }
+
             decimal priceSum = payments
                 .OfType<PaymentModel>()
                 .Select(x => x.Price)
@@ -61,8 +81,19 @@ namespace BudgetTracker.Infrastructure.Statistics
         }
 
         public GetStatisticsSumDto.IncomeSum SumStatisticsIncome(
-            IEnumerable<IncomeModel> incomes)
+            IEnumerable<IncomeModel>? incomes)
         {
+            if (incomes == null)
+            {
+                return new GetStatisticsSumDto.IncomeSum
+                {
+                    Wage = 0,
+                    Savings = 0,
+                    BudgetSurplus = 0,
+                    SavingsSurplus = 0,
+                };
+            }
+
             decimal wageSum = incomes
                 .Where(x => !x.IsSurplus)
                 .Select(x => x.Wage)
