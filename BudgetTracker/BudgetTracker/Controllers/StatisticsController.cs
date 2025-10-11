@@ -67,7 +67,7 @@ namespace BudgetTracker.Controllers
             [Required] string toDate)
         {
             var serviceStatus = await _statisticsAppService
-                .GetBudgetSumAsync(
+                .GetBudgetSumInRangeAsync(
                     fromDate,
                     toDate);
 

@@ -192,7 +192,7 @@ namespace BudgetTracker.Repositories
             return await _mainDbContext.Budget.CountAsync();
         }
 
-        public async Task<IEnumerable<BudgetModel>?> GetBudgetEntitiesAsync(
+        public async Task<IEnumerable<BudgetModel>> GetBudgetEntitiesAsync(
             DateTime fromDate,
             DateTime toDate)
         {

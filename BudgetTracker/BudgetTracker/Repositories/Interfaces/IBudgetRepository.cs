@@ -10,7 +10,7 @@ namespace BudgetTracker.Repositories.Interfaces
             DateTime? toDate,
             string? orderBy,
             string? order);
-        public Task<IEnumerable<BudgetModel>?> GetBudgetEntitiesAsync(
+        public Task<IEnumerable<BudgetModel>> GetBudgetEntitiesAsync(
             DateTime fromDate,
             DateTime toDate);
         public Task<IEnumerable<BudgetModel>?> GetBudgetEntitiesAsync(
