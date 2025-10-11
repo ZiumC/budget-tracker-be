@@ -52,10 +52,10 @@
             public const string BudgetIncomes = $"{BudgetGuid}/incomes";
             public const string BudgetPayments = $"{BudgetGuid}/payments";
             public const string BudgetPlannedPayments = $"{BudgetPayments}/planned";
-            public const string BudgetCategories = $"{BudgetGuid}/categories";
+            public const string BudgetGuidCategories = $"{BudgetGuid}/categories";
             public const string Incomes = "incomes";
             public const string Payments = "payments";
-            public const string Categories = "categories";
+            public const string BudgetCategories = "budget/categories";
             public const string PlannedPayments = $"{Payments}/planned";
         }
     }
