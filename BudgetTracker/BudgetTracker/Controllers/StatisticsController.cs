@@ -36,14 +36,40 @@ namespace BudgetTracker.Controllers
         /// Return total sum of planned payments, regurar payments and incomes
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
-        [SwaggerResponse(200, "Ok", typeof(GetStatsBaseSumDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetStatisticsSumDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
-        [HttpGet(ApiRoutesConfig.Statistics.Budget)]
+        [HttpGet(ApiRoutesConfig.Statistics.BudgetGuid)]
         public async Task<IActionResult> GetBudgetSum(Guid guid)
         {
             var serviceStatus = await _statisticsAppService
                 .GetBudgetSumAsync(guid);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
+        }
+
+        [HttpGet(ApiRoutesConfig.Statistics.Budget)]
+        public async Task<IActionResult> GetBudgetSum(
+            [Required] string fromDate,
+            [Required] string toDate)
+        {
+            var serviceStatus = await _statisticsAppService
+                .GetBudgetSumAsync(
+                    fromDate,
+                    toDate);
 
             if (serviceStatus.Status == Status.NOT_FOUND)
             {
@@ -156,7 +182,7 @@ namespace BudgetTracker.Controllers
         /// Returns a sum of general categories in budget (needs, wants, savings).
         /// </summary>
         /// <param name="guid">Budget unique identifier.</param>
-        [SwaggerResponse(200, "Ok", typeof(GetCategoryStatsSumDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetCategoryStatisticsSumDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Statistics.BudgetCategories)]
@@ -187,7 +213,7 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="fromDate">Budget date in format dd/MM/yyyy</param>
         /// <param name="toDate">Budget date in format dd/MM/yyyy</param>
-        [SwaggerResponse(200, "Ok", typeof(GetCategoryStatsSumDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetCategoryStatisticsSumDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Statistics.Categories)]
         public async Task<IActionResult> GetCategoriesStatsInRange(

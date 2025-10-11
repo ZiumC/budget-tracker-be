@@ -118,7 +118,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
             return JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, decimal>>>(responseBody);
         }
 
-        internal static async Task<GetStatsBaseSumDto?> GetBudgetStatisticsDtoAsync(
+        internal static async Task<GetStatisticsSumDto?> GetBudgetStatisticsDtoAsync(
             this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -134,7 +134,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<GetStatsBaseSumDto>(responseBody);
+            return JsonConvert.DeserializeObject<GetStatisticsSumDto>(responseBody);
         }
 
         internal static async Task<GetIncomeDto[]?> GetIncomesDtoAsync(
@@ -289,7 +289,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
             return JsonConvert.DeserializeObject<GetIncomeCategoryDto[]>(responseBody);
         }
 
-        internal static async Task<GetCategoryStatsSumDto?> GetBudgetCategoryStatsDtoAsync(
+        internal static async Task<GetCategoryStatisticsSumDto?> GetBudgetCategoryStatsDtoAsync(
                 this HttpResponseMessage response)
         {
             if (!response.IsSuccessStatusCode)
@@ -305,7 +305,7 @@ namespace BudgetTracker.Tests.Utils.Extensions
                 return null;
             }
 
-            return JsonConvert.DeserializeObject<GetCategoryStatsSumDto>(responseBody);
+            return JsonConvert.DeserializeObject<GetCategoryStatisticsSumDto>(responseBody);
         }
     }
 }

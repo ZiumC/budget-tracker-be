@@ -191,5 +191,35 @@ namespace BudgetTracker.Repositories
         {
             return await _mainDbContext.Budget.CountAsync();
         }
+
+        public async Task<IEnumerable<BudgetModel>?> GetBudgetEntitiesAsync(
+            DateTime fromDate,
+            DateTime toDate)
+        {
+            var budgetsList = GetBudgetsQuery(fromDate, toDate, null, null).ToListAsync();
+
+            var budgetIds = budgetsList.Result.Select(x => x.Id).ToList();
+
+            var incomes = await _mainDbContext.Income
+                .Where(i => budgetIds.Contains(i.IdBudget))
+                .ToListAsync();
+
+            var payments = await _mainDbContext.Payments
+                .Where(p => budgetIds.Contains(p.IdBudget))
+                .ToListAsync();
+
+            var incomesLookup = incomes.ToLookup(i => i.IdBudget);
+            var paymentsLookup = payments.ToLookup(p => p.IdBudget);
+
+            return budgetsList.Result.Select(bl => new BudgetModel
+            {
+                Id = bl.Id,
+                Name = bl.Name,
+                DateStart = bl.DateStart,
+                DateEnd = bl.DateEnd,
+                Incomes = incomesLookup[bl.Id].ToList(),
+                Payments = paymentsLookup[bl.Id].ToList(),
+            });
+        }
     }
 }

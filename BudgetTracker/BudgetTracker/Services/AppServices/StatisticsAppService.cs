@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Infrastructure.Statistics;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Infrastructure.Type;
 using BudgetTracker.Models.DatabaseModels.Payment;
@@ -13,13 +14,16 @@ namespace BudgetTracker.Services.AppServices
     {
         private readonly IIncomeRepository _incomeRepository;
         private readonly IPaymentRepository _paymentRepository;
+        private readonly IBudgetRepository _budgetRepository;
 
         public StatisticsAppService(
             IIncomeRepository incomeRepository,
-            IPaymentRepository paymentRepository)
+            IPaymentRepository paymentRepository,
+            IBudgetRepository budgetRepository)
         {
             _incomeRepository = incomeRepository;
             _paymentRepository = paymentRepository;
+            _budgetRepository = budgetRepository;
         }
 
         private Dictionary<string, Dictionary<string, decimal>> TransformToDictionary(
@@ -250,112 +254,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<GetStatsBaseSumDto>> GetBudgetSumAsync(Guid guid)
-        {
-            var budgetPayments = await _paymentRepository
-                .GetBudgetPaymentsBaseAsync(guid);
-
-            var budgetIncomes = await _incomeRepository
-                .GetBudgetIncomesAsync(guid);
-
-            if ((budgetIncomes == null || budgetIncomes.Count() == 0)
-                && (budgetPayments == null || budgetPayments.Count() == 0))
-            {
-                return new ServiceStatus<GetStatsBaseSumDto>
-                {
-                    Status = Status.NOT_FOUND,
-                    Result = null
-                };
-            }
-
-            decimal estimatedSum = budgetPayments
-                .OfType<PlannedPayment>()
-                .Select(x => x.Estimated)
-                .Sum();
-
-            decimal realPriceSum = budgetPayments
-                .OfType<PlannedPayment>()
-                .Select(x => x.RealPrice)
-                .Sum();
-
-            decimal plannedPaidSum = budgetPayments
-                .OfType<PlannedPayment>()
-                .Where(x => x.IsPaid)
-                .Select(x => x.RealPrice)
-                .Sum();
-
-            decimal priceSum = budgetPayments
-                .OfType<PaymentModel>()
-                .Select(x => x.Price)
-                .Sum();
-
-            decimal refundSum = budgetPayments
-                .OfType<PaymentModel>()
-                .Select(x => x.Refund)
-                .Sum();
-
-            var regularPaidSum = budgetPayments
-                .OfType<PaymentModel>()
-                .Where(x => x.IsPaid)
-                .Select(x => x.Price - x.Refund)
-                .Sum();
-
-            decimal wageSum = budgetIncomes
-                .Where(x => !x.IsSurplus)
-                .Select(x => x.Wage)
-                .Sum();
-
-            decimal savingsSum = budgetIncomes
-                .Where(x => !x.IsSurplus)
-                .Select(x => x.Savings)
-                .Sum();
-
-            savingsSum = savingsSum + budgetIncomes
-                .Where(x => x.IsSurplus && !x.ForSavings)
-                .Select(x => x.Savings)
-                .Sum();
-
-            decimal budgetSurplusSum = budgetIncomes
-                .Where(x => x.IsSurplus && !x.ForSavings)
-                .Select(x => x.Wage)
-                .Sum();
-
-            decimal savingsSurplusSum = budgetIncomes
-                .Where(x => x.IsSurplus && x.ForSavings)
-                .Select(x => x.Savings)
-                .Sum();
-
-            return new ServiceStatus<GetStatsBaseSumDto>
-            {
-                Status = Status.SUCCESS,
-                Result = new GetStatsBaseSumDto
-                {
-                    PlannedPayment = new GetStatsBaseSumDto.PlannedSum
-                    {
-                        Estimated = estimatedSum,
-                        RealPrice = realPriceSum,
-                        Paid = plannedPaidSum
-                    },
-
-                    RegularPayment = new GetStatsBaseSumDto.RegularSum
-                    {
-                        Price = priceSum,
-                        Refund = refundSum,
-                        Paid = regularPaidSum
-                    },
-
-                    Income = new GetStatsBaseSumDto.IncomeSum
-                    {
-                        Wage = wageSum,
-                        Savings = savingsSum,
-                        BudgetSurplus = budgetSurplusSum,
-                        SavingsSurplus = savingsSurplusSum
-                    }
-                }
-            };
-        }
-
-        public async Task<ServiceStatus<GetCategoryStatsSumDto>> GetBudgetCategoryStatisticsAsync(Guid guid)
+        public async Task<ServiceStatus<GetCategoryStatisticsSumDto>> GetBudgetCategoryStatisticsAsync(Guid guid)
         {
             decimal needsResult = 0;
             decimal wantsResult = 0;
@@ -384,7 +283,7 @@ namespace BudgetTracker.Services.AppServices
                 && (savingsPaymentsInBudget == null || savingsPaymentsInBudget.Count() == 0)
                 && (incomesWithSavingsInBudget == null || incomesWithSavingsInBudget.Count() == 0))
             {
-                return new ServiceStatus<GetCategoryStatsSumDto>
+                return new ServiceStatus<GetCategoryStatisticsSumDto>
                 {
                     Status = Status.NOT_FOUND,
                     Result = null
@@ -406,10 +305,10 @@ namespace BudgetTracker.Services.AppServices
                 + SumPaymentResource(savingsPaymentsInBudget!, ResourceEnum.PLANNED_PAYMENTS)
                 + incomeSavings;
 
-            return new ServiceStatus<GetCategoryStatsSumDto>()
+            return new ServiceStatus<GetCategoryStatisticsSumDto>()
             {
                 Status = Status.SUCCESS,
-                Result = new GetCategoryStatsSumDto
+                Result = new GetCategoryStatisticsSumDto
                 {
                     Needs = needsResult,
                     Wants = wantsResult,
@@ -418,16 +317,16 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<GetCategoryStatsSumDto>> GetBudgetCategoryStatisticsInRangeAsync(
-            string fromDate,
-            string toDate)
+        public async Task<ServiceStatus<GetCategoryStatisticsSumDto>> GetBudgetCategoryStatisticsInRangeAsync(
+            string? fromDate,
+            string? toDate)
         {
             DateTime? from = ParameterUtils.ParseDate(fromDate);
             DateTime? to = ParameterUtils.ParseDate(toDate);
 
             if (!from.HasValue || !to.HasValue)
             {
-                return new ServiceStatus<GetCategoryStatsSumDto>
+                return new ServiceStatus<GetCategoryStatisticsSumDto>
                 {
                     Status = Status.VALIDATION_FAILURE,
                     Message = "Dates error"
@@ -476,16 +375,130 @@ namespace BudgetTracker.Services.AppServices
                 + SumPaymentResource(savingsPaymentsInRange, ResourceEnum.PLANNED_PAYMENTS)
                 + incomeSavings;
 
-            return new ServiceStatus<GetCategoryStatsSumDto>()
+            return new ServiceStatus<GetCategoryStatisticsSumDto>()
             {
                 Status = Status.SUCCESS,
-                Result = new GetCategoryStatsSumDto
+                Result = new GetCategoryStatisticsSumDto
                 {
                     Needs = needsResult,
                     Wants = wantsResult,
                     Savings = savingsResult,
                 }
             };
+        }
+
+        public async Task<ServiceStatus<GetStatisticsSumDto>> GetBudgetSumAsync(Guid guid)
+        {
+            var budgetPayments = await _paymentRepository
+                .GetBudgetPaymentsBaseAsync(guid);
+
+            var budgetIncomes = await _incomeRepository
+                .GetBudgetIncomesAsync(guid);
+
+            if ((budgetIncomes == null || budgetIncomes.Count() == 0)
+                && (budgetPayments == null || budgetPayments.Count() == 0))
+            {
+                return new ServiceStatus<GetStatisticsSumDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = null
+                };
+            }
+
+            var statistics = new BudgetStatistics();
+
+            //decimal estimatedSum = budgetPayments
+            //    .OfType<PlannedPayment>()
+            //    .Select(x => x.Estimated)
+            //    .Sum();
+
+            //decimal realPriceSum = budgetPayments
+            //    .OfType<PlannedPayment>()
+            //    .Select(x => x.RealPrice)
+            //    .Sum();
+
+            //decimal plannedPaidSum = budgetPayments
+            //    .OfType<PlannedPayment>()
+            //    .Where(x => x.IsPaid)
+            //    .Select(x => x.RealPrice)
+            //    .Sum();
+
+            //decimal priceSum = budgetPayments
+            //    .OfType<PaymentModel>()
+            //    .Select(x => x.Price)
+            //    .Sum();
+
+            //decimal refundSum = budgetPayments
+            //    .OfType<PaymentModel>()
+            //    .Select(x => x.Refund)
+            //    .Sum();
+
+            //var regularPaidSum = budgetPayments
+            //    .OfType<PaymentModel>()
+            //    .Where(x => x.IsPaid)
+            //    .Select(x => x.Price - x.Refund)
+            //    .Sum();
+
+            //decimal wageSum = budgetIncomes
+            //    .Where(x => !x.IsSurplus)
+            //    .Select(x => x.Wage)
+            //    .Sum();
+
+            //decimal savingsSum = budgetIncomes
+            //    .Where(x => !x.IsSurplus)
+            //    .Select(x => x.Savings)
+            //    .Sum();
+
+            //savingsSum = savingsSum + budgetIncomes
+            //    .Where(x => x.IsSurplus && !x.ForSavings)
+            //    .Select(x => x.Savings)
+            //    .Sum();
+
+            //decimal budgetSurplusSum = budgetIncomes
+            //    .Where(x => x.IsSurplus && !x.ForSavings)
+            //    .Select(x => x.Wage)
+            //    .Sum();
+
+            //decimal savingsSurplusSum = budgetIncomes
+            //    .Where(x => x.IsSurplus && x.ForSavings)
+            //    .Select(x => x.Savings)
+            //    .Sum();
+
+            return new ServiceStatus<GetStatisticsSumDto>
+            {
+                Status = Status.SUCCESS,
+                Result = new GetStatisticsSumDto
+                {
+                    PlannedPayment = statistics.SumStatisticsPlannedPayment(budgetPayments),
+                    RegularPayment = statistics.SumStatisticsRegularPayment(budgetPayments),
+                    Income = statistics.SumStatisticsIncome(budgetIncomes)
+                }
+            };
+        }
+
+        public async Task<ServiceStatus<IEnumerable<GetBudgetStatisticsSumDto>>> GetBudgetSumAsync(
+            string? fromDate,
+            string? toDate)
+        {
+            DateTime? from = ParameterUtils.ParseDate(fromDate);
+            DateTime? to = ParameterUtils.ParseDate(toDate);
+
+            if (!from.HasValue || !to.HasValue)
+            {
+                return new ServiceStatus<IEnumerable<GetBudgetStatisticsSumDto>>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = "Dates error"
+                };
+            }
+
+            var budgetEntities = await _budgetRepository
+                .GetBudgetEntitiesAsync(
+                    from.Value,
+                    to.Value);
+
+
+            throw new NotImplementedException();
         }
     }
 }
