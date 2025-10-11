@@ -47,11 +47,12 @@
 
         public static class Statistics
         {
-            public const string Budget = $"budget/{GuidPath}";
-            public const string BudgetIncomes = $"{Budget}/incomes";
-            public const string BudgetPayments = $"{Budget}/payments";
+            public const string Budget = $"budget";
+            public const string BudgetGuid = $"budget/{GuidPath}";
+            public const string BudgetIncomes = $"{BudgetGuid}/incomes";
+            public const string BudgetPayments = $"{BudgetGuid}/payments";
             public const string BudgetPlannedPayments = $"{BudgetPayments}/planned";
-            public const string BudgetCategories = $"{Budget}/categories";
+            public const string BudgetCategories = $"{BudgetGuid}/categories";
             public const string Incomes = "incomes";
             public const string Payments = "payments";
             public const string Categories = "categories";

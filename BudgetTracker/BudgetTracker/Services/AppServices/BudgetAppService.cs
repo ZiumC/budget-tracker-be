@@ -507,5 +507,12 @@ namespace BudgetTracker.Services.AppServices
                 Result = true
             };
         }
+
+        public Task<ServiceStatus<BudgetModel>> GetBudgetsInRangeAsync(
+            string? fromDate,
+            string? toDate)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
