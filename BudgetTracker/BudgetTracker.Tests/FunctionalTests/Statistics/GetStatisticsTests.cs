@@ -610,7 +610,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string fromDate = "01.01.2025";
             string toDate = "01.02.2025";
             string incomeRequestUrl = $"/api/Budgets/{febGuid}/income";
-            string statisticsRequestUrl = $"/api/Statistics/categories?" +
+            string statisticsRequestUrl = $"/api/Statistics/budget/categories?" +
                 $"fromDate={fromDate}&toDate={toDate}";
             var postIncomeDto = new PostIncomeDto
             {
@@ -644,7 +644,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string fromDate = "01.01.2025";
             string toDate = "01.02.2025";
             string paymentRequestUrl = $"/api/Budgets/{febGuid}/payment";
-            string statisticsRequestUrl = $"/api/Statistics/categories?" +
+            string statisticsRequestUrl = $"/api/Statistics/budget/categories?" +
                 $"fromDate={fromDate}&toDate={toDate}";
             var postPaymentDto = new PostReguralPaymentDto
             {
@@ -678,7 +678,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string fromDate = "01.01.2025";
             string toDate = "01.02.2025";
             string paymentRequestUrl = $"/api/Budgets/{febGuid}/payment";
-            string statisticsRequestUrl = $"/api/Statistics/categories?" +
+            string statisticsRequestUrl = $"/api/Statistics/budget/categories?" +
                 $"fromDate={fromDate}&toDate={toDate}";
             var postPaymentDto = new PostReguralPaymentDto
             {
@@ -710,7 +710,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             //Arrange
             string fromDate = "01.02.2025";
             string toDate = "01.01.2025";
-            string requestUri = $"/api/Statistics/categories?" +
+            string requestUri = $"/api/Statistics/budget/categories?" +
                 $"fromDate={fromDate}&toDate={toDate}";
 
             //Act
@@ -731,7 +731,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         {
             //Arrange
             string fromDate = "01.02.2025";
-            string requestUri = $"/api/Statistics/categories?" +
+            string requestUri = $"/api/Statistics/budget/categories?" +
                 $"fromDate={fromDate}";
 
             //Act
@@ -752,7 +752,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
         {
             //Arrange
             string toDate = "01.02.2025";
-            string requestUri = $"/api/Statistics/categories?" +
+            string requestUri = $"/api/Statistics/budget/categories?" +
                 $"toDate={toDate}";
 
             //Act
@@ -766,6 +766,144 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             responseProblem?.Title.Should().Be("Unprocessable Entity");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
             responseProblem?.Message.Should().Be("Model contains errors");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenIncomeHasBeenAddedAndSumIsInRange()
+        {
+            //Arrange
+            Guid guid = DbSeed.Budget.Feb;
+            string from = "01.02.2025";
+            string to = "28.02.2025";
+            string getStatisticsUri = $"/api/Statistics/budget?" +
+                $"fromDate={from}&toDate={to}";
+            string postIncomesUri = $"/api/Budgets/{guid}/income";
+
+            var regularIncome = new PostIncomeDto
+            {
+                Name = "Income with savings",
+                IsSurplus = false,
+                ForSavings = false,
+                Wage = 100,
+                Savings = 10,
+                IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
+            };
+
+            var surplusIncomeForBudget = new PostIncomeDto
+            {
+                Name = "Surplus income with savings for budget",
+                IsSurplus = true,
+                ForSavings = false,
+                Wage = 100,
+                Savings = 10,
+                IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
+            };
+
+            var surplusIncomeForSavings = new PostIncomeDto
+            {
+                Name = "Surplus income for savings",
+                IsSurplus = true,
+                ForSavings = true,
+                Savings = 10,
+                IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
+            };
+
+            //Act
+            var regularIncomeRespnse = await Client.PostAsJsonAsync(postIncomesUri, regularIncome);
+            var surplusIncomeForBudgetRespnse = await Client.PostAsJsonAsync(postIncomesUri, surplusIncomeForBudget);
+            var surplusIncomeForSavingsRespnse = await Client.PostAsJsonAsync(postIncomesUri, surplusIncomeForSavings);
+            var statisticsResponse = await Client.GetAsync(getStatisticsUri);
+
+
+            //Assert
+            regularIncomeRespnse.StatusCode.Should().Be(HttpStatusCode.OK);
+            surplusIncomeForBudgetRespnse.StatusCode.Should().Be(HttpStatusCode.OK);
+            surplusIncomeForSavingsRespnse.StatusCode.Should().Be(HttpStatusCode.OK);
+            statisticsResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var result = await statisticsResponse.GetBudgetsStatisticsDtoAsync();
+            result?.Count().Should().Be(1);
+            result?.ElementAt(0).Statistics.Income.Wage.Should().Be(100m);
+            result?.ElementAt(0).Statistics.Income.Savings.Should().Be(20m);
+            result?.ElementAt(0).Statistics.Income.BudgetSurplus.Should().Be(100m);
+            result?.ElementAt(0).Statistics.Income.SavingsSurplus.Should().Be(10m);
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_AndEqualToJanBudget()
+        {
+            //Arrange
+            Guid guid = DbSeed.Budget.Jan;
+            string from = "01.01.2025";
+            string to = "28.01.2025";
+            string getStatisticsInRangeUri = $"/api/Statistics/budget?" +
+                $"fromDate={from}&toDate={to}";
+            string getBudgetStatisticUri = $"/api/Statistics/budget/{guid}";
+
+            //Act
+            var statisticsRangeResponse = await Client.GetAsync(getStatisticsInRangeUri);
+            var budgetStatisticResponse = await Client.GetAsync(getBudgetStatisticUri);
+
+            //Assert
+            statisticsRangeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            budgetStatisticResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var statisticsRangeResult = await statisticsRangeResponse.GetBudgetsStatisticsDtoAsync();
+            var budgetStatisticResult = await budgetStatisticResponse.GetBudgetStatisticsDtoAsync();
+
+            statisticsRangeResult?.Count().Should().Be(1);
+            statisticsRangeResult?.ElementAt(0).Statistics.RegularPayment.Price
+                .Should().Be(budgetStatisticResult?.RegularPayment.Price);
+            statisticsRangeResult?.ElementAt(0).Statistics.RegularPayment.Refund
+                .Should().Be(budgetStatisticResult?.RegularPayment.Refund);
+            statisticsRangeResult?.ElementAt(0).Statistics.RegularPayment.Paid
+                .Should().Be(budgetStatisticResult?.RegularPayment.Paid);
+            statisticsRangeResult?.ElementAt(0).Statistics.PlannedPayment.Estimated
+                .Should().Be(budgetStatisticResult?.PlannedPayment.Estimated);
+            statisticsRangeResult?.ElementAt(0).Statistics.PlannedPayment.RealPrice
+                .Should().Be(budgetStatisticResult?.PlannedPayment.RealPrice);
+            statisticsRangeResult?.ElementAt(0).Statistics.PlannedPayment.Paid
+                .Should().Be(budgetStatisticResult?.PlannedPayment.Paid);
+            statisticsRangeResult?.ElementAt(0).Statistics.Income.Wage
+                .Should().Be(budgetStatisticResult?.Income.Wage);
+            statisticsRangeResult?.ElementAt(0).Statistics.Income.Savings
+                .Should().Be(budgetStatisticResult?.Income.Savings);
+            statisticsRangeResult?.ElementAt(0).Statistics.Income.BudgetSurplus
+                .Should().Be(budgetStatisticResult?.Income.BudgetSurplus);
+            statisticsRangeResult?.ElementAt(0).Statistics.Income.SavingsSurplus
+                .Should().Be(budgetStatisticResult?.Income.SavingsSurplus);
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenDatesAreInvalid()
+        {
+            //Arrange
+            string exampleDate = "01.01.2025";
+            string requestUri1 = $"/api/Statistics/budget?" +
+                $"fromDate={exampleDate}&toDate=asdasd";
+            string requestUri2 = $"/api/Statistics/budget?" +
+                $"fromDate=\"\"&toDate={exampleDate}";
+
+            //Act
+            var response1 = await Client.GetAsync(requestUri1);
+            var response2 = await Client.GetAsync(requestUri2);
+
+            //Assert
+            response1.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem1 = await response1.GetProblemDetailsAsync();
+            responseProblem1.Should().NotBeNull();
+            responseProblem1?.Title.Should().Be("Bad Request");
+            responseProblem1?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem1?.Message.Should().Be("Invalid query (date)");
+
+            response2.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem2 = await response2.GetProblemDetailsAsync();
+            responseProblem2.Should().NotBeNull();
+            responseProblem2?.Title.Should().Be("Bad Request");
+            responseProblem2?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem2?.Message.Should().Be("Invalid query (date)");
         }
     }
 }
