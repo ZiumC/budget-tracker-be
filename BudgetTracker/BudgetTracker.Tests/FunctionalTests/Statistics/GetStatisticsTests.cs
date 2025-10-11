@@ -887,11 +887,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             //Act
             var response1 = await Client.GetAsync(requestUri1);
             var response2 = await Client.GetAsync(requestUri2);
+            var responseProblem1 = await response1.GetProblemDetailsAsync();
+            var responseProblem2 = await response2.GetProblemDetailsAsync();
 
             //Assert
             response1.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-            var responseProblem1 = await response1.GetProblemDetailsAsync();
             responseProblem1.Should().NotBeNull();
             responseProblem1?.Title.Should().Be("Bad Request");
             responseProblem1?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
@@ -899,7 +900,6 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
 
             response2.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-            var responseProblem2 = await response2.GetProblemDetailsAsync();
             responseProblem2.Should().NotBeNull();
             responseProblem2?.Title.Should().Be("Bad Request");
             responseProblem2?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
