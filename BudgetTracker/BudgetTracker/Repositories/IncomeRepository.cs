@@ -33,6 +33,7 @@ namespace BudgetTracker.Repositories
         {
             var getBudgetIncomesQuery = _mainDbContext.Income
                 .Where(i => i.IdBudget == guid)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (!string.IsNullOrEmpty(orderBy))
@@ -65,6 +66,7 @@ namespace BudgetTracker.Repositories
         {
             var getPaymentQuery = _mainDbContext.Income
                 .Where(p => p.Id == guid)
+                .AsNoTracking()
                 .FirstOrDefaultAsync();
 
             return await getPaymentQuery;
@@ -173,6 +175,7 @@ namespace BudgetTracker.Repositories
         {
             return await _mainDbContext.IncomeCategoryAssignments
                 .Where(ica => ica.IdIncome == guid)
+                .AsNoTracking()
                 .FirstOrDefaultAsync();
         }
 
@@ -193,6 +196,7 @@ namespace BudgetTracker.Repositories
         {
             return await _mainDbContext.Income
                 .Where(i => i.IdBudget == guid && i.Savings > 0)
+                .AsNoTracking()
                 .ToListAsync();
         }
 
@@ -211,6 +215,7 @@ namespace BudgetTracker.Repositories
                     income => income.IdBudget,
                     (budget, income) => income)
                 .Where(x => x.Savings > 0)
+                .AsNoTracking()
                 .ToListAsync();
         }
 
@@ -229,7 +234,9 @@ namespace BudgetTracker.Repositories
                             Category = c
                         };
 
-            return await query.ToListAsync();
+            return await query
+                .AsNoTracking()
+                .ToListAsync();
         }
 
         public async Task<IEnumerable<IncomeCategory>> GetBudgetIncomeCategoryEntitiesInRangeAsync(
@@ -249,7 +256,9 @@ namespace BudgetTracker.Repositories
                             Category = c
                         };
 
-            return await query.ToListAsync();
+            return await query
+                .AsNoTracking()
+                .ToListAsync();
         }
     }
 }
