@@ -45,6 +45,7 @@ namespace BudgetTracker.Repositories
             var getBudgetPaymentsQuery = _mainDbContext.Payments
                 .OfType<PaymentModel>()
                 .Where(p => p.IdBudget == guid)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (!string.IsNullOrEmpty(orderBy))
@@ -94,6 +95,7 @@ namespace BudgetTracker.Repositories
             var getBudgetPlannedPaymentsQuery = _mainDbContext.Payments
                 .OfType<PlannedPayment>()
                 .Where(p => p.IdBudget == guid)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (!string.IsNullOrEmpty(orderBy))
@@ -226,6 +228,7 @@ namespace BudgetTracker.Repositories
             var getPlannedPaymentQuery = _mainDbContext.Payments
                 .OfType<PlannedPayment>()
                 .Where(p => p.Id == guid)
+                .AsNoTracking()
                 .FirstOrDefaultAsync();
 
             return await getPlannedPaymentQuery;
@@ -250,6 +253,7 @@ namespace BudgetTracker.Repositories
         {
             return await _mainDbContext.PaymentCategoryAssignments
                 .Where(pca => pca.IdPayment == guid)
+                .AsNoTracking()
                 .FirstOrDefaultAsync();
         }
 
@@ -268,7 +272,9 @@ namespace BudgetTracker.Repositories
                             Category = c
                         };
 
-            return await query.ToListAsync();
+            return await query
+                .AsNoTracking()
+                .ToListAsync();
         }
 
         public async Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesInRangeAsync(
@@ -288,13 +294,16 @@ namespace BudgetTracker.Repositories
                             Category = c
                         };
 
-            return await query.ToListAsync();
+            return await query
+                .AsNoTracking()
+                .ToListAsync();
         }
 
         public async Task<IEnumerable<PaymentBase>> GetBudgetPaymentsBaseAsync(Guid guid)
         {
             return await _mainDbContext.Payments
                 .Where(p => p.IdBudget == guid)
+                .AsNoTracking()
                 .ToListAsync();
         }
 
@@ -327,6 +336,7 @@ namespace BudgetTracker.Repositories
                         paymentAssignment.Assignment,
                         Category = category
                     })
+                .AsNoTracking()
                 .Select(x => new PaymentsAssignmentsCategories
                 {
                     Payment = x.Payment,
@@ -390,6 +400,7 @@ namespace BudgetTracker.Repositories
                         paymentAssignment.Assignment,
                         Category = category,
                     })
+                .AsNoTracking()
                 .Select(x => new PaymentsAssignmentsCategories
                 {
                     Payment = x.Payment,
