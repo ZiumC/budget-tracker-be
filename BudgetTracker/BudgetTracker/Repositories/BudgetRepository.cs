@@ -83,6 +83,7 @@ namespace BudgetTracker.Repositories
             string? order)
         {
             return await GetBudgetsQuery(fromDate, toDate, orderBy, order)
+                .AsNoTracking()
                 .ToListAsync();
         }
         public async Task<IEnumerable<BudgetModel>?> GetBudgetEntitiesAsync(
@@ -96,6 +97,7 @@ namespace BudgetTracker.Repositories
             return await GetBudgetsQuery(fromDate, toDate, orderBy, order)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .AsNoTracking()
                 .ToListAsync();
         }
 
@@ -189,23 +191,29 @@ namespace BudgetTracker.Repositories
 
         public async Task<int> GetBudgetsCountAsync()
         {
-            return await _mainDbContext.Budget.CountAsync();
+            return await _mainDbContext.Budget
+                .AsNoTracking()
+                .CountAsync();
         }
 
         public async Task<IEnumerable<BudgetModel>> GetBudgetEntitiesAsync(
             DateTime fromDate,
             DateTime toDate)
         {
-            var budgetsList = GetBudgetsQuery(fromDate, toDate, null, null).ToListAsync();
+            var budgetsList = GetBudgetsQuery(fromDate, toDate, null, null)
+                .AsNoTracking()
+                .ToListAsync();
 
             var budgetIds = budgetsList.Result.Select(x => x.Id).ToList();
 
             var incomes = await _mainDbContext.Income
                 .Where(i => budgetIds.Contains(i.IdBudget))
+                .AsNoTracking()
                 .ToListAsync();
 
             var payments = await _mainDbContext.Payments
                 .Where(p => budgetIds.Contains(p.IdBudget))
+                .AsNoTracking()
                 .ToListAsync();
 
             var incomesLookup = incomes.ToLookup(i => i.IdBudget);
