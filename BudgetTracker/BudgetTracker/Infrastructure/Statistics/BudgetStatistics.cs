@@ -1,12 +1,13 @@
 ﻿using BudgetTracker.Models.DatabaseModels.Income;
 using BudgetTracker.Models.DatabaseModels.Payment;
 using BudgetTracker.Models.Dtos.Statistics;
+using BudgetTracker.Models.Records;
 
 namespace BudgetTracker.Infrastructure.Statistics
 {
     public class BudgetStatistics
     {
-        public GetStatisticsSumDto.PlannedSum SumStatisticsPlannedPayment(
+        public GetStatisticsSumDto.PlannedSum SumPlannedPayments(
             IEnumerable<PaymentBase>? payments)
         {
             if (payments == null)
@@ -43,7 +44,7 @@ namespace BudgetTracker.Infrastructure.Statistics
             };
         }
 
-        public GetStatisticsSumDto.RegularSum SumStatisticsRegularPayment(
+        public GetStatisticsSumDto.RegularSum SumRegularPayments(
             IEnumerable<PaymentBase>? payments)
         {
             if (payments == null)
@@ -80,7 +81,7 @@ namespace BudgetTracker.Infrastructure.Statistics
             };
         }
 
-        public GetStatisticsSumDto.IncomeSum SumStatisticsIncome(
+        public GetStatisticsSumDto.IncomeSum SumIncomes(
             IEnumerable<IncomeModel>? incomes)
         {
             if (incomes == null)
@@ -126,6 +127,38 @@ namespace BudgetTracker.Infrastructure.Statistics
                 BudgetSurplus = budgetSurplusSum,
                 SavingsSurplus = savingsSurplusSum,
             };
+        }
+
+        public decimal SumPlannedPayments(IEnumerable<PaymentsAssignmentsCategories>? payments)
+        {
+            if (payments == null)
+            {
+                return 0;
+            }
+
+            return payments
+                .Select(x => x.Payment)
+                .OfType<PlannedPayment>()
+                .Select(x => x.RealPrice)
+                .Sum();
+        }
+
+        public decimal SumRegularPayments(IEnumerable<PaymentsAssignmentsCategories>? payments)
+        {
+            if (payments == null)
+            {
+                return 0;
+            }
+            var regularPayments = payments
+               .Select(x => x.Payment)
+               .OfType<PaymentModel>();
+
+            decimal reguralPriceSum = regularPayments
+                .Select(x => x.Price).Sum();
+            decimal reguralRefundSum = regularPayments
+                .Select(x => x.Refund).Sum();
+
+            return reguralPriceSum - reguralRefundSum;
         }
     }
 }
