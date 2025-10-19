@@ -96,6 +96,7 @@ namespace BudgetTracker.Repositories
         {
             return await _mainDbContext.PaymentCategoryAssignments
                 .Where(pca => pca.IdPayment == id)
+                .AsNoTracking()
                 .FirstOrDefaultAsync();
         }
 
@@ -104,6 +105,7 @@ namespace BudgetTracker.Repositories
             return await _mainDbContext.Categories
                 .OfType<PaymentCategoryModel>()
                 .Where(c => c.Id == id)
+                .AsNoTracking()
                 .FirstOrDefaultAsync();
         }
 
@@ -116,6 +118,7 @@ namespace BudgetTracker.Repositories
             var needsCategoriesQuery = _mainDbContext.Categories
                 .OfType<PaymentCategoryModel>()
                 .Where(pc => pc.IsNeeds)
+                .AsNoTracking()
                 .AsQueryable();
 
             return await GetArrangedPaymentsQuery(
@@ -124,6 +127,7 @@ namespace BudgetTracker.Repositories
                     order)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .AsNoTracking()
                 .ToListAsync();
         }
 
@@ -136,6 +140,7 @@ namespace BudgetTracker.Repositories
             var wantsCategoriesQuery = _mainDbContext.Categories
                 .OfType<PaymentCategoryModel>()
                 .Where(pc => pc.IsWants)
+                .AsNoTracking()
                 .AsQueryable();
 
             return await GetArrangedPaymentsQuery(
@@ -144,6 +149,7 @@ namespace BudgetTracker.Repositories
                     order)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .AsNoTracking()
                 .ToListAsync();
         }
 
@@ -156,6 +162,7 @@ namespace BudgetTracker.Repositories
             var savingsCategoriesQuery = _mainDbContext.Categories
                 .OfType<PaymentCategoryModel>()
                 .Where(pc => pc.IsSavings)
+                .AsNoTracking()
                 .AsQueryable();
 
             return await GetArrangedPaymentsQuery(
@@ -164,6 +171,7 @@ namespace BudgetTracker.Repositories
                     order)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .AsNoTracking()
                 .ToListAsync();
         }
 
@@ -196,6 +204,7 @@ namespace BudgetTracker.Repositories
         {
             var incomeCategoriesQuery = _mainDbContext.Categories
                 .OfType<IncomeCategoryModel>()
+                .AsNoTracking()
                 .AsQueryable();
 
             return await GetArrangedIncomesQuery(
@@ -204,6 +213,7 @@ namespace BudgetTracker.Repositories
                     order)
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
+                .AsNoTracking()
                 .ToListAsync();
         }
 
@@ -212,6 +222,7 @@ namespace BudgetTracker.Repositories
             return await _mainDbContext.Categories
                 .OfType<IncomeCategoryModel>()
                 .Where(ic => ic.Id == id)
+                .AsNoTracking()
                 .FirstOrDefaultAsync();
         }
 
@@ -219,6 +230,7 @@ namespace BudgetTracker.Repositories
         {
             return await _mainDbContext.IncomeCategoryAssignments
                 .Where(ica => ica.IdIncome == guid)
+                .AsNoTracking()
                 .FirstOrDefaultAsync();
         }
 
@@ -266,6 +278,7 @@ namespace BudgetTracker.Repositories
         {
             return await _mainDbContext.PaymentCategoryAssignments
                 .Where(x => x.IdCategory == guid)
+                .AsNoTracking()
                 .Select(x => x.IdPayment)
                 .ToListAsync();
         }
