@@ -26,59 +26,6 @@ namespace BudgetTracker.Services.AppServices
             _budgetRepository = budgetRepository;
         }
 
-        //private Dictionary<string, Dictionary<string, decimal>> TransformToDictionary(
-        //    IEnumerable<Statistics> resourceStatistics, ResourceEnum paymentType)
-        //{
-        //    var result = new Dictionary<string, Dictionary<string, decimal>>();
-
-        //    switch (paymentType)
-        //    {
-        //        case ResourceEnum.REGULAR_PAYMENTS:
-        //            foreach (var resource in resourceStatistics)
-        //            {
-        //                var regularPayment = (RegularPaymentStatisticsSum)resource;
-        //                result.Add(
-        //                    string.IsNullOrEmpty(resource.CategoryName) ? "Not assigned" : resource.CategoryName,
-        //                    new Dictionary<string, decimal>()
-        //                    {
-        //                        { "PriceSum", regularPayment.PriceSum },
-        //                        { "RefundSum", regularPayment.RefundSum }
-        //                    });
-        //            }
-        //            break;
-        //        case ResourceEnum.PLANNED_PAYMENTS:
-        //            foreach (var resource in resourceStatistics)
-        //            {
-        //                var plannedPayment = (PlannedPaymentStatisticsSum)resource;
-        //                result.Add(
-        //                    string.IsNullOrEmpty(resource.CategoryName) ? "Not assigned" : resource.CategoryName,
-        //                    new Dictionary<string, decimal>()
-        //                    {
-        //                        { "PriceSum", plannedPayment.PriceSum },
-        //                        { "EstimatedSum", plannedPayment.EstimatedSum }
-        //                    });
-        //            }
-        //            break;
-        //        case ResourceEnum.INCOMES:
-        //            foreach (var resource in resourceStatistics)
-        //            {
-        //                var income = (IncomeStatisticsSum)resource;
-        //                result.Add(
-        //                    string.IsNullOrEmpty(resource.CategoryName) ? "Not assigned" : resource.CategoryName,
-        //                    new Dictionary<string, decimal>()
-        //                    {
-        //                        { "IncomeSum", income.IncomeSum },
-        //                        { "SavingsSum", income.SavingsSum }
-        //                    });
-        //            }
-        //            break;
-        //        default:
-        //            throw new Exception($"Repository type '{paymentType}' is unsupported");
-        //    }
-
-        //    return result;
-        //}
-
         public async Task<ServiceStatus<Dictionary<string, Dictionary<string, decimal>>>> GetBudgetIncomeStatisticsAsync(
             Guid guid)
         {
@@ -105,7 +52,6 @@ namespace BudgetTracker.Services.AppServices
                 .OrderByDescending(x => x.IncomeSum)
                 .ToList();
 
-            //var dictionaryResult = TransformToDictionary(result, ResourceEnum.INCOMES);
             var dictionaryResult = StatisticUtils.IncomesToDictionary(result);
 
             if (dictionaryResult.Count() == 0)
@@ -155,7 +101,6 @@ namespace BudgetTracker.Services.AppServices
                 .OrderByDescending(x => x.PriceSum)
                 .ToList();
 
-            //var dictionaryResult = TransformToDictionary(result, ResourceEnum.REGULAR_PAYMENTS);
             var dictionaryResult = StatisticUtils.RegularPaymentsToDictionary(result);
 
             if (dictionaryResult.Count() == 0)
@@ -206,7 +151,6 @@ namespace BudgetTracker.Services.AppServices
                 .OrderByDescending(x => x.PriceSum)
                 .ToList();
 
-            //var dictionaryResult = TransformToDictionary(result, ResourceEnum.PLANNED_PAYMENTS);
             var dictionaryResult = StatisticUtils.PlannedPaymentsToDictionary(result);
 
             if (dictionaryResult.Count() == 0)
