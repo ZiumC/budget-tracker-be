@@ -22,6 +22,7 @@ namespace BudgetTracker.Repositories
         {
             var getBudgetIncomesQuery = _mainDbContext.Income
                 .Where(p => p.IdBudget == guid)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (fromDate.HasValue)
@@ -36,9 +37,6 @@ namespace BudgetTracker.Repositories
                     .Where(p => p.DateUpdated.Date <= toDate.Value.Date);
             }
 
-            var test = await getBudgetIncomesQuery.ToListAsync();
-            Console.WriteLine(test);
-
             return await getBudgetIncomesQuery.CountAsync();
         }
 
@@ -50,6 +48,7 @@ namespace BudgetTracker.Repositories
             var getBudgetPaymentsQuery = _mainDbContext.Payments
                 .OfType<PaymentModel>()
                 .Where(p => p.IdBudget == guid)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (fromDate.HasValue)
@@ -75,6 +74,7 @@ namespace BudgetTracker.Repositories
             var getBudgetPaymentsQuery = _mainDbContext.Payments
                 .OfType<PlannedPayment>()
                 .Where(p => p.IdBudget == guid)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (fromDate.HasValue)
@@ -97,6 +97,7 @@ namespace BudgetTracker.Repositories
             return await _mainDbContext.Categories
                 .OfType<PaymentCategoryModel>()
                 .Where(c => c.IsNeeds)
+                .AsNoTracking()
                 .CountAsync();
         }
 
@@ -105,6 +106,7 @@ namespace BudgetTracker.Repositories
             return await _mainDbContext.Categories
                 .OfType<PaymentCategoryModel>()
                 .Where(c => c.IsWants)
+                .AsNoTracking()
                 .CountAsync();
         }
 
@@ -113,6 +115,7 @@ namespace BudgetTracker.Repositories
             return await _mainDbContext.Categories
                 .OfType<PaymentCategoryModel>()
                 .Where(c => c.IsSavings)
+                .AsNoTracking()
                 .CountAsync();
         }
 
@@ -120,6 +123,7 @@ namespace BudgetTracker.Repositories
         {
             return await _mainDbContext.Categories
                 .OfType<IncomeCategoryModel>()
+                .AsNoTracking()
                 .CountAsync();
         }
     }
