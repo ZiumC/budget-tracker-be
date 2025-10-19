@@ -62,11 +62,11 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Return total sum of planned payments, regurar payments and incomes in rande
+        /// Return total sum of planned payments, regurar payments and incomes in ranges
         /// </summary>
         /// <param name="fromDate">Budget start date.</param>
         /// <param name="toDate">Budget end date.</param>
-        [SwaggerResponse(200, "Ok", typeof(GetStatisticsSumDto))]
+        [SwaggerResponse(200, "Ok", typeof(GetBudgetStatisticsSumDto[]))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [HttpGet(ApiRoutesConfig.Statistics.Budget)]
