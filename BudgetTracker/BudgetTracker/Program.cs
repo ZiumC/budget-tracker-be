@@ -9,9 +9,47 @@ using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
+using Serilog;
+using Serilog.Sinks.Elasticsearch;
 using System.Reflection;
+using System.Security.Cryptography.X509Certificates;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var config = new ConfigurationBuilder()
+    .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+    .AddUserSecrets<Program>(optional: true)
+    .AddEnvironmentVariables()
+    .Build();
+
+var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+var caCert = new X509Certificate2(config["ElasticSearch:CaPath"]);
+
+// Build logger
+Log.Logger = new LoggerConfiguration()
+    .Enrich.FromLogContext()
+    .Enrich.WithMachineName()
+    .Enrich.WithThreadId()
+    .WriteTo.Console()
+    .WriteTo.Elasticsearch(new ElasticsearchSinkOptions(new Uri(config["ElasticSearch:Uri"]))
+    {
+        ModifyConnectionSettings = x => x
+            .ServerCertificateValidationCallback((sender, cert, chain, errors) =>
+                {
+                    return cert != null && cert.Issuer == caCert.Issuer;
+                })
+            .BasicAuthentication(
+                config["ElasticSearch:Username"],
+                config["ElasticSearch:Password"]),
+        AutoRegisterTemplate = true,
+        IndexFormat = $"budget-tracker-be-{environment?.ToLower()}-{DateTime.UtcNow:yyyy-MM}",
+        NumberOfReplicas = 1,
+        NumberOfShards = 2
+    })
+    .ReadFrom.Configuration(builder.Configuration)
+    .CreateLogger();
+
+builder.Host.UseSerilog();
 
 // Add services to the container.
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
@@ -54,7 +92,7 @@ builder.Services.AddCors(options =>
        name: "front",
        policy =>
         {
-            policy.WithOrigins("http://127.0.0.1:62371", "https://127.0.0.1:62371");
+            policy.WithOrigins(config["Frontent:http"], config["Frontent:https"]);
             policy.WithExposedHeaders("X-Trace-Id");
             policy.WithHeaders("content-type");
             policy.WithMethods("GET", "POST", "PUT", "DELETE", "PATCH");
