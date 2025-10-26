@@ -45,13 +45,25 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<UserDto>
                 {
-                    Status = Status.UNAUTHORIZED,
+                    Status = Status.UNAUTHENTICATED,
+                };
+            }
+
+            var userDto = _mapper.Map<UserDto>(userData);
+
+            DateTime? suspendedDate = userData.SuspendedDate;
+            if (suspendedDate.HasValue && suspendedDate.Value > DateTime.Now)
+            {
+                return new ServiceStatus<UserDto>
+                {
+                    Status = Status.FORBIDDEN
                 };
             }
 
             return new ServiceStatus<UserDto>
             {
-                Status = Status.SUCCESS,
+                Status = Status.AUTHENTICATED,
+                Result = _mapper.Map<UserDto>(userData)
             };
         }
     }

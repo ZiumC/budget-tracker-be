@@ -10,7 +10,8 @@
         INVALID_PARAMS = 5,
         ENTITY_FAILURE = 6,
         EMAIL_NOT_CONFIRMED = 7,
-        UNAUTHORIZED = 8,
-        AUTHORIZED = 9
+        UNAUTHENTICATED = 8,
+        AUTHENTICATED = 9,
+        FORBIDDEN = 10
     }
 }

@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Models.DatabaseModels;
+﻿using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -36,7 +36,7 @@ namespace BudgetTracker.Services.AuthServices
             return refreshToken;
         }
 
-        public string CreateAccessToken(UserModel user)
+        public string CreateAccessToken(UserDto user)
         {
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey));
             var credintionals = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
