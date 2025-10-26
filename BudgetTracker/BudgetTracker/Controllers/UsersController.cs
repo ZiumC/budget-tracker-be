@@ -2,8 +2,6 @@
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Services.AppServices.Interfaces;
-using BudgetTracker.Services.AuthServices.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BudgetTracker.Controllers
@@ -15,24 +13,20 @@ namespace BudgetTracker.Controllers
         private readonly ILogger<UsersController> _logger;
         private readonly IConfiguration _config;
         private readonly IUserAppService _userAppService;
-        private readonly ITokenAuthService _tokenAuthService;
         private readonly ErrorModelUtils _errorResponse;
 
         public UsersController(
             ILogger<UsersController> logger,
             IConfiguration config,
-            IUserAppService userAppService,
-            ITokenAuthService tokenAuthService)
+            IUserAppService userAppService)
         {
             _config = config;
             _logger = logger;
-            _tokenAuthService = tokenAuthService;
             _userAppService = userAppService;
             _errorResponse = new ErrorModelUtils();
         }
 
         [HttpPost("register")]
-        [Authorize]
         public async Task<IActionResult> Register(RegisterDto register)
         {
 
@@ -45,7 +39,7 @@ namespace BudgetTracker.Controllers
             var serviceStatus = await _userAppService
                 .AuthenticateUserAsync(login);
 
-            _logger.LogInformation($"Service status '{serviceStatus.Status}'");
+            _logger.LogInformation($"UserAppService.AuthenticateUserAsync service status is {serviceStatus.Status}");
 
             if (serviceStatus.Status == Status.UNAUTHENTICATED ||
                 serviceStatus.Status == Status.NOT_FOUND ||
@@ -74,15 +68,7 @@ namespace BudgetTracker.Controllers
                     _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
-            var accessToken = _tokenAuthService.CreateAccessToken(serviceStatus.Result!);
-            var refreshToken = _tokenAuthService.CreateRefreshToken();
-
-            return Ok(new JwtDto
-            {
-                AccessToken = accessToken,
-                RefreshToken = refreshToken,
-                Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
-            });
+            return Ok(serviceStatus.Result);
         }
     }
 }

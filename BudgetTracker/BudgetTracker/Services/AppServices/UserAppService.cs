@@ -3,30 +3,40 @@ using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
+using BudgetTracker.Services.AuthServices.Interfaces;
 
 namespace BudgetTracker.Services.AppServices
 {
     public class UserAppService : IUserAppService
     {
+        private readonly ILogger _logger;
         private readonly IMapper _mapper;
+        private readonly IConfiguration _config;
         private readonly IUserRepository _userRepository;
+        private readonly ITokenAuthService _tokenAuthService;
 
         public UserAppService(
+            ILogger<UserAppService> logger,
             IMapper mapper,
+            IConfiguration config,
+            ITokenAuthService tokenAuthService,
             IUserRepository userRepository)
         {
+            _logger = logger;
             _mapper = mapper;
+            _config = config;
+            _tokenAuthService = tokenAuthService;
             _userRepository = userRepository;
         }
 
-        public async Task<ServiceStatus<UserDto>> AuthenticateUserAsync(LoginDto loginRequest)
+        public async Task<ServiceStatus<JwtDto>> AuthenticateUserAsync(LoginDto loginRequest)
         {
             var userData = await _userRepository
                 .GetUserByEmailOrLogin(loginRequest.EmailOrLogin);
 
             if (userData == null)
             {
-                return new ServiceStatus<UserDto>
+                return new ServiceStatus<JwtDto>
                 {
                     Status = Status.NOT_FOUND,
                 };
@@ -34,7 +44,7 @@ namespace BudgetTracker.Services.AppServices
 
             if (!userData.IsEmailConfirmed)
             {
-                return new ServiceStatus<UserDto>
+                return new ServiceStatus<JwtDto>
                 {
                     Status = Status.EMAIL_NOT_CONFIRMED,
                 };
@@ -43,27 +53,43 @@ namespace BudgetTracker.Services.AppServices
             string password = _mapper.Map<string>(loginRequest);
             if (!password.Equals(userData.Password))
             {
-                return new ServiceStatus<UserDto>
+                return new ServiceStatus<JwtDto>
                 {
                     Status = Status.UNAUTHENTICATED,
                 };
             }
 
             var userDto = _mapper.Map<UserDto>(userData);
-
-            DateTime? suspendedDate = userData.SuspendedDate;
+            DateTime? suspendedDate = userDto.SuspendedDate;
             if (suspendedDate.HasValue && suspendedDate.Value > DateTime.Now)
             {
-                return new ServiceStatus<UserDto>
+                return new ServiceStatus<JwtDto>
                 {
                     Status = Status.FORBIDDEN
                 };
             }
 
-            return new ServiceStatus<UserDto>
+            var accessToken = _tokenAuthService.CreateAccessToken(userDto);
+            var refreshToken = _tokenAuthService.CreateRefreshToken();
+
+            userData.RefreshToken = refreshToken;
+            var isUpdated = await _userRepository
+                .UpdateUserData(userData);
+
+            if (!isUpdated)
+            {
+                _logger.LogError("Unable to save user refresh token");
+            }
+
+            return new ServiceStatus<JwtDto>
             {
                 Status = Status.AUTHENTICATED,
-                Result = _mapper.Map<UserDto>(userData)
+                Result = new JwtDto
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken,
+                    Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
+                }
             };
         }
     }

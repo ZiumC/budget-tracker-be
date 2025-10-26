@@ -18,18 +18,23 @@ namespace BudgetTracker.Repositories
         {
             var result = await _mainDbContext.User
                 .Where(u => u.Email.Equals(emailOrLogin))
-                .AsNoTracking()
                 .FirstOrDefaultAsync();
 
             if (result == null)
             {
                 result = await _mainDbContext.User
                     .Where(u => u.Login.Equals(emailOrLogin))
-                    .AsNoTracking()
                     .FirstOrDefaultAsync();
             }
 
             return result;
+        }
+
+        public async Task<bool> UpdateUserData(UserModel user)
+        {
+            _mainDbContext.User.Update(user);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
         }
     }
 }
