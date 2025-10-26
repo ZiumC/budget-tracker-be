@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations
 {
     /// <inheritdoc />
-    public partial class Task143_AlteredUserTableIncreasedRefreshTokenSize : Migration
+    public partial class Task143_AlteredUserTableAddedAttemptsAndSalt : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -39,6 +39,8 @@ namespace BudgetTracker.Migrations
                     Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Login = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Password = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    PasswordSalt = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    LoginAttempts = table.Column<int>(type: "int", nullable: false),
                     RefreshToken = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: true),
                     SuspendedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsEmailConfirmed = table.Column<bool>(type: "bit", nullable: false)
@@ -196,13 +198,13 @@ namespace BudgetTracker.Migrations
 
             migrationBuilder.InsertData(
                 table: "User",
-                columns: new[] { "Id", "Email", "IsEmailConfirmed", "Login", "Password", "RefreshToken", "SuspendedDate" },
+                columns: new[] { "Id", "Email", "IsEmailConfirmed", "Login", "LoginAttempts", "Password", "PasswordSalt", "RefreshToken", "SuspendedDate" },
                 values: new object[,]
                 {
-                    { new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), "te1@test.pl", true, "Test1", "test", null, null },
-                    { new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"), "te2@test.pl", true, "Test2", "test", null, null },
-                    { new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e"), "te4@test.pl", true, "Test4", "test", null, new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified) },
-                    { new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"), "te3@test.pl", false, "Test3", "test", null, null }
+                    { new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), "te1@test.pl", true, "Test1", 0, "test", "aaaa", null, null },
+                    { new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"), "te2@test.pl", true, "Test2", 0, "test", "bbbb", null, null },
+                    { new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e"), "te4@test.pl", true, "Test4", 0, "test", "dddd", null, new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified) },
+                    { new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"), "te3@test.pl", false, "Test3", 0, "test", "cccc", null, null }
                 });
 
             migrationBuilder.InsertData(

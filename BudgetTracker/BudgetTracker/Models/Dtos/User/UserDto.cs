@@ -2,7 +2,7 @@
 {
     public class UserDto
     {
-        public Guid Id { get; set; }
+        public required Guid Id { get; set; }
         public required string Email { get; set; }
         public required string Login { get; set; }
         public DateTime SuspendedDate { get; set; }

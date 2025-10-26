@@ -35,6 +35,7 @@ namespace BudgetTracker.DbContexts
                 u.Property(u => u.Login).IsRequired().HasMaxLength(150);
                 u.HasIndex(u => u.Login).IsUnique(true);
                 u.Property(u => u.Password).IsRequired().HasMaxLength(255);
+                u.Property(u => u.PasswordSalt).IsRequired().HasMaxLength(255);
                 u.Property(u => u.RefreshToken).HasMaxLength(1000);
                 u.Property(u => u.IsEmailConfirmed).IsRequired().HasColumnType("bit");
             });
@@ -392,6 +393,8 @@ namespace BudgetTracker.DbContexts
                     Email = "te1@test.pl",
                     Login = "Test1",
                     Password = "test",
+                    PasswordSalt = "aaaa",
+                    LoginAttempts = 0,
                     IsEmailConfirmed = true,
                 });
             });
@@ -404,6 +407,8 @@ namespace BudgetTracker.DbContexts
                     Email = "te2@test.pl",
                     Login = "Test2",
                     Password = "test",
+                    PasswordSalt = "bbbb",
+                    LoginAttempts = 0,
                     IsEmailConfirmed = true,
                 });
             });
@@ -416,6 +421,8 @@ namespace BudgetTracker.DbContexts
                     Email = "te3@test.pl",
                     Login = "Test3",
                     Password = "test",
+                    PasswordSalt = "cccc",
+                    LoginAttempts = 0,
                     IsEmailConfirmed = false,
                 });
             });
@@ -428,6 +435,8 @@ namespace BudgetTracker.DbContexts
                     Email = "te4@test.pl",
                     Login = "Test4",
                     Password = "test",
+                    PasswordSalt = "dddd",
+                    LoginAttempts = 0,
                     SuspendedDate = DateTime.Parse("31/12/2026"),
                     IsEmailConfirmed = true,
                 });

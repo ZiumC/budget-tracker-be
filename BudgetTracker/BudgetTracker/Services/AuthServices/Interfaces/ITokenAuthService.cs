@@ -6,6 +6,5 @@ namespace BudgetTracker.Services.AuthServices.Interfaces
     {
         public string CreateRefreshToken();
         public string CreateAccessToken(UserDto user);
-        public string ValidateTokens();
     }
 }
