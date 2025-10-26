@@ -1,8 +1,11 @@
-﻿using BudgetTracker.Infrastructure.Requests.Utils;
+﻿using BudgetTracker.Configurations.RequestConfig;
+using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.User;
+using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Swashbuckle.AspNetCore.Annotations;
 
 namespace BudgetTracker.Controllers
 {
@@ -26,14 +29,24 @@ namespace BudgetTracker.Controllers
             _errorResponse = new ErrorModelUtils();
         }
 
-        [HttpPost("register")]
+        [HttpPost(ApiRoutesConfig.User.Register)]
         public async Task<IActionResult> Register(RegisterDto register)
         {
 
             return Ok();
         }
 
-        [HttpPost("login")]
+        /// <summary>
+        /// Logins user to system and returns Jwt
+        /// </summary>
+        /// <param name="login">User creditional</param>
+        /// <returns>Jwt and refresh token</returns>
+        [SwaggerResponse(200, "Ok", typeof(JwtDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Bad Bequest", typeof(ResponseErrorModel))]
+        [HttpPost(ApiRoutesConfig.User.Login)]
         public async Task<IActionResult> Login(LoginDto login)
         {
             var serviceStatus = await _userAppService
