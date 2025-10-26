@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using BudgetTracker.Models.DatabaseModels;
 using BudgetTracker.Models.Dtos.User;
 
 namespace BudgetTracker.Infrastructure.MapperProfiles
@@ -9,6 +10,12 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
         {
             CreateMap<LoginDto, string>()
                 .ConvertUsing(source => source.Password ?? string.Empty);
+            CreateMap<UserModel, UserDto>()
+                .ForMember(dest => dest.Id, act => act.MapFrom(src => src.Id))
+                .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
+                .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
+                .ForMember(dest => dest.IsEmailConfirmed, act => act.MapFrom(src => src.IsEmailConfirmed))
+                .ForMember(dest => dest.SuspendedDate, act => act.MapFrom(src => src.SuspendedDate));
         }
     }
 }

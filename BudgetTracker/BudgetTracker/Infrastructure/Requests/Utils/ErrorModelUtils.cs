@@ -64,6 +64,18 @@ namespace BudgetTracker.Infrastructure.Requests.Utils
             };
         }
 
+        public ResponseErrorModel Create403ErrorModel(PathString path, string? message = "")
+        {
+            return new ResponseErrorModel
+            {
+                Title = "Forbidden",
+                Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.5.3",
+                StatusCode = StatusCodes.Status403Forbidden,
+                Path = path.HasValue ? path.Value : "",
+                Message = message == null ? "" : message
+            };
+        }
+
         public ResponseErrorModel Create500ErrorModel(PathString path, string? message = "")
         {
             return new ResponseErrorModel

@@ -44,7 +44,7 @@ namespace BudgetTracker.Controllers
 
             _logger.LogInformation($"Service status '{serviceStatus.Status}'");
 
-            if (serviceStatus.Status == Status.UNAUTHORIZED ||
+            if (serviceStatus.Status == Status.UNAUTHENTICATED ||
                 serviceStatus.Status == Status.NOT_FOUND ||
                 serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED)
             {
@@ -54,15 +54,32 @@ namespace BudgetTracker.Controllers
                         _config["Application:ErrorMessages:Unauthorized"]));
             }
 
-            if (serviceStatus.Status != Status.AUTHORIZED)
+            if (serviceStatus.Status == Status.FORBIDDEN)
+            {
+                string message = $"{_config["Application:ErrorMessages:Suspended"]} to {DateTime.Now.ToString()}";
+                return StatusCode(
+                    403,
+                    _errorResponse.Create403ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
+            }
+
+            if (serviceStatus.Status != Status.AUTHENTICATED)
             {
                 return StatusCode(
                     512,
                     _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
+            var accessToken = _tokenAuthService.CreateAccessToken(serviceStatus.Result!);
+            var refreshToken = _tokenAuthService.CreateRefreshToken();
 
-            return Ok();
+            return Ok(new JwtDto
+            {
+                AccessToken = accessToken,
+                RefreshToken = refreshToken,
+                Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
+            });
         }
     }
 }
