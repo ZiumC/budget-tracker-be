@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251026123813_Task-143_AlteredUserTable")]
-    partial class Task143_AlteredUserTable
+    [Migration("20251026170050_Task-143_AlteredUserTableIncreasedRefreshTokenSize")]
+    partial class Task143_AlteredUserTableIncreasedRefreshTokenSize
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -359,8 +359,8 @@ namespace BudgetTracker.Migrations
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("RefreshToken")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.Property<DateTime?>("SuspendedDate")
                         .HasColumnType("datetime2");
