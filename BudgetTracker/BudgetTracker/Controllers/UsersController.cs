@@ -3,6 +3,7 @@ using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Services.AppServices.Interfaces;
 using BudgetTracker.Services.AuthServices.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BudgetTracker.Controllers
@@ -31,8 +32,10 @@ namespace BudgetTracker.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register()
+        [Authorize]
+        public async Task<IActionResult> Register(RegisterDto register)
         {
+
             return Ok();
         }
 
