@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using BudgetTracker.Infrastructure.Security;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
@@ -14,6 +15,7 @@ namespace BudgetTracker.Services.AppServices
         private readonly IConfiguration _config;
         private readonly IUserRepository _userRepository;
         private readonly ITokenAuthService _tokenAuthService;
+        private readonly string _passwordPepper;
 
         public UserAppService(
             ILogger<UserAppService> logger,
@@ -27,6 +29,7 @@ namespace BudgetTracker.Services.AppServices
             _config = config;
             _tokenAuthService = tokenAuthService;
             _userRepository = userRepository;
+            _passwordPepper = config["Application:PasswordPepper"]!;
         }
 
         public async Task<ServiceStatus<JwtDto>> AuthenticateUserAsync(LoginDto loginRequest)
@@ -50,15 +53,6 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            string password = _mapper.Map<string>(loginRequest);
-            if (!password.Equals(userData.Password))
-            {
-                return new ServiceStatus<JwtDto>
-                {
-                    Status = Status.UNAUTHENTICATED,
-                };
-            }
-
             var userDto = _mapper.Map<UserDto>(userData);
             DateTime? suspendedDate = userDto.SuspendedDate;
             if (suspendedDate.HasValue && suspendedDate.Value > DateTime.Now)
@@ -66,6 +60,20 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<JwtDto>
                 {
                     Status = Status.FORBIDDEN
+                };
+            }
+
+            string password = _mapper.Map<string>(loginRequest);
+            string hashedPassword = Security.HashPassword(
+                password,
+                userData.PasswordSalt,
+                _passwordPepper);
+
+            if (!hashedPassword.Equals(userData.Password))
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.UNAUTHENTICATED,
                 };
             }
 
