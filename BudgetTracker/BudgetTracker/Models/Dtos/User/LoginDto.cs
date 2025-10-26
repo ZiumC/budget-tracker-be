@@ -1,0 +1,18 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace BudgetTracker.Models.Dtos.User
+{
+    public class LoginDto
+    {
+        [Required(ErrorMessage = "Field is required.")]
+        [RegularExpression("^[\\w\\-\\.]+")]
+        [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
+        [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
+        public required string EmailOrLogin { get; set; }
+
+        [Required(ErrorMessage = "Field is required.")]
+        [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
+        [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
+        public required string Password { get; set; }
+    }
+}

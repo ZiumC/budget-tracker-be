@@ -347,8 +347,8 @@ namespace BudgetTracker.Migrations
 
                     b.Property<string>("Login")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("Password")
                         .IsRequired()
@@ -361,10 +361,6 @@ namespace BudgetTracker.Migrations
 
                     b.Property<DateTime?>("SuspendedDate")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("UserName")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -391,8 +387,7 @@ namespace BudgetTracker.Migrations
                             Email = "te2@test.pl",
                             IsEmailConfirmed = true,
                             Login = "Test2",
-                            Password = "test",
-                            UserName = "I am test"
+                            Password = "test"
                         },
                         new
                         {

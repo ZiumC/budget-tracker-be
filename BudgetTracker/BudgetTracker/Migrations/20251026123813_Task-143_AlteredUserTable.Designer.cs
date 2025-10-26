@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251026102058_Task-174_CreatedUserTableAndRenamedDbSetsAndAlsoModels")]
-    partial class Task174_CreatedUserTableAndRenamedDbSetsAndAlsoModels
+    [Migration("20251026123813_Task-143_AlteredUserTable")]
+    partial class Task143_AlteredUserTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -350,8 +350,8 @@ namespace BudgetTracker.Migrations
 
                     b.Property<string>("Login")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("Password")
                         .IsRequired()
@@ -364,10 +364,6 @@ namespace BudgetTracker.Migrations
 
                     b.Property<DateTime?>("SuspendedDate")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("UserName")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
 
@@ -394,8 +390,7 @@ namespace BudgetTracker.Migrations
                             Email = "te2@test.pl",
                             IsEmailConfirmed = true,
                             Login = "Test2",
-                            Password = "test",
-                            UserName = "I am test"
+                            Password = "test"
                         },
                         new
                         {

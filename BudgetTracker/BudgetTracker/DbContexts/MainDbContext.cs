@@ -32,9 +32,8 @@ namespace BudgetTracker.DbContexts
                 u.HasKey(u => u.Id);
                 u.Property(u => u.Email).IsRequired().HasMaxLength(150);
                 u.HasIndex(u => u.Email).IsUnique(true);
-                u.Property(u => u.Login).IsRequired().HasMaxLength(100);
+                u.Property(u => u.Login).IsRequired().HasMaxLength(150);
                 u.HasIndex(u => u.Login).IsUnique(true);
-                u.Property(u => u.UserName).HasMaxLength(100);
                 u.Property(u => u.Password).IsRequired().HasMaxLength(255);
                 u.Property(u => u.RefreshToken).HasMaxLength(500);
                 u.Property(u => u.IsEmailConfirmed).IsRequired().HasColumnType("bit");
@@ -403,7 +402,6 @@ namespace BudgetTracker.DbContexts
                 {
                     Id = DbSeed.User.User2,
                     Email = "te2@test.pl",
-                    UserName = "I am test",
                     Login = "Test2",
                     Password = "test",
                     IsEmailConfirmed = true,
