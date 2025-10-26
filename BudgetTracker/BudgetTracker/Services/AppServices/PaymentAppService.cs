@@ -108,7 +108,7 @@ namespace BudgetTracker.Services.AppServices
                 }
             }
 
-            PaymentModel mappedPaymentDto = _mapper.Map<PaymentModel>(paymentDto);
+            RegularPaymentModel mappedPaymentDto = _mapper.Map<RegularPaymentModel>(paymentDto);
             paymentEntity.Name = mappedPaymentDto.Name;
             paymentEntity.Price = mappedPaymentDto.Price;
             paymentEntity.Refund = mappedPaymentDto.Refund;
@@ -216,7 +216,7 @@ namespace BudgetTracker.Services.AppServices
             bool isPaidDto = _mapper.Map<PaymentStatusDto>(paymentDto).IsPaid;
             if (isPlanned && isPaidDto)
             {
-                var plannedPAymentEntity = (PlannedPayment)paymentBaseEntity;
+                var plannedPAymentEntity = (PlannedPaymentModel)paymentBaseEntity;
                 if (plannedPAymentEntity.RealPrice <= 0)
                 {
                     return new ServiceStatus<bool>
@@ -256,7 +256,7 @@ namespace BudgetTracker.Services.AppServices
             Guid guid,
             PutPlannedPaymentDto plannedPaymentDto)
         {
-            PlannedPayment mappedPlannedPayment = _mapper.Map<PlannedPayment>(plannedPaymentDto);
+            PlannedPaymentModel mappedPlannedPayment = _mapper.Map<PlannedPaymentModel>(plannedPaymentDto);
 
             if (mappedPlannedPayment.IsPaid && mappedPlannedPayment.RealPrice <= 0)
             {

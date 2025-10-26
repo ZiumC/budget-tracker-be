@@ -2,6 +2,7 @@
 {
     public static class DbSeed
     {
+        public static UserSeed User = new UserSeed();
         public static BudgetSeed Budget = new BudgetSeed();
         public static PlannedPaymentSeed PlannedPayment = new PlannedPaymentSeed();
         public static PaymentSeed Payment = new PaymentSeed();
@@ -11,6 +12,14 @@
         public static IncomeSeed Income = new IncomeSeed();
         public static IncomeCategorySeed IncomeCategory = new IncomeCategorySeed();
         public static IncomeCategoryAssignmentSeed IncomeCategoryAssignment = new IncomeCategoryAssignmentSeed();
+
+        public class UserSeed
+        {
+            public Guid User1 = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17");
+            public Guid User2 = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a");
+            public Guid User3 = new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85");
+            public Guid User4 = new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e");
+        }
 
         public class BudgetSeed
         {

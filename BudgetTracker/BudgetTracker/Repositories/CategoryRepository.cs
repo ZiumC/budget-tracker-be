@@ -102,7 +102,7 @@ namespace BudgetTracker.Repositories
 
         public async Task<PaymentCategoryModel?> GetCategoryBaseEntityAsync(Guid id)
         {
-            return await _mainDbContext.Categories
+            return await _mainDbContext.Category
                 .OfType<PaymentCategoryModel>()
                 .Where(c => c.Id == id)
                 .AsNoTracking()
@@ -115,7 +115,7 @@ namespace BudgetTracker.Repositories
             string? orderBy,
             string? order)
         {
-            var needsCategoriesQuery = _mainDbContext.Categories
+            var needsCategoriesQuery = _mainDbContext.Category
                 .OfType<PaymentCategoryModel>()
                 .Where(pc => pc.IsNeeds)
                 .AsNoTracking()
@@ -137,7 +137,7 @@ namespace BudgetTracker.Repositories
             string? orderBy,
             string? order)
         {
-            var wantsCategoriesQuery = _mainDbContext.Categories
+            var wantsCategoriesQuery = _mainDbContext.Category
                 .OfType<PaymentCategoryModel>()
                 .Where(pc => pc.IsWants)
                 .AsNoTracking()
@@ -159,7 +159,7 @@ namespace BudgetTracker.Repositories
             string? orderBy,
             string? order)
         {
-            var savingsCategoriesQuery = _mainDbContext.Categories
+            var savingsCategoriesQuery = _mainDbContext.Category
                 .OfType<PaymentCategoryModel>()
                 .Where(pc => pc.IsSavings)
                 .AsNoTracking()
@@ -177,21 +177,21 @@ namespace BudgetTracker.Repositories
 
         public async Task<Guid> CreateCategoryBaseEntityAsync(CategoryModel newCategoryBase)
         {
-            _mainDbContext.Categories.Add(newCategoryBase);
+            _mainDbContext.Category.Add(newCategoryBase);
             await _mainDbContext.SaveChangesAsync();
             return newCategoryBase.Id;
         }
 
         public async Task<bool> UpdateCategoryBaseEntityDataAsync(CategoryModel categoryBase)
         {
-            _mainDbContext.Categories.Update(categoryBase);
+            _mainDbContext.Category.Update(categoryBase);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
 
         public async Task<bool> DeleteIncomeCategoryAsync(CategoryModel categoryBase)
         {
-            _mainDbContext.Categories.Remove(categoryBase);
+            _mainDbContext.Category.Remove(categoryBase);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
@@ -202,7 +202,7 @@ namespace BudgetTracker.Repositories
             string? orderBy,
             string? order)
         {
-            var incomeCategoriesQuery = _mainDbContext.Categories
+            var incomeCategoriesQuery = _mainDbContext.Category
                 .OfType<IncomeCategoryModel>()
                 .AsNoTracking()
                 .AsQueryable();
@@ -219,7 +219,7 @@ namespace BudgetTracker.Repositories
 
         public async Task<IncomeCategoryModel?> GetIncomeCategoryEntityAsync(Guid id)
         {
-            return await _mainDbContext.Categories
+            return await _mainDbContext.Category
                 .OfType<IncomeCategoryModel>()
                 .Where(ic => ic.Id == id)
                 .AsNoTracking()
@@ -250,18 +250,18 @@ namespace BudgetTracker.Repositories
                             continue;
                         }
 
-                        var paymentEntity = await _mainDbContext.Payments
+                        var paymentEntity = await _mainDbContext.Payment
                         .Where(p => p.Id == paymentGuid)
                         .FirstAsync();
 
                         paymentEntity.IsPaid = false;
 
-                        _mainDbContext.Payments.Update(paymentEntity);
+                        _mainDbContext.Payment.Update(paymentEntity);
                         await _mainDbContext.SaveChangesAsync();
                     }
                 }
 
-                _mainDbContext.Categories.Remove(paymentCategory);
+                _mainDbContext.Category.Remove(paymentCategory);
                 await _mainDbContext.SaveChangesAsync();
 
                 await transaction.CommitAsync();

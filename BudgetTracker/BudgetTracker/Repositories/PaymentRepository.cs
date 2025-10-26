@@ -12,13 +12,13 @@ namespace BudgetTracker.Repositories
     public class PaymentRepository : IPaymentRepository
     {
         private readonly MainDbContext _mainDbContext;
-        private readonly Dictionary<string, Expression<Func<PaymentModel, object>>> _orderReguralPaymentSelectors;
-        private readonly Dictionary<string, Expression<Func<PlannedPayment, object>>> _orderPlannedPaymentSelectors;
+        private readonly Dictionary<string, Expression<Func<RegularPaymentModel, object>>> _orderReguralPaymentSelectors;
+        private readonly Dictionary<string, Expression<Func<PlannedPaymentModel, object>>> _orderPlannedPaymentSelectors;
 
         public PaymentRepository(MainDbContext mainDbContext)
         {
             _mainDbContext = mainDbContext;
-            _orderReguralPaymentSelectors = new Dictionary<string, Expression<Func<PaymentModel, object>>>
+            _orderReguralPaymentSelectors = new Dictionary<string, Expression<Func<RegularPaymentModel, object>>>
             {
                 { DbOrderTypes.DateUpdated.ToLower(), p => p.DateUpdated },
                 { DbOrderTypes.Price.ToLower(), p => p.Price },
@@ -26,7 +26,7 @@ namespace BudgetTracker.Repositories
                 { DbOrderTypes.PaidFirst.ToLower(), p => p.IsPaid }
             };
 
-            _orderPlannedPaymentSelectors = new Dictionary<string, Expression<Func<PlannedPayment, object>>>
+            _orderPlannedPaymentSelectors = new Dictionary<string, Expression<Func<PlannedPaymentModel, object>>>
             {
                 { DbOrderTypes.DateUpdated.ToLower(), p => p.DateUpdated },
                 { DbOrderTypes.Estimated.ToLower(), p => p.Estimated },
@@ -35,15 +35,15 @@ namespace BudgetTracker.Repositories
             };
         }
 
-        public async Task<IEnumerable<PaymentModel>?> GetBudgetPaymentEntitiesAsync(
+        public async Task<IEnumerable<RegularPaymentModel>?> GetBudgetPaymentEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
             string? orderBy,
             string? order)
         {
-            var getBudgetPaymentsQuery = _mainDbContext.Payments
-                .OfType<PaymentModel>()
+            var getBudgetPaymentsQuery = _mainDbContext.Payment
+                .OfType<RegularPaymentModel>()
                 .Where(p => p.IdBudget == guid)
                 .AsNoTracking()
                 .AsQueryable();
@@ -75,25 +75,25 @@ namespace BudgetTracker.Repositories
                 .ToListAsync();
         }
 
-        public async Task<PaymentModel?> GetPaymentEntityAsync(Guid guid)
+        public async Task<RegularPaymentModel?> GetPaymentEntityAsync(Guid guid)
         {
-            var getPaymentQuery = _mainDbContext.Payments
-                .OfType<PaymentModel>()
+            var getPaymentQuery = _mainDbContext.Payment
+                .OfType<RegularPaymentModel>()
                 .Where(p => p.Id == guid)
                 .FirstOrDefaultAsync();
 
             return await getPaymentQuery;
         }
 
-        public async Task<IEnumerable<PlannedPayment>?> GetBudgetPlannedPaymentEntitiesAsync(
+        public async Task<IEnumerable<PlannedPaymentModel>?> GetBudgetPlannedPaymentEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
             string? orderBy,
             string? order)
         {
-            var getBudgetPlannedPaymentsQuery = _mainDbContext.Payments
-                .OfType<PlannedPayment>()
+            var getBudgetPlannedPaymentsQuery = _mainDbContext.Payment
+                .OfType<PlannedPaymentModel>()
                 .Where(p => p.IdBudget == guid)
                 .AsNoTracking()
                 .AsQueryable();
@@ -135,7 +135,7 @@ namespace BudgetTracker.Repositories
 
             try
             {
-                var paymentCategoryEntity = await _mainDbContext.Categories
+                var paymentCategoryEntity = await _mainDbContext.Category
                     .Where(c => c.Id == idPaymentCategory)
                     .FirstOrDefaultAsync();
 
@@ -145,7 +145,7 @@ namespace BudgetTracker.Repositories
                     return null;
                 }
 
-                _mainDbContext.Payments.Add(newPaymentBase);
+                _mainDbContext.Payment.Add(newPaymentBase);
                 await _mainDbContext.SaveChangesAsync();
 
                 var categoryAssignment = new PaymentCategoryAssignmentModel
@@ -184,7 +184,7 @@ namespace BudgetTracker.Repositories
                     await _mainDbContext.SaveChangesAsync();
                 }
 
-                _mainDbContext.Payments.Update(newPaymentData);
+                _mainDbContext.Payment.Update(newPaymentData);
                 await _mainDbContext.SaveChangesAsync();
 
                 await transaction.CommitAsync();
@@ -210,7 +210,7 @@ namespace BudgetTracker.Repositories
                     await _mainDbContext.SaveChangesAsync();
                 }
 
-                _mainDbContext.Payments.Remove(payment);
+                _mainDbContext.Payment.Remove(payment);
                 await _mainDbContext.SaveChangesAsync();
             }
             catch
@@ -223,10 +223,10 @@ namespace BudgetTracker.Repositories
             return true;
         }
 
-        public async Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid)
+        public async Task<PlannedPaymentModel?> GetPlannedPaymentEntityAsync(Guid guid)
         {
-            var getPlannedPaymentQuery = _mainDbContext.Payments
-                .OfType<PlannedPayment>()
+            var getPlannedPaymentQuery = _mainDbContext.Payment
+                .OfType<PlannedPaymentModel>()
                 .Where(p => p.Id == guid)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
@@ -236,7 +236,7 @@ namespace BudgetTracker.Repositories
 
         public async Task<bool> UpdatPaymentStatusEntityAsync(PaymentBase payment)
         {
-            _mainDbContext.Payments.Update(payment);
+            _mainDbContext.Payment.Update(payment);
             await _mainDbContext.SaveChangesAsync();
             return true;
         }
@@ -260,11 +260,11 @@ namespace BudgetTracker.Repositories
         public async Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesAsync(
             Guid guid)
         {
-            var query = from p in _mainDbContext.Payments
+            var query = from p in _mainDbContext.Payment
                         where p.IdBudget == guid
                         join pca in _mainDbContext.PaymentCategoryAssignments on p.Id equals pca.IdPayment into assignmentGroup
                         from pca in assignmentGroup.DefaultIfEmpty()
-                        join c in _mainDbContext.Categories on pca.IdCategory equals c.Id into categoryGroup
+                        join c in _mainDbContext.Category on pca.IdCategory equals c.Id into categoryGroup
                         from c in categoryGroup.DefaultIfEmpty()
                         select new PaymentCategory
                         {
@@ -283,10 +283,10 @@ namespace BudgetTracker.Repositories
         {
             var query = from b in _mainDbContext.Budget
                         where b.DateStart >= dateFrom && b.DateStart <= dateTo
-                        join p in _mainDbContext.Payments on b.Id equals p.IdBudget
+                        join p in _mainDbContext.Payment on b.Id equals p.IdBudget
                         join pca in _mainDbContext.PaymentCategoryAssignments on p.Id equals pca.IdPayment into assignmentGroup
                         from pca in assignmentGroup.DefaultIfEmpty()
-                        join c in _mainDbContext.Categories on pca.IdCategory equals c.Id into categoryGroup
+                        join c in _mainDbContext.Category on pca.IdCategory equals c.Id into categoryGroup
                         from c in categoryGroup.DefaultIfEmpty()
                         select new PaymentCategory
                         {
@@ -301,7 +301,7 @@ namespace BudgetTracker.Repositories
 
         public async Task<IEnumerable<PaymentBase>> GetBudgetPaymentsBaseAsync(Guid guid)
         {
-            return await _mainDbContext.Payments
+            return await _mainDbContext.Payment
                 .Where(p => p.IdBudget == guid)
                 .AsNoTracking()
                 .ToListAsync();
@@ -312,7 +312,7 @@ namespace BudgetTracker.Repositories
             PaymentCategoryEnum type)
         {
 
-            var paymentsQuery = _mainDbContext.Payments
+            var paymentsQuery = _mainDbContext.Payment
                 .AsQueryable()
                 .Where(
                     payment => payment.IdBudget == guid &&
@@ -327,7 +327,7 @@ namespace BudgetTracker.Repositories
                         Assignment = assignment
                     })
                 .Join(
-                    _mainDbContext.Categories,
+                    _mainDbContext.Category,
                     paymentAssignment => paymentAssignment.Assignment.IdCategory,
                     category => category.Id,
                     (paymentAssignment, category) => new
@@ -376,7 +376,7 @@ namespace BudgetTracker.Repositories
                     budget => budget.DateStart >= fromDate &&
                     budget.DateStart <= toDate)
                 .Join(
-                    _mainDbContext.Payments,
+                    _mainDbContext.Payment,
                     budget => budget.Id,
                     payment => payment.IdBudget,
                     (budget, payment) => payment)
@@ -391,7 +391,7 @@ namespace BudgetTracker.Repositories
                         Assignment = assignment
                     })
                 .Join(
-                _mainDbContext.Categories,
+                _mainDbContext.Category,
                     paymentAssignment => paymentAssignment.Assignment.IdCategory,
                     category => category.Id,
                     (paymentAssignment, category) => new

@@ -21,17 +21,17 @@ namespace BudgetTracker.Infrastructure.Statistics
             }
 
             decimal estimatedSum = payments
-                .OfType<PlannedPayment>()
+                .OfType<PlannedPaymentModel>()
                 .Select(x => x.Estimated)
                 .Sum();
 
             decimal realPriceSum = payments
-                .OfType<PlannedPayment>()
+                .OfType<PlannedPaymentModel>()
                 .Select(x => x.RealPrice)
                 .Sum();
 
             decimal paidSum = payments
-                .OfType<PlannedPayment>()
+                .OfType<PlannedPaymentModel>()
                 .Where(x => x.IsPaid)
                 .Select(x => x.RealPrice)
                 .Sum();
@@ -58,17 +58,17 @@ namespace BudgetTracker.Infrastructure.Statistics
             }
 
             decimal priceSum = payments
-                .OfType<PaymentModel>()
+                .OfType<RegularPaymentModel>()
                 .Select(x => x.Price)
                 .Sum();
 
             decimal refundSum = payments
-                .OfType<PaymentModel>()
+                .OfType<RegularPaymentModel>()
                 .Select(x => x.Refund)
                 .Sum();
 
             var paidSum = payments
-                .OfType<PaymentModel>()
+                .OfType<RegularPaymentModel>()
                 .Where(x => x.IsPaid)
                 .Select(x => x.Price - x.Refund)
                 .Sum();
@@ -138,7 +138,7 @@ namespace BudgetTracker.Infrastructure.Statistics
 
             return payments
                 .Select(x => x.Payment)
-                .OfType<PlannedPayment>()
+                .OfType<PlannedPaymentModel>()
                 .Select(x => x.RealPrice)
                 .Sum();
         }
@@ -151,7 +151,7 @@ namespace BudgetTracker.Infrastructure.Statistics
             }
             var regularPayments = payments
                .Select(x => x.Payment)
-               .OfType<PaymentModel>();
+               .OfType<RegularPaymentModel>();
 
             decimal reguralPriceSum = regularPayments
                 .Select(x => x.Price).Sum();

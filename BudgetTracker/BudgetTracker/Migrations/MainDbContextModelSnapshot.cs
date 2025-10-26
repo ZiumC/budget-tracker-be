@@ -34,12 +34,17 @@ namespace BudgetTracker.Migrations
                     b.Property<DateTime>("DateStart")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid>("IdUser")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IdUser");
 
                     b.ToTable("Budget");
 
@@ -49,6 +54,7 @@ namespace BudgetTracker.Migrations
                             Id = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             DateEnd = new DateTime(2025, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DateStart = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdUser = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Name = "January"
                         },
                         new
@@ -56,6 +62,7 @@ namespace BudgetTracker.Migrations
                             Id = new Guid("11d270ff-d7af-4c73-a333-8266bc930f2f"),
                             DateEnd = new DateTime(2025, 2, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DateStart = new DateTime(2025, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdUser = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Name = "February"
                         });
                 });
@@ -86,7 +93,7 @@ namespace BudgetTracker.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Category");
 
                     b.HasDiscriminator().HasValue("CategoryModel");
 
@@ -245,7 +252,7 @@ namespace BudgetTracker.Migrations
 
                     b.HasIndex("IdBudget");
 
-                    b.ToTable("Payments");
+                    b.ToTable("Payment");
 
                     b.HasDiscriminator().HasValue("PaymentBase");
 
@@ -321,6 +328,88 @@ namespace BudgetTracker.Migrations
                             DateUpdated = new DateTime(2025, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IdCategory = new Guid("879edba8-a5c1-425b-975e-18e852ba5688"),
                             IdPayment = new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb")
+                        });
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.UserModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<bool>("IsEmailConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("RefreshToken")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("SuspendedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.HasIndex("Login")
+                        .IsUnique();
+
+                    b.ToTable("User");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
+                            Email = "te1@test.pl",
+                            IsEmailConfirmed = true,
+                            Login = "Test1",
+                            Password = "test"
+                        },
+                        new
+                        {
+                            Id = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"),
+                            Email = "te2@test.pl",
+                            IsEmailConfirmed = true,
+                            Login = "Test2",
+                            Password = "test",
+                            UserName = "I am test"
+                        },
+                        new
+                        {
+                            Id = new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"),
+                            Email = "te3@test.pl",
+                            IsEmailConfirmed = false,
+                            Login = "Test3",
+                            Password = "test"
+                        },
+                        new
+                        {
+                            Id = new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e"),
+                            Email = "te4@test.pl",
+                            IsEmailConfirmed = true,
+                            Login = "Test4",
+                            Password = "test",
+                            SuspendedDate = new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
 
@@ -415,52 +504,7 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PaymentModel", b =>
-                {
-                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase");
-
-                    b.Property<decimal>("Price")
-                        .HasColumnType("money");
-
-                    b.Property<decimal>("Refund")
-                        .HasColumnType("money");
-
-                    b.HasDiscriminator().HasValue("PaymentModel");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("c0d3e2cb-ed22-44b9-92d8-1b14998de4c2"),
-                            DateUpdated = new DateTime(2025, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsPaid = false,
-                            Name = "Nelka",
-                            Price = 180.00m,
-                            Refund = 95.00m
-                        },
-                        new
-                        {
-                            Id = new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb"),
-                            DateUpdated = new DateTime(2025, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsPaid = true,
-                            Name = "Jedzenie",
-                            Price = 210.00m,
-                            Refund = 0.00m
-                        },
-                        new
-                        {
-                            Id = new Guid("b739ef8a-1b55-4f54-9ba6-0146c3bd3c2e"),
-                            DateUpdated = new DateTime(2025, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsPaid = false,
-                            Name = "Leki",
-                            Price = 285.22m,
-                            Refund = 56.02m
-                        });
-                });
-
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PlannedPayment", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PlannedPaymentModel", b =>
                 {
                     b.HasBaseType("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase");
 
@@ -470,7 +514,7 @@ namespace BudgetTracker.Migrations
                     b.Property<decimal>("RealPrice")
                         .HasColumnType("money");
 
-                    b.HasDiscriminator().HasValue("PlannedPayment");
+                    b.HasDiscriminator().HasValue("PlannedPaymentModel");
 
                     b.HasData(
                         new
@@ -513,6 +557,62 @@ namespace BudgetTracker.Migrations
                             Estimated = 123.00m,
                             RealPrice = 123.00m
                         });
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.RegularPaymentModel", b =>
+                {
+                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("money");
+
+                    b.Property<decimal>("Refund")
+                        .HasColumnType("money");
+
+                    b.HasDiscriminator().HasValue("RegularPaymentModel");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("c0d3e2cb-ed22-44b9-92d8-1b14998de4c2"),
+                            DateUpdated = new DateTime(2025, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
+                            IsPaid = false,
+                            Name = "Nelka",
+                            Price = 180.00m,
+                            Refund = 95.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb"),
+                            DateUpdated = new DateTime(2025, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
+                            IsPaid = true,
+                            Name = "Jedzenie",
+                            Price = 210.00m,
+                            Refund = 0.00m
+                        },
+                        new
+                        {
+                            Id = new Guid("b739ef8a-1b55-4f54-9ba6-0146c3bd3c2e"),
+                            DateUpdated = new DateTime(2025, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
+                            IsPaid = false,
+                            Name = "Leki",
+                            Price = 285.22m,
+                            Refund = 56.02m
+                        });
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.BudgetModel", b =>
+                {
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.UserModel", "User")
+                        .WithMany("Budgets")
+                        .HasForeignKey("IdUser")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryAssignmentModel", b =>
@@ -576,6 +676,11 @@ namespace BudgetTracker.Migrations
                     b.Navigation("Incomes");
 
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.UserModel", b =>
+                {
+                    b.Navigation("Budgets");
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryModel", b =>

@@ -16,13 +16,13 @@ namespace BudgetTracker.Models.DatabaseModels.Payment
         public virtual BudgetModel? Budget { get; set; }
     }
 
-    public class PaymentModel : PaymentBase
+    public class RegularPaymentModel : PaymentBase
     {
         public decimal Price { get; set; }
         public decimal Refund { get; set; }
     }
 
-    public class PlannedPayment : PaymentBase
+    public class PlannedPaymentModel : PaymentBase
     {
         public decimal Estimated { get; set; }
         public decimal RealPrice { get; set; }

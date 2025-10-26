@@ -121,8 +121,8 @@ namespace BudgetTracker.Repositories
             try
             {
                 //Remove regural payments
-                var reguralPaymentEntities = await _mainDbContext.Payments
-                    .Where(p => p.IdBudget == budget.Id && p is PaymentModel)
+                var reguralPaymentEntities = await _mainDbContext.Payment
+                    .Where(p => p.IdBudget == budget.Id && p is RegularPaymentModel)
                     .ToListAsync();
 
                 var reguralPaymentAssignmentEntities = reguralPaymentEntities
@@ -134,12 +134,12 @@ namespace BudgetTracker.Repositories
 
                 _mainDbContext.PaymentCategoryAssignments
                     .RemoveRange(reguralPaymentAssignmentEntities);
-                _mainDbContext.Payments
+                _mainDbContext.Payment
                     .RemoveRange(reguralPaymentEntities);
 
                 //Remove planned payments
-                var plannedPaymentEntities = await _mainDbContext.Payments
-                    .Where(p => p.IdBudget == budget.Id && p is PlannedPayment)
+                var plannedPaymentEntities = await _mainDbContext.Payment
+                    .Where(p => p.IdBudget == budget.Id && p is PlannedPaymentModel)
                     .ToListAsync();
 
                 var plannedPaymentAssignmentEntities = plannedPaymentEntities
@@ -151,7 +151,7 @@ namespace BudgetTracker.Repositories
 
                 _mainDbContext.PaymentCategoryAssignments
                     .RemoveRange(plannedPaymentAssignmentEntities);
-                _mainDbContext.Payments
+                _mainDbContext.Payment
                     .RemoveRange(plannedPaymentEntities);
 
                 //Remove incomes
@@ -211,7 +211,7 @@ namespace BudgetTracker.Repositories
                 .AsNoTracking()
                 .ToListAsync();
 
-            var payments = await _mainDbContext.Payments
+            var payments = await _mainDbContext.Payment
                 .Where(p => budgetIds.Contains(p.IdBudget))
                 .AsNoTracking()
                 .ToListAsync();
