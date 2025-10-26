@@ -5,5 +5,6 @@ namespace BudgetTracker.Repositories.Interfaces
     public interface IUserRepository
     {
         public Task<UserModel?> GetUserByEmailOrLogin(string emailOrLogin);
+        public Task<bool> UpdateUserData(UserModel user);
     }
 }
