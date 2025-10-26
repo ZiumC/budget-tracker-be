@@ -16,6 +16,7 @@ namespace BudgetTracker.Services.AppServices
         private readonly IUserRepository _userRepository;
         private readonly ITokenAuthService _tokenAuthService;
         private readonly string _passwordPepper;
+        private readonly int _suspencionInMinutes;
 
         public UserAppService(
             ILogger<UserAppService> logger,
@@ -30,6 +31,7 @@ namespace BudgetTracker.Services.AppServices
             _tokenAuthService = tokenAuthService;
             _userRepository = userRepository;
             _passwordPepper = config["Application:PasswordPepper"]!;
+            _suspencionInMinutes = config.GetValue<int>("Application:SuspencionInMinutes");
         }
 
         public async Task<ServiceStatus<JwtDto>> AuthenticateUserAsync(LoginDto loginRequest)
@@ -55,11 +57,12 @@ namespace BudgetTracker.Services.AppServices
 
             var userDto = _mapper.Map<UserDto>(userData);
             DateTime? suspendedDate = userDto.SuspendedDate;
-            if (suspendedDate.HasValue && suspendedDate.Value > DateTime.Now)
+            if (suspendedDate != null && suspendedDate.Value > DateTime.Now)
             {
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.FORBIDDEN
+                    Status = Status.FORBIDDEN,
+                    Message = $"{_config["Application:ErrorMessages:Suspended"]} to {suspendedDate}"
                 };
             }
 
@@ -71,6 +74,22 @@ namespace BudgetTracker.Services.AppServices
 
             if (!hashedPassword.Equals(userData.Password))
             {
+                if (userData.LoginAttempts >= 3)
+                {
+                    userData.SuspendedDate = DateTime.Now.AddMinutes(_suspencionInMinutes);
+                    userData.LoginAttempts = 0;
+                    userData.RefreshToken = null;
+                }
+                else
+                {
+                    userData.LoginAttempts++;
+                }
+
+                if (!await _userRepository.UpdateUserData(userData))
+                {
+                    _logger.LogError($"Unable to save user login attempt: {userData}");
+                }
+
                 return new ServiceStatus<JwtDto>
                 {
                     Status = Status.UNAUTHENTICATED,
@@ -81,12 +100,12 @@ namespace BudgetTracker.Services.AppServices
             var refreshToken = _tokenAuthService.CreateRefreshToken();
 
             userData.RefreshToken = refreshToken;
-            var isUpdated = await _userRepository
-                .UpdateUserData(userData);
+            userData.LoginAttempts = 0;
+            userData.SuspendedDate = null;
 
-            if (!isUpdated)
+            if (!await _userRepository.UpdateUserData(userData))
             {
-                _logger.LogError("Unable to save user refresh token");
+                _logger.LogError($"Unable to update user data: {userData}");
             }
 
             return new ServiceStatus<JwtDto>

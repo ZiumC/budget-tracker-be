@@ -66,12 +66,11 @@ namespace BudgetTracker.Controllers
 
             if (serviceStatus.Status == Status.FORBIDDEN)
             {
-                string message = $"{_config["Application:ErrorMessages:Suspended"]} to {DateTime.Now.ToString()}";
                 return StatusCode(
                     403,
                     _errorResponse.Create403ErrorModel(
                         HttpContext.Request.Path,
-                        message));
+                        serviceStatus.Message));
             }
 
             if (serviceStatus.Status != Status.AUTHENTICATED)
