@@ -58,10 +58,5 @@ namespace BudgetTracker.Services.AuthServices
             var handler = new JsonWebTokenHandler();
             return handler.CreateToken(tokenDescriptior);
         }
-
-        public string ValidateTokens()
-        {
-            throw new NotImplementedException();
-        }
     }
 }

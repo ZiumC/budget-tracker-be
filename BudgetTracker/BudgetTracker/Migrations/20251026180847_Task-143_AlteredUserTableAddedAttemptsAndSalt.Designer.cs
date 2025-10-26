@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251026170050_Task-143_AlteredUserTableIncreasedRefreshTokenSize")]
-    partial class Task143_AlteredUserTableIncreasedRefreshTokenSize
+    [Migration("20251026180847_Task-143_AlteredUserTableAddedAttemptsAndSalt")]
+    partial class Task143_AlteredUserTableAddedAttemptsAndSalt
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -353,7 +353,15 @@ namespace BudgetTracker.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<int>("LoginAttempts")
+                        .HasColumnType("int");
+
                     b.Property<string>("Password")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("PasswordSalt")
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
@@ -382,7 +390,9 @@ namespace BudgetTracker.Migrations
                             Email = "te1@test.pl",
                             IsEmailConfirmed = true,
                             Login = "Test1",
-                            Password = "test"
+                            LoginAttempts = 0,
+                            Password = "test",
+                            PasswordSalt = "aaaa"
                         },
                         new
                         {
@@ -390,7 +400,9 @@ namespace BudgetTracker.Migrations
                             Email = "te2@test.pl",
                             IsEmailConfirmed = true,
                             Login = "Test2",
-                            Password = "test"
+                            LoginAttempts = 0,
+                            Password = "test",
+                            PasswordSalt = "bbbb"
                         },
                         new
                         {
@@ -398,7 +410,9 @@ namespace BudgetTracker.Migrations
                             Email = "te3@test.pl",
                             IsEmailConfirmed = false,
                             Login = "Test3",
-                            Password = "test"
+                            LoginAttempts = 0,
+                            Password = "test",
+                            PasswordSalt = "cccc"
                         },
                         new
                         {
@@ -406,7 +420,9 @@ namespace BudgetTracker.Migrations
                             Email = "te4@test.pl",
                             IsEmailConfirmed = true,
                             Login = "Test4",
+                            LoginAttempts = 0,
                             Password = "test",
+                            PasswordSalt = "dddd",
                             SuspendedDate = new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
