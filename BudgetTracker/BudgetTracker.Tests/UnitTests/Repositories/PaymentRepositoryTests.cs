@@ -216,7 +216,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid categoryGuid = DbSeed.PaymentCategory.Food;
-            var paymentEntity = new PaymentModel
+            var paymentEntity = new RegularPaymentModel
             {
                 Name = "test",
                 Price = 2m,
@@ -246,7 +246,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid randomCategoryGuid = Guid.NewGuid();
-            var paymentEntity = new PaymentModel
+            var paymentEntity = new RegularPaymentModel
             {
                 Name = "test",
                 Price = 2m,
@@ -276,7 +276,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentRepository = new PaymentRepository(dbContext);
             var categoryRepository = new CategoryRepository(dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
-            var paymentEntity = new PaymentModel
+            var paymentEntity = new RegularPaymentModel
             {
                 Name = "aaaaaa",
                 Price = 2m,
@@ -306,7 +306,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentRepository = new PaymentRepository(dbContext);
             var categoryRepository = new CategoryRepository(dbContext);
             Guid pillsPaymentGuid = DbSeed.Payment.Pills;
-            var paymentEntity = new PaymentModel
+            var paymentEntity = new RegularPaymentModel
             {
                 Name = "aaaaaa",
                 Price = 2m,
@@ -366,7 +366,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             Guid categorySavingsGuid = DbSeed.PaymentCategory.Savings;
-            var paymentEntity = new PaymentModel
+            var paymentEntity = new RegularPaymentModel
             {
                 Name = "aaaaaa",
                 Price = 2m,
@@ -595,7 +595,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid categoryGuid = DbSeed.PaymentCategory.Food;
-            var plannedPaymentEntity = new PlannedPayment
+            var plannedPaymentEntity = new PlannedPaymentModel
             {
                 Name = "test",
                 Estimated = 212m,
@@ -625,7 +625,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid randomCategoryGuid = Guid.NewGuid();
-            var plannedPaymentEntity = new PlannedPayment
+            var plannedPaymentEntity = new PlannedPaymentModel
             {
                 Name = "test",
                 Estimated = 212m,
@@ -656,7 +656,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var categoryRepository = new CategoryRepository(dbContext);
             Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.Motorization;
-            var plannedPaymentEntity = new PlannedPayment
+            var plannedPaymentEntity = new PlannedPaymentModel
             {
                 Name = "test",
                 Estimated = 212m,
@@ -720,7 +720,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
             Guid categoryMotorizationGuid = DbSeed.PaymentCategory.Motorization;
 
-            var plannedPaymentEntity = new PlannedPayment
+            var plannedPaymentEntity = new PlannedPaymentModel
             {
                 Name = "test",
                 Estimated = 212m,
@@ -826,7 +826,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var result = await paymentRepository
                 .GetBudgetPaymentCategoryEntitiesAsync(guid);
             result = result
-                .Where(v => v.Payment is PlannedPayment)
+                .Where(v => v.Payment is PlannedPaymentModel)
                 .ToList();
 
             //Assert
@@ -847,7 +847,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
             var result = await paymentRepository
                 .GetBudgetPaymentCategoryEntitiesAsync(guid);
             result = result
-                .Where(v => v.Payment is PaymentModel)
+                .Where(v => v.Payment is RegularPaymentModel)
                 .ToList();
 
             //Assert
@@ -888,7 +888,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     from,
                     to);
             result = result
-                .Where(v => v.Payment is PaymentModel)
+                .Where(v => v.Payment is RegularPaymentModel)
                 .ToList();
 
             //Assert
@@ -913,7 +913,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
                     to);
 
             result = result
-                .Where(v => v.Payment is PlannedPayment)
+                .Where(v => v.Payment is PlannedPaymentModel)
                 .ToList();
 
             //Assert
@@ -956,10 +956,10 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
 
             //Assert
             paymentsBase
-                .Where(x => x is PaymentModel).ToList().Count()
+                .Where(x => x is RegularPaymentModel).ToList().Count()
                 .Should().BeGreaterThanOrEqualTo(1);
             paymentsBase
-                .Where(x => x is PlannedPayment).ToList().Count()
+                .Where(x => x is PlannedPaymentModel).ToList().Count()
                 .Should().BeGreaterThanOrEqualTo(1);
         }
 

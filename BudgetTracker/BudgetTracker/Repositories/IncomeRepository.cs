@@ -81,7 +81,7 @@ namespace BudgetTracker.Repositories
 
             try
             {
-                var incomeCategoryEntity = await _mainDbContext.Categories
+                var incomeCategoryEntity = await _mainDbContext.Category
                     .OfType<IncomeCategoryModel>()
                     .Where(c => c.Id == idIncomeCategory)
                     .FirstOrDefaultAsync();
@@ -226,7 +226,7 @@ namespace BudgetTracker.Repositories
                         where i.IdBudget == guid
                         join ica in _mainDbContext.IncomeCategoryAssignments on i.Id equals ica.IdIncome into assignmentGroup
                         from ica in assignmentGroup.DefaultIfEmpty()
-                        join c in _mainDbContext.Categories on ica.IdCategory equals c.Id into categoryGroup
+                        join c in _mainDbContext.Category on ica.IdCategory equals c.Id into categoryGroup
                         from c in categoryGroup.DefaultIfEmpty()
                         select new IncomeCategory
                         {
@@ -248,7 +248,7 @@ namespace BudgetTracker.Repositories
                         join i in _mainDbContext.Income on b.Id equals i.IdBudget
                         join ica in _mainDbContext.IncomeCategoryAssignments on i.Id equals ica.IdIncome into assignmentGroup
                         from ica in assignmentGroup.DefaultIfEmpty()
-                        join c in _mainDbContext.Categories on ica.IdCategory equals c.Id into categoryGroup
+                        join c in _mainDbContext.Category on ica.IdCategory equals c.Id into categoryGroup
                         from c in categoryGroup.DefaultIfEmpty()
                         select new IncomeCategory
                         {

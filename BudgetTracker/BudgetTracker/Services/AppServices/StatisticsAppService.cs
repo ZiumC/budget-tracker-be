@@ -85,11 +85,11 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var result = paymentAssignmentEntities
-                .Where(x => x.Payment is PaymentModel)
+                .Where(x => x.Payment is RegularPaymentModel)
                 .Select(x => new
                 {
                     x.Category,
-                    Payment = (PaymentModel)x.Payment
+                    Payment = (RegularPaymentModel)x.Payment
                 })
                 .GroupBy(x => x.Category?.Name)
                 .Select(x => new RegularPaymentStatisticsSum
@@ -135,11 +135,11 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var result = paymentAssignmentEntities
-                .Where(x => x.Payment is PlannedPayment)
+                .Where(x => x.Payment is PlannedPaymentModel)
                 .Select(x => new
                 {
                     x.Category,
-                    Payment = (PlannedPayment)x.Payment
+                    Payment = (PlannedPaymentModel)x.Payment
                 })
                 .GroupBy(x => x.Category?.Name)
                 .Select(x => new PlannedPaymentStatisticsSum

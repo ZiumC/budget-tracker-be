@@ -45,8 +45,8 @@ namespace BudgetTracker.Repositories
             DateTime? fromDate,
             DateTime? toDate)
         {
-            var getBudgetPaymentsQuery = _mainDbContext.Payments
-                .OfType<PaymentModel>()
+            var getBudgetPaymentsQuery = _mainDbContext.Payment
+                .OfType<RegularPaymentModel>()
                 .Where(p => p.IdBudget == guid)
                 .AsNoTracking()
                 .AsQueryable();
@@ -71,8 +71,8 @@ namespace BudgetTracker.Repositories
             DateTime? fromDate,
             DateTime? toDate)
         {
-            var getBudgetPaymentsQuery = _mainDbContext.Payments
-                .OfType<PlannedPayment>()
+            var getBudgetPaymentsQuery = _mainDbContext.Payment
+                .OfType<PlannedPaymentModel>()
                 .Where(p => p.IdBudget == guid)
                 .AsNoTracking()
                 .AsQueryable();
@@ -94,7 +94,7 @@ namespace BudgetTracker.Repositories
 
         public async Task<int> GetNeedsCategoriesCountAsync()
         {
-            return await _mainDbContext.Categories
+            return await _mainDbContext.Category
                 .OfType<PaymentCategoryModel>()
                 .Where(c => c.IsNeeds)
                 .AsNoTracking()
@@ -103,7 +103,7 @@ namespace BudgetTracker.Repositories
 
         public async Task<int> GetWantsCategoriesCountAsync()
         {
-            return await _mainDbContext.Categories
+            return await _mainDbContext.Category
                 .OfType<PaymentCategoryModel>()
                 .Where(c => c.IsWants)
                 .AsNoTracking()
@@ -112,7 +112,7 @@ namespace BudgetTracker.Repositories
 
         public async Task<int> GetSavingsCategoriesCountAsync()
         {
-            return await _mainDbContext.Categories
+            return await _mainDbContext.Category
                 .OfType<PaymentCategoryModel>()
                 .Where(c => c.IsSavings)
                 .AsNoTracking()
@@ -121,7 +121,7 @@ namespace BudgetTracker.Repositories
 
         public async Task<int> GetIncomeCategoriesCountAsync()
         {
-            return await _mainDbContext.Categories
+            return await _mainDbContext.Category
                 .OfType<IncomeCategoryModel>()
                 .AsNoTracking()
                 .CountAsync();

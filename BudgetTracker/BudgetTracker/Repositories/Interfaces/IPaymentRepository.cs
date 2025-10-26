@@ -6,8 +6,8 @@ namespace BudgetTracker.Repositories.Interfaces
 {
     public interface IPaymentRepository
     {
-        public Task<PaymentModel?> GetPaymentEntityAsync(Guid guid);
-        public Task<PlannedPayment?> GetPlannedPaymentEntityAsync(Guid guid);
+        public Task<RegularPaymentModel?> GetPaymentEntityAsync(Guid guid);
+        public Task<PlannedPaymentModel?> GetPlannedPaymentEntityAsync(Guid guid);
         public Task<PaymentCategoryAssignmentModel?> GetPaymentBaseAssignmentAsync(
             Guid guid);
         public Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesAsync(
@@ -15,13 +15,13 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<IEnumerable<PaymentCategory>> GetBudgetPaymentCategoryEntitiesInRangeAsync(
             DateTime from,
             DateTime to);
-        public Task<IEnumerable<PaymentModel>?> GetBudgetPaymentEntitiesAsync(
+        public Task<IEnumerable<RegularPaymentModel>?> GetBudgetPaymentEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,
             string? orderBy,
             string? order);
-        public Task<IEnumerable<PlannedPayment>?> GetBudgetPlannedPaymentEntitiesAsync(
+        public Task<IEnumerable<PlannedPaymentModel>?> GetBudgetPlannedPaymentEntitiesAsync(
             Guid guid,
             int page,
             int pageSize,

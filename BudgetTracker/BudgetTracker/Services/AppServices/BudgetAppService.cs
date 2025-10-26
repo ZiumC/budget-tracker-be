@@ -296,7 +296,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            PaymentModel mappedPayment = _mapper.Map<PaymentModel>(newPaymentDto);
+            RegularPaymentModel mappedPayment = _mapper.Map<RegularPaymentModel>(newPaymentDto);
             mappedPayment.DateUpdated = DateTime.Now;
             mappedPayment.Budget = budgetEntity;
 
@@ -353,7 +353,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            PlannedPayment mappedPayment = _mapper.Map<PlannedPayment>(newPlannedPaymentDto);
+            PlannedPaymentModel mappedPayment = _mapper.Map<PlannedPaymentModel>(newPlannedPaymentDto);
             mappedPayment.DateUpdated = DateTime.Now;
             mappedPayment.Budget = budgetEntity;
 

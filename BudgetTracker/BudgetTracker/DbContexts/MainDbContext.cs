@@ -27,12 +27,26 @@ namespace BudgetTracker.DbContexts
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<UserModel>(u =>
+            {
+                u.HasKey(u => u.Id);
+                u.Property(u => u.Email).IsRequired().HasMaxLength(150);
+                u.HasIndex(u => u.Email).IsUnique(true);
+                u.Property(u => u.Login).IsRequired().HasMaxLength(100);
+                u.HasIndex(u => u.Login).IsUnique(true);
+                u.Property(u => u.UserName).HasMaxLength(100);
+                u.Property(u => u.Password).IsRequired().HasMaxLength(255);
+                u.Property(u => u.RefreshToken).HasMaxLength(500);
+                u.Property(u => u.IsEmailConfirmed).IsRequired().HasColumnType("bit");
+            });
+
             modelBuilder.Entity<BudgetModel>(b =>
             {
                 b.HasKey(e => e.Id);
                 b.Property(e => e.Name).IsRequired().HasMaxLength(150);
                 b.Property(e => e.DateStart).IsRequired();
                 b.Property(e => e.DateEnd).IsRequired();
+                b.Property(e => e.IdUser).IsRequired();
             });
 
             modelBuilder.Entity<IncomeModel>(i =>
@@ -55,13 +69,13 @@ namespace BudgetTracker.DbContexts
                 p.Property(e => e.Comment).HasMaxLength(512);
             });
 
-            modelBuilder.Entity<PaymentModel>(p =>
+            modelBuilder.Entity<RegularPaymentModel>(p =>
             {
                 p.Property(e => e.Price).IsRequired().HasColumnType("money");
                 p.Property(e => e.Refund).IsRequired().HasColumnType("money");
             });
 
-            modelBuilder.Entity<PlannedPayment>(p =>
+            modelBuilder.Entity<PlannedPaymentModel>(p =>
             {
                 p.Property(e => e.Estimated).IsRequired().HasColumnType("money");
                 p.Property(e => e.RealPrice).IsRequired().HasColumnType("money");
@@ -164,9 +178,9 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
-            modelBuilder.Entity<PlannedPayment>(p =>
+            modelBuilder.Entity<PlannedPaymentModel>(p =>
             {
-                p.HasData(new PlannedPayment
+                p.HasData(new PlannedPaymentModel
                 {
                     Id = DbSeed.PlannedPayment.Motobike,
                     Name = "Serwis motocykla",
@@ -177,7 +191,7 @@ namespace BudgetTracker.DbContexts
                     IdBudget = budgetGuid,
                 });
 
-                p.HasData(new PlannedPayment
+                p.HasData(new PlannedPaymentModel
                 {
                     Id = DbSeed.PlannedPayment.Health,
                     Name = "Lekarz",
@@ -188,7 +202,7 @@ namespace BudgetTracker.DbContexts
                     IdBudget = budgetGuid,
                 });
 
-                p.HasData(new PlannedPayment
+                p.HasData(new PlannedPaymentModel
                 {
                     Id = DbSeed.PlannedPayment.Vet,
                     Name = "Weterynarz",
@@ -199,7 +213,7 @@ namespace BudgetTracker.DbContexts
                     IdBudget = budgetGuid,
                 });
 
-                p.HasData(new PlannedPayment
+                p.HasData(new PlannedPaymentModel
                 {
                     Id = DbSeed.PlannedPayment.Electronic,
                     Name = "Klawiatura",
@@ -211,9 +225,9 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
-            modelBuilder.Entity<PaymentModel>(p =>
+            modelBuilder.Entity<RegularPaymentModel>(p =>
             {
-                p.HasData(new PaymentModel
+                p.HasData(new RegularPaymentModel
                 {
                     Id = DbSeed.Payment.DogsFood,
                     Name = "Nelka",
@@ -224,7 +238,7 @@ namespace BudgetTracker.DbContexts
                     IdBudget = budgetGuid,
                 });
 
-                p.HasData(new PaymentModel
+                p.HasData(new RegularPaymentModel
                 {
                     Id = DbSeed.Payment.Food,
                     Name = "Jedzenie",
@@ -235,7 +249,7 @@ namespace BudgetTracker.DbContexts
                     IdBudget = budgetGuid,
                 });
 
-                p.HasData(new PaymentModel
+                p.HasData(new RegularPaymentModel
                 {
                     Id = DbSeed.Payment.Pills,
                     Name = "Leki",
@@ -371,6 +385,56 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
+            modelBuilder.Entity<UserModel>(b =>
+            {
+                b.HasData(new UserModel
+                {
+                    Id = DbSeed.User.User1,
+                    Email = "te1@test.pl",
+                    Login = "Test1",
+                    Password = "test",
+                    IsEmailConfirmed = true,
+                });
+            });
+
+            modelBuilder.Entity<UserModel>(b =>
+            {
+                b.HasData(new UserModel
+                {
+                    Id = DbSeed.User.User2,
+                    Email = "te2@test.pl",
+                    UserName = "I am test",
+                    Login = "Test2",
+                    Password = "test",
+                    IsEmailConfirmed = true,
+                });
+            });
+
+            modelBuilder.Entity<UserModel>(b =>
+            {
+                b.HasData(new UserModel
+                {
+                    Id = DbSeed.User.User3,
+                    Email = "te3@test.pl",
+                    Login = "Test3",
+                    Password = "test",
+                    IsEmailConfirmed = false,
+                });
+            });
+
+            modelBuilder.Entity<UserModel>(b =>
+            {
+                b.HasData(new UserModel
+                {
+                    Id = DbSeed.User.User4,
+                    Email = "te4@test.pl",
+                    Login = "Test4",
+                    Password = "test",
+                    SuspendedDate = DateTime.Parse("31/12/2026"),
+                    IsEmailConfirmed = true,
+                });
+            });
+
             modelBuilder.Entity<BudgetModel>(b =>
             {
                 b.HasData(new BudgetModel
@@ -378,7 +442,8 @@ namespace BudgetTracker.DbContexts
                     Id = budgetGuid,
                     Name = "January",
                     DateStart = DbSeed.BudgetDate.JanStartDate,
-                    DateEnd = DbSeed.BudgetDate.JanEndDate
+                    DateEnd = DbSeed.BudgetDate.JanEndDate,
+                    IdUser = DbSeed.User.User1
                 });
             });
 
@@ -389,16 +454,18 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.Budget.Feb,
                     Name = "February",
                     DateStart = DbSeed.BudgetDate.FebStartDate,
-                    DateEnd = DbSeed.BudgetDate.FebEndDate
+                    DateEnd = DbSeed.BudgetDate.FebEndDate,
+                    IdUser = DbSeed.User.User1
                 });
             });
         }
 
-        public DbSet<CategoryModel> Categories { get; set; }
+        public DbSet<CategoryModel> Category { get; set; }
         public DbSet<BudgetModel> Budget { get; set; }
         public DbSet<IncomeModel> Income { get; set; }
-        public DbSet<PaymentBase> Payments { get; set; }
+        public DbSet<PaymentBase> Payment { get; set; }
         public DbSet<PaymentCategoryAssignmentModel> PaymentCategoryAssignments { get; set; }
         public DbSet<IncomeCategoryAssignmentModel> IncomeCategoryAssignments { get; set; }
+        public DbSet<UserModel> User { get; set; }
     }
 }
