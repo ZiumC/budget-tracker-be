@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251026180847_Task-143_AlteredUserTableAddedAttemptsAndSalt")]
-    partial class Task143_AlteredUserTableAddedAttemptsAndSalt
+    [Migration("20251026184954_Task-143_AlteredUserTableChangedSeedData")]
+    partial class Task143_AlteredUserTableChangedSeedData
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -391,7 +391,7 @@ namespace BudgetTracker.Migrations
                             IsEmailConfirmed = true,
                             Login = "Test1",
                             LoginAttempts = 0,
-                            Password = "test",
+                            Password = "5B4E949D957E607B71BAEA878554496F3F541A5287991FED468B3FEB3FC09744",
                             PasswordSalt = "aaaa"
                         },
                         new
@@ -401,7 +401,7 @@ namespace BudgetTracker.Migrations
                             IsEmailConfirmed = true,
                             Login = "Test2",
                             LoginAttempts = 0,
-                            Password = "test",
+                            Password = "649B02BE2FF8E93C851D4B3644833A8B24058413DE1168A24239125EC3656AE7",
                             PasswordSalt = "bbbb"
                         },
                         new
