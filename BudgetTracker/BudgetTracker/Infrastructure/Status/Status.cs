@@ -8,6 +8,9 @@
         CONFLICT = 3,
         NOT_FOUND = 4,
         INVALID_PARAMS = 5,
-        ENTITY_FAILURE = 6
+        ENTITY_FAILURE = 6,
+        EMAIL_NOT_CONFIRMED = 7,
+        UNAUTHORIZED = 8,
+        AUTHORIZED = 9
     }
 }

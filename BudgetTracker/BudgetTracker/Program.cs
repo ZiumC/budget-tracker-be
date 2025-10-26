@@ -6,6 +6,8 @@ using BudgetTracker.Repositories;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices;
 using BudgetTracker.Services.AppServices.Interfaces;
+using BudgetTracker.Services.AuthServices;
+using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
@@ -23,7 +25,7 @@ var config = new ConfigurationBuilder()
     .Build();
 
 var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
-var caCert = new X509Certificate2(config["ElasticSearch:CaPath"]);
+var caCert = new X509Certificate2(config["ElasticSearch:CaPath"]!);
 
 // Build logger
 Log.Logger = new LoggerConfiguration()
@@ -31,7 +33,7 @@ Log.Logger = new LoggerConfiguration()
     .Enrich.WithMachineName()
     .Enrich.WithThreadId()
     .WriteTo.Console()
-    .WriteTo.Elasticsearch(new ElasticsearchSinkOptions(new Uri(config["ElasticSearch:Uri"]))
+    .WriteTo.Elasticsearch(new ElasticsearchSinkOptions(new Uri(config["ElasticSearch:Uri"]!))
     {
         ModifyConnectionSettings = x => x
             .ServerCertificateValidationCallback((sender, cert, chain, errors) =>
@@ -55,15 +57,18 @@ builder.Host.UseSerilog();
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 builder.Services.AddTransient<IBudgetRepository, BudgetRepository>();
 builder.Services.AddTransient<IPaymentRepository, PaymentRepository>();
+builder.Services.AddTransient<IUserRepository, UserRepository>();
 builder.Services.AddTransient<IIncomeRepository, IncomeRepository>();
 builder.Services.AddTransient<ICategoryRepository, CategoryRepository>();
 builder.Services.AddTransient<IPaginationRepository, PaginationRepository>();
 builder.Services.AddTransient<IBudgetAppService, BudgetAppService>();
+builder.Services.AddTransient<IUserAppService, UserAppService>();
 builder.Services.AddTransient<IIncomeAppService, IncomeAppService>();
 builder.Services.AddTransient<IPaymentAppService, PaymentAppService>();
 builder.Services.AddTransient<IPaginationAppService, PaginationAppService>();
 builder.Services.AddTransient<ICategoryAppService, CategoryAppService>();
 builder.Services.AddTransient<IStatisticsAppService, StatisticsAppService>();
+builder.Services.AddSingleton<ITokenAuthService, TokenAuthService>();
 builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:LocalDB"));
 builder.Services.AddControllers();
 builder.Services.Configure<ApiBehaviorOptions>(opt =>

@@ -1,0 +1,9 @@
+﻿using BudgetTracker.Models.DatabaseModels;
+
+namespace BudgetTracker.Repositories.Interfaces
+{
+    public interface IUserRepository
+    {
+        public Task<UserModel?> GetUserByEmailOrLogin(string emailOrLogin);
+    }
+}

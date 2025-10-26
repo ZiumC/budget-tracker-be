@@ -52,6 +52,18 @@ namespace BudgetTracker.Infrastructure.Requests.Utils
             };
         }
 
+        public ResponseErrorModel Create401ErrorModel(PathString path, string? message = "")
+        {
+            return new ResponseErrorModel
+            {
+                Title = "Unauthorized",
+                Type = "https://datatracker.ietf.org/doc/html/rfc7235#section-3.1",
+                StatusCode = StatusCodes.Status401Unauthorized,
+                Path = path.HasValue ? path.Value : "",
+                Message = message == null ? "" : message
+            };
+        }
+
         public ResponseErrorModel Create500ErrorModel(PathString path, string? message = "")
         {
             return new ResponseErrorModel
