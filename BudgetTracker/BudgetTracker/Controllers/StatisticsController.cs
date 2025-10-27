@@ -1,23 +1,24 @@
-﻿using BudgetTracker.Configurations.RequestConfig;
+﻿using BudgetTracker.Authorization.Policies;
+using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.Statistics;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
 
 namespace BudgetTracker.Controllers
 {
+    [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
     [Route("api/[controller]")]
     [ApiController]
     public class StatisticsController : ControllerBase
     {
         private readonly IStatisticsAppService _statisticsAppService;
-        private readonly string[]? _allowedStatisticsTypes;
         private readonly ErrorModelUtils _errorResponse;
-        private readonly IConfiguration _config;
 
         public StatisticsController(
             IConfiguration config,
@@ -25,11 +26,6 @@ namespace BudgetTracker.Controllers
         {
             _statisticsAppService = statisticsAppService;
             _errorResponse = new ErrorModelUtils();
-
-            _config = config;
-            _allowedStatisticsTypes = config
-                .GetSection("Application:Request:AllowedStatisticTypes:Types")
-                .Get<string[]>();
         }
 
         /// <summary>
