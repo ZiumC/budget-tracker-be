@@ -1,5 +1,5 @@
-﻿using BudgetTracker.Authorization.Policies;
-using BudgetTracker.Configurations.RequestConfig;
+﻿using BudgetTracker.Configurations.RequestConfig;
+using BudgetTracker.Infrastructure.Authorization.Policies;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;

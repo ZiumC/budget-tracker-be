@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 
-namespace BudgetTracker.Authorization.Requirements
+namespace BudgetTracker.Infrastructure.Authorization.Requirements
 {
     public class EmailVerifiedRequirement : IAuthorizationRequirement
     {

@@ -1,6 +1,6 @@
-using BudgetTracker.Authorization.Handlers;
-using BudgetTracker.Authorization.Policies;
 using BudgetTracker.DbContexts;
+using BudgetTracker.Infrastructure.Authorization.Handlers;
+using BudgetTracker.Infrastructure.Authorization.Policies;
 using BudgetTracker.Infrastructure.Filters;
 using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Infrastructure.Middlewares;
@@ -197,6 +197,7 @@ app.UseHttpsRedirection();
 app.UseCors("front");
 
 app.UseAuthentication();
+app.UseMiddleware<UserContextMiddleware>();
 app.UseAuthorization();
 
 app.UseExceptionHandler();

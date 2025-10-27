@@ -27,6 +27,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             PostIncomeDto newIncomeDto);
         public Task<ServiceStatus<IEnumerable<GetReguralPaymentDto>>> GetBudgetPaymentsAsync(
             Guid guid,
+            Guid userGuid,
             int page,
             int pageSize,
             string? orderBy,

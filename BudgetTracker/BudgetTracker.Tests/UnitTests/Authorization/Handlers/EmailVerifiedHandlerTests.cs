@@ -1,5 +1,5 @@
-﻿using BudgetTracker.Authorization.Handlers;
-using BudgetTracker.Authorization.Requirements;
+﻿using BudgetTracker.Infrastructure.Authorization.Handlers;
+using BudgetTracker.Infrastructure.Authorization.Requirements;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 

@@ -1,7 +1,7 @@
-﻿using BudgetTracker.Authorization.Requirements;
+﻿using BudgetTracker.Infrastructure.Authorization.Requirements;
 using Microsoft.AspNetCore.Authorization;
 
-namespace BudgetTracker.Authorization.Handlers
+namespace BudgetTracker.Infrastructure.Authorization.Handlers
 {
     public class EmailVerifiedHandler : AuthorizationHandler<EmailVerifiedRequirement>
     {
