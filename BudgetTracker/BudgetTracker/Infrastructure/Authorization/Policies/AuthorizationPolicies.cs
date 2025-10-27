@@ -1,7 +1,7 @@
-﻿using BudgetTracker.Authorization.Requirements;
+﻿using BudgetTracker.Infrastructure.Authorization.Requirements;
 using Microsoft.AspNetCore.Authorization;
 
-namespace BudgetTracker.Authorization.Policies
+namespace BudgetTracker.Infrastructure.Authorization.Policies
 {
     public static class AuthorizationPolicies
     {

@@ -1,5 +1,5 @@
-﻿using BudgetTracker.Authorization.Policies;
-using BudgetTracker.Configurations.RequestConfig;
+﻿using BudgetTracker.Configurations.RequestConfig;
+using BudgetTracker.Infrastructure.Authorization.Policies;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
@@ -80,13 +80,24 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
+            Guid userGuid = Guid.Parse(HttpContext.Items["UserId"]!.ToString()!);
             var serviceStatus = await _budgetAppService
                 .GetBudgetPaymentsAsync(
                     guid,
+                    userGuid,
                     page,
                     pageSize,
                     orderBy,
                     order);
+
+            if (serviceStatus.Status == Status.FORBIDDEN)
+            {
+                return StatusCode(
+                    403,
+                    _errorResponse.Create403ErrorModel(
+                        HttpContext.Request.Path,
+                        serviceStatus.Message));
+            }
 
             if (serviceStatus.Status == Status.NOT_FOUND)
             {

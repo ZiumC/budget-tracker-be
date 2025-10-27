@@ -6,5 +6,6 @@ namespace BudgetTracker.Repositories.Interfaces
     {
         public Task<UserModel?> GetUserByEmailOrLogin(string emailOrLogin);
         public Task<bool> UpdateUserData(UserModel user);
+        public Task<bool> IsUserAuthorizedToBudgetAsync(Guid budgetGuid, Guid userGuid);
     }
 }
