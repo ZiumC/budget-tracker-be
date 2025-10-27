@@ -4,6 +4,7 @@ using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
+using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -16,15 +17,18 @@ namespace BudgetTracker.Controllers
         private readonly ILogger<AuthController> _logger;
         private readonly IConfiguration _config;
         private readonly IUserAppService _userAppService;
+        private readonly ITokenAuthService _tokenAuthService;
         private readonly ErrorModelUtils _errorResponse;
 
         public AuthController(
             ILogger<AuthController> logger,
             IConfiguration config,
+            ITokenAuthService tokenAuthService,
             IUserAppService userAppService)
         {
             _config = config;
             _logger = logger;
+            _tokenAuthService = tokenAuthService;
             _userAppService = userAppService;
             _errorResponse = new ErrorModelUtils();
         }
@@ -121,6 +125,14 @@ namespace BudgetTracker.Controllers
             }
 
             return Ok(serviceStatus.Result);
+        }
+
+
+        [HttpPost(ApiRoutesConfig.Auth.Recovation)]
+        public async Task<IActionResult> RevocateToken()
+        {
+            var serviceStatus = await _tokenAuthService.RevocateToken(HttpContext);
+            return Ok();
         }
     }
 }

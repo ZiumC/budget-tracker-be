@@ -36,8 +36,9 @@ namespace BudgetTracker.Migrations.SqlTokenDbContext
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("TokenExpiriationDate")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("Type")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.HasKey("Id");
 

@@ -1,4 +1,7 @@
-﻿using BudgetTracker.Models.Dtos.User;
+﻿using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
+using BudgetTracker.Models.Dtos.User;
+using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -11,13 +14,17 @@ namespace BudgetTracker.Services.AuthServices
 {
     public sealed class TokenAuthService : ITokenAuthService
     {
+        private readonly ITokenRepository _tokenRepository;
         private readonly string _secretKey;
         private readonly int _tokenExpiriationInDays;
         private readonly string _issuer;
         private readonly string _audience;
 
-        public TokenAuthService(IConfiguration config)
+        public TokenAuthService(
+            ITokenRepository tokenRepository,
+            IConfiguration config)
         {
+            _tokenRepository = tokenRepository;
             _secretKey = config["Jwt:SecretKey"]!;
             _tokenExpiriationInDays = config.GetValue<int>("Jwt:ExpiriationInDays");
             _issuer = config["Jwt:Issuer"]!;
@@ -87,6 +94,53 @@ namespace BudgetTracker.Services.AuthServices
             }
 
             return principal;
+        }
+
+        public async Task<ServiceStatus<bool>> RevocateToken(HttpContext context)
+        {
+            string tokenToRevocate;
+            var headerToken = context.Request.Headers["Authorization"];
+            var cookieToken = context.Request.Cookies["Authorization"];
+
+            if (!string.IsNullOrEmpty(cookieToken))
+            {
+                tokenToRevocate = cookieToken;
+            }
+            else if (!string.IsNullOrEmpty(headerToken.ToString()))
+            {
+                tokenToRevocate = headerToken.ToString();
+            }
+            else
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
+            string[] token = tokenToRevocate.Split(" ");
+            bool result = await _tokenRepository.SaveToken(new JwtTokenModel
+            {
+                Type = token.Length > 0 ? token[0] : null,
+                AccessToken = token.Length > 0 ? token[1] : token[0],
+                DateCreated = DateTime.Now,
+            });
+
+            if (!result)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
         }
     }
 }
