@@ -12,6 +12,8 @@
         EMAIL_NOT_CONFIRMED = 7,
         UNAUTHENTICATED = 8,
         AUTHENTICATED = 9,
-        FORBIDDEN = 10
+        FORBIDDEN = 10,
+        INVALID_REFRESH_TOKEN = 11,
+        INVALID_ACCESS_TOKEN = 12,
     }
 }

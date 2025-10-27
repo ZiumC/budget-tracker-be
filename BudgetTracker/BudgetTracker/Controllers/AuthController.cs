@@ -11,15 +11,15 @@ namespace BudgetTracker.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UsersController : ControllerBase
+    public class AuthController : ControllerBase
     {
-        private readonly ILogger<UsersController> _logger;
+        private readonly ILogger<AuthController> _logger;
         private readonly IConfiguration _config;
         private readonly IUserAppService _userAppService;
         private readonly ErrorModelUtils _errorResponse;
 
-        public UsersController(
-            ILogger<UsersController> logger,
+        public AuthController(
+            ILogger<AuthController> logger,
             IConfiguration config,
             IUserAppService userAppService)
         {
@@ -29,15 +29,45 @@ namespace BudgetTracker.Controllers
             _errorResponse = new ErrorModelUtils();
         }
 
-        [HttpPost(ApiRoutesConfig.User.Register)]
-        public async Task<IActionResult> Register(RegisterDto register)
+        [HttpPost(ApiRoutesConfig.Auth.Refresh)]
+        public async Task<IActionResult> Refresh(JwtDto jwt)
         {
+            var serviceStatus = await _userAppService
+                .RefreshUserTokensAsync(jwt);
 
-            return Ok();
+            _logger.LogInformation($"UserAppService.RefreshUserTokensAsync service status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.INVALID_ACCESS_TOKEN ||
+                serviceStatus.Status == Status.INVALID_REFRESH_TOKEN ||
+                serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return Unauthorized(_errorResponse
+                    .Create401ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Token"]));
+            }
+
+            if (serviceStatus.Status == Status.FORBIDDEN)
+            {
+                return StatusCode(
+                    403,
+                    _errorResponse.Create403ErrorModel(
+                        HttpContext.Request.Path,
+                        serviceStatus.Message));
+            }
+
+            if (serviceStatus.Status != Status.AUTHENTICATED)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
-        /// Logins user to system and returns Jwt
+        /// Returns Jwt when user logins to system.
         /// </summary>
         /// <param name="login">User creditional</param>
         /// <returns>Jwt and refresh token</returns>
@@ -46,7 +76,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Bad Bequest", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.User.Login)]
+        [HttpPost(ApiRoutesConfig.Auth.Login)]
         public async Task<IActionResult> Login(LoginDto login)
         {
             var serviceStatus = await _userAppService

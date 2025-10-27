@@ -5,6 +5,7 @@ using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
 using BudgetTracker.Services.AuthServices.Interfaces;
+using System.Security.Claims;
 
 namespace BudgetTracker.Services.AppServices
 {
@@ -116,6 +117,87 @@ namespace BudgetTracker.Services.AppServices
                     AccessToken = accessToken,
                     RefreshToken = refreshToken,
                     Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
+                }
+            };
+        }
+
+        public async Task<ServiceStatus<JwtDto>> RefreshUserTokensAsync(JwtDto jwt)
+        {
+            ClaimsPrincipal principal;
+            try
+            {
+                principal = _tokenAuthService.GetTokenPrincipal(jwt);
+            }
+            catch (Exception ex)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.INVALID_ACCESS_TOKEN,
+                    Message = ex.Message
+                };
+            }
+
+            var userEmail = principal.Claims
+                .Where(c => c.Type == ClaimTypes.Email)
+                .Select(x => x.Value)
+                .FirstOrDefault();
+            if (userEmail == null)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            var userData = await _userRepository.GetUserByEmailOrLogin(userEmail);
+            if (userData == null)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            var userDto = _mapper.Map<UserDto>(userData);
+            DateTime? suspendedDate = userDto.SuspendedDate;
+            if (suspendedDate != null && suspendedDate.Value > DateTime.Now)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.FORBIDDEN,
+                    Message = $"{_config["Application:ErrorMessages:Suspended"]} to {suspendedDate}"
+                };
+            }
+
+            if (userData.RefreshToken != jwt.RefreshToken)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.INVALID_REFRESH_TOKEN,
+                };
+            }
+
+            var accessToken = _tokenAuthService.CreateAccessToken(userDto);
+            var refreshToken = _tokenAuthService.CreateRefreshToken();
+
+            userData.RefreshToken = refreshToken;
+            userData.LoginAttempts = 0;
+            userData.SuspendedDate = null;
+
+            if (!await _userRepository.UpdateUserData(userData))
+            {
+                _logger.LogError($"Unable to update user data: {userData}");
+            }
+
+            return new ServiceStatus<JwtDto>
+            {
+                Status = Status.AUTHENTICATED,
+                Result = new JwtDto
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken,
+                    Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
+
                 }
             };
         }
