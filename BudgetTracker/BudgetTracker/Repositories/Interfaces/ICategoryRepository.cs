@@ -1,6 +1,6 @@
-﻿using BudgetTracker.Models.DatabaseModels;
-using BudgetTracker.Models.DatabaseModels.Income;
-using BudgetTracker.Models.DatabaseModels.Payment;
+﻿using BudgetTracker.Models.DatabaseModels.MainDb;
+using BudgetTracker.Models.DatabaseModels.MainDb.Income;
+using BudgetTracker.Models.DatabaseModels.MainDb.Payment;
 
 namespace BudgetTracker.Repositories.Interfaces
 {

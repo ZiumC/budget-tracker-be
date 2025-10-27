@@ -1,21 +1,19 @@
 ﻿using BudgetTracker.Configurations;
-using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Models.DatabaseModels;
-using BudgetTracker.Models.DatabaseModels.Income;
-using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.DatabaseModels.MainDb;
+using BudgetTracker.Models.DatabaseModels.MainDb.Income;
+using BudgetTracker.Models.DatabaseModels.MainDb.Payment;
 using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.DbContexts
 {
     public class MainDbContext : DbContext
     {
-        public MainDbContext()
+        public MainDbContext(DbContextOptions<MainDbContext> opt) : base(opt)
         {
         }
 
-        public MainDbContext(DbContextOptions opt) : base(opt)
+        public MainDbContext()
         {
-
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

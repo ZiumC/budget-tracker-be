@@ -1,6 +1,6 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
-using BudgetTracker.Models.DatabaseModels.Income;
+using BudgetTracker.Models.DatabaseModels.MainDb.Income;
 using BudgetTracker.Models.Records;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;

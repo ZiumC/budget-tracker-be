@@ -1,5 +1,5 @@
-﻿using BudgetTracker.Models.DatabaseModels.Income;
-using BudgetTracker.Models.DatabaseModels.Payment;
+﻿using BudgetTracker.Models.DatabaseModels.MainDb.Income;
+using BudgetTracker.Models.DatabaseModels.MainDb.Payment;
 using BudgetTracker.Models.Dtos.Statistics;
 using BudgetTracker.Models.Records;
 

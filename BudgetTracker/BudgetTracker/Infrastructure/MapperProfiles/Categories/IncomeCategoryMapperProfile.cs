@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using BudgetTracker.Models.DatabaseModels.Income;
+using BudgetTracker.Models.DatabaseModels.MainDb.Income;
 using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Infrastructure.MapperProfiles.Categories

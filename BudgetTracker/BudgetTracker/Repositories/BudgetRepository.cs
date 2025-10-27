@@ -1,7 +1,7 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
-using BudgetTracker.Models.DatabaseModel;
-using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.DatabaseModels.MainDb;
+using BudgetTracker.Models.DatabaseModels.MainDb.Payment;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;

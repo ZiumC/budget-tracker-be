@@ -1,4 +1,4 @@
-﻿namespace BudgetTracker.Models.DatabaseModels.Payment
+﻿namespace BudgetTracker.Models.DatabaseModels.MainDb.Payment
 {
     public class PaymentCategoryModel : CategoryModel
     {

@@ -1,9 +1,8 @@
-﻿using BudgetTracker.Models.DatabaseModels;
-using BudgetTracker.Models.DatabaseModels.Income;
-using BudgetTracker.Models.DatabaseModels.Payment;
+﻿using BudgetTracker.Models.DatabaseModels.MainDb.Income;
+using BudgetTracker.Models.DatabaseModels.MainDb.Payment;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace BudgetTracker.Models.DatabaseModel
+namespace BudgetTracker.Models.DatabaseModels.MainDb
 {
     public class BudgetModel
     {
