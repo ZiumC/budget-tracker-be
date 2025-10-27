@@ -29,6 +29,16 @@ namespace BudgetTracker.Controllers
             _errorResponse = new ErrorModelUtils();
         }
 
+        /// <summary>
+        /// Refreshes user access token
+        /// </summary>
+        /// <param name="jwt">User access and refresh tokens</param>
+        /// <returns>Returns access and refresh tokens</returns>
+        [SwaggerResponse(200, "Ok", typeof(JwtDto))]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Bad Bequest", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Auth.Refresh)]
         public async Task<IActionResult> Refresh(JwtDto jwt)
         {
@@ -67,10 +77,10 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Returns Jwt when user logins to system.
+        /// Returns access and refresh tokens when user logins in to system
         /// </summary>
         /// <param name="login">User creditional</param>
-        /// <returns>Jwt and refresh token</returns>
+        /// <returns>Returns access and refresh tokens</returns>
         [SwaggerResponse(200, "Ok", typeof(JwtDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
