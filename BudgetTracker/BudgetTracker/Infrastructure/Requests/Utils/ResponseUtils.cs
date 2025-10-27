@@ -19,6 +19,21 @@ namespace BudgetTracker.Infrastructure.Requests.Utils
             return;
         }
 
+        public async static void Create403Response(HttpContext context, string? message)
+        {
+            context.Response.ContentType = "application/json";
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+
+            var errorModel = new ErrorModelUtils()
+                .Create403ErrorModel(
+                    context.Request.Path,
+                    message);
+
+            string json = JsonConvert.SerializeObject(errorModel);
+            await context.Response.WriteAsync(json);
+            return;
+        }
+
         public async static void Create422Response(HttpContext context, string? message)
         {
             context.Response.ContentType = "application/json";
