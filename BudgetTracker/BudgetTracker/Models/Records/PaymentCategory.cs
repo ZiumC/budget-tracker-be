@@ -1,5 +1,5 @@
-﻿using BudgetTracker.Models.DatabaseModels;
-using BudgetTracker.Models.DatabaseModels.Payment;
+﻿using BudgetTracker.Models.DatabaseModels.MainDb;
+using BudgetTracker.Models.DatabaseModels.MainDb.Payment;
 
 namespace BudgetTracker.Models.Records
 {

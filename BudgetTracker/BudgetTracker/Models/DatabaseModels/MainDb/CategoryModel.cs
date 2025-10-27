@@ -1,4 +1,4 @@
-﻿namespace BudgetTracker.Models.DatabaseModels
+﻿namespace BudgetTracker.Models.DatabaseModels.MainDb
 {
     public class CategoryModel
     {

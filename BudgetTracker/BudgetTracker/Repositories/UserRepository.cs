@@ -1,5 +1,5 @@
 ﻿using BudgetTracker.DbContexts;
-using BudgetTracker.Models.DatabaseModels;
+using BudgetTracker.Models.DatabaseModels.MainDb;
 using BudgetTracker.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 

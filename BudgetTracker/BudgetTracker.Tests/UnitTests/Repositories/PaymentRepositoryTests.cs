@@ -1,6 +1,6 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.Type;
-using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.DatabaseModels.MainDb.Payment;
 using BudgetTracker.Repositories;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;

@@ -1,4 +1,4 @@
-﻿using BudgetTracker.Models.DatabaseModels.Payment;
+﻿using BudgetTracker.Models.DatabaseModels.MainDb.Payment;
 
 namespace BudgetTracker.Models.Records
 {

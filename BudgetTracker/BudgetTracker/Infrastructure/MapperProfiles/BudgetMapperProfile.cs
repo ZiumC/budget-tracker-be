@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using BudgetTracker.Models.DatabaseModel;
+using BudgetTracker.Models.DatabaseModels.MainDb;
 using BudgetTracker.Models.Dtos;
 
 namespace BudgetTracker.Infrastructure.MapperProfiles

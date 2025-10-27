@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace BudgetTracker.Migrations
+namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
     partial class MainDbContextModelSnapshot : ModelSnapshot
@@ -22,7 +22,7 @@ namespace BudgetTracker.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.BudgetModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.BudgetModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -67,7 +67,7 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.CategoryModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.CategoryModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -100,7 +100,7 @@ namespace BudgetTracker.Migrations
                     b.UseTphMappingStrategy();
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryAssignmentModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryAssignmentModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -148,7 +148,7 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -219,7 +219,7 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentBase", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -259,7 +259,7 @@ namespace BudgetTracker.Migrations
                     b.UseTphMappingStrategy();
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PaymentCategoryAssignmentModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentCategoryAssignmentModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -331,7 +331,7 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.UserModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.UserModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -424,9 +424,9 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryModel", b =>
                 {
-                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.CategoryModel");
+                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.MainDb.CategoryModel");
 
                     b.HasDiscriminator().HasValue("IncomeCategoryModel");
 
@@ -447,9 +447,9 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PaymentCategoryModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentCategoryModel", b =>
                 {
-                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.CategoryModel");
+                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.MainDb.CategoryModel");
 
                     b.Property<bool>("IsNeeds")
                         .HasColumnType("bit");
@@ -515,9 +515,9 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PlannedPaymentModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PlannedPaymentModel", b =>
                 {
-                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase");
+                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentBase");
 
                     b.Property<decimal>("Estimated")
                         .HasColumnType("money");
@@ -570,9 +570,9 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.RegularPaymentModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.RegularPaymentModel", b =>
                 {
-                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase");
+                    b.HasBaseType("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentBase");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("money");
@@ -615,9 +615,9 @@ namespace BudgetTracker.Migrations
                         });
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.BudgetModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.BudgetModel", b =>
                 {
-                    b.HasOne("BudgetTracker.Models.DatabaseModels.UserModel", "User")
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.UserModel", "User")
                         .WithMany("Budgets")
                         .HasForeignKey("IdUser")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -626,15 +626,15 @@ namespace BudgetTracker.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryAssignmentModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryAssignmentModel", b =>
                 {
-                    b.HasOne("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryModel", "IncomeCategory")
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryModel", "IncomeCategory")
                         .WithOne("IncomeAssignment")
-                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryAssignmentModel", "IdCategory")
+                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryAssignmentModel", "IdCategory")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("BudgetTracker.Models.DatabaseModels.Income.IncomeModel", "Income")
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeModel", "Income")
                         .WithMany()
                         .HasForeignKey("IdIncome");
 
@@ -643,9 +643,9 @@ namespace BudgetTracker.Migrations
                     b.Navigation("IncomeCategory");
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeModel", b =>
                 {
-                    b.HasOne("BudgetTracker.Models.DatabaseModel.BudgetModel", "Budget")
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.BudgetModel", "Budget")
                         .WithMany("Incomes")
                         .HasForeignKey("IdBudget")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -654,9 +654,9 @@ namespace BudgetTracker.Migrations
                     b.Navigation("Budget");
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentBase", b =>
                 {
-                    b.HasOne("BudgetTracker.Models.DatabaseModel.BudgetModel", "Budget")
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.BudgetModel", "Budget")
                         .WithMany("Payments")
                         .HasForeignKey("IdBudget")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -665,15 +665,15 @@ namespace BudgetTracker.Migrations
                     b.Navigation("Budget");
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PaymentCategoryAssignmentModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentCategoryAssignmentModel", b =>
                 {
-                    b.HasOne("BudgetTracker.Models.DatabaseModels.Payment.PaymentCategoryModel", "Category")
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentCategoryModel", "Category")
                         .WithOne("PaymentAssignment")
-                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.Payment.PaymentCategoryAssignmentModel", "IdCategory")
+                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentCategoryAssignmentModel", "IdCategory")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("BudgetTracker.Models.DatabaseModels.Payment.PaymentBase", "Payment")
+                    b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentBase", "Payment")
                         .WithMany()
                         .HasForeignKey("IdPayment");
 
@@ -682,24 +682,24 @@ namespace BudgetTracker.Migrations
                     b.Navigation("Payment");
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModel.BudgetModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.BudgetModel", b =>
                 {
                     b.Navigation("Incomes");
 
                     b.Navigation("Payments");
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.UserModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.UserModel", b =>
                 {
                     b.Navigation("Budgets");
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Income.IncomeCategoryModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryModel", b =>
                 {
                     b.Navigation("IncomeAssignment");
                 });
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.Payment.PaymentCategoryModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentCategoryModel", b =>
                 {
                     b.Navigation("PaymentAssignment");
                 });

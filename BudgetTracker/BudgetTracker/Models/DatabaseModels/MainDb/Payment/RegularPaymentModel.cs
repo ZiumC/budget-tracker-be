@@ -1,7 +1,6 @@
-﻿using BudgetTracker.Models.DatabaseModel;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace BudgetTracker.Models.DatabaseModels.Payment
+namespace BudgetTracker.Models.DatabaseModels.MainDb.Payment
 {
     public class PaymentBase
     {

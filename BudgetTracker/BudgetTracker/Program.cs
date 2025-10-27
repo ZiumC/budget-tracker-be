@@ -72,7 +72,8 @@ builder.Services.AddTransient<IPaginationAppService, PaginationAppService>();
 builder.Services.AddTransient<ICategoryAppService, CategoryAppService>();
 builder.Services.AddTransient<IStatisticsAppService, StatisticsAppService>();
 builder.Services.AddSingleton<ITokenAuthService, TokenAuthService>();
-builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:LocalDB"));
+builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:MainDb"));
+builder.Services.AddDbContext<TokenDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:AuthorizationDb"));
 builder.Services.AddControllers();
 builder.Services.Configure<ApiBehaviorOptions>(opt =>
 {
@@ -191,6 +192,7 @@ app.UseAuthorization();
 
 app.UseExceptionHandler();
 
+app.UseMiddleware<JwtBlacklistMiddleware>();
 app.UseMiddleware<RequestLoggerMiddleware>();
 app.UseMiddleware<CreateHeaderMiddleware>();
 app.UseMiddleware<GuidValidationMiddleware>();

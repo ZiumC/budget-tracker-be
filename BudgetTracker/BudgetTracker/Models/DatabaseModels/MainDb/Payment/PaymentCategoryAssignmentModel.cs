@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace BudgetTracker.Models.DatabaseModels.Payment
+namespace BudgetTracker.Models.DatabaseModels.MainDb.Payment
 {
     public class PaymentCategoryAssignmentModel
     {

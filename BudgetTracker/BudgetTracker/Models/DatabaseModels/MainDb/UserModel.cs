@@ -1,6 +1,4 @@
-﻿using BudgetTracker.Models.DatabaseModel;
-
-namespace BudgetTracker.Models.DatabaseModels
+﻿namespace BudgetTracker.Models.DatabaseModels.MainDb
 {
     public class UserModel
     {

@@ -1,5 +1,5 @@
 ﻿using BudgetTracker.Infrastructure.Type;
-using BudgetTracker.Models.DatabaseModels.Payment;
+using BudgetTracker.Models.DatabaseModels.MainDb.Payment;
 using BudgetTracker.Models.Records;
 
 namespace BudgetTracker.Repositories.Interfaces
