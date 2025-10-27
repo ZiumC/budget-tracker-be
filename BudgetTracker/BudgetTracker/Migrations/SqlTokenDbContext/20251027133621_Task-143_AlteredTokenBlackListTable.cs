@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations.SqlTokenDbContext
 {
     /// <inheritdoc />
-    public partial class Task143_CreatedTableJwtBlacklist : Migration
+    public partial class Task143_AlteredTokenBlackListTable : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -16,8 +16,8 @@ namespace BudgetTracker.Migrations.SqlTokenDbContext
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
                     AccessToken = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
-                    TokenExpiriationDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>

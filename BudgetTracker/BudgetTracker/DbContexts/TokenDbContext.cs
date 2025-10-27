@@ -25,9 +25,9 @@ namespace BudgetTracker.DbContexts
             modelBuilder.Entity<JwtTokenModel>(t =>
             {
                 t.HasKey(t => t.Id);
+                t.Property(t => t.Type).HasMaxLength(255);
                 t.Property(t => t.AccessToken).IsRequired().HasMaxLength(1000);
                 t.Property(t => t.DateCreated).IsRequired();
-                t.Property(t => t.TokenExpiriationDate).IsRequired();
             });
         }
 

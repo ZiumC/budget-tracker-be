@@ -23,8 +23,8 @@ namespace BudgetTracker.Infrastructure.Middlewares
             if (token != null)
             {
                 var databaseContext = context.RequestServices.GetRequiredService<TokenDbContext>();
-                var blockedToken = databaseContext.JwtToken
-                    .Where(t => t.AccessToken == token)
+                var blockedToken = await databaseContext.JwtToken
+                    .Where(t => token.Contains(t.AccessToken))
                     .FirstOrDefaultAsync();
 
                 if (blockedToken != null)

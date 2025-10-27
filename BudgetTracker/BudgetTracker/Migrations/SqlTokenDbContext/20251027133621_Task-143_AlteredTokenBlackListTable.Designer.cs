@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlTokenDbContext
 {
     [DbContext(typeof(TokenDbContext))]
-    [Migration("20251027113354_Task-143_CreatedTableJwtBlacklist")]
-    partial class Task143_CreatedTableJwtBlacklist
+    [Migration("20251027133621_Task-143_AlteredTokenBlackListTable")]
+    partial class Task143_AlteredTokenBlackListTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -39,8 +39,9 @@ namespace BudgetTracker.Migrations.SqlTokenDbContext
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("TokenExpiriationDate")
-                        .HasColumnType("datetime2");
+                    b.Property<string>("Type")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.HasKey("Id");
 
