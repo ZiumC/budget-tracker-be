@@ -1,3 +1,5 @@
+using BudgetTracker.Authorization.Handlers;
+using BudgetTracker.Authorization.Policies;
 using BudgetTracker.DbContexts;
 using BudgetTracker.Infrastructure.Filters;
 using BudgetTracker.Infrastructure.Handlers;
@@ -9,6 +11,7 @@ using BudgetTracker.Services.AppServices.Interfaces;
 using BudgetTracker.Services.AuthServices;
 using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -73,6 +76,7 @@ builder.Services.AddTransient<ICategoryAppService, CategoryAppService>();
 builder.Services.AddTransient<IStatisticsAppService, StatisticsAppService>();
 builder.Services.AddTransient<ITokenRepository, TokenRepository>();
 builder.Services.AddTransient<ITokenAuthService, TokenAuthService>();
+builder.Services.AddSingleton<IAuthorizationHandler, EmailVerifiedHandler>();
 builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:MainDb"));
 builder.Services.AddDbContext<TokenDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:AuthorizationDb"));
 builder.Services.AddControllers();
@@ -125,7 +129,11 @@ builder.Services.AddSwaggerGen(c =>
     c.AddSecurityRequirement(securityRequirement);
 });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    AuthorizationPolicies.AddPolicies(options);
+});
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

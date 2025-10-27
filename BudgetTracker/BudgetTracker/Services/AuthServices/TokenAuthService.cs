@@ -119,7 +119,7 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            string[] token = tokenToRevocate.Split(" ");
+            string[] token = tokenToRevocate.Split("\\s");
             bool result = await _tokenRepository.SaveToken(new JwtTokenModel
             {
                 Type = token.Length > 0 ? token[0] : null,

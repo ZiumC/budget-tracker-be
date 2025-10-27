@@ -1,15 +1,18 @@
-﻿using BudgetTracker.Configurations.RequestConfig;
+﻿using BudgetTracker.Authorization.Policies;
+using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
 
 namespace BudgetTracker.Controllers
 {
+    [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
     [Route("api/[controller]")]
     [ApiController]
     public class BudgetsController : ControllerBase

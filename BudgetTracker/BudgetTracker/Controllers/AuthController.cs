@@ -42,7 +42,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Auth.Refresh)]
         public async Task<IActionResult> Refresh(JwtDto jwt)
         {
@@ -89,7 +89,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Auth.Login)]
         public async Task<IActionResult> Login(LoginDto login)
         {
@@ -127,11 +127,36 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
-
+        /// <summary>
+        /// Revocate Jwt present in cookies or headers
+        /// </summary>
+        [SwaggerResponse(200, "Ok")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Auth.Recovation)]
         public async Task<IActionResult> RevocateToken()
         {
-            var serviceStatus = await _tokenAuthService.RevocateToken(HttpContext);
+            var serviceStatus = await _tokenAuthService
+                .RevocateToken(HttpContext);
+
+            _logger.LogInformation($"TokenAuthService.RevocateToken service status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:TokenNotExist"]));
+            }
+
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
             return Ok();
         }
     }
