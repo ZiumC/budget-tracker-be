@@ -4,14 +4,11 @@
     {
         public const string GuidPath = "{" + ParamNamesConfig.GuidParamName + "}";
 
-        public static class User
+        public static class Auth
         {
-            private const string Auth = "auth";
-            public const string Register = $"{Auth}/register";
-            public const string Login = $"{Auth}/login";
-            public const string Refresh = $"{Auth}/refresh";
-            public const string Recovation = $"{Auth}/revocation";
-            public const string ConfirmEmail = "confirm";
+            public const string Login = $"login";
+            public const string Refresh = $"refresh";
+            public const string Recovation = $"revocation";
         }
 
         public static class Budget

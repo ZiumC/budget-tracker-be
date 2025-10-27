@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Models.Dtos.User;
+using System.Security.Claims;
 
 namespace BudgetTracker.Services.AuthServices.Interfaces
 {
@@ -6,5 +7,6 @@ namespace BudgetTracker.Services.AuthServices.Interfaces
     {
         public string CreateRefreshToken();
         public string CreateAccessToken(UserDto user);
+        public ClaimsPrincipal GetTokenPrincipal(JwtDto jwt);
     }
 }

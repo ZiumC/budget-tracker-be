@@ -2,6 +2,7 @@
 using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -45,8 +46,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 Subject = new ClaimsIdentity(
                 [
-                    new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                    new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                    new Claim(Microsoft.IdentityModel.JsonWebTokens.JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+                    new Claim(Microsoft.IdentityModel.JsonWebTokens.JwtRegisteredClaimNames.Email, user.Email),
                     new Claim("email_verified", user.IsEmailConfirmed.ToString()),
                 ]),
                 Expires = DateTime.UtcNow.AddDays(_tokenExpiriationInDays),
@@ -57,6 +58,35 @@ namespace BudgetTracker.Services.AuthServices
 
             var handler = new JsonWebTokenHandler();
             return handler.CreateToken(tokenDescriptior);
+        }
+
+        public ClaimsPrincipal GetTokenPrincipal(JwtDto jwt)
+        {
+
+            var parameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = false,
+                ValidIssuer = _issuer,
+                ValidAudience = _audience,
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey))
+            };
+
+            SecurityToken securityToken;
+            ClaimsPrincipal principal = new JwtSecurityTokenHandler()
+                .ValidateToken(jwt.AccessToken, parameters, out securityToken);
+
+            var jwtSecurityToken = securityToken as JwtSecurityToken;
+
+            if (jwtSecurityToken == null ||
+                !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
+            {
+                throw new SecurityTokenException("Invalid token");
+            }
+
+            return principal;
         }
     }
 }
