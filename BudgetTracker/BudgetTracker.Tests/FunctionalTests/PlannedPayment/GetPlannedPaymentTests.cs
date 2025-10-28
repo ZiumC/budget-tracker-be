@@ -12,10 +12,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 {
     public class GetPlannedPaymentTests : IntegrationTestBase
     {
-        protected readonly HttpClient Client;
         public GetPlannedPaymentTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            Client = factory.CreateClient();
         }
 
         [Fact]
@@ -26,7 +24,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             string requestUri = $"/api/Budgets/{invalidGuid}/payments/planned";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -47,7 +45,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             string requestUri = $"/api/Budgets/{randomGuid}/payments/planned";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -71,7 +69,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
                 $"page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -95,7 +93,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
                 $"page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -116,7 +114,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             string requestUri = $"/api/Budgets/{janBudgetGuid}/payments/planned";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -137,7 +135,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -160,7 +158,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
                 $"orderBy={orderBy}&order={order}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -182,7 +180,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -204,7 +202,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -226,7 +224,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -249,7 +247,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -272,7 +270,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
                 $"orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -293,7 +291,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             string requestUri = $"/api/Payments/{paymentGuid}/planned/assignment";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -316,7 +314,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             string requestUri = $"/api/Payments/{paymentGuid}/planned/assignment";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -337,7 +335,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             string requestUri = $"/api/Payments/{plannedPaymentGuid}/planned/assignment";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -367,7 +365,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PutAsJsonAsync(
+            var response = await _client.PutAsJsonAsync(
                 requestUri,
                 plannedPaymentBody);
 

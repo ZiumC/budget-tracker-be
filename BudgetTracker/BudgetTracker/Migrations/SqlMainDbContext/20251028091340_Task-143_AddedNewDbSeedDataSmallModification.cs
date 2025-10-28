@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     /// <inheritdoc />
-    public partial class Task143_AddedNewDbSeedData : Migration
+    public partial class Task143_AddedNewDbSeedDataSmallModification : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -185,7 +185,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                 values: new object[,]
                 {
                     { new Guid("2d3a97d3-71da-40a7-ade3-a318493bdc8a"), new DateTime(2024, 3, 2, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: akumulator, płyny do felg, serwis, chemikalia, wycieraczki itp.", "PaymentCategoryModel", false, false, true, "Motoryzacja" },
-                    { new Guid("58e9abad-a47f-4720-bd11-2c2e8c029074"), new DateTime(2024, 3, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: reguralne oszczędzanie, dedykowane przelewy.", "PaymentCategoryModel", false, true, false, "Oszczędności" },
+                    { new Guid("58e9abad-a47f-4720-bd11-2c2e8c029074"), new DateTime(2024, 2, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: reguralne oszczędzanie, dedykowane przelewy.", "PaymentCategoryModel", false, true, false, "Oszczędzanie" },
                     { new Guid("62b08de2-80a2-4a26-a007-5677e7dfa169"), new DateTime(2024, 3, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: prywatne wizyty u lekarza, zdrowie psychiczne/fizyczne.", "PaymentCategoryModel", true, false, false, "Zdrowie" },
                     { new Guid("879edba8-a5c1-425b-975e-18e852ba5688"), new DateTime(2024, 3, 2, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: jedzenie.", "PaymentCategoryModel", true, false, false, "Jedzenie" },
                     { new Guid("97630417-7450-45be-bcbd-a7f8ee11ec93"), new DateTime(2024, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "Np: wizyty u weterynarza, operacje, leki dla zwierząt, jedzenie.", "PaymentCategoryModel", true, false, false, "Weterynarz" }

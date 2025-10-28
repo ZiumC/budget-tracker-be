@@ -1,13 +1,18 @@
-﻿using BudgetTracker.DbContexts;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.DbContexts;
+using BudgetTracker.Models.Dtos.User;
+using BudgetTracker.Tests.Utils.Extensions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 namespace BudgetTracker.Tests.FunctionalTests.Abstractions
 {
     public abstract class IntegrationTestBase : IClassFixture<WebApplicationFactory<Program>>, IDisposable
     {
-        //protected readonly HttpClient Client;
+        protected readonly HttpClient _client;
         protected readonly MainDbContext DbContext;
         private readonly IServiceScope _scope;
         private readonly string _dbName;
@@ -44,7 +49,19 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions
 
             DbContext.Database.EnsureCreated();
 
-            //Client = webFactory.CreateClient();
+            _client = webFactory.CreateClient();
+
+            string loginUri = "/api/Auth/login";
+            var loginRequest = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User1.Login,
+                Password = DbSeed.User.User1.Password
+            };
+
+            var loginResponse = _client.PostAsJsonAsync(loginUri, loginRequest).Result;
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                loginResponse.GetTokenAsync().Result!.AccessToken);
         }
 
         public void Dispose()

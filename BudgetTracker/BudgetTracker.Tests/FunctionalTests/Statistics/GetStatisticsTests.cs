@@ -12,10 +12,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
 {
     public class GetStatisticsTests : IntegrationTestBase
     {
-        protected readonly HttpClient Client;
         public GetStatisticsTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            Client = factory.CreateClient();
         }
 
         [Fact]
@@ -26,7 +24,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}/incomes";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -63,8 +61,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string getStatisticsUri = $"/api/Statistics/budget/{budgetGuid}/incomes";
 
             //Act 
-            var incomeUpdateResponse = await Client.PutAsJsonAsync(putIncomeUri, putBody);
-            var statsResponse = await Client.GetAsync(getStatisticsUri);
+            var incomeUpdateResponse = await _client.PutAsJsonAsync(putIncomeUri, putBody);
+            var statsResponse = await _client.GetAsync(getStatisticsUri);
 
             //Assert
             incomeUpdateResponse.Should().NotBeNull();
@@ -91,7 +89,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}/incomes";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -112,7 +110,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}/incomes";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -133,7 +131,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUrl = $"/api/Statistics/budget/{guid}/payments";
 
             //Act
-            var response = await Client.GetAsync(requestUrl);
+            var response = await _client.GetAsync(requestUrl);
 
             //Assert
             response.Should().NotBeNull();
@@ -171,8 +169,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string getStatisticsUri = $"/api/Statistics/budget/{budgetGuid}/payments";
 
             //Act
-            var paymentUpdateResponse = await Client.PutAsJsonAsync(putPaymentUrl, putBody);
-            var statsResponse = await Client.GetAsync(getStatisticsUri);
+            var paymentUpdateResponse = await _client.PutAsJsonAsync(putPaymentUrl, putBody);
+            var statsResponse = await _client.GetAsync(getStatisticsUri);
 
             //Assert
             paymentUpdateResponse.Should().NotBeNull();
@@ -200,7 +198,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}/payments";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -221,7 +219,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}/payments";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -242,7 +240,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUrl = $"/api/Statistics/budget/{guid}/payments/planned";
 
             //Act
-            var response = await Client.GetAsync(requestUrl);
+            var response = await _client.GetAsync(requestUrl);
 
             //Assert
             response.Should().NotBeNull();
@@ -286,8 +284,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string getStatisticsUri = $"/api/Statistics/budget/{budgetGuid}/payments/planned";
 
             //Act
-            var paymentUpdateResponse = await Client.PutAsJsonAsync(putPaymentUrl, putBody);
-            var statsResponse = await Client.GetAsync(getStatisticsUri);
+            var paymentUpdateResponse = await _client.PutAsJsonAsync(putPaymentUrl, putBody);
+            var statsResponse = await _client.GetAsync(getStatisticsUri);
 
             //Assert
             paymentUpdateResponse.Should().NotBeNull();
@@ -316,7 +314,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}/payments/planned";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -337,7 +335,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}/payments/planned";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -358,7 +356,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -413,10 +411,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             };
 
             //Act
-            var regularIncomeRespnse = await Client.PostAsJsonAsync(postIncomesUri, regularIncome);
-            var surplusIncomeForBudgetRespnse = await Client.PostAsJsonAsync(postIncomesUri, surplusIncomeForBudget);
-            var surplusIncomeForSavingsRespnse = await Client.PostAsJsonAsync(postIncomesUri, surplusIncomeForSavings);
-            var statisticsResponse = await Client.GetAsync(getStatisticsUri);
+            var regularIncomeRespnse = await _client.PostAsJsonAsync(postIncomesUri, regularIncome);
+            var surplusIncomeForBudgetRespnse = await _client.PostAsJsonAsync(postIncomesUri, surplusIncomeForBudget);
+            var surplusIncomeForSavingsRespnse = await _client.PostAsJsonAsync(postIncomesUri, surplusIncomeForSavings);
+            var statisticsResponse = await _client.GetAsync(getStatisticsUri);
 
 
             //Assert
@@ -440,7 +438,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -461,7 +459,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -491,8 +489,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             };
 
             //Act
-            var postResponse = await Client.PostAsJsonAsync(incomeRequestUrl, postIncomeDto);
-            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+            var postResponse = await _client.PostAsJsonAsync(incomeRequestUrl, postIncomeDto);
+            var statsResponse = await _client.GetAsync(statisticsRequestUrl);
 
             //Assert
             postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -522,8 +520,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             };
 
             //Act
-            var postResponse = await Client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
-            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+            var postResponse = await _client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
+            var statsResponse = await _client.GetAsync(statisticsRequestUrl);
 
             //Assert
             postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -553,8 +551,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             };
 
             //Act
-            var postResponse = await Client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
-            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+            var postResponse = await _client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
+            var statsResponse = await _client.GetAsync(statisticsRequestUrl);
 
             //Assert
             postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -574,7 +572,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}/categories";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -594,7 +592,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string requestUri = $"/api/Statistics/budget/{guid}/categories";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.StatusCode.Should().Be(HttpStatusCode.NotFound);
@@ -627,8 +625,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             };
 
             //Act
-            var postResponse = await Client.PostAsJsonAsync(incomeRequestUrl, postIncomeDto);
-            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+            var postResponse = await _client.PostAsJsonAsync(incomeRequestUrl, postIncomeDto);
+            var statsResponse = await _client.GetAsync(statisticsRequestUrl);
 
             //Assert
             postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -661,8 +659,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             };
 
             //Act
-            var postResponse = await Client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
-            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+            var postResponse = await _client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
+            var statsResponse = await _client.GetAsync(statisticsRequestUrl);
 
             //Assert
             postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -695,8 +693,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             };
 
             //Act
-            var postResponse = await Client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
-            var statsResponse = await Client.GetAsync(statisticsRequestUrl);
+            var postResponse = await _client.PostAsJsonAsync(paymentRequestUrl, postPaymentDto);
+            var statsResponse = await _client.GetAsync(statisticsRequestUrl);
 
             //Assert
             postResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -718,7 +716,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 $"fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -739,7 +737,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 $"fromDate={fromDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
@@ -760,7 +758,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 $"toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
@@ -813,10 +811,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             };
 
             //Act
-            var regularIncomeRespnse = await Client.PostAsJsonAsync(postIncomesUri, regularIncome);
-            var surplusIncomeForBudgetRespnse = await Client.PostAsJsonAsync(postIncomesUri, surplusIncomeForBudget);
-            var surplusIncomeForSavingsRespnse = await Client.PostAsJsonAsync(postIncomesUri, surplusIncomeForSavings);
-            var statisticsResponse = await Client.GetAsync(getStatisticsUri);
+            var regularIncomeRespnse = await _client.PostAsJsonAsync(postIncomesUri, regularIncome);
+            var surplusIncomeForBudgetRespnse = await _client.PostAsJsonAsync(postIncomesUri, surplusIncomeForBudget);
+            var surplusIncomeForSavingsRespnse = await _client.PostAsJsonAsync(postIncomesUri, surplusIncomeForSavings);
+            var statisticsResponse = await _client.GetAsync(getStatisticsUri);
 
 
             //Assert
@@ -845,8 +843,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             string getBudgetStatisticUri = $"/api/Statistics/budget/{guid}";
 
             //Act
-            var statisticsRangeResponse = await Client.GetAsync(getStatisticsInRangeUri);
-            var budgetStatisticResponse = await Client.GetAsync(getBudgetStatisticUri);
+            var statisticsRangeResponse = await _client.GetAsync(getStatisticsInRangeUri);
+            var budgetStatisticResponse = await _client.GetAsync(getBudgetStatisticUri);
 
             //Assert
             statisticsRangeResponse.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -889,8 +887,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 $"fromDate=\"\"&toDate={exampleDate}";
 
             //Act
-            var response1 = await Client.GetAsync(requestUri1);
-            var response2 = await Client.GetAsync(requestUri2);
+            var response1 = await _client.GetAsync(requestUri1);
+            var response2 = await _client.GetAsync(requestUri2);
             var responseProblem1 = await response1.GetProblemDetailsAsync();
             var responseProblem2 = await response2.GetProblemDetailsAsync();
 
