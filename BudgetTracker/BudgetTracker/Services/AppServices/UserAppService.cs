@@ -97,10 +97,27 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var accessToken = _tokenAuthService.CreateAccessToken(userDto);
-            var refreshToken = _tokenAuthService.CreateRefreshToken();
+            var accessTokenServiceStatus = _tokenAuthService.CreateAccessToken(userDto);
+            var refreshTokenServiceStatus = _tokenAuthService.CreateRefreshToken();
+            if (refreshTokenServiceStatus.Status != Status.SUCCESS)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.FAILURE,
+                    Message = "Refresh token creation failure"
+                };
+            }
 
-            userData.RefreshToken = refreshToken;
+            if (accessTokenServiceStatus.Status != Status.SUCCESS)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.FAILURE,
+                    Message = $"Access token creation failure. \n {accessTokenServiceStatus.Message}"
+                };
+            }
+
+            userData.RefreshToken = refreshTokenServiceStatus.Result;
             userData.LoginAttempts = 0;
             userData.SuspendedDate = null;
 
@@ -114,8 +131,8 @@ namespace BudgetTracker.Services.AppServices
                 Status = Status.AUTHENTICATED,
                 Result = new JwtDto
                 {
-                    AccessToken = accessToken,
-                    RefreshToken = refreshToken,
+                    AccessToken = accessTokenServiceStatus.Result!,
+                    RefreshToken = refreshTokenServiceStatus.Result!,
                     Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
                 }
             };
@@ -123,21 +140,17 @@ namespace BudgetTracker.Services.AppServices
 
         public async Task<ServiceStatus<JwtDto>> RefreshUserTokensAsync(JwtDto jwt)
         {
-            ClaimsPrincipal principal;
-            try
-            {
-                principal = _tokenAuthService.GetTokenPrincipal(jwt);
-            }
-            catch (Exception ex)
+            var serviceStatus = _tokenAuthService.GetTokenPrincipal(jwt);
+            if (serviceStatus.Status != Status.SUCCESS)
             {
                 return new ServiceStatus<JwtDto>
                 {
                     Status = Status.INVALID_ACCESS_TOKEN,
-                    Message = ex.Message
+                    Message = serviceStatus.Message
                 };
             }
 
-            var userEmail = principal.Claims
+            var userEmail = serviceStatus.Result!.Claims
                 .Where(c => c.Type == ClaimTypes.Email)
                 .Select(x => x.Value)
                 .FirstOrDefault();
@@ -177,10 +190,27 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var accessToken = _tokenAuthService.CreateAccessToken(userDto);
-            var refreshToken = _tokenAuthService.CreateRefreshToken();
+            var accessTokenServiceStatus = _tokenAuthService.CreateAccessToken(userDto);
+            var refreshTokenServiceStatus = _tokenAuthService.CreateRefreshToken();
+            if (refreshTokenServiceStatus.Status != Status.SUCCESS)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.FAILURE,
+                    Message = "Refresh token creation failure"
+                };
+            }
 
-            userData.RefreshToken = refreshToken;
+            if (accessTokenServiceStatus.Status != Status.SUCCESS)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.FAILURE,
+                    Message = $"Access token creation failure. \n {accessTokenServiceStatus.Message}"
+                };
+            }
+
+            userData.RefreshToken = refreshTokenServiceStatus.Result;
             userData.LoginAttempts = 0;
             userData.SuspendedDate = null;
 
@@ -194,8 +224,8 @@ namespace BudgetTracker.Services.AppServices
                 Status = Status.AUTHENTICATED,
                 Result = new JwtDto
                 {
-                    AccessToken = accessToken,
-                    RefreshToken = refreshToken,
+                    AccessToken = accessTokenServiceStatus.Result!,
+                    RefreshToken = refreshTokenServiceStatus.Result!,
                     Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
 
                 }
