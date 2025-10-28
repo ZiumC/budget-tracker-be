@@ -1,19 +1,34 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Income
 {
     public class DeleteIncomeTests : IntegrationTestBase
     {
-        protected readonly HttpClient Client;
+        private readonly HttpClient _client;
         public DeleteIncomeTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            Client = factory.CreateClient();
+            _client = factory.CreateClient();
+
+            string loginUri = "/api/Auth/login";
+            var loginRequest = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User1.Login,
+                Password = DbSeed.User.User1.Password
+            };
+
+            var loginResponse = _client.PostAsJsonAsync(loginUri, loginRequest).Result;
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                loginResponse.GetTokenAsync().Result!.AccessToken);
         }
 
 
@@ -25,7 +40,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             string requestUri = $"/api/Incomes/{randomGuid}";
 
             //Act
-            var response = await Client.DeleteAsync(requestUri);
+            var response = await _client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -46,7 +61,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             string requestUri = $"/api/Incomes/{paycheckIncomeGuid}";
 
             //Act
-            var response = await Client.DeleteAsync(requestUri);
+            var response = await _client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -61,7 +76,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             ; string requestUri = $"/api/Incomes/{invalidGuid}";
 
             //Act
-            var response = await Client.DeleteAsync(requestUri);
+            var response = await _client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -86,9 +101,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
                 $"?page=1&pageSize=300";
 
             //Act
-            var incomeDeleteReponse = await Client.DeleteAsync(incomeUri);
-            var assignmentResponse = await Client.GetAsync(assignmentUri);
-            var categoriesResponse = await Client.GetAsync(categoriesUri);
+            var incomeDeleteReponse = await _client.DeleteAsync(incomeUri);
+            var assignmentResponse = await _client.GetAsync(assignmentUri);
+            var categoriesResponse = await _client.GetAsync(categoriesUri);
 
             //Assert
             incomeDeleteReponse.Should().NotBeNull();

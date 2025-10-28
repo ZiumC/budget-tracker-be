@@ -14,7 +14,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
 {
     public class PostCategoryTests : IntegrationTestBase
     {
-        protected readonly HttpClient _client;
+        private readonly HttpClient _client;
         public PostCategoryTests(WebApplicationFactory<Program> factory) : base(factory)
         {
             _client = factory.CreateClient();

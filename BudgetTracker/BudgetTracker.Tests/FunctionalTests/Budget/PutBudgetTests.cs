@@ -14,7 +14,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
     public class PutBudgetTests : IntegrationTestBase
     {
-        protected readonly HttpClient _client;
+        private readonly HttpClient _client;
         public PutBudgetTests(WebApplicationFactory<Program> factory) : base(factory)
         {
             _client = factory.CreateClient();
