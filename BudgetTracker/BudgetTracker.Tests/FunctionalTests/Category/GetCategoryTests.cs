@@ -1,19 +1,34 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Category
 {
     public class GetCategoryTests : IntegrationTestBase
     {
-        protected readonly HttpClient Client;
+        protected readonly HttpClient _client;
         public GetCategoryTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            Client = factory.CreateClient();
+            _client = factory.CreateClient();
+
+            string loginUri = "/api/Auth/login";
+            var loginRequest = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User1.Login,
+                Password = DbSeed.User.User1.Password
+            };
+
+            var loginResponse = _client.PostAsJsonAsync(loginUri, loginRequest).Result;
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                loginResponse.GetTokenAsync().Result!.AccessToken);
         }
 
         [Fact]
@@ -27,7 +42,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?type={categoryType}&orderBy={orderBy}&order={order}&page=1&pageSize=10";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -61,7 +76,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?type={categoryType}&page=1&pageSize=10";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -84,7 +99,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?type={categoryType}&page=1&pageSize=10";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -107,7 +122,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?type={categoryType}&page=1&pageSize=10";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -131,7 +146,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?type={categoryType}&orderBy={orderBy}&order={order}&page=1&pageSize=10";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -154,7 +169,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?type={categoryType}&orderBy={orderBy}&page=1&pageSize=10";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -177,7 +192,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?type={categoryType}&orderBy={orderBy}&page=1&pageSize=10";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -201,7 +216,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?type={categoryType}&page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -224,7 +239,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?type={categoryType}&order={order}&page=1&pageSize=10";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -248,7 +263,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?type={categoryType}&page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -270,7 +285,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?page=1&pageSize=10&orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -292,7 +307,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?page=1&pageSize=10&order={order}&orderBy=name";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -314,7 +329,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?page=1&pageSize=10&order={order}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -336,7 +351,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?page=1&pageSize=10&orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -359,7 +374,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -380,7 +395,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
                 $"?page=1&pageSize=10";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -388,7 +403,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
 
             var responseCategories = await response.GetIncomeCategoriesDtoAsync();
             responseCategories.Should().NotBeNull();
-            responseCategories!.Count().Should().Be(2);
+            responseCategories!.Count().Should().Be(1);
         }
     }
 }

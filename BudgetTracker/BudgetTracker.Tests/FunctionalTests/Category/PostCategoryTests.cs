@@ -1,20 +1,35 @@
-﻿using BudgetTracker.Models.Dtos;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos;
+using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Category
 {
     public class PostCategoryTests : IntegrationTestBase
     {
-        protected readonly HttpClient Client;
+        protected readonly HttpClient _client;
         public PostCategoryTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            Client = factory.CreateClient();
+            _client = factory.CreateClient();
+
+            string loginUri = "/api/Auth/login";
+            var loginRequest = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User1.Login,
+                Password = DbSeed.User.User1.Password
+            };
+
+            var loginResponse = _client.PostAsJsonAsync(loginUri, loginRequest).Result;
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                loginResponse.GetTokenAsync().Result!.AccessToken);
         }
 
         [Fact]
@@ -32,7 +47,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             };
 
             //Act
-            var response = await Client.PostAsJsonAsync(requestUri, paymentCategoryDto);
+            var response = await _client.PostAsJsonAsync(requestUri, paymentCategoryDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -60,7 +75,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             };
 
             //Act
-            var response = await Client.PostAsJsonAsync(requestUri, paymentCategoryDto);
+            var response = await _client.PostAsJsonAsync(requestUri, paymentCategoryDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -88,7 +103,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             };
 
             //Act
-            var response = await Client.PostAsJsonAsync(requestUri, paymentCategoryDto);
+            var response = await _client.PostAsJsonAsync(requestUri, paymentCategoryDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -109,7 +124,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             string paymentCategoryDto = "{\"name\":\"string\",\"description\":\"string\",\"isNeeds\":true}";
 
             //Act
-            var response = await Client.PostAsJsonAsync(requestUri, paymentCategoryDto);
+            var response = await _client.PostAsJsonAsync(requestUri, paymentCategoryDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -137,7 +152,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             };
 
             //Act
-            var response = await Client.PostAsJsonAsync(requestUri, paymentCategoryDto);
+            var response = await _client.PostAsJsonAsync(requestUri, paymentCategoryDto);
 
             //Assert
             var returnedGuid = await response.GetReturnedGuidDtoAsync();
@@ -153,7 +168,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             string paymentCategoryDto = "{\"name\":\"string\"}";
 
             //Act
-            var response = await Client.PostAsJsonAsync(requestUri, paymentCategoryDto);
+            var response = await _client.PostAsJsonAsync(requestUri, paymentCategoryDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -178,7 +193,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             };
 
             //Act
-            var response = await Client.PostAsJsonAsync(requestUri, paymentCategoryDto);
+            var response = await _client.PostAsJsonAsync(requestUri, paymentCategoryDto);
 
             //Assert
             var returnedGuid = await response.GetReturnedGuidDtoAsync();

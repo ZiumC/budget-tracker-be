@@ -167,11 +167,11 @@ namespace BudgetTracker.DbContexts
                 pc.HasData(new PaymentCategoryModel
                 {
                     Id = DbSeed.PaymentCategory.Savings,
-                    Name = "Oszczędności",
+                    Name = "Oszczędzanie",
                     IsNeeds = false,
                     IsWants = false,
                     IsSavings = true,
-                    DateUpdated = DateTime.Parse("03/03/2024"),
+                    DateUpdated = DateTime.Parse("03/02/2024"),
                     Description = "Np: reguralne oszczędzanie, dedykowane przelewy."
                 });
             });
