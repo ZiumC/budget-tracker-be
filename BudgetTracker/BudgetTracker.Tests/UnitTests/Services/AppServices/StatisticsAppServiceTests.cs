@@ -5,7 +5,7 @@ using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
-namespace BudgetTracker.Tests.UnitTests.AppServices
+namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 {
     public class StatisticsAppServiceTests
     {
