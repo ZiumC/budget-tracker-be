@@ -30,16 +30,7 @@ namespace BudgetTracker.Repositories
             return result;
         }
 
-        public async Task<bool> IsUserAuthorizedToBudgetAsync(Guid budgetGuid, Guid userGuid)
-        {
-            var userBudget = await _mainDbContext.Budget
-                .Where(b => b.Id == budgetGuid && b.IdUser == userGuid)
-                .FirstOrDefaultAsync();
-
-            return userBudget != null;
-        }
-
-        public async Task<bool> UpdateUserData(UserModel user)
+        public async Task<bool> UpdateUserDataAsync(UserModel user)
         {
             _mainDbContext.User.Update(user);
             await _mainDbContext.SaveChangesAsync();

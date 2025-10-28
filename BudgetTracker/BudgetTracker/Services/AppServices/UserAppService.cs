@@ -86,7 +86,7 @@ namespace BudgetTracker.Services.AppServices
                     userData.LoginAttempts++;
                 }
 
-                if (!await _userRepository.UpdateUserData(userData))
+                if (!await _userRepository.UpdateUserDataAsync(userData))
                 {
                     _logger.LogError($"Unable to save user login attempt: {userData}");
                 }
@@ -104,7 +104,7 @@ namespace BudgetTracker.Services.AppServices
             userData.LoginAttempts = 0;
             userData.SuspendedDate = null;
 
-            if (!await _userRepository.UpdateUserData(userData))
+            if (!await _userRepository.UpdateUserDataAsync(userData))
             {
                 _logger.LogError($"Unable to update user data: {userData}");
             }
@@ -184,7 +184,7 @@ namespace BudgetTracker.Services.AppServices
             userData.LoginAttempts = 0;
             userData.SuspendedDate = null;
 
-            if (!await _userRepository.UpdateUserData(userData))
+            if (!await _userRepository.UpdateUserDataAsync(userData))
             {
                 _logger.LogError($"Unable to update user data: {userData}");
             }
