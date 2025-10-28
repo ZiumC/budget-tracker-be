@@ -12,10 +12,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
     public class PatchPaymentTests : IntegrationTestBase
     {
-        protected readonly HttpClient Client;
         public PatchPaymentTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            Client = factory.CreateClient();
         }
 
         [Fact]
@@ -30,7 +28,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             };
 
             //Act
-            var response = await Client.PatchAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PatchAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -49,7 +47,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             };
 
             //Act
-            var response = await Client.PatchAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PatchAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -74,7 +72,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             };
 
             //Act
-            var response = await Client.PatchAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PatchAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -99,7 +97,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             };
 
             //Act
-            var response = await Client.PatchAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PatchAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();

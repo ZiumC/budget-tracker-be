@@ -10,10 +10,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
     public class DeletePaymentTests : IntegrationTestBase
     {
-        protected readonly HttpClient Client;
         public DeletePaymentTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            Client = factory.CreateClient();
         }
 
         [Fact]
@@ -24,7 +22,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             string requestUri = $"/api/Payments/{randomGuid}";
 
             //Act
-            var response = await Client.DeleteAsync(requestUri);
+            var response = await _client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -45,7 +43,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             string requestUri = $"/api/Payments/{plannedPaymentGuid}";
 
             //Act
-            var response = await Client.DeleteAsync(requestUri);
+            var response = await _client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -66,7 +64,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             string requestUri = $"/api/Payments/{secondPaymentGuid}";
 
             //Act
-            var response = await Client.DeleteAsync(requestUri);
+            var response = await _client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -81,7 +79,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             string requestUri = $"/api/Payments/{invalidGuid}";
 
             //Act
-            var response = await Client.DeleteAsync(requestUri);
+            var response = await _client.DeleteAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();

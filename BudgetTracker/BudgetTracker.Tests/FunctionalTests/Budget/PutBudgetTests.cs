@@ -1,34 +1,19 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.Models.Dtos;
-using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
     public class PutBudgetTests : IntegrationTestBase
     {
-        private readonly HttpClient _client;
         public PutBudgetTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            _client = factory.CreateClient();
-            string loginUri = "/api/Auth/login";
-            var loginRequest = new LoginDto
-            {
-                EmailOrLogin = DbSeed.User.User1.Login,
-                Password = DbSeed.User.User1.Password
-            };
-
-            var loginResponse = _client.PostAsJsonAsync(loginUri, loginRequest).Result;
-            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-                "Bearer",
-                loginResponse.GetTokenAsync().Result!.AccessToken);
         }
 
         [Fact]

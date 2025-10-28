@@ -12,10 +12,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 {
     public class PatchPlannedPaymentTests : IntegrationTestBase
     {
-        protected readonly HttpClient Client;
         public PatchPlannedPaymentTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            Client = factory.CreateClient();
         }
 
         [Fact]
@@ -30,7 +28,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PatchAsJsonAsync(requestUri, plannedPaymentDto);
+            var response = await _client.PatchAsJsonAsync(requestUri, plannedPaymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -55,7 +53,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PatchAsJsonAsync(requestUri, plannedPaymentDto);
+            var response = await _client.PatchAsJsonAsync(requestUri, plannedPaymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -80,7 +78,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PatchAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PatchAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -105,7 +103,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PatchAsJsonAsync(requestUri, plannedPaymentDto);
+            var response = await _client.PatchAsJsonAsync(requestUri, plannedPaymentDto);
 
             //Assert
             response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
@@ -140,8 +138,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var plannedPaymentDataResponse = await Client.PutAsJsonAsync(putPaymentDataRequestUri, plannedPaymentDto);
-            var plannedPaymentStatusResponse = await Client.PatchAsJsonAsync(patchStatusRequestUri, plannedPaymentStatusDto);
+            var plannedPaymentDataResponse = await _client.PutAsJsonAsync(putPaymentDataRequestUri, plannedPaymentDto);
+            var plannedPaymentStatusResponse = await _client.PatchAsJsonAsync(patchStatusRequestUri, plannedPaymentStatusDto);
 
             //Assert
             plannedPaymentDataResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
@@ -166,7 +164,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PatchAsJsonAsync(requestUri, plannedPaymentDto);
+            var response = await _client.PatchAsJsonAsync(requestUri, plannedPaymentDto);
 
             //Assert
             response.Should().NotBeNull();

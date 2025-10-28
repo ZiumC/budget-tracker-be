@@ -10,10 +10,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
 {
     public class GetPaginationTests : IntegrationTestBase
     {
-        protected readonly HttpClient Client;
         public GetPaginationTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            Client = factory.CreateClient();
         }
 
         /* TO DO LATER
@@ -73,7 +71,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -96,7 +94,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -117,7 +115,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -138,7 +136,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -160,7 +158,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -185,7 +183,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -209,7 +207,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -232,7 +230,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -253,7 +251,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -275,7 +273,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -300,7 +298,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -324,7 +322,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -349,7 +347,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -373,7 +371,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -396,7 +394,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}&fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -417,7 +415,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -438,7 +436,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"?type={type}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -459,7 +457,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"?type={type}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -480,7 +478,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"?type={type}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -501,7 +499,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"?type={type}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -523,7 +521,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"?pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -545,7 +543,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"?pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -565,7 +563,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
                 $"?pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();

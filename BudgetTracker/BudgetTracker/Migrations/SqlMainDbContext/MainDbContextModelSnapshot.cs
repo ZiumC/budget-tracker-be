@@ -514,9 +514,9 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("58e9abad-a47f-4720-bd11-2c2e8c029074"),
-                            DateUpdated = new DateTime(2024, 3, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DateUpdated = new DateTime(2024, 2, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Np: reguralne oszczędzanie, dedykowane przelewy.",
-                            Name = "Oszczędności",
+                            Name = "Oszczędzanie",
                             IsNeeds = false,
                             IsSavings = true,
                             IsWants = false

@@ -12,10 +12,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 {
     public class PutPlannedPaymentTests : IntegrationTestBase
     {
-        protected readonly HttpClient Client;
         public PutPlannedPaymentTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            Client = factory.CreateClient();
         }
 
         [Fact]
@@ -35,7 +33,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PutAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -59,7 +57,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PutAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -83,7 +81,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PutAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -106,7 +104,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PutAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -134,7 +132,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PutAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
@@ -163,7 +161,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             };
 
             //Act
-            var response = await Client.PutAsJsonAsync(requestUri, paymentDto);
+            var response = await _client.PutAsJsonAsync(requestUri, paymentDto);
 
             //Assert
             response.Should().NotBeNull();
