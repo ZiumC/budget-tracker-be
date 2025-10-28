@@ -10,7 +10,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Pagination
 {
     public class GetPaginationTests : IntegrationTestBase
     {
-        public GetPaginationTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public GetPaginationTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
         /* TO DO LATER
         [Fact]

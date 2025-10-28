@@ -7,7 +7,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions
 {
     public abstract class IntegrationTestBase : IClassFixture<WebApplicationFactory<Program>>, IDisposable
     {
-        protected readonly HttpClient Client;
+        //protected readonly HttpClient Client;
         protected readonly MainDbContext DbContext;
         private readonly IServiceScope _scope;
         private readonly string _dbName;
@@ -44,7 +44,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions
 
             DbContext.Database.EnsureCreated();
 
-            Client = webFactory.CreateClient();
+            //Client = webFactory.CreateClient();
         }
 
         public void Dispose()

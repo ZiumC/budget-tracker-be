@@ -10,7 +10,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
 {
     public class GetIncomeTests : IntegrationTestBase
     {
-        public GetIncomeTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public GetIncomeTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
         [Fact]
         public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()

@@ -1,27 +1,46 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
     public class PostBudgetTests : IntegrationTestBase
     {
-        public PostBudgetTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient _client;
+        public PostBudgetTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            _client = factory.CreateClient();
+
+            string loginUri = "/api/Auth/login";
+            var loginRequest = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User1.Login,
+                Password = DbSeed.User.User1.Password
+            };
+
+            var loginResponse = _client.PostAsJsonAsync(loginUri, loginRequest).Result;
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                loginResponse.GetTokenAsync().Result!.AccessToken);
+        }
 
         [Fact]
         public async Task Should_ReturnOk_WhenBudgetDateIsMarch()
         {
             //Arrange
-            var validBudgetDate = DateTime.Parse("01.03.2025");
+            var validBudgetDate = DateTime.Parse("01.04.2025");
             string requestUri = $"/api/Budgets?" +
                 $"budgetDate={validBudgetDate}";
 
             //Act
-            var response = await Client.PostAsync(requestUri, null);
+            var response = await _client.PostAsync(requestUri, null);
 
             //Assert
             response.Should().NotBeNull();
@@ -41,7 +60,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"budgetDate={invalidBudgetDate}";
 
             //Act
-            var response = await Client.PostAsync(requestUri, null);
+            var response = await _client.PostAsync(requestUri, null);
 
             //Assert
             response.Should().NotBeNull();
@@ -63,7 +82,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"budgetDate={validBudgetDate}";
 
             //Act
-            var response = await Client.PostAsync(requestUri, null);
+            var response = await _client.PostAsync(requestUri, null);
 
             //Assert
             response.Should().NotBeNull();

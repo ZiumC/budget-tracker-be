@@ -11,7 +11,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
 {
     public class PutPaymentTests : IntegrationTestBase
     {
-        public PutPaymentTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public PutPaymentTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
         [Fact]
         public async Task Should_ReturnOk_WhenOnlyPaymentPayloadValid()

@@ -1,16 +1,36 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Budget
 {
     public class GetBudgetTests : IntegrationTestBase
     {
-        public GetBudgetTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        private readonly HttpClient _client;
+
+        public GetBudgetTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            _client = factory.CreateClient();
+
+            string loginUri = "/api/Auth/login";
+            var loginRequest = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User1.Login,
+                Password = DbSeed.User.User1.Password
+            };
+
+            var loginResponse = _client.PostAsJsonAsync(loginUri, loginRequest).Result;
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                loginResponse.GetTokenAsync().Result!.AccessToken);
+        }
 
         [Fact]
         public async Task Should_ReturnBadRequest_WhenBudgetGuidIsInvalid()
@@ -20,7 +40,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string requestUri = $"/api/Budgets/{invalidGuid}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -41,7 +61,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string requestUri = $"/api/Budgets/{randomGuid}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -62,7 +82,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string requestUri = $"/api/Budgets/{febBudgetGuid}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -86,7 +106,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -109,7 +129,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -132,7 +152,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -140,7 +160,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             var responseBudget = await response.GetBudgetsDtoAsync();
             response.Should().NotBeNull();
-            responseBudget?.Count().Should().Be(2);
+            responseBudget?.Count().Should().Be(3);
         }
 
         [Fact]
@@ -154,7 +174,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}&orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -179,7 +199,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}&orderBy={orderBy}&order={order}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -203,7 +223,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}&orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -227,7 +247,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}&order={order}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -252,7 +272,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}&orderBy={orderBy}&order={order}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -260,7 +280,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             var budgetsResponse = await response.GetBudgetsDtoAsync();
             budgetsResponse.Should().NotBeNull();
-            budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
+            budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(3);
             budgetsResponse?.ElementAt(0)
                 .Id.Should().Be(DbSeed.Budget.Jan);
             budgetsResponse?.ElementAt(1)
@@ -279,7 +299,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}&orderBy={orderBy}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -287,10 +307,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             var budgetsResponse = await response.GetBudgetsDtoAsync();
             budgetsResponse.Should().NotBeNull();
-            budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
+            budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(3);
             budgetsResponse?.ElementAt(0)
-                .Id.Should().Be(DbSeed.Budget.Feb);
+                .Id.Should().Be(DbSeed.Budget.Mar);
             budgetsResponse?.ElementAt(1)
+                .Id.Should().Be(DbSeed.Budget.Feb);
+            budgetsResponse?.ElementAt(2)
                 .Id.Should().Be(DbSeed.Budget.Jan);
         }
 
@@ -305,7 +327,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}&fromDate={fromDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -329,7 +351,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
                 $"page={page}&pageSize={pageSize}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -351,7 +373,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string requestUri = $"/api/Budgets?fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -373,7 +395,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string requestUri = $"/api/Budgets?fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();
@@ -395,7 +417,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             string requestUri = $"/api/Budgets?fromDate={fromDate}&toDate={toDate}";
 
             //Act
-            var response = await Client.GetAsync(requestUri);
+            var response = await _client.GetAsync(requestUri);
 
             //Assert
             response.Should().NotBeNull();

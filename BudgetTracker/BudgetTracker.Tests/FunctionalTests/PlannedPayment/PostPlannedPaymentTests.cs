@@ -12,7 +12,11 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 {
     public class PostPlannedPaymentTests : IntegrationTestBase
     {
-        public PostPlannedPaymentTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public PostPlannedPaymentTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
         [Fact]
         public async Task Should_ReturnOk_WhenBudgetGuidIsValid()

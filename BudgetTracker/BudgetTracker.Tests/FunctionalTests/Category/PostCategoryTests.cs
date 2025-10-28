@@ -11,7 +11,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
 {
     public class PostCategoryTests : IntegrationTestBase
     {
-        public PostCategoryTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public PostCategoryTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
         [Fact]
         public async Task Should_ReturnUnprocessableEntity_WhenThereAreThreeTrueFlag()

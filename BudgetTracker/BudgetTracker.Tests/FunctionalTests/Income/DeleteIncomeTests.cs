@@ -10,7 +10,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
 {
     public class DeleteIncomeTests : IntegrationTestBase
     {
-        public DeleteIncomeTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public DeleteIncomeTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
 
         [Fact]
