@@ -62,7 +62,7 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.FORBIDDEN,
+                    Status = Status.SUSPENDED,
                     Message = $"{_config["Application:ErrorMessages:Suspended"]} to {suspendedDate}"
                 };
             }
