@@ -80,11 +80,9 @@ namespace BudgetTracker.Controllers
                     .Create400ErrorModel(HttpContext.Request.Path, message));
             }
 
-            Guid userGuid = Guid.Parse(HttpContext.Items["UserId"]!.ToString()!);
             var serviceStatus = await _budgetAppService
                 .GetBudgetPaymentsAsync(
                     guid,
-                    userGuid,
                     page,
                     pageSize,
                     orderBy,

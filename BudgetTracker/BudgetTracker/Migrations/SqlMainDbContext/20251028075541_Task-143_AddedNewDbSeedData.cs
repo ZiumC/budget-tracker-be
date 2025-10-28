@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     /// <inheritdoc />
-    public partial class Task143_TablesTweaks : Migration
+    public partial class Task143_AddedNewDbSeedData : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -213,6 +213,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                 values: new object[,]
                 {
                     { new Guid("11d270ff-d7af-4c73-a333-8266bc930f2f"), new DateTime(2025, 2, 28, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2025, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), "February" },
+                    { new Guid("25b65146-47b7-4441-a7e6-86444a847884"), new DateTime(2025, 3, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2025, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"), "March" },
                     { new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), new DateTime(2025, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), "January" }
                 });
 
