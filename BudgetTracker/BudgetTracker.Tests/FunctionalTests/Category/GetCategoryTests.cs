@@ -10,7 +10,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
 {
     public class GetCategoryTests : IntegrationTestBase
     {
-        public GetCategoryTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public GetCategoryTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
         [Fact]
         public async Task Should_ReturnOk_WhenNeedsTypeOrderByNameAsc()

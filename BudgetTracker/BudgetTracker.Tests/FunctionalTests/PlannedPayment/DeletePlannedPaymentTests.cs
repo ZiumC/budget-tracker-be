@@ -10,7 +10,11 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 {
     public class DeletePlannedPaymentTests : IntegrationTestBase
     {
-        public DeletePlannedPaymentTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public DeletePlannedPaymentTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
         [Fact]
         public async Task Should_ReturnNotFound_WhenPlannedPaymentNotExist()

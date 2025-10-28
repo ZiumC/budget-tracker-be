@@ -12,7 +12,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
 {
     public class PutCategoryTests : IntegrationTestBase
     {
-        public PutCategoryTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public PutCategoryTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
         [Fact]
         public async Task Should_ReturnNoContent_WhenPutPaymentCategoryIsValid()

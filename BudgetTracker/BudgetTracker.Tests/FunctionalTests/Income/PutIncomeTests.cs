@@ -12,7 +12,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
 {
     public class PutIncomeTests : IntegrationTestBase
     {
-        public PutIncomeTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public PutIncomeTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
         [Fact]
         public async Task Should_ReturnOk_WhenPayloadAndGuidAreValid()

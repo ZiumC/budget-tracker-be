@@ -12,7 +12,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
 {
     public class GetStatisticsTests : IntegrationTestBase
     {
-        public GetStatisticsTests(WebApplicationFactory<Program> factory) : base(factory) { }
+        protected readonly HttpClient Client;
+        public GetStatisticsTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            Client = factory.CreateClient();
+        }
 
         [Fact]
         public async Task Should_ReturnOk_WhenIncomeStatsExists()
