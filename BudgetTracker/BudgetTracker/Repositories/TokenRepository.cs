@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.DbContexts;
 using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
 using BudgetTracker.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.Repositories
 {
@@ -13,7 +14,14 @@ namespace BudgetTracker.Repositories
             _tokenDbContext = tokenDbContext;
         }
 
-        public async Task<bool> SaveToken(JwtTokenModel token)
+        public async Task<JwtTokenModel?> GetBlackListedTokenAsync(string token)
+        {
+            return await _tokenDbContext.JwtToken
+                       .Where(t => token.Contains(t.AccessToken))
+                       .FirstOrDefaultAsync();
+        }
+
+        public async Task<bool> SaveTokenAsync(JwtTokenModel token)
         {
             _tokenDbContext.JwtToken.Add(token);
             await _tokenDbContext.SaveChangesAsync();

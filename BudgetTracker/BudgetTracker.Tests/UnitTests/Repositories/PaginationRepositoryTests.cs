@@ -12,7 +12,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
 
@@ -32,7 +32,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime fromDate = DateTime.Parse("11/01/2025");
@@ -53,7 +53,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
 
@@ -73,7 +73,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime toDate = DateTime.Parse("12/01/2025");
@@ -94,7 +94,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
 
@@ -114,7 +114,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime toDate = DateTime.Parse("02/01/2025");
@@ -135,7 +135,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
 
@@ -151,7 +151,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime fromDate = DateTime.Parse("10/01/2025");
@@ -168,7 +168,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime toDate = DateTime.Parse("09/01/2025");
@@ -185,7 +185,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid febBudgetGuid = DbSeed.Budget.Feb;
 
@@ -201,7 +201,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
 
@@ -218,7 +218,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime fromDate = DateTime.Parse("13/01/2025");
@@ -236,7 +236,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             DateTime toDate = DateTime.Parse("12/01/2025");
@@ -254,7 +254,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
             Guid febBudgetGuid = DbSeed.Budget.Feb;
 
@@ -271,7 +271,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
 
             //Act
@@ -287,7 +287,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
 
             //Act
@@ -303,7 +303,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
 
             //Act
@@ -319,7 +319,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paginationRepository = new PaginationRepository(dbContext);
 
             //Act

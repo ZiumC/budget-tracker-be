@@ -14,7 +14,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
@@ -40,7 +40,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
@@ -65,7 +65,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 5;
@@ -89,7 +89,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid febBudgetGuid = DbSeed.Budget.Feb;
             int page = 1;
@@ -113,7 +113,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
 
@@ -136,7 +136,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid randomGuid = Guid.NewGuid();
 
@@ -153,7 +153,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
@@ -182,7 +182,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
@@ -212,7 +212,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid categoryGuid = DbSeed.PaymentCategory.Food;
@@ -242,7 +242,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid randomCategoryGuid = Guid.NewGuid();
@@ -272,7 +272,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             var categoryRepository = new CategoryRepository(dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
@@ -302,7 +302,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             var categoryRepository = new CategoryRepository(dbContext);
             Guid pillsPaymentGuid = DbSeed.Payment.Pills;
@@ -330,7 +330,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
@@ -361,7 +361,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid dogPaymentGuid = DbSeed.Payment.DogsFood;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
@@ -398,7 +398,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             var categoryRepository = new CategoryRepository(dbContext);
             Guid foodPaymentGuid = DbSeed.Payment.Food;
@@ -422,7 +422,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid pillsPaymentGuid = DbSeed.Payment.Pills;
             var paymentEntity = await paymentRepository
@@ -443,7 +443,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid pillsPaymentGuid = DbSeed.Payment.Pills;
             var paymentAssignment = new PaymentCategoryAssignmentModel
@@ -472,7 +472,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
@@ -496,7 +496,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
@@ -529,7 +529,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
@@ -563,7 +563,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             int page = 1;
@@ -591,7 +591,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid categoryGuid = DbSeed.PaymentCategory.Food;
@@ -621,7 +621,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
             Guid randomCategoryGuid = Guid.NewGuid();
@@ -651,7 +651,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             var categoryRepository = new CategoryRepository(dbContext);
             Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
@@ -682,7 +682,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
@@ -714,7 +714,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid motobikePaymentGuid = DbSeed.PlannedPayment.Motobike;
             Guid categoryAssignmentGuid = DbSeed.PaymentCategoryAssignment.DogsFood;
@@ -752,7 +752,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             var categoryRepository = new CategoryRepository(dbContext);
             Guid vetPaymentGuid = DbSeed.PlannedPayment.Motobike;
@@ -778,7 +778,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             var paymentAssigment = new PaymentCategoryAssignmentModel
             {
@@ -801,7 +801,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid paymentGuid = DbSeed.Payment.DogsFood;
 
@@ -818,7 +818,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid guid = DbSeed.Budget.Jan;
 
@@ -839,7 +839,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid guid = DbSeed.Budget.Jan;
 
@@ -860,7 +860,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid guid = DbSeed.Budget.Feb;
 
@@ -877,7 +877,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             DateTime from = DateTime.Parse("01/01/2025");
             DateTime to = DateTime.Parse("01/02/2025");
@@ -901,7 +901,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             DateTime from = DateTime.Parse("01/01/2025");
             DateTime to = DateTime.Parse("01/01/2025");
@@ -926,7 +926,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             DateTime from = DateTime.Parse("01/01/1999");
             DateTime to = DateTime.Parse("01/02/2020");
@@ -946,7 +946,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid guid = DbSeed.Budget.Jan;
 
@@ -968,7 +968,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid guid = DbSeed.Budget.Jan;
 
@@ -1006,7 +1006,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentRepository = new PaymentRepository(dbContext);
             Guid guid = DbSeed.Budget.Jan;
             DateTime fromDate = DateTime.Parse("01.01.2025");

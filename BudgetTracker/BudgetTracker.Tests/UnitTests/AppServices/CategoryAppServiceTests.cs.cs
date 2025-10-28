@@ -48,7 +48,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -75,7 +75,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -113,7 +113,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -143,7 +143,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -173,7 +173,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -201,7 +201,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                _mapper,
                _config,
@@ -229,7 +229,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -257,7 +257,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -285,7 +285,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -315,7 +315,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -345,7 +345,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -376,7 +376,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -397,7 +397,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -418,7 +418,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -447,7 +447,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -476,7 +476,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -503,7 +503,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -529,7 +529,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -554,7 +554,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -579,7 +579,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -604,7 +604,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -624,7 +624,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
@@ -644,7 +644,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryAppService = new CategoryAppService(
                 _mapper,
                 _config,
