@@ -14,7 +14,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -45,7 +45,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -65,7 +65,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -85,7 +85,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -116,7 +116,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -136,7 +136,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -156,7 +156,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -189,7 +189,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -209,7 +209,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -229,7 +229,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -259,7 +259,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -279,7 +279,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -302,7 +302,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -322,7 +322,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -348,7 +348,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -376,7 +376,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -404,7 +404,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),
@@ -427,7 +427,7 @@ namespace BudgetTracker.Tests.UnitTests.AppServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var statisticsAppService = new StatisticsAppService(
                 new IncomeRepository(dbContext),
                 new PaymentRepository(dbContext),

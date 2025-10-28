@@ -13,7 +13,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             Guid randomGuid = Guid.NewGuid();
 
@@ -30,7 +30,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             Guid categoryGuid = DbSeed.PaymentCategory.Savings;
 
@@ -50,7 +50,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 1;
             int pageSize = 12;
@@ -89,7 +89,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 1;
             int pageSize = 12;
@@ -128,7 +128,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 2;
             int pageSize = 1;
@@ -157,7 +157,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 100;
             int pageSize = 1;
@@ -180,7 +180,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 1;
             int pageSize = 100;
@@ -206,7 +206,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 100;
             int pageSize = 1;
@@ -229,7 +229,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 1;
             int pageSize = 100;
@@ -255,7 +255,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 100;
             int pageSize = 1;
@@ -278,7 +278,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             var paymentCategory = new PaymentCategoryModel
             {
@@ -302,7 +302,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             Guid categoryGuid = DbSeed.PaymentCategory.Savings;
             var paymentCategory = await categoryRepository
@@ -322,7 +322,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             Guid categoryGuid = DbSeed.PaymentCategory.Savings;
 
@@ -343,7 +343,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             Guid categoryGuid = DbSeed.PaymentCategory.Vet;
             Guid paymentGuid = DbSeed.PlannedPayment.Vet;
@@ -365,7 +365,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 1;
             int pageSize = 15;
@@ -390,7 +390,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 100;
             int pageSize = 1;
@@ -413,7 +413,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             int page = 1;
             int pageSize = 15;
@@ -440,7 +440,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             Guid guid = DbSeed.IncomeCategory.Paycheck;
 
@@ -457,7 +457,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             Guid guid = Guid.NewGuid();
 
@@ -474,7 +474,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             Guid guid = DbSeed.PaymentCategory.Food;
 
@@ -492,7 +492,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var categoryRepository = new CategoryRepository(dbContext);
             Guid guid = Guid.NewGuid();
 

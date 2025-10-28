@@ -36,7 +36,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -60,7 +60,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -81,7 +81,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -102,7 +102,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -135,7 +135,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -166,7 +166,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -189,7 +189,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -212,7 +212,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -235,7 +235,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -258,7 +258,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -281,7 +281,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -304,7 +304,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -332,7 +332,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -360,7 +360,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -383,7 +383,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -411,7 +411,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -439,7 +439,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -470,7 +470,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -503,7 +503,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -536,7 +536,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -569,7 +569,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -605,7 +605,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -626,7 +626,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -646,7 +646,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -666,7 +666,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),
@@ -687,7 +687,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var paymentAppService = new PaymentAppService(
                 _mapper,
                 new PaymentRepository(dbContext),

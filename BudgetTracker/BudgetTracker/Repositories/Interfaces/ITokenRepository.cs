@@ -4,6 +4,7 @@ namespace BudgetTracker.Repositories.Interfaces
 {
     public interface ITokenRepository
     {
-        public Task<bool> SaveToken(JwtTokenModel token);
+        public Task<JwtTokenModel?> GetBlackListedTokenAsync(string token);
+        public Task<bool> SaveTokenAsync(JwtTokenModel token);
     }
 }

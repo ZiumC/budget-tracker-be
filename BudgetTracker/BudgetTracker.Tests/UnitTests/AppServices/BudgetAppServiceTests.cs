@@ -39,7 +39,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -62,7 +62,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -86,7 +86,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -113,7 +113,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -143,7 +143,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -173,7 +173,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -202,7 +202,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -224,7 +224,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -258,7 +258,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -292,7 +292,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -326,7 +326,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -358,7 +358,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -388,7 +388,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -417,7 +417,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -447,7 +447,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -480,7 +480,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -514,7 +514,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -548,7 +548,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -581,7 +581,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -614,7 +614,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -648,7 +648,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -678,7 +678,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -709,7 +709,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -739,7 +739,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -769,7 +769,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -791,7 +791,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -813,7 +813,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),
@@ -843,7 +843,7 @@ namespace BudgetTracker.Tests.UnitTests.BusinessServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetAppService = new BudgetAppService(
                 _mapper,
                 new BudgetRepository(dbContext),

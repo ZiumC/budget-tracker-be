@@ -12,7 +12,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var userRepository = new UserRepository(dbContext);
             string login = DbSeed.User.User1.Login;
             string email = DbSeed.User.User1.Email;
@@ -35,7 +35,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var userRepository = new UserRepository(dbContext);
             string loginLowerCase = DbSeed.User.User1.Login.ToLower();
             string loginUpperCase = DbSeed.User.User1.Login.ToUpper();
@@ -60,7 +60,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var userRepository = new UserRepository(dbContext);
             var userDataToUpdate = await userRepository
                 .GetUserByEmailOrLogin(DbSeed.User.User2.Login);

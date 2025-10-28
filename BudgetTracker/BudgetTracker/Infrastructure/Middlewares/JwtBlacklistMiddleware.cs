@@ -1,6 +1,5 @@
-﻿using BudgetTracker.DbContexts;
-using BudgetTracker.Infrastructure.Requests.Utils;
-using Microsoft.EntityFrameworkCore;
+﻿using BudgetTracker.Infrastructure.Requests.Utils;
+using BudgetTracker.Repositories.Interfaces;
 
 namespace BudgetTracker.Infrastructure.Middlewares
 {
@@ -22,10 +21,9 @@ namespace BudgetTracker.Infrastructure.Middlewares
             string? token = context.Request.Headers["Authorization"];
             if (token != null)
             {
-                var databaseContext = context.RequestServices.GetRequiredService<TokenDbContext>();
-                var blockedToken = await databaseContext.JwtToken
-                    .Where(t => token.Contains(t.AccessToken))
-                    .FirstOrDefaultAsync();
+                var tokenRepository = context.RequestServices.GetRequiredService<ITokenRepository>();
+                var blockedToken = await tokenRepository
+                    .GetBlackListedTokenAsync(token);
 
                 if (blockedToken != null)
                 {

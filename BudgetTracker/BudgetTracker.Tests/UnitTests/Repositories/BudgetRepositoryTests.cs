@@ -13,7 +13,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             Guid janBudgetGuid = DbSeed.Budget.Jan;
 
@@ -34,7 +34,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             Guid randomGuid = Guid.NewGuid();
 
@@ -51,7 +51,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             DateTime fromDate = DateTime.Parse("01.02.2025"); //dd.MM.yyyy
 
@@ -73,7 +73,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             DateTime toDate = DateTime.Parse("01.01.2025"); //dd.MM.yyyy
 
@@ -95,7 +95,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             string orderBy = "DateStart";
             string order = "ASC";
@@ -118,7 +118,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             string orderBy = "DateStart";
 
@@ -142,7 +142,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             int page = 2;
             int pageSize = 1;
@@ -165,7 +165,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             var budgetData = new BudgetModel
             {
@@ -187,7 +187,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             var budgetData = new BudgetModel
             {
@@ -209,7 +209,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
 
             //Act
@@ -226,7 +226,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             DateTime from = DateTime.Parse("01/01/2025");
             DateTime to = DateTime.Parse("01/03/2025");
@@ -252,7 +252,7 @@ namespace BudgetTracker.Tests.UnitTests.DatabaseServices
         {
             //Arrange
             var dbContext = await new InMemoryContext()
-                .GetDatabaseContextAsync();
+                .GetMainDatabaseContextAsync();
             var budgetRepository = new BudgetRepository(dbContext);
             DateTime from = DateTime.Parse("01/01/2045");
             DateTime to = DateTime.Parse("01/03/2055");
