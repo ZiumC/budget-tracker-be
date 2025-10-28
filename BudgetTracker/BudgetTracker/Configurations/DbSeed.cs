@@ -15,16 +15,59 @@
 
         public class UserSeed
         {
-            public Guid User1 = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17");
-            public Guid User2 = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a");
-            public Guid User3 = new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85");
-            public Guid User4 = new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e");
+            public User User1 = new User
+            {
+                Id = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
+                Login = "Test1",
+                Email = "te1@test.pl",
+                PasswordHash = "5B4E949D957E607B71BAEA878554496F3F541A5287991FED468B3FEB3FC09744",
+                Password = "test",
+                Salt = "aaaa"
+            };
+            public User User2 = new User
+            {
+                Id = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"),
+                Login = "Test2",
+                Email = "te2@test.pl",
+                PasswordHash = "649B02BE2FF8E93C851D4B3644833A8B24058413DE1168A24239125EC3656AE7",
+                Password = "test",
+                Salt = "bbbb"
+            };
+            public User User3 = new User
+            {
+                Id = new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"),
+                Login = "Test3",
+                Email = "te3@test.pl",
+                PasswordHash = "test",
+                Password = "test",
+                Salt = "cccc"
+            };
+            public User User4 = new User
+            {
+                Id = new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e"),
+                Login = "Test4",
+                Email = "te4@test.pl",
+                PasswordHash = "test",
+                Password = "test",
+                Salt = "dddd"
+            };
+
+            public class User
+            {
+                public Guid Id { get; set; }
+                public required string Login { get; set; }
+                public required string Password { get; set; }
+                public required string PasswordHash { get; set; }
+                public required string Email { get; set; }
+                public required string Salt { get; set; }
+            }
         }
 
         public class BudgetSeed
         {
             public Guid Jan = new Guid("704d278f-cde1-4602-824f-c609ae29da3b");
             public Guid Feb = new Guid("11d270ff-d7af-4c73-a333-8266bc930f2f");
+            public Guid Mar = new Guid("25b65146-47b7-4441-a7e6-86444a847884");
         }
 
         public class PlannedPaymentSeed
@@ -67,6 +110,8 @@
             public DateTime JanEndDate = DateTime.Parse("31/01/2025");
             public DateTime FebStartDate = DateTime.Parse("01/02/2025");
             public DateTime FebEndDate = DateTime.Parse("28/02/2025");
+            public DateTime MarStartDate = DateTime.Parse("01/03/2025");
+            public DateTime MarEndDate = DateTime.Parse("31/03/2025");
         }
 
         public class PaymentCategorySeed

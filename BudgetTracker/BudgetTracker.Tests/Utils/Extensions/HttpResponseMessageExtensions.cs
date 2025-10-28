@@ -1,5 +1,6 @@
 ﻿using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.Dtos.Statistics;
+using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Models.ErrorModels;
 using Newtonsoft.Json;
 
@@ -7,6 +8,25 @@ namespace BudgetTracker.Tests.Utils.Extensions
 {
     internal static class HttpResponseMessageExtensions
     {
+        internal static async Task<JwtDto?> GetTokenAsync(
+            this HttpResponseMessage response)
+        {
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException("Should be success instead of error");
+            }
+
+            var responseBody = await new StreamReader(response.Content.ReadAsStream())
+                .ReadToEndAsync();
+
+            if (string.IsNullOrEmpty(responseBody))
+            {
+                return null;
+            }
+
+            return JsonConvert.DeserializeObject<JwtDto>(responseBody);
+        }
+
         internal static async Task<ResponseErrorModel?> GetProblemDetailsAsync(
             this HttpResponseMessage response)
         {

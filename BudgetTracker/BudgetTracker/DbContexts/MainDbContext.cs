@@ -387,11 +387,11 @@ namespace BudgetTracker.DbContexts
             {
                 b.HasData(new UserModel
                 {
-                    Id = DbSeed.User.User1,
-                    Email = "te1@test.pl",
-                    Login = "Test1",
-                    Password = "5B4E949D957E607B71BAEA878554496F3F541A5287991FED468B3FEB3FC09744",
-                    PasswordSalt = "aaaa",
+                    Id = DbSeed.User.User1.Id,
+                    Email = DbSeed.User.User1.Email,
+                    Login = DbSeed.User.User1.Login,
+                    Password = DbSeed.User.User1.PasswordHash,
+                    PasswordSalt = DbSeed.User.User1.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
                 });
@@ -401,11 +401,11 @@ namespace BudgetTracker.DbContexts
             {
                 b.HasData(new UserModel
                 {
-                    Id = DbSeed.User.User2,
-                    Email = "te2@test.pl",
-                    Login = "Test2",
-                    Password = "649B02BE2FF8E93C851D4B3644833A8B24058413DE1168A24239125EC3656AE7",
-                    PasswordSalt = "bbbb",
+                    Id = DbSeed.User.User2.Id,
+                    Email = DbSeed.User.User2.Email,
+                    Login = DbSeed.User.User2.Login,
+                    Password = DbSeed.User.User2.PasswordHash,
+                    PasswordSalt = DbSeed.User.User2.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
                 });
@@ -415,11 +415,11 @@ namespace BudgetTracker.DbContexts
             {
                 b.HasData(new UserModel
                 {
-                    Id = DbSeed.User.User3,
-                    Email = "te3@test.pl",
-                    Login = "Test3",
-                    Password = "test",
-                    PasswordSalt = "cccc",
+                    Id = DbSeed.User.User3.Id,
+                    Email = DbSeed.User.User3.Email,
+                    Login = DbSeed.User.User3.Login,
+                    Password = DbSeed.User.User3.PasswordHash,
+                    PasswordSalt = DbSeed.User.User3.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = false,
                 });
@@ -429,11 +429,11 @@ namespace BudgetTracker.DbContexts
             {
                 b.HasData(new UserModel
                 {
-                    Id = DbSeed.User.User4,
-                    Email = "te4@test.pl",
-                    Login = "Test4",
-                    Password = "test",
-                    PasswordSalt = "dddd",
+                    Id = DbSeed.User.User4.Id,
+                    Email = DbSeed.User.User4.Email,
+                    Login = DbSeed.User.User4.Login,
+                    Password = DbSeed.User.User4.PasswordHash,
+                    PasswordSalt = DbSeed.User.User4.Salt,
                     LoginAttempts = 0,
                     SuspendedDate = DateTime.Parse("31/12/2026"),
                     IsEmailConfirmed = true,
@@ -448,7 +448,7 @@ namespace BudgetTracker.DbContexts
                     Name = "January",
                     DateStart = DbSeed.BudgetDate.JanStartDate,
                     DateEnd = DbSeed.BudgetDate.JanEndDate,
-                    IdUser = DbSeed.User.User1
+                    IdUser = DbSeed.User.User1.Id
                 });
             });
 
@@ -460,7 +460,19 @@ namespace BudgetTracker.DbContexts
                     Name = "February",
                     DateStart = DbSeed.BudgetDate.FebStartDate,
                     DateEnd = DbSeed.BudgetDate.FebEndDate,
-                    IdUser = DbSeed.User.User1
+                    IdUser = DbSeed.User.User1.Id
+                });
+            });
+
+            modelBuilder.Entity<BudgetModel>(b =>
+            {
+                b.HasData(new BudgetModel
+                {
+                    Id = DbSeed.Budget.Mar,
+                    Name = "March",
+                    DateStart = DbSeed.BudgetDate.MarStartDate,
+                    DateEnd = DbSeed.BudgetDate.MarEndDate,
+                    IdUser = DbSeed.User.User2.Id
                 });
             });
         }

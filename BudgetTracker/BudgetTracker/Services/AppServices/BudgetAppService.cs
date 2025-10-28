@@ -18,22 +18,19 @@ namespace BudgetTracker.Services.AppServices
         private readonly IIncomeRepository _incomeRepository;
         private readonly IPaymentRepository _paymentRepository;
         private readonly ICategoryRepository _categoryRepository;
-        private readonly IUserRepository _userRepository;
 
         public BudgetAppService(
             IMapper mapper,
             IBudgetRepository budgetRepository,
             IIncomeRepository incomeRepository,
             IPaymentRepository paymentRepository,
-            ICategoryRepository categoryRepository,
-            IUserRepository userRepository)
+            ICategoryRepository categoryRepository)
         {
             _mapper = mapper;
             _incomeRepository = incomeRepository;
             _budgetRepository = budgetRepository;
             _paymentRepository = paymentRepository;
             _categoryRepository = categoryRepository;
-            _userRepository = userRepository;
         }
 
         public async Task<ServiceStatus<GetBudgetDto>> GetBudgetAsync(Guid guid)
@@ -241,23 +238,11 @@ namespace BudgetTracker.Services.AppServices
 
         public async Task<ServiceStatus<IEnumerable<GetReguralPaymentDto>>> GetBudgetPaymentsAsync(
             Guid guid,
-            Guid userGuid,
             int page,
             int pageSize,
             string? orderBy,
             string? order)
         {
-            var isUserAuthorized = await _userRepository
-                .IsUserAuthorizedToBudgetAsync(guid, userGuid);
-
-            if (!isUserAuthorized)
-            {
-                return new ServiceStatus<IEnumerable<GetReguralPaymentDto>>
-                {
-                    Status = Status.FORBIDDEN
-                };
-            }
-
             var budgetPaymentEntities = await _paymentRepository
                 .GetBudgetPaymentEntitiesAsync(
                     guid,

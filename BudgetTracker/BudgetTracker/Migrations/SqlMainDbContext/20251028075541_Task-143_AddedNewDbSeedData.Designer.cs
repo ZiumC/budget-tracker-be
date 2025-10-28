@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251027113326_Task-143_TablesTweaks")]
-    partial class Task143_TablesTweaks
+    [Migration("20251028075541_Task-143_AddedNewDbSeedData")]
+    partial class Task143_AddedNewDbSeedData
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -67,6 +67,14 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             DateStart = new DateTime(2025, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IdUser = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Name = "February"
+                        },
+                        new
+                        {
+                            Id = new Guid("25b65146-47b7-4441-a7e6-86444a847884"),
+                            DateEnd = new DateTime(2025, 3, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DateStart = new DateTime(2025, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IdUser = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"),
+                            Name = "March"
                         });
                 });
 
