@@ -123,7 +123,7 @@ namespace BudgetTracker.Services.AuthServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> RevocateToken(HttpContext context)
+        public async Task<ServiceStatus<bool>> RevocateTokenAsync(HttpContext context)
         {
             string tokenToRevocate;
             var headerToken = context.Request.Headers["Authorization"];

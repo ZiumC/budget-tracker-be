@@ -137,7 +137,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> RevocateToken()
         {
             var serviceStatus = await _tokenAuthService
-                .RevocateToken(HttpContext);
+                .RevocateTokenAsync(HttpContext);
 
             _logger.LogInformation($"TokenAuthService.RevocateToken service status is {serviceStatus.Status}");
 
