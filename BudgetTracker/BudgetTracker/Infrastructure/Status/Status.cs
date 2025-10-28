@@ -15,5 +15,6 @@
         FORBIDDEN = 10,
         INVALID_REFRESH_TOKEN = 11,
         INVALID_ACCESS_TOKEN = 12,
+        SUSPENDED = 13
     }
 }

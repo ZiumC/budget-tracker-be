@@ -100,21 +100,19 @@ namespace BudgetTracker.Controllers
 
             if (serviceStatus.Status == Status.UNAUTHENTICATED ||
                 serviceStatus.Status == Status.NOT_FOUND ||
-                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED)
+                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED ||
+                serviceStatus.Status == Status.SUSPENDED)
             {
+                string message = _config["Application:ErrorMessages:Unauthorized"]!;
+                if (serviceStatus.Status == Status.SUSPENDED)
+                {
+                    message = serviceStatus.Message!;
+                }
+
                 return Unauthorized(_errorResponse
                     .Create401ErrorModel(
                         HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:Unauthorized"]));
-            }
-
-            if (serviceStatus.Status == Status.FORBIDDEN)
-            {
-                return StatusCode(
-                    403,
-                    _errorResponse.Create403ErrorModel(
-                        HttpContext.Request.Path,
-                        serviceStatus.Message));
+                        message));
             }
 
             if (serviceStatus.Status != Status.AUTHENTICATED)
@@ -139,7 +137,7 @@ namespace BudgetTracker.Controllers
             var serviceStatus = await _tokenAuthService
                 .RevocateTokenAsync(HttpContext);
 
-            _logger.LogInformation($"TokenAuthService.RevocateToken service status is {serviceStatus.Status}");
+            _logger.LogInformation($"TokenAuthService.RevocateTokenAsync service status is {serviceStatus.Status}");
 
             if (serviceStatus.Status == Status.NOT_FOUND)
             {
