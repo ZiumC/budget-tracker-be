@@ -31,7 +31,7 @@ namespace BudgetTracker.Services.AuthServices
             _audience = config["Jwt:Audience"]!;
         }
 
-        public string CreateRefreshToken()
+        public ServiceStatus<string> CreateRefreshToken()
         {
             var refreshToken = "";
             using (var genNumbers = RandomNumberGenerator.Create())
@@ -41,33 +41,52 @@ namespace BudgetTracker.Services.AuthServices
                 refreshToken = Convert.ToBase64String(array);
             }
 
-            return refreshToken;
-        }
-
-        public string CreateAccessToken(UserDto user)
-        {
-            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey));
-            var credintionals = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
-
-            var tokenDescriptior = new SecurityTokenDescriptor
+            return new ServiceStatus<string>
             {
-                Subject = new ClaimsIdentity(
-                [
-                    new Claim(Microsoft.IdentityModel.JsonWebTokens.JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-                    new Claim(Microsoft.IdentityModel.JsonWebTokens.JwtRegisteredClaimNames.Email, user.Email),
-                    new Claim("email_verified", user.IsEmailConfirmed.ToString()),
-                ]),
-                Expires = DateTime.UtcNow.AddDays(_tokenExpiriationInDays),
-                SigningCredentials = credintionals,
-                Issuer = _issuer,
-                Audience = _audience
+                Status = Status.SUCCESS,
+                Result = refreshToken,
             };
-
-            var handler = new JsonWebTokenHandler();
-            return handler.CreateToken(tokenDescriptior);
         }
 
-        public ClaimsPrincipal GetTokenPrincipal(JwtDto jwt)
+        public ServiceStatus<string> CreateAccessToken(UserDto user)
+        {
+            SecurityTokenDescriptor tokenDescriptior = null;
+            try
+            {
+                var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey));
+                var credintionals = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+                tokenDescriptior = new SecurityTokenDescriptor
+                {
+                    Subject = new ClaimsIdentity(
+                    [
+                        new Claim(Microsoft.IdentityModel.JsonWebTokens.JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+                        new Claim(Microsoft.IdentityModel.JsonWebTokens.JwtRegisteredClaimNames.Email, user.Email),
+                        new Claim("email_verified", user.IsEmailConfirmed.ToString()),
+                    ]),
+                    Expires = DateTime.UtcNow.AddDays(_tokenExpiriationInDays),
+                    SigningCredentials = credintionals,
+                    Issuer = _issuer,
+                    Audience = _audience
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ServiceStatus<string>
+                {
+                    Status = Status.FAILURE,
+                    Message = ex.Message
+                };
+            }
+
+            return new ServiceStatus<string>
+            {
+                Status = Status.SUCCESS,
+                Result = new JsonWebTokenHandler().CreateToken(tokenDescriptior)
+            };
+        }
+
+        public ServiceStatus<ClaimsPrincipal> GetTokenPrincipal(JwtDto jwt)
         {
 
             var parameters = new TokenValidationParameters
@@ -90,10 +109,18 @@ namespace BudgetTracker.Services.AuthServices
             if (jwtSecurityToken == null ||
                 !jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))
             {
-                throw new SecurityTokenException("Invalid token");
+                return new ServiceStatus<ClaimsPrincipal>
+                {
+                    Status = Status.INVALID_ACCESS_TOKEN,
+                    Message = "Invalid token"
+                };
             }
 
-            return principal;
+            return new ServiceStatus<ClaimsPrincipal>
+            {
+                Status = Status.SUCCESS,
+                Result = principal
+            };
         }
 
         public async Task<ServiceStatus<bool>> RevocateToken(HttpContext context)

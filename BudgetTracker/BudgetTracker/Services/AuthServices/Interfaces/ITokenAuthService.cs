@@ -6,9 +6,9 @@ namespace BudgetTracker.Services.AuthServices.Interfaces
 {
     public interface ITokenAuthService
     {
-        public string CreateRefreshToken();
-        public string CreateAccessToken(UserDto user);
-        public ClaimsPrincipal GetTokenPrincipal(JwtDto jwt);
+        public ServiceStatus<string> CreateRefreshToken();
+        public ServiceStatus<string> CreateAccessToken(UserDto user);
+        public ServiceStatus<ClaimsPrincipal> GetTokenPrincipal(JwtDto jwt);
         public Task<ServiceStatus<bool>> RevocateToken(HttpContext context);
     }
 }
