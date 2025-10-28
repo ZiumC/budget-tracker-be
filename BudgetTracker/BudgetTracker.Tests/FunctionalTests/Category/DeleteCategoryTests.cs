@@ -13,7 +13,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
 {
     public class DeleteCategoryTests : IntegrationTestBase
     {
-        protected readonly HttpClient _client;
+        private readonly HttpClient _client;
         public DeleteCategoryTests(WebApplicationFactory<Program> factory) : base(factory)
         {
             _client = factory.CreateClient();
