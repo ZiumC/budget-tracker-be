@@ -9,7 +9,7 @@ using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 
-namespace BudgetTracker.Tests.UnitTests.BusinessServices
+namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 {
     public class CategoryAppServiceTests
     {

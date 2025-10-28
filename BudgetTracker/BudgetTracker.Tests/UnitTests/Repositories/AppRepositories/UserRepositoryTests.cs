@@ -3,7 +3,7 @@ using BudgetTracker.Repositories;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
-namespace BudgetTracker.Tests.UnitTests.Repositories
+namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
 {
     public class UserRepositoryTests
     {

@@ -3,7 +3,7 @@ using BudgetTracker.Repositories;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
-namespace BudgetTracker.Tests.UnitTests.DatabaseServices
+namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
 {
     public class paginationRepositoryTests
     {

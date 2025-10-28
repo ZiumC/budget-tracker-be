@@ -10,7 +10,7 @@ using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 
-namespace BudgetTracker.Tests.UnitTests.BusinessServices
+namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 {
     public class BudgetAppServiceTests
     {
