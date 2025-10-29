@@ -1,4 +1,5 @@
-﻿using BudgetTracker.Models.Dtos.User;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
@@ -21,15 +22,26 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         public async Task Should_ReturnForbidden_WhenAccessTokenIsInvalid()
         {
             //Arrange
+            string loginUri = "/api/Auth/login";
             string refreshUri = "/api/Auth/refresh";
-            var jwtDto = new JwtDto
+            var loginCreditionals = new LoginDto
             {
-                AccessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjN2NmOTI4Yy1hYzUzLTQyNTgtODU0ZS1hYWI3YWM4NzlhODUiLCJlbWFpbCI6InRlM0B0ZXN0LnBsIi",
-                RefreshToken = "gUAQsT5n5kWJ9V0WTDPcov56BY2NuXnvcY2woLD5WB7/RW4KHcbzeVhjjuUsOOG2Irra1dA2WxKX/W0+wDGOdE+auvFX5eNRBK7hGr2xM1GVq6iZcwR/R9erRuyPiHby7YVExQ88gDI7aH4bB7CVZaVTV1dwerDVGo+0Mr17BCNXFCrQsRpNJ8fXSsQbUk0zEitfKj6qjOH3t8B9gDjIKBOqVpP65DDFnLZd5x9rE0QuulmLtSWeOBdkRKG5mvy3r8nK4TKsPBKvYnA54b5edGYHddH9qBBG7Fs/LmSQbp1iztFyjRE2FCT1aWefxCNIuOeTIJG8brHaiXTI2i1UmKw2i+mK6wPalM4me9JAxwLhcqitJiEbV4ubHypGE8jlZ2otGrWQY38GPlw6MNL6yXlyL26BGZcAPvWzI02tH3W/R+ULcq6xCX0TtJiplTjRXWxtO6U3QK8TqTXnkCxdkoq6NvG9NOrQb/BsYCm8XgYxluFpGgtfAvDYdMgclaBtC1QTmmmQyX+NAucFEkXOASWhVyPkv+Z1np4LtqlOYJOa3b3ypvoR0CpqPqbtifXHzm/Lah6A+l2pkS/WhOjhuqVV9OEPYqX5rvNfzZKgW6oVM4Tfh1FlicjZQ2xxwZjFBdRltSxmsNHRqbxP4i5t199fJ5rcjyX5rRUGNDm02Ek=",
-                Expires = 0
+                EmailOrLogin = DbSeed.User.User1.Email,
+                Password = DbSeed.User.User1.Password,
             };
 
             //Act
+            var loginResponse = await _httpClient
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+            var token = await loginResponse.GetTokenAsync();
+
+            var jwtDto = new JwtDto
+            {
+                AccessToken = token!.AccessToken.ToString().Remove(token.AccessToken.Length / 2),
+                RefreshToken = token.RefreshToken.ToString(),
+                Expires = 0
+            };
+
             var response = await _httpClient
                 .PostAsJsonAsync(refreshUri, jwtDto);
 
@@ -42,6 +54,77 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             responseProblem?.Title.Should().Be("Unauthorized");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
             responseProblem?.Message.Should().Be("Token is broken or invalid");
+        }
+
+        [Fact]
+        public async Task Should_ReturnForbidden_WhenRefreshTokenIsInvalid()
+        {
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string refreshUri = "/api/Auth/refresh";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User1.Email,
+                Password = DbSeed.User.User1.Password,
+            };
+
+
+            //Act
+            var loginResponse = await _httpClient
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+
+            var token = await loginResponse.GetTokenAsync();
+            var jwtDto = new JwtDto
+            {
+                AccessToken = token!.AccessToken.ToString(),
+                RefreshToken = token.RefreshToken.ToString().Remove(token.RefreshToken.Length / 2),
+                Expires = 0
+            };
+
+            var refreshResponse = await _httpClient
+                .PostAsJsonAsync(refreshUri, jwtDto);
+
+            //Assert
+            refreshResponse.Should().NotBeNull();
+            refreshResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+            var responseProblem = await refreshResponse.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unauthorized");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+            responseProblem?.Message.Should().Be("Token is broken or invalid");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenTokensAreValid()
+        {
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string refreshUri = "/api/Auth/refresh";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User1.Email,
+                Password = DbSeed.User.User1.Password,
+            };
+
+            //Act
+            var loginResponse = await _httpClient
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+
+            var token = await loginResponse.GetTokenAsync();
+            var jwtDto = new JwtDto
+            {
+                AccessToken = token!.AccessToken.ToString(),
+                RefreshToken = token.RefreshToken.ToString(),
+                Expires = 0
+            };
+
+            var refreshResponse = await _httpClient
+                .PostAsJsonAsync(refreshUri, jwtDto);
+
+            //Assert
+            refreshResponse.Should().NotBeNull();
+            refreshResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         }
     }
 }
