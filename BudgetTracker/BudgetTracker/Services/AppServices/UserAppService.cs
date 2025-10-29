@@ -141,6 +141,7 @@ namespace BudgetTracker.Services.AppServices
         public async Task<ServiceStatus<JwtDto>> RefreshUserTokensAsync(JwtDto jwt)
         {
             var serviceStatus = _tokenAuthService.GetTokenPrincipal(jwt);
+
             if (serviceStatus.Status != Status.SUCCESS)
             {
                 return new ServiceStatus<JwtDto>
