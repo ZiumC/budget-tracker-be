@@ -38,9 +38,9 @@
                 Id = new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"),
                 Login = "Test3",
                 Email = "te3@test.pl",
-                PasswordHash = "test",
+                PasswordHash = "C7BF980291AAD15D9AB7973A73FB23408F484A6CAD7E9ADB1951EC27ED8367B4",
                 Password = "test",
-                Salt = "cccc"
+                Salt = "ffff"
             };
             public User User4 = new User
             {
@@ -50,6 +50,33 @@
                 PasswordHash = "test",
                 Password = "test",
                 Salt = "dddd"
+            };
+            public User User5 = new User
+            {
+                Id = new Guid("248aa68b-c11c-4294-9891-30d9844b4070"),
+                Login = "Test5",
+                Email = "te5@test.pl",
+                PasswordHash = "CB99E38FAA01E6BD45B3743FD9054EB895CDAA6E3735A481F6AEC5DA06AC3D78",
+                Password = "test",
+                Salt = "eeee"
+            };
+            public User User6 = new User
+            {
+                Id = new Guid("63c36efe-9632-4e61-a189-d242947b380d"),
+                Login = "Test6",
+                Email = "te6@test.pl",
+                PasswordHash = "test",
+                Password = "test",
+                Salt = "gggg"
+            };
+            public User User7 = new User
+            {
+                Id = new Guid("7a521951-07c7-413f-8803-972a0e11acd1"),
+                Login = "Test7",
+                Email = "te7@test.pl",
+                PasswordHash = "1458B1BDF085F90B0319D5561DC05FBB87252B015EEEEFD1AB46EE8D63FC47C4",
+                Password = "test",
+                Salt = "hhhh"
             };
 
             public class User

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251028091340_Task-143_AddedNewDbSeedDataSmallModification")]
-    partial class Task143_AddedNewDbSeedDataSmallModification
+    [Migration("20251029064146_Task-143_AddedMoreSeedData")]
+    partial class Task143_AddedMoreSeedData
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -416,11 +416,11 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         {
                             Id = new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"),
                             Email = "te3@test.pl",
-                            IsEmailConfirmed = false,
+                            IsEmailConfirmed = true,
                             Login = "Test3",
                             LoginAttempts = 0,
-                            Password = "test",
-                            PasswordSalt = "cccc"
+                            Password = "C7BF980291AAD15D9AB7973A73FB23408F484A6CAD7E9ADB1951EC27ED8367B4",
+                            PasswordSalt = "ffff"
                         },
                         new
                         {
@@ -432,6 +432,36 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Password = "test",
                             PasswordSalt = "dddd",
                             SuspendedDate = new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            Id = new Guid("248aa68b-c11c-4294-9891-30d9844b4070"),
+                            Email = "te5@test.pl",
+                            IsEmailConfirmed = true,
+                            Login = "Test5",
+                            LoginAttempts = 0,
+                            Password = "CB99E38FAA01E6BD45B3743FD9054EB895CDAA6E3735A481F6AEC5DA06AC3D78",
+                            PasswordSalt = "eeee"
+                        },
+                        new
+                        {
+                            Id = new Guid("63c36efe-9632-4e61-a189-d242947b380d"),
+                            Email = "te6@test.pl",
+                            IsEmailConfirmed = false,
+                            Login = "Test6",
+                            LoginAttempts = 0,
+                            Password = "test",
+                            PasswordSalt = "gggg"
+                        },
+                        new
+                        {
+                            Id = new Guid("7a521951-07c7-413f-8803-972a0e11acd1"),
+                            Email = "te7@test.pl",
+                            IsEmailConfirmed = true,
+                            Login = "Test7",
+                            LoginAttempts = 0,
+                            Password = "1458B1BDF085F90B0319D5561DC05FBB87252B015EEEEFD1AB46EE8D63FC47C4",
+                            PasswordSalt = "hhhh"
                         });
                 });
 
