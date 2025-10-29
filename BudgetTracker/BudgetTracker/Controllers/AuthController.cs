@@ -46,8 +46,20 @@ namespace BudgetTracker.Controllers
         [HttpPost(ApiRoutesConfig.Auth.Refresh)]
         public async Task<IActionResult> Refresh(JwtDto jwt)
         {
-            var serviceStatus = await _userAppService
-                .RefreshUserTokensAsync(jwt);
+            ServiceStatus<JwtDto> serviceStatus;
+            try
+            {
+                serviceStatus = await _userAppService
+                    .RefreshUserTokensAsync(jwt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"UserAppService.RefreshUserTokensAsync returned exception: {ex}");
+                return Unauthorized(_errorResponse
+                    .Create401ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:Token"]));
+            }
 
             _logger.LogInformation($"UserAppService.RefreshUserTokensAsync service status is {serviceStatus.Status}");
 

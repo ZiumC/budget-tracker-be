@@ -10,10 +10,12 @@ using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Auth
 {
-    public class LogintAuthTests : IntegrationTestBase
+    public class LoginAuthTests : AuthIntegrationTestBase
     {
-        public LogintAuthTests(WebApplicationFactory<Program> factory) : base(factory)
+        private readonly HttpClient _httpClient;
+        public LoginAuthTests(WebApplicationFactory<Program> factory) : base(factory)
         {
+            _httpClient = factory.CreateClient();
         }
 
         [Fact]
@@ -28,7 +30,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             };
 
             //Act
-            var response = await _client
+            var response = await _httpClient
                 .PostAsJsonAsync(loginUri, loginCreditionals);
 
             //Assert
@@ -52,7 +54,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             };
 
             //Act
-            var response = await _client
+            var response = await _httpClient
                 .PostAsJsonAsync(loginUri, loginCreditionals);
 
             //Assert
@@ -78,7 +80,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             };
 
             //Act
-            var response = await _client
+            var response = await _httpClient
                 .PostAsJsonAsync(loginUri, loginCreditionals);
 
             //Assert
@@ -104,7 +106,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             };
 
             //Act
-            var response = await _client
+            var response = await _httpClient
                 .PostAsJsonAsync(loginUri, loginCreditionals);
 
             //Assert
@@ -132,10 +134,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             //Act
             for (int i = 0; i < 4; i++)
             {
-                await _client.PostAsJsonAsync(loginUri, loginCreditionals);
+                await _httpClient.PostAsJsonAsync(loginUri, loginCreditionals);
             }
 
-            var response = await _client
+            var response = await _httpClient
                 .PostAsJsonAsync(loginUri, loginCreditionals);
 
             //Assert
