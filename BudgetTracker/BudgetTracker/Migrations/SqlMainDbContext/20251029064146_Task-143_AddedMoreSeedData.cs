@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     /// <inheritdoc />
-    public partial class Task143_AddedNewDbSeedDataSmallModification : Migration
+    public partial class Task143_AddedMoreSeedData : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -203,8 +203,11 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                 {
                     { new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), "te1@test.pl", true, "Test1", 0, "5B4E949D957E607B71BAEA878554496F3F541A5287991FED468B3FEB3FC09744", "aaaa", null, null },
                     { new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"), "te2@test.pl", true, "Test2", 0, "649B02BE2FF8E93C851D4B3644833A8B24058413DE1168A24239125EC3656AE7", "bbbb", null, null },
+                    { new Guid("248aa68b-c11c-4294-9891-30d9844b4070"), "te5@test.pl", true, "Test5", 0, "CB99E38FAA01E6BD45B3743FD9054EB895CDAA6E3735A481F6AEC5DA06AC3D78", "eeee", null, null },
+                    { new Guid("63c36efe-9632-4e61-a189-d242947b380d"), "te6@test.pl", false, "Test6", 0, "test", "gggg", null, null },
+                    { new Guid("7a521951-07c7-413f-8803-972a0e11acd1"), "te7@test.pl", true, "Test7", 0, "1458B1BDF085F90B0319D5561DC05FBB87252B015EEEEFD1AB46EE8D63FC47C4", "hhhh", null, null },
                     { new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e"), "te4@test.pl", true, "Test4", 0, "test", "dddd", null, new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified) },
-                    { new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"), "te3@test.pl", false, "Test3", 0, "test", "cccc", null, null }
+                    { new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"), "te3@test.pl", true, "Test3", 0, "C7BF980291AAD15D9AB7973A73FB23408F484A6CAD7E9ADB1951EC27ED8367B4", "ffff", null, null }
                 });
 
             migrationBuilder.InsertData(

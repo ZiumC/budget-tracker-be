@@ -23,8 +23,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string loginUri = "/api/Auth/login";
             var loginCreditionals = new LoginDto
             {
-                EmailOrLogin = DbSeed.User.User1.Login,
-                Password = DbSeed.User.User1.Password
+                EmailOrLogin = DbSeed.User.User3.Login,
+                Password = DbSeed.User.User3.Password
             };
 
             //Act
@@ -47,8 +47,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string loginUri = "/api/Auth/login";
             var loginCreditionals = new LoginDto
             {
-                EmailOrLogin = DbSeed.User.User1.Login.ToUpper(),
-                Password = DbSeed.User.User1.Password.ToUpper()
+                EmailOrLogin = DbSeed.User.User5.Login.ToUpper(),
+                Password = DbSeed.User.User5.Password.ToUpper()
             };
 
             //Act
@@ -74,7 +74,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             var loginCreditionals = new LoginDto
             {
                 EmailOrLogin = Guid.NewGuid().ToString(),
-                Password = DbSeed.User.User1.Password.ToUpper()
+                Password = DbSeed.User.User5.Password.ToUpper()
             };
 
             //Act
@@ -125,8 +125,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string loginUri = "/api/Auth/login";
             var loginCreditionals = new LoginDto
             {
-                EmailOrLogin = DbSeed.User.User2.Login,
-                Password = DbSeed.User.User2.Password.ToUpper()
+                EmailOrLogin = DbSeed.User.User7.Login,
+                Password = DbSeed.User.User7.Password.ToUpper()
             };
 
             //Act

@@ -421,7 +421,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User3.PasswordHash,
                     PasswordSalt = DbSeed.User.User3.Salt,
                     LoginAttempts = 0,
-                    IsEmailConfirmed = false,
+                    IsEmailConfirmed = true,
                 });
             });
 
@@ -436,6 +436,48 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User4.Salt,
                     LoginAttempts = 0,
                     SuspendedDate = DateTime.Parse("31/12/2026"),
+                    IsEmailConfirmed = true,
+                });
+            });
+
+            modelBuilder.Entity<UserModel>(b =>
+            {
+                b.HasData(new UserModel
+                {
+                    Id = DbSeed.User.User5.Id,
+                    Email = DbSeed.User.User5.Email,
+                    Login = DbSeed.User.User5.Login,
+                    Password = DbSeed.User.User5.PasswordHash,
+                    PasswordSalt = DbSeed.User.User5.Salt,
+                    LoginAttempts = 0,
+                    IsEmailConfirmed = true,
+                });
+            });
+
+            modelBuilder.Entity<UserModel>(b =>
+            {
+                b.HasData(new UserModel
+                {
+                    Id = DbSeed.User.User6.Id,
+                    Email = DbSeed.User.User6.Email,
+                    Login = DbSeed.User.User6.Login,
+                    Password = DbSeed.User.User6.PasswordHash,
+                    PasswordSalt = DbSeed.User.User6.Salt,
+                    LoginAttempts = 0,
+                    IsEmailConfirmed = false,
+                });
+            });
+
+            modelBuilder.Entity<UserModel>(b =>
+            {
+                b.HasData(new UserModel
+                {
+                    Id = DbSeed.User.User7.Id,
+                    Email = DbSeed.User.User7.Email,
+                    Login = DbSeed.User.User7.Login,
+                    Password = DbSeed.User.User7.PasswordHash,
+                    PasswordSalt = DbSeed.User.User7.Salt,
+                    LoginAttempts = 0,
                     IsEmailConfirmed = true,
                 });
             });
