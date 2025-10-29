@@ -372,8 +372,8 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("RefreshToken")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime?>("SuspendedDate")
                         .HasColumnType("datetime2");

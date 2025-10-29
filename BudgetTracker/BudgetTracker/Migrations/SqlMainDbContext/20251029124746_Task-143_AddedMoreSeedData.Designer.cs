@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251029064146_Task-143_AddedMoreSeedData")]
+    [Migration("20251029124746_Task-143_AddedMoreSeedData")]
     partial class Task143_AddedMoreSeedData
     {
         /// <inheritdoc />
@@ -375,8 +375,8 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("RefreshToken")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime?>("SuspendedDate")
                         .HasColumnType("datetime2");
