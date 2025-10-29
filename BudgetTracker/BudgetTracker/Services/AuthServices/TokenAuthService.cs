@@ -36,7 +36,7 @@ namespace BudgetTracker.Services.AuthServices
             var refreshToken = "";
             using (var genNumbers = RandomNumberGenerator.Create())
             {
-                byte[] array = new byte[512];
+                byte[] array = new byte[256];
                 genNumbers.GetBytes(array);
                 refreshToken = Convert.ToBase64String(array);
             }

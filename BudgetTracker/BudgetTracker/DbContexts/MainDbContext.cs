@@ -34,7 +34,7 @@ namespace BudgetTracker.DbContexts
                 u.HasIndex(u => u.Login).IsUnique(true);
                 u.Property(u => u.Password).IsRequired().HasMaxLength(255);
                 u.Property(u => u.PasswordSalt).IsRequired().HasMaxLength(255);
-                u.Property(u => u.RefreshToken).HasMaxLength(1000);
+                u.Property(u => u.RefreshToken).HasMaxLength(500);
                 u.Property(u => u.IsEmailConfirmed).IsRequired().HasColumnType("bit");
             });
 
