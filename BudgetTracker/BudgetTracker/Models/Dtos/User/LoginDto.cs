@@ -12,7 +12,7 @@ namespace BudgetTracker.Models.Dtos.User
 
         [Required(ErrorMessage = "Field is required.")]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
-        [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
+        [MaxLength(20, ErrorMessage = "Maximum length is {1}.")]
         public required string Password { get; set; }
     }
 }

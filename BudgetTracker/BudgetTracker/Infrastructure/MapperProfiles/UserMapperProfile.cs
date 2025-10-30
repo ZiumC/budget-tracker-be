@@ -16,6 +16,11 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.IsEmailConfirmed, act => act.MapFrom(src => src.IsEmailConfirmed))
                 .ForMember(dest => dest.SuspendedDate, act => act.MapFrom(src => src.SuspendedDate));
+            CreateMap<RegisterDto, UserModel>()
+                .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
+                .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
+                .ForMember(dest => dest.LoginAttempts, act => act.MapFrom(src => 0))
+                .ForMember(dest => dest.IsEmailConfirmed, act => act.MapFrom(src => true));
         }
     }
 }
