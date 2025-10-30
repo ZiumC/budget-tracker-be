@@ -9,6 +9,8 @@
             public const string Login = $"login";
             public const string Refresh = $"refresh";
             public const string Recovation = $"revocation";
+            public const string Register = "/register";
+
         }
 
         public static class Budget

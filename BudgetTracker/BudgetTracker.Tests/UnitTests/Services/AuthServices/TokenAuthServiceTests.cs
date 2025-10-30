@@ -1,17 +1,23 @@
-﻿using BudgetTracker.Infrastructure.Status;
+﻿using AutoMapper;
+using BudgetTracker.Configurations;
+using BudgetTracker.Infrastructure.Handlers;
+using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories;
 using BudgetTracker.Services.AuthServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
-using System.Security.Claims;
+using Microsoft.Extensions.Logging;
 
 namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
 {
     public class TokenAuthServiceTests
     {
         private readonly IConfiguration _config;
+        private readonly IMapper _mapper;
+        private readonly ILogger<TokenAuthService> _logger;
 
         public TokenAuthServiceTests()
         {
@@ -19,107 +25,294 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             {
                 var inMemoryStringSettings = new Dictionary<string, string>
                 {
-                    {"Jwt:SecretKey", "this-is-a-very-special-secret-dummy-key"},
-                    {"Jwt:ExpiriationInDays","1"},
+                    {"Application:PasswordPepper", "dummy-password-pepper"},
+                    {"Application:SuspencionInMinutes", "15"},
+                    {"Jwt:SecretKey", "this-is-super-secure-and-long-enough-jwt-secret-key"},
+                    {"Jwt:ExpiriationInDays", "1"},
                     {"Jwt:Issuer", "localhost"},
-                    {"Jwt:Audience", "localhost"}
+                    {"Jwt:Audience", "localhost"},
                 };
 
                 _config = new ConfigurationBuilder()
                     .AddInMemoryCollection(inMemoryStringSettings)
                     .Build();
             }
+
+            if (_mapper == null)
+            {
+                var mappingConfig = new MapperConfiguration(cfg =>
+                {
+                    cfg.AddProfile(new UserMapperProfile());
+                });
+                IMapper mapper = mappingConfig.CreateMapper();
+                _mapper = mapper;
+            }
+
+            if (_logger == null)
+            {
+                _logger = new LoggerFactory().CreateLogger<TokenAuthService>();
+            }
         }
 
         [Fact]
-        public async Task CreateRefreshToken_CreatesRefreshToken()
+        public async Task AuthenticateUserAsync_ReturnsNotFoundStatus()
         {
             //Arrange
-            var dbContext = await new InMemoryContext()
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var tokenDbContext = await new InMemoryContext()
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
-                new TokenRepository(dbContext),
+                _logger,
+                new TokenRepository(tokenDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
                 _config);
 
             //Act
-            var refreshToken = tokenAuthService.CreateRefreshToken();
+            var result = await tokenAuthService.AuthenticateUserAsync(
+                new LoginDto
+                {
+                    EmailOrLogin = "AAAA",
+                    Password = "B"
+                });
 
             //Assert
-            refreshToken.Status.Should().Be(Status.SUCCESS);
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task CreateAccessToken_CreatesAccessToken()
+        public async Task AuthenticateUserAsync_ReturnsEmailNotConfirmedStatus()
         {
             //Arrange
-            var dbContext = await new InMemoryContext()
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var tokenDbContext = await new InMemoryContext()
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
-                new TokenRepository(dbContext),
+                _logger,
+                new TokenRepository(tokenDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
                 _config);
-            var userDto = new UserDto
-            {
-                Id = Guid.NewGuid(),
-                Email = "te@te.tt",
-                Login = "te",
-                IsEmailConfirmed = true
-            };
 
             //Act
-            var accessToken = tokenAuthService
-                .CreateAccessToken(userDto);
+            var result = await tokenAuthService.AuthenticateUserAsync(
+                new LoginDto
+                {
+                    EmailOrLogin = DbSeed.User.User6.Email,
+                    Password = DbSeed.User.User6.Password
+                });
 
             //Assert
-            accessToken.Status.Should().Be(Status.SUCCESS);
+            result.Status.Should().Be(Status.EMAIL_NOT_CONFIRMED);
         }
 
         [Fact]
-        public async Task GetTokenPrincipal_ReturnsPrincipals()
+        public async Task AuthenticateUserAsync_ReturnsSuspendedStatus()
         {
             //Arrange
-            var dbContext = await new InMemoryContext()
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var tokenDbContext = await new InMemoryContext()
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
-                new TokenRepository(dbContext),
+                _logger,
+                new TokenRepository(tokenDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
                 _config);
-            var userDto = new UserDto
-            {
-                Id = Guid.NewGuid(),
-                Email = "te@te.tt",
-                Login = "te",
-                IsEmailConfirmed = true
-            };
-            string accessToken = tokenAuthService
-                .CreateAccessToken(userDto).Result!;
 
             //Act
-            var tokenPrincipals = tokenAuthService.GetTokenPrincipal(new JwtDto
+            for (var i = 0; i <= 4; i++)
             {
-                AccessToken = accessToken,
-                RefreshToken = "",
-                Expires = 0
+                await tokenAuthService.AuthenticateUserAsync(
+                     new LoginDto
+                     {
+                         EmailOrLogin = DbSeed.User.User5.Email,
+                         Password = DbSeed.User.User5.Password.ToUpper()
+                     });
+            }
+            var result = await tokenAuthService.AuthenticateUserAsync(
+                new LoginDto
+                {
+                    EmailOrLogin = DbSeed.User.User5.Email,
+                    Password = DbSeed.User.User5.Password.ToUpper()
+                });
+
+            //Assert
+            result.Status.Should().Be(Status.SUSPENDED);
+        }
+
+        [Fact]
+        public async Task AuthenticateUserAsync_ReturnsUnauthenticatedStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var tokenDbContext = await new InMemoryContext()
+                .GetTokenDatabaseContextAsync();
+            var tokenAuthService = new TokenAuthService(
+                _logger,
+                new TokenRepository(tokenDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+
+            //Act
+            var result = await tokenAuthService.AuthenticateUserAsync(
+                new LoginDto
+                {
+                    EmailOrLogin = DbSeed.User.User5.Email,
+                    Password = DbSeed.User.User5.Password.ToUpper()
+                });
+
+            //Assert
+            result.Status.Should().Be(Status.UNAUTHENTICATED);
+        }
+
+        [Fact]
+        public async Task RefreshUserTokensAsync_ReturnsNotFoundStatusWhenEmailNotExistInToken()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var tokenDbContext = await new InMemoryContext()
+                .GetTokenDatabaseContextAsync();
+            var tokenAuthService = new TokenAuthService(
+                _logger,
+                new TokenRepository(tokenDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var tokenHandler = new TokenHandler(_config);
+            string accessToken = tokenHandler.CreateAccessToken(new UserDto
+            {
+                Id = Guid.NewGuid(),
+                Email = "",
+                Login = "Test5"
             });
+            string refreshToken = tokenHandler.CreateRefreshToken();
 
-            var userEmail = tokenPrincipals.Result!.Claims
-                .Where(c => c.Type == ClaimTypes.Email)
-                .Select(x => x.Value)
-                .FirstOrDefault();
-            var userId = tokenPrincipals.Result!.Claims
-                .Where(c => c.Type == ClaimTypes.NameIdentifier)
-                .Select(x => x.Value)
-                .FirstOrDefault();
-            var emailVerified = tokenPrincipals.Result!.Claims
-                .Where(c => c.Type == "email_verified")
-                .Select(x => x.Value)
-                .FirstOrDefault();
+            //Act
+            var result = await tokenAuthService.RefreshUserTokensAsync(
+                new JwtDto
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken,
+                    Expires = 0
+                });
 
             //Assert
-            userEmail.Should().NotBeNullOrEmpty();
-            userEmail.Should().Be(userDto.Email);
-            userId.Should().NotBeNullOrEmpty();
-            userId.Should().Be(userDto.Id.ToString());
-            emailVerified.Should().NotBeNullOrEmpty();
-            emailVerified.Should().Be("True");
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task RefreshUserTokensAsync_ReturnsNotFoundStatusWhenEmailNotExistInDb()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var tokenDbContext = await new InMemoryContext()
+                .GetTokenDatabaseContextAsync();
+            var tokenAuthService = new TokenAuthService(
+                _logger,
+                new TokenRepository(tokenDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var tokenHandler = new TokenHandler(_config);
+            string accessToken = tokenHandler.CreateAccessToken(new UserDto
+            {
+                Id = Guid.NewGuid(),
+                Email = "TestUser@mail.com",
+                Login = "Test5"
+            });
+            string refreshToken = tokenHandler.CreateRefreshToken();
+
+            //Act
+            var result = await tokenAuthService.RefreshUserTokensAsync(
+                new JwtDto
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken,
+                    Expires = 0
+                });
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task RefreshUserTokensAsync_ReturnsForbiddenStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var tokenDbContext = await new InMemoryContext()
+                .GetTokenDatabaseContextAsync();
+            var tokenAuthService = new TokenAuthService(
+                _logger,
+                new TokenRepository(tokenDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var tokenHandler = new TokenHandler(_config);
+            string accessToken = tokenHandler.CreateAccessToken(new UserDto
+            {
+                Id = DbSeed.User.User4.Id,
+                Email = DbSeed.User.User4.Email,
+                Login = DbSeed.User.User4.Login
+            });
+            string refreshToken = tokenHandler.CreateRefreshToken();
+
+            //Act
+            var result = await tokenAuthService.RefreshUserTokensAsync(
+                new JwtDto
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken,
+                    Expires = 0
+                });
+
+            //Assert
+            result.Status.Should().Be(Status.FORBIDDEN);
+        }
+
+        [Fact]
+        public async Task RefreshUserTokensAsync_ReturnsInvalidRefreshTokenStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var tokenDbContext = await new InMemoryContext()
+                .GetTokenDatabaseContextAsync();
+            var tokenAuthService = new TokenAuthService(
+                _logger,
+                new TokenRepository(tokenDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var tokenHandler = new TokenHandler(_config);
+            string accessToken = tokenHandler.CreateAccessToken(new UserDto
+            {
+                Id = DbSeed.User.User7.Id,
+                Email = DbSeed.User.User7.Email,
+                Login = DbSeed.User.User7.Login
+            });
+            string refreshToken = tokenHandler.CreateRefreshToken();
+
+            //Act
+            var result = await tokenAuthService.RefreshUserTokensAsync(
+                new JwtDto
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken.Remove(refreshToken.Length / 2),
+                    Expires = 0
+                });
+
+            //Assert
+            result.Status.Should().Be(Status.INVALID_REFRESH_TOKEN);
         }
     }
 }
