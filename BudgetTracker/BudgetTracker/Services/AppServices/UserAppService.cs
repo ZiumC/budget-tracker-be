@@ -1,21 +1,61 @@
-﻿using BudgetTracker.Infrastructure.Status;
+﻿using AutoMapper;
+using BudgetTracker.Infrastructure.Security;
+using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.DatabaseModels.MainDb;
+using BudgetTracker.Models.Dtos.User;
+using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
 
 namespace BudgetTracker.Services.AppServices
 {
     public class UserAppService : IUserAppService
     {
+        private readonly IUserRepository _userRepository;
+        private readonly IMapper _mapper;
+        private readonly string _passwordPepper;
 
-        public UserAppService()
+        public UserAppService(
+            IConfiguration config,
+            IUserRepository userRepository,
+            IMapper mapper)
         {
+            _userRepository = userRepository;
+            _mapper = mapper;
+
+            _passwordPepper = config["Application:PasswordPepper"]!;
+        }
+
+        public async Task<ServiceStatus<bool>> RegisterUserAccount(RegisterDto register)
+        {
+            var userByEmail = await _userRepository.GetUserByEmailOrLogin(register.Email);
+            var userByLogin = await _userRepository.GetUserByEmailOrLogin(register.Login);
+            if (userByEmail != null || userByLogin != null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.CONFLICT
+                };
+            }
+            var passwordSalt = Security.GenerateSalt();
+            var userToCreate = _mapper.Map<UserModel>(register);
+
+            string hashedPassword = Security.HashPassword(
+                userToCreate.Password,
+                passwordSalt,
+                _passwordPepper);
+
+            userToCreate.PasswordSalt = passwordSalt;
+            userToCreate.Password = hashedPassword;
+
+            var result = await _userRepository.CreateUserAsync(userToCreate);
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS
+            };
         }
 
         public Task<ServiceStatus<bool>> ConfirmUserEmail()
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<ServiceStatus<bool>> RegisterUserAccount()
         {
             throw new NotImplementedException();
         }

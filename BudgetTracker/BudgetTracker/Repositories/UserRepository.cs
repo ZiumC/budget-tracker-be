@@ -14,6 +14,13 @@ namespace BudgetTracker.Repositories
             _mainDbContext = mainDbContext;
         }
 
+        public async Task<bool> CreateUserAsync(UserModel userToCreate)
+        {
+            _mainDbContext.User.Add(userToCreate);
+            await _mainDbContext.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<UserModel?> GetUserByEmailOrLogin(string emailOrLogin)
         {
             var result = await _mainDbContext.User
