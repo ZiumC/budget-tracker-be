@@ -96,7 +96,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            if (challangeEmailEntity.ExpiriationDate > DateTime.Now)
+            if (challangeEmailEntity.ExpiriationDate < DateTime.Now)
             {
                 await _authRepository
                     .DeleteChallangeEmailModelAsync(challangeEmailEntity);

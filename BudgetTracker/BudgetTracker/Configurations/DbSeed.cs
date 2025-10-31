@@ -1,6 +1,4 @@
-﻿using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
-
-namespace BudgetTracker.Configurations
+﻿namespace BudgetTracker.Configurations
 {
     public static class DbSeed
     {
@@ -18,7 +16,7 @@ namespace BudgetTracker.Configurations
 
         public class ConfirmEmailSeed
         {
-            public ChallangeEmailModel ChallangeNotExpired = new ChallangeEmailModel
+            public ChallangeEmail ChallangeNotExpired = new ChallangeEmail
             {
                 Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
                 ExpiriationDate = DateTime.Parse("31/10/2030"),
@@ -27,7 +25,7 @@ namespace BudgetTracker.Configurations
                 ChallangeCode = "000000001"
             };
 
-            public ChallangeEmailModel ChallangeExpired = new ChallangeEmailModel
+            public ChallangeEmail ChallangeExpired = new ChallangeEmail
             {
                 Id = new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"),
                 ExpiriationDate = DateTime.Parse("31/10/2024"),
@@ -35,6 +33,15 @@ namespace BudgetTracker.Configurations
                 Email = "Test@user112.pl",
                 ChallangeCode = "000000002"
             };
+
+            public class ChallangeEmail
+            {
+                public Guid Id { get; set; }
+                public DateTime ExpiriationDate { get; set; }
+                public required string Login { get; set; }
+                public required string Email { get; set; }
+                public required string ChallangeCode { get; set; }
+            }
         }
 
         public class UserSeed
