@@ -1,0 +1,11 @@
+﻿namespace BudgetTracker.Models.DatabaseModels.AuthorizationDb
+{
+    public class ChallangeEmailModel
+    {
+        public Guid Id { get; set; }
+        public DateTime DateCreated { get; set; }
+        public required string Login { get; set; }
+        public required string Email { get; set; }
+        public required string ChallangeCode { get; set; }
+    }
+}

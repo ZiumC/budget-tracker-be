@@ -21,7 +21,7 @@ namespace BudgetTracker.Infrastructure.Middlewares
             string? token = context.Request.Headers["Authorization"];
             if (token != null)
             {
-                var tokenRepository = context.RequestServices.GetRequiredService<ITokenRepository>();
+                var tokenRepository = context.RequestServices.GetRequiredService<IAuthorizationRepository>();
                 var blockedToken = await tokenRepository
                     .GetBlackListedTokenAsync(token);
 

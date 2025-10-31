@@ -12,7 +12,7 @@ namespace BudgetTracker.Services.AuthServices
 {
     public sealed class TokenAuthService : ITokenAuthService
     {
-        private readonly ITokenRepository _tokenRepository;
+        private readonly IAuthorizationRepository _tokenRepository;
         private readonly IUserRepository _userRepository;
         private readonly IConfiguration _config;
         private readonly IMapper _mapper;
@@ -22,7 +22,7 @@ namespace BudgetTracker.Services.AuthServices
 
         public TokenAuthService(
             ILogger<TokenAuthService> logger,
-            ITokenRepository tokenRepository,
+            IAuthorizationRepository tokenRepository,
             IUserRepository userRepository,
             IMapper mapper,
             IConfiguration config)
@@ -61,7 +61,7 @@ namespace BudgetTracker.Services.AuthServices
             }
 
             string[] token = tokenToRevocate.Split(" ");
-            bool result = await _tokenRepository.SaveTokenAsync(new JwtTokenModel
+            bool result = await _tokenRepository.SaveTokenAsync(new BlackListTokenModel
             {
                 Type = token.Length > 0 ? token[0] : null,
                 AccessToken = token.Length > 0 ? token[1] : token[0],

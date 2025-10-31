@@ -1,11 +1,9 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
-using BudgetTracker.Infrastructure.Authorization.Policies;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AuthServices.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -141,7 +139,6 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Auth.Recovation)]
-        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         public async Task<IActionResult> RevocateToken()
         {
             var serviceStatus = await _tokenAuthService
