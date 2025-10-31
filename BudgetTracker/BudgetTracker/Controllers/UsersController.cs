@@ -37,7 +37,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> RegisterUserAccount(RegisterDto register)
         {
             var serviceStatus = await _userAppService
-                .RegisterUserAccount(register);
+                .RegisterUserAccountAsync(register);
 
             if (serviceStatus.Status == Status.CONFLICT)
             {
