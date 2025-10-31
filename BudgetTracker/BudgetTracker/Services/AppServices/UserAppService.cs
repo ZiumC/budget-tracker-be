@@ -15,6 +15,7 @@ namespace BudgetTracker.Services.AppServices
         private readonly IAuthorizationRepository _authRepository;
         private readonly IMapper _mapper;
         private readonly string _passwordPepper;
+        private readonly int _challangeDaysValid;
 
         public UserAppService(
             IConfiguration config,
@@ -27,6 +28,7 @@ namespace BudgetTracker.Services.AppServices
             _mapper = mapper;
 
             _passwordPepper = config["Application:PasswordPepper"]!;
+            _challangeDaysValid = config.GetValue<int>("Application:ChallangeValidInDays");
         }
 
         public async Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register)
@@ -56,6 +58,7 @@ namespace BudgetTracker.Services.AppServices
             {
                 var emailDetails = _mapper.Map<ChallangeEmailModel>(userToCreate);
                 emailDetails.ChallangeCode = Security.GenerateChallangeCode();
+                emailDetails.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
                 await _authRepository.SaveEmailToConfirmation(emailDetails);
             }
 
@@ -90,6 +93,16 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND
+                };
+            }
+
+            if (challangeEmailEntity.ExpiriationDate > DateTime.Now)
+            {
+                await _authRepository
+                    .DeleteChallangeEmailModelAsync(challangeEmailEntity);
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.EXPIRED
                 };
             }
 

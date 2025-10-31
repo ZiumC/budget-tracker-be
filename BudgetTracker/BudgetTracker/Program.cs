@@ -173,7 +173,7 @@ builder.Services.AddCors(options =>
        name: "front",
        policy =>
         {
-            policy.WithOrigins(config["Frontent:http"]!, config["Frontent:https"]!);
+            policy.WithOrigins(config["Frontend:http"]!, config["Frontend:https"]!);
             policy.WithExposedHeaders("X-Trace-Id");
             policy.WithHeaders("content-type");
             policy.WithMethods("GET", "POST", "PUT", "DELETE", "PATCH");

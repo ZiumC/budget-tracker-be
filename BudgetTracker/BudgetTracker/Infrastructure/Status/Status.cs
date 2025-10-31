@@ -14,6 +14,7 @@
         AUTHENTICATED = 9,
         FORBIDDEN = 10,
         INVALID_REFRESH_TOKEN = 11,
-        SUSPENDED = 13
+        SUSPENDED = 13,
+        EXPIRED = 14
     }
 }

@@ -383,9 +383,9 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
-            modelBuilder.Entity<UserModel>(b =>
+            modelBuilder.Entity<UserModel>(u =>
             {
-                b.HasData(new UserModel
+                u.HasData(new UserModel
                 {
                     Id = DbSeed.User.User1.Id,
                     Email = DbSeed.User.User1.Email,
@@ -395,11 +395,8 @@ namespace BudgetTracker.DbContexts
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
                 });
-            });
 
-            modelBuilder.Entity<UserModel>(b =>
-            {
-                b.HasData(new UserModel
+                u.HasData(new UserModel
                 {
                     Id = DbSeed.User.User2.Id,
                     Email = DbSeed.User.User2.Email,
@@ -409,11 +406,8 @@ namespace BudgetTracker.DbContexts
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
                 });
-            });
 
-            modelBuilder.Entity<UserModel>(b =>
-            {
-                b.HasData(new UserModel
+                u.HasData(new UserModel
                 {
                     Id = DbSeed.User.User3.Id,
                     Email = DbSeed.User.User3.Email,
@@ -423,11 +417,8 @@ namespace BudgetTracker.DbContexts
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
                 });
-            });
 
-            modelBuilder.Entity<UserModel>(b =>
-            {
-                b.HasData(new UserModel
+                u.HasData(new UserModel
                 {
                     Id = DbSeed.User.User4.Id,
                     Email = DbSeed.User.User4.Email,
@@ -438,11 +429,8 @@ namespace BudgetTracker.DbContexts
                     SuspendedDate = DateTime.Parse("31/12/2026"),
                     IsEmailConfirmed = true,
                 });
-            });
 
-            modelBuilder.Entity<UserModel>(b =>
-            {
-                b.HasData(new UserModel
+                u.HasData(new UserModel
                 {
                     Id = DbSeed.User.User5.Id,
                     Email = DbSeed.User.User5.Email,
@@ -452,11 +440,8 @@ namespace BudgetTracker.DbContexts
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
                 });
-            });
 
-            modelBuilder.Entity<UserModel>(b =>
-            {
-                b.HasData(new UserModel
+                u.HasData(new UserModel
                 {
                     Id = DbSeed.User.User6.Id,
                     Email = DbSeed.User.User6.Email,
@@ -466,11 +451,8 @@ namespace BudgetTracker.DbContexts
                     LoginAttempts = 0,
                     IsEmailConfirmed = false,
                 });
-            });
 
-            modelBuilder.Entity<UserModel>(b =>
-            {
-                b.HasData(new UserModel
+                u.HasData(new UserModel
                 {
                     Id = DbSeed.User.User7.Id,
                     Email = DbSeed.User.User7.Email,
@@ -479,6 +461,28 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User7.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                });
+
+                u.HasData(new UserModel
+                {
+                    Id = DbSeed.Confirm.ChallangeNotExpired.Id,
+                    Email = DbSeed.Confirm.ChallangeNotExpired.Email,
+                    Login = DbSeed.Confirm.ChallangeNotExpired.Login,
+                    Password = "test",
+                    PasswordSalt = "test",
+                    LoginAttempts = 0,
+                    IsEmailConfirmed = false,
+                });
+
+                u.HasData(new UserModel
+                {
+                    Id = DbSeed.Confirm.ChallangeExpired.Id,
+                    Email = DbSeed.Confirm.ChallangeExpired.Email,
+                    Login = DbSeed.Confirm.ChallangeExpired.Login,
+                    Password = "test",
+                    PasswordSalt = "test",
+                    LoginAttempts = 0,
+                    IsEmailConfirmed = false,
                 });
             });
 
@@ -492,10 +496,7 @@ namespace BudgetTracker.DbContexts
                     DateEnd = DbSeed.BudgetDate.JanEndDate,
                     IdUser = DbSeed.User.User1.Id
                 });
-            });
 
-            modelBuilder.Entity<BudgetModel>(b =>
-            {
                 b.HasData(new BudgetModel
                 {
                     Id = DbSeed.Budget.Feb,
@@ -504,10 +505,7 @@ namespace BudgetTracker.DbContexts
                     DateEnd = DbSeed.BudgetDate.FebEndDate,
                     IdUser = DbSeed.User.User1.Id
                 });
-            });
 
-            modelBuilder.Entity<BudgetModel>(b =>
-            {
                 b.HasData(new BudgetModel
                 {
                     Id = DbSeed.Budget.Mar,

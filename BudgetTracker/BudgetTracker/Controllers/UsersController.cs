@@ -89,6 +89,13 @@ namespace BudgetTracker.Controllers
                     _config["Application:ErrorMessages:ChallangeEmailNotExist"]));
             }
 
+            if (serviceStatus.Status == Status.EXPIRED)
+            {
+                return StatusCode(
+                    410,
+                    _errorResponse.Create410ErrorModel(HttpContext.Request.Path));
+            }
+
             if (serviceStatus.Status != Status.SUCCESS)
             {
                 return StatusCode(

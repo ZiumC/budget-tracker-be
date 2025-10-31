@@ -1,8 +1,11 @@
-﻿namespace BudgetTracker.Configurations
+﻿using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
+
+namespace BudgetTracker.Configurations
 {
     public static class DbSeed
     {
         public static UserSeed User = new UserSeed();
+        public static ConfirmEmailSeed Confirm = new ConfirmEmailSeed();
         public static BudgetSeed Budget = new BudgetSeed();
         public static PlannedPaymentSeed PlannedPayment = new PlannedPaymentSeed();
         public static PaymentSeed Payment = new PaymentSeed();
@@ -12,6 +15,27 @@
         public static IncomeSeed Income = new IncomeSeed();
         public static IncomeCategorySeed IncomeCategory = new IncomeCategorySeed();
         public static IncomeCategoryAssignmentSeed IncomeCategoryAssignment = new IncomeCategoryAssignmentSeed();
+
+        public class ConfirmEmailSeed
+        {
+            public ChallangeEmailModel ChallangeNotExpired = new ChallangeEmailModel
+            {
+                Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
+                ExpiriationDate = DateTime.Parse("31/10/2030"),
+                Login = "TestUser111",
+                Email = "Test@user111.pl",
+                ChallangeCode = "000000001"
+            };
+
+            public ChallangeEmailModel ChallangeExpired = new ChallangeEmailModel
+            {
+                Id = new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"),
+                ExpiriationDate = DateTime.Parse("31/10/2024"),
+                Login = "TestUser112",
+                Email = "Test@user112.pl",
+                ChallangeCode = "000000002"
+            };
+        }
 
         public class UserSeed
         {
