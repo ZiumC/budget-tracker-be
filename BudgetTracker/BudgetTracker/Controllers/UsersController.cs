@@ -68,15 +68,14 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> ConfirmUserEmail(ChallangeEmailDto challangeEmail)
         {
             var serviceStatus = await _userAppService
-                .ConfirmUserEmail(
+                .ConfirmUserEmailAsync(
                     challangeEmail,
                     HttpContext);
 
             _logger.LogInformation($"UserAppService.ConfirmUserEmail status is {serviceStatus.Status}");
 
             if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED ||
-                serviceStatus.Status == Status.FAILURE)
+                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED)
             {
                 return BadRequest(_errorResponse.Create400ErrorModel(
                     HttpContext.Request.Path,
