@@ -121,5 +121,89 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
+
+        [Fact]
+        public async Task Should_ReturnGone_WhenChallangeIsExpired()
+        {
+            //Arrange
+            string confirmUri = "/api/Users/confirm";
+            var emailChallangeDto = new ChallangeEmailDto
+            {
+                Email = DbSeed.Confirm.ChallangeExpired.Email,
+                Code = DbSeed.Confirm.ChallangeExpired.ChallangeCode
+            };
+
+            //Act
+            var response = await _client.PostAsJsonAsync(
+                confirmUri,
+                emailChallangeDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.Gone);
+        }
+
+        [Fact]
+        public async Task Should_ReturnGone_WhenChallangeIsNotExpired()
+        {
+            //Arrange
+            string confirmUri = "/api/Users/confirm";
+            var emailChallangeDto = new ChallangeEmailDto
+            {
+                Email = DbSeed.Confirm.ChallangeNotExpired.Email,
+                Code = DbSeed.Confirm.ChallangeNotExpired.ChallangeCode
+            };
+
+            //Act
+            var response = await _client.PostAsJsonAsync(
+                confirmUri,
+                emailChallangeDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenChallangeIsInvalid()
+        {
+            //Arrange
+            string confirmUri = "/api/Users/confirm";
+            var emailChallangeDto = new ChallangeEmailDto
+            {
+                Email = DbSeed.Confirm.ChallangeNotExpired.Email,
+                Code = "000000000"
+            };
+
+            //Act
+            var response = await _client.PostAsJsonAsync(
+                confirmUri,
+                emailChallangeDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
+        [Fact]
+        public async Task Should_ReturnUnprocessableEntity_WhenCodeIsInvalid()
+        {
+            //Arrange
+            string confirmUri = "/api/Users/confirm";
+            var emailChallangeDto = new ChallangeEmailDto
+            {
+                Email = DbSeed.Confirm.ChallangeNotExpired.Email,
+                Code = "0o0-000-0"
+            };
+
+            //Act
+            var response = await _client.PostAsJsonAsync(
+                confirmUri,
+                emailChallangeDto);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        }
     }
 }
