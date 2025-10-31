@@ -75,7 +75,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Conflict");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status409Conflict);
-            responseProblem?.Message.Should().Be("Resource alreaty exist");
+            responseProblem?.Message.Should().Be("Resource already exist");
         }
     }
 }
