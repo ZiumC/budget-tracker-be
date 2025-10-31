@@ -3,6 +3,7 @@ using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Infrastructure.Security;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AuthServices.Interfaces;
@@ -105,7 +106,7 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            var userDto = _mapper.Map<UserDto>(userData);
+            var userDto = _mapper.Map<GetUserDto>(userData);
             DateTime? suspendedDate = userDto.SuspendedDate;
             if (suspendedDate != null && suspendedDate.Value > DateTime.Now)
             {
@@ -197,7 +198,7 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            var userDto = _mapper.Map<UserDto>(userData);
+            var userDto = _mapper.Map<GetUserDto>(userData);
             DateTime? suspendedDate = userDto.SuspendedDate;
             if (suspendedDate != null && suspendedDate.Value > DateTime.Now)
             {

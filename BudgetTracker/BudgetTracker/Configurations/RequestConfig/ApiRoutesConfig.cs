@@ -14,6 +14,7 @@
         public static class User
         {
             public const string Register = "register";
+            public const string Confirm = "confirm";
         }
 
         public static class Budget

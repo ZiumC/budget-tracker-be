@@ -34,7 +34,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(409, "Conflict", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.Register)]
-        public async Task<IActionResult> RegisterUserAccount(RegisterDto register)
+        public async Task<IActionResult> RegisterUserAccount(RegisterUserDto register)
         {
             var serviceStatus = await _userAppService
                 .RegisterUserAccountAsync(register);
@@ -52,6 +52,13 @@ namespace BudgetTracker.Controllers
                     512,
                     _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
+
+            return NoContent();
+        }
+
+        [HttpPost(ApiRoutesConfig.User.Confirm)]
+        public async Task<IActionResult> ConfirmUserEmail()
+        {
 
             return NoContent();
         }

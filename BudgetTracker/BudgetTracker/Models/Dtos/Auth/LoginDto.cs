@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace BudgetTracker.Models.Dtos.User
+namespace BudgetTracker.Models.Dtos.Auth
 {
     public class LoginDto
     {

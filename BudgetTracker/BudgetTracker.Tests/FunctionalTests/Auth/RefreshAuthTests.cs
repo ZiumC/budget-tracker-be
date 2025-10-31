@@ -1,5 +1,5 @@
 ﻿using BudgetTracker.Configurations;
-using BudgetTracker.Models.Dtos.User;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;

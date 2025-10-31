@@ -54,7 +54,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 new UserRepository(mainDbContext),
                 new AuthorizationRepository(authDbContext),
                 _mapper);
-            var registerForm = new RegisterDto
+            var registerForm = new RegisterUserDto
             {
                 Email = DbSeed.User.User7.Email,
                 Login = Guid.NewGuid().ToString(),
@@ -82,7 +82,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 new UserRepository(mainDbContext),
                 new AuthorizationRepository(authDbContext),
                 _mapper);
-            var registerForm = new RegisterDto
+            var registerForm = new RegisterUserDto
             {
                 Email = "AAAAAAAA@AAAA.aa",
                 Login = DbSeed.User.User7.Login,
@@ -110,7 +110,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 new UserRepository(mainDbContext),
                 new AuthorizationRepository(authDbContext),
                 _mapper);
-            var registerForm = new RegisterDto
+            var registerForm = new RegisterUserDto
             {
                 Email = "AAAAAAAA@AAAA.aa",
                 Login = Guid.NewGuid().ToString(),

@@ -1,6 +1,6 @@
 ﻿using BudgetTracker.Models.Dtos;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.Statistics;
-using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Models.ErrorModels;
 using Newtonsoft.Json;
 

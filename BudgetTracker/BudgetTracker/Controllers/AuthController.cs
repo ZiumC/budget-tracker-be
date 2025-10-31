@@ -1,7 +1,7 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
-using BudgetTracker.Models.Dtos.User;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;

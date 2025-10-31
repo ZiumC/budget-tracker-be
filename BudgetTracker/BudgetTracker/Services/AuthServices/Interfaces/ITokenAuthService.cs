@@ -1,5 +1,5 @@
 ﻿using BudgetTracker.Infrastructure.Status;
-using BudgetTracker.Models.Dtos.User;
+using BudgetTracker.Models.Dtos.Auth;
 
 namespace BudgetTracker.Services.AuthServices.Interfaces
 {

@@ -3,6 +3,7 @@ using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Infrastructure.MapperProfiles;
 using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories;
 using BudgetTracker.Services.AuthServices;
@@ -186,7 +187,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 _mapper,
                 _config);
             var tokenHandler = new TokenHandler(_config);
-            string accessToken = tokenHandler.CreateAccessToken(new UserDto
+            string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
                 Id = Guid.NewGuid(),
                 Email = "",
@@ -222,7 +223,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 _mapper,
                 _config);
             var tokenHandler = new TokenHandler(_config);
-            string accessToken = tokenHandler.CreateAccessToken(new UserDto
+            string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
                 Id = Guid.NewGuid(),
                 Email = "TestUser@mail.com",
@@ -258,7 +259,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 _mapper,
                 _config);
             var tokenHandler = new TokenHandler(_config);
-            string accessToken = tokenHandler.CreateAccessToken(new UserDto
+            string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
                 Id = DbSeed.User.User4.Id,
                 Email = DbSeed.User.User4.Email,
@@ -294,7 +295,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 _mapper,
                 _config);
             var tokenHandler = new TokenHandler(_config);
-            string accessToken = tokenHandler.CreateAccessToken(new UserDto
+            string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
                 Id = DbSeed.User.User7.Id,
                 Email = DbSeed.User.User7.Email,
