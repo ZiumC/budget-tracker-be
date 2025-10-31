@@ -13,7 +13,7 @@
 
         public static class User
         {
-            public const string Register = "/register";
+            public const string Register = "register";
         }
 
         public static class Budget
