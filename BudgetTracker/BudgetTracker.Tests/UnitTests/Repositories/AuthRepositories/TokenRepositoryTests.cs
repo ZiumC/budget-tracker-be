@@ -13,8 +13,8 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
             //Arrange
             var dbContext = await new InMemoryContext()
                 .GetTokenDatabaseContextAsync();
-            var tokenRepository = new TokenRepository(dbContext);
-            var tokenToSave = new JwtTokenModel
+            var tokenRepository = new AuthorizationRepository(dbContext);
+            var tokenToSave = new BlackListTokenModel
             {
                 Type = "Bearer",
                 AccessToken = "eyMoCkEdAcCeSsToKeN111=",

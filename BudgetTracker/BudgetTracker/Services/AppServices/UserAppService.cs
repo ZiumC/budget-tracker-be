@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Infrastructure.Security;
 using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
 using BudgetTracker.Models.DatabaseModels.MainDb;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
@@ -11,15 +12,18 @@ namespace BudgetTracker.Services.AppServices
     public class UserAppService : IUserAppService
     {
         private readonly IUserRepository _userRepository;
+        private readonly IAuthorizationRepository _authRepository;
         private readonly IMapper _mapper;
         private readonly string _passwordPepper;
 
         public UserAppService(
             IConfiguration config,
             IUserRepository userRepository,
+            IAuthorizationRepository authRepository,
             IMapper mapper)
         {
             _userRepository = userRepository;
+            _authRepository = authRepository;
             _mapper = mapper;
 
             _passwordPepper = config["Application:PasswordPepper"]!;
@@ -48,6 +52,12 @@ namespace BudgetTracker.Services.AppServices
             userToCreate.Password = hashedPassword;
 
             var result = await _userRepository.CreateUserAsync(userToCreate);
+            if (result)
+            {
+                var emailDetails = _mapper.Map<ChallangeEmailModel>(userToCreate);
+                emailDetails.ChallangeCode = Security.GenerateChallangeCode();
+                await _authRepository.SaveEmailToConfirmation(emailDetails);
+            }
 
             return new ServiceStatus<bool>
             {

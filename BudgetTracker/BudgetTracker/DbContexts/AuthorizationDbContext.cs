@@ -3,13 +3,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.DbContexts
 {
-    public class TokenDbContext : DbContext
+    public class AuthorizationDbContext : DbContext
     {
-        public TokenDbContext(DbContextOptions<TokenDbContext> options) : base(options)
+        public AuthorizationDbContext(DbContextOptions<AuthorizationDbContext> options) : base(options)
         {
         }
 
-        public TokenDbContext()
+        public AuthorizationDbContext()
         {
         }
 
@@ -22,15 +22,24 @@ namespace BudgetTracker.DbContexts
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<JwtTokenModel>(t =>
+            modelBuilder.Entity<BlackListTokenModel>(t =>
             {
                 t.HasKey(t => t.Id);
                 t.Property(t => t.Type).HasMaxLength(255);
                 t.Property(t => t.AccessToken).IsRequired().HasMaxLength(1000);
                 t.Property(t => t.DateCreated).IsRequired();
             });
+
+            modelBuilder.Entity<ChallangeEmailModel>(t =>
+            {
+                t.HasKey(t => t.Id);
+                t.Property(t => t.DateCreated);
+                t.Property(t => t.Email).IsRequired().HasMaxLength(150);
+                t.Property(t => t.ChallangeCode).IsRequired().HasMaxLength(9);
+            });
         }
 
-        public DbSet<JwtTokenModel> JwtToken { get; set; }
+        public DbSet<BlackListTokenModel> BlackListToken { get; set; }
+        public DbSet<ChallangeEmailModel> ChallangeEmail { get; set; }
     }
 }

@@ -18,14 +18,14 @@ namespace BudgetTracker.Tests.DbContexts
             return mainDb;
         }
 
-        public async Task<TokenDbContext> GetTokenDatabaseContextAsync()
+        public async Task<AuthorizationDbContext> GetTokenDatabaseContextAsync()
         {
-            var options = new DbContextOptionsBuilder<TokenDbContext>()
+            var options = new DbContextOptionsBuilder<AuthorizationDbContext>()
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .ConfigureWarnings(x => x.Ignore(InMemoryEventId.TransactionIgnoredWarning))
                 .Options;
 
-            var tokenDb = new TokenDbContext(options);
+            var tokenDb = new AuthorizationDbContext(options);
             await tokenDb.Database.EnsureCreatedAsync();
             return tokenDb;
         }

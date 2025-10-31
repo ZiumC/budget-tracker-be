@@ -74,11 +74,11 @@ builder.Services.AddTransient<IPaymentAppService, PaymentAppService>();
 builder.Services.AddTransient<IPaginationAppService, PaginationAppService>();
 builder.Services.AddTransient<ICategoryAppService, CategoryAppService>();
 builder.Services.AddTransient<IStatisticsAppService, StatisticsAppService>();
-builder.Services.AddTransient<ITokenRepository, TokenRepository>();
+builder.Services.AddTransient<IAuthorizationRepository, AuthorizationRepository>();
 builder.Services.AddTransient<ITokenAuthService, TokenAuthService>();
 builder.Services.AddSingleton<IAuthorizationHandler, EmailVerifiedHandler>();
 builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:MainDb"));
-builder.Services.AddDbContext<TokenDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:AuthorizationDb"));
+builder.Services.AddDbContext<AuthorizationDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:AuthorizationDb"));
 builder.Services.AddControllers();
 builder.Services.Configure<ApiBehaviorOptions>(opt =>
 {

@@ -9,11 +9,11 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace BudgetTracker.Migrations.SqlTokenDbContext
+namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
 {
-    [DbContext(typeof(TokenDbContext))]
-    [Migration("20251027133621_Task-143_AlteredTokenBlackListTable")]
-    partial class Task143_AlteredTokenBlackListTable
+    [DbContext(typeof(AuthorizationDbContext))]
+    [Migration("20251030140559_Task-177_AlteretTableChallangeEmail")]
+    partial class Task177_AlteretTableChallangeEmail
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,7 +25,7 @@ namespace BudgetTracker.Migrations.SqlTokenDbContext
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.AuthorizationDb.JwtTokenModel", b =>
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.AuthorizationDb.BlackListTokenModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -45,7 +45,35 @@ namespace BudgetTracker.Migrations.SqlTokenDbContext
 
                     b.HasKey("Id");
 
-                    b.ToTable("JwtToken");
+                    b.ToTable("BlackListToken");
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.AuthorizationDb.ChallangeEmailModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ChallangeCode")
+                        .IsRequired()
+                        .HasMaxLength(9)
+                        .HasColumnType("nvarchar(9)");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ChallangeEmail");
                 });
 #pragma warning restore 612, 618
         }

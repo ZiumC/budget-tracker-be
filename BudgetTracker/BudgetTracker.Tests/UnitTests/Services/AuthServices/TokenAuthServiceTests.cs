@@ -64,7 +64,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
                 _logger,
-                new TokenRepository(tokenDbContext),
+                new AuthorizationRepository(tokenDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -91,7 +91,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
                 _logger,
-                new TokenRepository(tokenDbContext),
+                new AuthorizationRepository(tokenDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -118,7 +118,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
                 _logger,
-                new TokenRepository(tokenDbContext),
+                new AuthorizationRepository(tokenDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -154,7 +154,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
                 _logger,
-                new TokenRepository(tokenDbContext),
+                new AuthorizationRepository(tokenDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -181,7 +181,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
                 _logger,
-                new TokenRepository(tokenDbContext),
+                new AuthorizationRepository(tokenDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -217,7 +217,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
                 _logger,
-                new TokenRepository(tokenDbContext),
+                new AuthorizationRepository(tokenDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -253,7 +253,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
                 _logger,
-                new TokenRepository(tokenDbContext),
+                new AuthorizationRepository(tokenDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -289,7 +289,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetTokenDatabaseContextAsync();
             var tokenAuthService = new TokenAuthService(
                 _logger,
-                new TokenRepository(tokenDbContext),
+                new AuthorizationRepository(tokenDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);

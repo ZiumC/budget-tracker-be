@@ -1,6 +1,6 @@
 ﻿namespace BudgetTracker.Models.DatabaseModels.AuthorizationDb
 {
-    public class JwtTokenModel
+    public class BlackListTokenModel
     {
         public Guid Id { get; set; }
         public string? Type { get; set; }

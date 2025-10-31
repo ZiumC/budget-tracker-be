@@ -5,15 +5,23 @@ namespace BudgetTracker.Infrastructure.Security
 {
     public sealed class Security
     {
+        public static string GenerateChallangeCode()
+        {
+            const string baseCharacters = "0123456789";
+            Random random = new Random();
+            return new string(Enumerable.Repeat(baseCharacters, 9)
+                .Select(s => s[random.Next(s.Length)]).ToArray());
+        }
+
         public static string GenerateSalt()
         {
             string result = "";
-            string base_chars = "abcdefghijklmnouprstwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const string baseCharacters = "abcdefghijklmnouprstwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
             for (int i = 0; i < new Random().Next(10, 20); i++)
             {
                 Random random = new Random();
-                char c = base_chars[random.Next(base_chars.Length)];
+                char c = baseCharacters[random.Next(baseCharacters.Length)];
                 result = result + c;
             }
 
