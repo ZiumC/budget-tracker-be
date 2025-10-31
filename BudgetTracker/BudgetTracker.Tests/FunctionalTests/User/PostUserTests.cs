@@ -21,7 +21,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         {
             //Arrange
             string registerUrl = "/api/Users/register";
-            var registerForm = new RegisterDto
+            var registerForm = new RegisterUserDto
             {
                 Email = "aaaa",
                 Login = Guid.NewGuid().ToString(),
@@ -49,7 +49,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         {
             //Arrange
             string registerUrl = "/api/Users/register";
-            var registerForm = new RegisterDto
+            var registerForm = new RegisterUserDto
             {
                 Email = "aaaa@aa.aa",
                 Login = Guid.NewGuid().ToString(),
@@ -77,7 +77,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         {
             //Arrange
             string registerUrl = "/api/Users/register";
-            var registerForm = new RegisterDto
+            var registerForm = new RegisterUserDto
             {
                 Email = DbSeed.User.User7.Email,
                 Login = DbSeed.User.User7.Login,
@@ -105,7 +105,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         {
             //Arrange
             string registerUrl = "/api/Users/register";
-            var registerForm = new RegisterDto
+            var registerForm = new RegisterUserDto
             {
                 Email = "Test@user.pl",
                 Login = "TeUsr",

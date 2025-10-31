@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
 using BudgetTracker.Models.DatabaseModels.MainDb;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 
 namespace BudgetTracker.Infrastructure.MapperProfiles
@@ -11,13 +12,13 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
         {
             CreateMap<LoginDto, string>()
                 .ConvertUsing(source => source.Password ?? string.Empty);
-            CreateMap<UserModel, UserDto>()
+            CreateMap<UserModel, GetUserDto>()
                 .ForMember(dest => dest.Id, act => act.MapFrom(src => src.Id))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.IsEmailConfirmed, act => act.MapFrom(src => src.IsEmailConfirmed))
                 .ForMember(dest => dest.SuspendedDate, act => act.MapFrom(src => src.SuspendedDate));
-            CreateMap<RegisterDto, UserModel>()
+            CreateMap<RegisterUserDto, UserModel>()
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
                 .ForMember(dest => dest.LoginAttempts, act => act.MapFrom(src => 0))

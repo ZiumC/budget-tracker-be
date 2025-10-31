@@ -5,7 +5,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
 {
     public interface IUserAppService
     {
-        public Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterDto register);
+        public Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register);
         public Task<ServiceStatus<bool>> ConfirmUserEmail();
     }
 }

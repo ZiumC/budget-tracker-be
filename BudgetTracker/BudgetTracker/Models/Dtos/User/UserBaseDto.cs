@@ -2,7 +2,7 @@
 
 namespace BudgetTracker.Models.Dtos.User
 {
-    public class RegisterDto
+    public class UserBaseDto
     {
         [Required]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
@@ -12,11 +12,23 @@ namespace BudgetTracker.Models.Dtos.User
         [Required]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
         [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
+        [RegularExpression("^[\\w\\-\\.]+@([\\w-]+\\.)+[\\w-]{2,}$|[\\w\\-\\.]+")]
         public required string Login { get; set; }
+    }
+
+    public class RegisterUserDto : UserBaseDto
+    {
         [Required]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
         [MaxLength(20, ErrorMessage = "Maximum length is {1}.")]
         [RegularExpression("((?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\\W]).{6,20})", ErrorMessage = "Provided password doesn't meet requirements")]
         public required string Password { get; set; }
+    }
+
+    public class GetUserDto : UserBaseDto
+    {
+        public required Guid Id { get; set; }
+        public DateTime SuspendedDate { get; set; }
+        public bool IsEmailConfirmed { get; set; }
     }
 }

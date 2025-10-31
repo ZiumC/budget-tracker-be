@@ -1,4 +1,5 @@
-﻿using BudgetTracker.Models.Dtos.User;
+﻿using BudgetTracker.Models.Dtos.Auth;
+using BudgetTracker.Models.Dtos.User;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
@@ -37,7 +38,7 @@ namespace BudgetTracker.Infrastructure.Handlers
         }
 
 
-        public string CreateAccessToken(UserDto user)
+        public string CreateAccessToken(GetUserDto user)
         {
             SecurityTokenDescriptor tokenDescriptior = null;
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey));

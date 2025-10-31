@@ -1,4 +1,4 @@
-﻿namespace BudgetTracker.Models.Dtos.User
+﻿namespace BudgetTracker.Models.Dtos.Auth
 {
     public class JwtDto
     {

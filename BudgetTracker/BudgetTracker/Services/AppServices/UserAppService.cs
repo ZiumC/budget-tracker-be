@@ -29,7 +29,7 @@ namespace BudgetTracker.Services.AppServices
             _passwordPepper = config["Application:PasswordPepper"]!;
         }
 
-        public async Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterDto register)
+        public async Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register)
         {
             var userByEmail = await _userRepository.GetUserByEmailOrLogin(register.Email);
             var userByLogin = await _userRepository.GetUserByEmailOrLogin(register.Login);

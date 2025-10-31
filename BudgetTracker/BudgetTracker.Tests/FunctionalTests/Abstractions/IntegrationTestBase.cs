@@ -1,6 +1,6 @@
 ﻿using BudgetTracker.Configurations;
 using BudgetTracker.DbContexts;
-using BudgetTracker.Models.Dtos.User;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Tests.Utils.Extensions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
