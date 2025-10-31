@@ -99,5 +99,27 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status409Conflict);
             responseProblem?.Message.Should().Be("Resource already exist");
         }
+
+        [Fact]
+        public async Task Should_ReturnNoContent_WhenFormIsValid()
+        {
+            //Arrange
+            string registerUrl = "/api/Users/register";
+            var registerForm = new RegisterDto
+            {
+                Email = "Test@user.pl",
+                Login = "TeUsr",
+                Password = "Th!sMyS3cure"
+            };
+
+            //Act
+            var response = await _client.PostAsJsonAsync(
+                registerUrl,
+                registerForm);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
     }
 }
