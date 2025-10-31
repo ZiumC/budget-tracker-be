@@ -28,7 +28,7 @@ namespace BudgetTracker.Repositories
                        .FirstOrDefaultAsync();
         }
 
-        public async Task<ChallangeEmailModel?> GetEmailToConfirm(string email)
+        public async Task<ChallangeEmailModel?> GetEmailToConfirmAsync(string email)
         {
             return await _tokenDbContext.ChallangeEmail
                 .Where(c => c.Email.Equals(email))
@@ -36,7 +36,7 @@ namespace BudgetTracker.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<bool> SaveEmailToConfirmation(ChallangeEmailModel email)
+        public async Task<bool> SaveEmailToConfirmationAsync(ChallangeEmailModel email)
         {
             _tokenDbContext.ChallangeEmail.Add(email);
             await _tokenDbContext.SaveChangesAsync();
@@ -46,6 +46,13 @@ namespace BudgetTracker.Repositories
         public async Task<bool> SaveTokenAsync(BlackListTokenModel token)
         {
             _tokenDbContext.BlackListToken.Add(token);
+            await _tokenDbContext.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> UpdateEmailToConfirmAsync(ChallangeEmailModel email)
+        {
+            _tokenDbContext.ChallangeEmail.Update(email);
             await _tokenDbContext.SaveChangesAsync();
             return true;
         }

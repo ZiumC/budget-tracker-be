@@ -15,6 +15,7 @@
         FORBIDDEN = 10,
         INVALID_REFRESH_TOKEN = 11,
         SUSPENDED = 13,
-        EXPIRED = 14
+        EXPIRED = 14,
+        NOT_EXPIRED = 15
     }
 }

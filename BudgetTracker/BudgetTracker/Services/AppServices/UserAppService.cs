@@ -59,7 +59,7 @@ namespace BudgetTracker.Services.AppServices
                 var emailDetails = _mapper.Map<ChallangeEmailModel>(userToCreate);
                 emailDetails.ChallangeCode = Security.GenerateChallangeCode();
                 emailDetails.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
-                await _authRepository.SaveEmailToConfirmation(emailDetails);
+                await _authRepository.SaveEmailToConfirmationAsync(emailDetails);
             }
 
             return new ServiceStatus<bool>
@@ -87,7 +87,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var challangeEmailEntity = await _authRepository
-                .GetEmailToConfirm(emailToConfirm);
+                .GetEmailToConfirmAsync(emailToConfirm);
             if (challangeEmailEntity == null)
             {
                 return new ServiceStatus<bool>
@@ -137,6 +137,63 @@ namespace BudgetTracker.Services.AppServices
 
             var deletedResult = await _authRepository
                 .DeleteChallangeEmailModelAsync(challangeEmailEntity);
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> RegenerateCode(HttpContext context)
+        {
+            string? emailToConfirm = context.Request.Headers["x-email-confirm"];
+            if (string.IsNullOrEmpty(emailToConfirm))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            var userEntity = await _userRepository
+                .GetUserByEmailOrLogin(emailToConfirm);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            if (userEntity.IsEmailConfirmed)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.VALIDATION_FAILURE
+                };
+            }
+
+            var challangeEmailEntity = await _authRepository
+                .GetEmailToConfirmAsync(emailToConfirm);
+            if (challangeEmailEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            if (challangeEmailEntity.ExpiriationDate >= DateTime.Now)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_EXPIRED
+                };
+            }
+
+            challangeEmailEntity.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
+            challangeEmailEntity.ChallangeCode = Security.GenerateChallangeCode();
+            await _authRepository.UpdateEmailToConfirmAsync(challangeEmailEntity);
 
             return new ServiceStatus<bool>
             {

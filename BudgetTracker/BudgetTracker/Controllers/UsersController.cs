@@ -64,6 +64,11 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="challangeEmail"></param>
         /// <returns></returns>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Uncprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.Confirm)]
         public async Task<IActionResult> ConfirmUserEmail(ChallangeEmailDto challangeEmail)
         {
@@ -95,6 +100,42 @@ namespace BudgetTracker.Controllers
                     410,
                     _errorResponse.Create410ErrorModel(HttpContext.Request.Path));
             }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
+        }
+
+        [HttpPost(ApiRoutesConfig.User.Resend)]
+        public async Task<IActionResult> ResendUserCode()
+        {
+            var serviceStatus = await _userAppService
+                .RegenerateCode(HttpContext);
+
+            _logger.LogInformation($"UserAppService.RegenerateCode status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.NOT_EXPIRED ||
+                serviceStatus.Status == Status.VALIDATION_FAILURE)
+            {
+                return BadRequest(
+                    _errorResponse.Create400ErrorModel(
+                    HttpContext.Request.Path,
+                    _config["Application:ErrorMessages:NotExpiredOrConfirmed"]));
+            }
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(
+                    _errorResponse.Create404ErrorModel(
+                    HttpContext.Request.Path,
+                    _config["Application:ErrorMessages:ChallangeEmailNotExist"]));
+            }
+
 
             if (serviceStatus.Status != Status.SUCCESS)
             {
