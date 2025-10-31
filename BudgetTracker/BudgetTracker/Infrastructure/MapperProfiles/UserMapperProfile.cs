@@ -22,7 +22,7 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
                 .ForMember(dest => dest.LoginAttempts, act => act.MapFrom(src => 0))
-                .ForMember(dest => dest.IsEmailConfirmed, act => act.MapFrom(src => true));
+                .ForMember(dest => dest.IsEmailConfirmed, act => act.MapFrom(src => false));
             CreateMap<UserModel, ChallangeEmailModel>()
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
