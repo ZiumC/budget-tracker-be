@@ -65,7 +65,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> ConfirmUserEmail(
+        public async Task<ServiceStatus<bool>> ConfirmUserEmailAsync(
             ChallangeEmailDto challangeEmailDto,
             HttpContext context)
         {
@@ -79,7 +79,7 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.NOT_FOUND
                 };
             }
 
@@ -111,20 +111,19 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var deletedResult = await _authRepository
-                .DeleteChallangeEmailModelAsync(challangeEmailEntity);
-
             userEntity.IsEmailConfirmed = true;
-
             var updatedResult = await _userRepository
                 .UpdateUserDataAsync(userEntity);
             if (!updatedResult)
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.FAILURE
+                    Status = Status.ENTITY_FAILURE
                 };
             }
+
+            var deletedResult = await _authRepository
+                .DeleteChallangeEmailModelAsync(challangeEmailEntity);
 
             return new ServiceStatus<bool>
             {

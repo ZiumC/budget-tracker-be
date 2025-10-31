@@ -7,6 +7,7 @@ using BudgetTracker.Repositories;
 using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 
 namespace BudgetTracker.Tests.UnitTests.Services.AppServices
@@ -123,6 +124,181 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
+        }
+
+        [Fact]
+        public async Task ConfirmUserEmail_ShouldReturnNotFoundStatusWhenNoDataProvided()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var userAppService = new UserAppService(
+                _config,
+                new UserRepository(mainDbContext),
+                new AuthorizationRepository(authDbContext),
+                _mapper);
+            var challangeMail = new ChallangeEmailDto
+            {
+                Code = "000000000"
+            };
+            var httpContext = new DefaultHttpContext();
+
+            //Act
+            var result = await userAppService
+                .ConfirmUserEmailAsync(
+                    challangeMail,
+                    httpContext);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task ConfirmUserEmail_ShouldReturnNotFoundStatusWhenUserNotExistInHeader()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var userAppService = new UserAppService(
+                _config,
+                new UserRepository(mainDbContext),
+                new AuthorizationRepository(authDbContext),
+                _mapper);
+            var challangeMail = new ChallangeEmailDto
+            {
+                Code = "000000000"
+            };
+            var httpContext = new DefaultHttpContext();
+            httpContext.Request.Headers["x-email-confirm"] = "z@Z.zz";
+
+            //Act
+            var result = await userAppService
+                .ConfirmUserEmailAsync(
+                    challangeMail,
+                    httpContext);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task ConfirmUserEmail_ShouldReturnNotFoundStatusWhenUserNotExistInDto()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var userAppService = new UserAppService(
+                _config,
+                new UserRepository(mainDbContext),
+                new AuthorizationRepository(authDbContext),
+                _mapper);
+            var challangeMail = new ChallangeEmailDto
+            {
+                Email = "z@Z.zz",
+                Code = "000000000"
+            };
+            var httpContext = new DefaultHttpContext();
+
+            //Act
+            var result = await userAppService
+                .ConfirmUserEmailAsync(
+                    challangeMail,
+                    httpContext);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task ConfirmUserEmail_ShouldSuccessStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authRepository = new AuthorizationRepository(authDbContext);
+            var userAppService = new UserAppService(
+                _config,
+                new UserRepository(mainDbContext),
+                authRepository,
+                _mapper);
+
+            var httpContext = new DefaultHttpContext();
+            var registerForm = new RegisterUserDto
+            {
+                Email = "AAAAAAAA@AAAA.aa",
+                Login = Guid.NewGuid().ToString(),
+                Password = Guid.NewGuid().ToString(),
+            };
+
+            //Act
+            var registerResult = await userAppService
+                .RegisterUserAccountAsync(registerForm);
+            var challangeMailEntity = await authRepository
+                .GetEmailToConfirm(registerForm.Email);
+
+            var challangeMail = new ChallangeEmailDto
+            {
+                Email = registerForm.Email,
+                Code = challangeMailEntity!.ChallangeCode
+            };
+
+            var confirmResult = await userAppService
+                .ConfirmUserEmailAsync(
+                    challangeMail,
+                    httpContext);
+
+            //Assert
+            confirmResult.Status.Should().Be(Status.SUCCESS);
+        }
+
+        [Fact]
+        public async Task ConfirmUserEmail_ShouldEmailNotConfirmedStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authRepository = new AuthorizationRepository(authDbContext);
+            var userAppService = new UserAppService(
+                _config,
+                new UserRepository(mainDbContext),
+                authRepository,
+                _mapper);
+
+            var httpContext = new DefaultHttpContext();
+            var registerForm = new RegisterUserDto
+            {
+                Email = "AAAAAAAA@AAAA.aa",
+                Login = Guid.NewGuid().ToString(),
+                Password = Guid.NewGuid().ToString(),
+            };
+
+            //Act
+            var registerResult = await userAppService
+                .RegisterUserAccountAsync(registerForm);
+
+            var challangeMail = new ChallangeEmailDto
+            {
+                Email = registerForm.Email,
+                Code = "000000000"
+            };
+
+            var confirmResult = await userAppService
+                .ConfirmUserEmailAsync(
+                    challangeMail,
+                    httpContext);
+
+            //Assert
+            confirmResult.Status.Should().Be(Status.EMAIL_NOT_CONFIRMED);
         }
     }
 }
