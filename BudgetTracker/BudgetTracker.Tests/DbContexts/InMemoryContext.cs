@@ -18,7 +18,7 @@ namespace BudgetTracker.Tests.DbContexts
             return mainDb;
         }
 
-        public async Task<AuthorizationDbContext> GetTokenDatabaseContextAsync()
+        public async Task<AuthorizationDbContext> GetAuthDatabaseContextAsync()
         {
             var options = new DbContextOptionsBuilder<AuthorizationDbContext>()
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
