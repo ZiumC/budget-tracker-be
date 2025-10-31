@@ -14,11 +14,25 @@ namespace BudgetTracker.Repositories
             _tokenDbContext = tokenDbContext;
         }
 
+        public async Task<bool> DeleteChallangeEmailModelAsync(ChallangeEmailModel challangeEmail)
+        {
+            _tokenDbContext.ChallangeEmail.Remove(challangeEmail);
+            await _tokenDbContext.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<BlackListTokenModel?> GetBlackListedTokenAsync(string token)
         {
             return await _tokenDbContext.BlackListToken
                        .Where(t => token.Contains(t.AccessToken))
                        .FirstOrDefaultAsync();
+        }
+
+        public async Task<ChallangeEmailModel?> GetEmailToConfirm(string email)
+        {
+            return await _tokenDbContext.ChallangeEmail
+                .Where(c => c.Email.Equals(email))
+                .FirstOrDefaultAsync();
         }
 
         public async Task<bool> SaveEmailToConfirmation(ChallangeEmailModel email)

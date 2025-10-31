@@ -16,14 +16,17 @@ namespace BudgetTracker.Controllers
         private readonly ErrorModelUtils _errorResponse;
         private readonly IUserAppService _userAppService;
         private readonly IConfiguration _config;
+        private readonly ILogger _logger;
 
         public UsersController(
             IConfiguration config,
-            IUserAppService userAppService)
+            IUserAppService userAppService,
+            ILogger<UsersController> logger)
         {
+            _errorResponse = new ErrorModelUtils();
             _userAppService = userAppService;
             _config = config;
-            _errorResponse = new ErrorModelUtils();
+            _logger = logger;
         }
 
         /// <summary>
@@ -56,9 +59,43 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Confirms user email using challange code
+        /// </summary>
+        /// <param name="challangeEmail"></param>
+        /// <returns></returns>
         [HttpPost(ApiRoutesConfig.User.Confirm)]
-        public async Task<IActionResult> ConfirmUserEmail()
+        public async Task<IActionResult> ConfirmUserEmail(ChallangeEmailDto challangeEmail)
         {
+            var serviceStatus = await _userAppService
+                .ConfirmUserEmail(
+                    challangeEmail,
+                    HttpContext);
+
+            _logger.LogInformation($"UserAppService.ConfirmUserEmail status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
+                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED ||
+                serviceStatus.Status == Status.FAILURE)
+            {
+                return BadRequest(_errorResponse.Create400ErrorModel(
+                    HttpContext.Request.Path,
+                    _config["Application:ErrorMessages:InvalidCode"]));
+            }
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse.Create404ErrorModel(
+                    HttpContext.Request.Path,
+                    _config["Application:ErrorMessages:ChallangeEmailNotExist"]));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
 
             return NoContent();
         }

@@ -65,9 +65,71 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public Task<ServiceStatus<bool>> ConfirmUserEmail()
+        public async Task<ServiceStatus<bool>> ConfirmUserEmail(
+            ChallangeEmailDto challangeEmailDto,
+            HttpContext context)
         {
-            throw new NotImplementedException();
+            string? emailToConfirm = context.Request.Headers["x-email-confirm"];
+            if (string.IsNullOrEmpty(emailToConfirm))
+            {
+                emailToConfirm = challangeEmailDto.Email;
+            }
+
+            if (string.IsNullOrEmpty(emailToConfirm))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+            var challangeEmailEntity = await _authRepository
+                .GetEmailToConfirm(emailToConfirm);
+            if (challangeEmailEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            if (!challangeEmailEntity.ChallangeCode.Equals(challangeEmailDto.Code))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.EMAIL_NOT_CONFIRMED
+                };
+            }
+
+            var userEntity = await _userRepository
+                .GetUserByEmailOrLogin(emailToConfirm);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            var deletedResult = await _authRepository
+                .DeleteChallangeEmailModelAsync(challangeEmailEntity);
+
+            userEntity.IsEmailConfirmed = true;
+
+            var updatedResult = await _userRepository
+                .UpdateUserDataAsync(userEntity);
+            if (!updatedResult)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.FAILURE
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS
+            };
         }
     }
 }
