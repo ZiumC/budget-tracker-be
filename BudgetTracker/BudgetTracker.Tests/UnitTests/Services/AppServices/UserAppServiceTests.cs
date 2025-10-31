@@ -24,6 +24,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 var inMemoryStringSettings = new Dictionary<string, string>
                  {
                      {"Application:PasswordPepper", "dummy-password-pepper"},
+                     {"Application:ChallangeValidInDays", "1"},
                  };
 
                 _config = new ConfigurationBuilder()
@@ -242,7 +243,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var registerResult = await userAppService
                 .RegisterUserAccountAsync(registerForm);
             var challangeMailEntity = await authRepository
-                .GetEmailToConfirm(registerForm.Email);
+                .GetEmailToConfirmAsync(registerForm.Email);
 
             var challangeMail = new ChallangeEmailDto
             {

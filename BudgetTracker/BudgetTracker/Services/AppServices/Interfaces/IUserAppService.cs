@@ -9,5 +9,6 @@ namespace BudgetTracker.Services.AppServices.Interfaces
         public Task<ServiceStatus<bool>> ConfirmUserEmailAsync(
             ChallangeEmailDto challangeEmail,
             HttpContext context);
+        public Task<ServiceStatus<bool>> RegenerateCode(HttpContext context);
     }
 }

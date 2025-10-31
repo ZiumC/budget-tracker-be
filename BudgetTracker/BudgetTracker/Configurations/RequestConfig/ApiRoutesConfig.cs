@@ -15,6 +15,7 @@
         {
             public const string Register = "register";
             public const string Confirm = "confirm";
+            public const string Resend = "resend";
         }
 
         public static class Budget
