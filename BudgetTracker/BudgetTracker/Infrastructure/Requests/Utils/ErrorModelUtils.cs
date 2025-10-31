@@ -28,6 +28,18 @@ namespace BudgetTracker.Infrastructure.Requests.Utils
             };
         }
 
+        public ResponseErrorModel Create410ErrorModel(PathString path, string? message = "")
+        {
+            return new ResponseErrorModel
+            {
+                Title = "Gone",
+                Type = "https://datatracker.ietf.org/doc/html/rfc9110#section-15.5.11",
+                StatusCode = StatusCodes.Status410Gone,
+                Path = path.HasValue ? path.Value : "",
+                Message = message == null ? "" : message
+            };
+        }
+
         public ResponseErrorModel Create404ErrorModel(PathString path, string? message = "")
         {
             return new ResponseErrorModel

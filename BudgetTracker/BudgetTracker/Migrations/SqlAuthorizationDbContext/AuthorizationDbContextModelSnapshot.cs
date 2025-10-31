@@ -56,13 +56,13 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
                         .HasMaxLength(9)
                         .HasColumnType("nvarchar(9)");
 
-                    b.Property<DateTime>("DateCreated")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("ExpiriationDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Login")
                         .IsRequired()
@@ -71,6 +71,24 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
                     b.HasKey("Id");
 
                     b.ToTable("ChallangeEmail");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
+                            ChallangeCode = "000000001",
+                            Email = "Test@user111.pl",
+                            ExpiriationDate = new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Login = "TestUser111"
+                        },
+                        new
+                        {
+                            Id = new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"),
+                            ChallangeCode = "000000002",
+                            Email = "Test@user112.pl",
+                            ExpiriationDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Login = "TestUser112"
+                        });
                 });
 #pragma warning restore 612, 618
         }

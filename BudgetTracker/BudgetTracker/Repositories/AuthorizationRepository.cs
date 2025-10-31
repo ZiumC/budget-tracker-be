@@ -32,6 +32,7 @@ namespace BudgetTracker.Repositories
         {
             return await _tokenDbContext.ChallangeEmail
                 .Where(c => c.Email.Equals(email))
+                .OrderByDescending(c => c.ExpiriationDate)
                 .FirstOrDefaultAsync();
         }
 
