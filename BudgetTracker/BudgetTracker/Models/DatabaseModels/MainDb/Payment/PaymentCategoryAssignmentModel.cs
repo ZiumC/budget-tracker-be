@@ -12,7 +12,7 @@ namespace BudgetTracker.Models.DatabaseModels.MainDb.Payment
         [ForeignKey(nameof(IdPayment))]
         public virtual PaymentBase? Payment { get; set; }
 
-        public Guid IdCategory { get; set; }
+        public Guid? IdCategory { get; set; }
         [ForeignKey(nameof(IdCategory))]
         public virtual PaymentCategoryModel? Category { get; set; }
     }

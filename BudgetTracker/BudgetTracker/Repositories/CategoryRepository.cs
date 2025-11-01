@@ -100,7 +100,7 @@ namespace BudgetTracker.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<PaymentCategoryModel?> GetCategoryBaseEntityAsync(Guid id)
+        public async Task<PaymentCategoryModel?> GetCategoryBaseEntityAsync(Guid? id)
         {
             return await _mainDbContext.Category
                 .OfType<PaymentCategoryModel>()
@@ -217,7 +217,7 @@ namespace BudgetTracker.Repositories
                 .ToListAsync();
         }
 
-        public async Task<IncomeCategoryModel?> GetIncomeCategoryEntityAsync(Guid id)
+        public async Task<IncomeCategoryModel?> GetIncomeCategoryEntityAsync(Guid? id)
         {
             return await _mainDbContext.Category
                 .OfType<IncomeCategoryModel>()
@@ -226,7 +226,7 @@ namespace BudgetTracker.Repositories
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<IncomeCategoryAssignmentModel?> GetIncomeAssignmentEntityAsync(Guid guid)
+        public async Task<IncomeCategoryAssignmentModel?> GetIncomeAssignmentEntityAsync(Guid? guid)
         {
             return await _mainDbContext.IncomeCategoryAssignments
                 .Where(ica => ica.IdIncome == guid)

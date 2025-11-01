@@ -143,7 +143,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             var responseBudget = await response.GetBudgetsDtoAsync();
             response.Should().NotBeNull();
-            responseBudget?.Count().Should().Be(3);
+            responseBudget?.Count().Should().Be(2);
         }
 
         [Fact]
@@ -263,7 +263,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             var budgetsResponse = await response.GetBudgetsDtoAsync();
             budgetsResponse.Should().NotBeNull();
-            budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(3);
+            budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
             budgetsResponse?.ElementAt(0)
                 .Id.Should().Be(DbSeed.Budget.Jan);
             budgetsResponse?.ElementAt(1)
@@ -290,12 +290,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
 
             var budgetsResponse = await response.GetBudgetsDtoAsync();
             budgetsResponse.Should().NotBeNull();
-            budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(3);
+            budgetsResponse?.Count().Should().BeGreaterThanOrEqualTo(2);
             budgetsResponse?.ElementAt(0)
-                .Id.Should().Be(DbSeed.Budget.Mar);
-            budgetsResponse?.ElementAt(1)
                 .Id.Should().Be(DbSeed.Budget.Feb);
-            budgetsResponse?.ElementAt(2)
+            budgetsResponse?.ElementAt(1)
                 .Id.Should().Be(DbSeed.Budget.Jan);
         }
 

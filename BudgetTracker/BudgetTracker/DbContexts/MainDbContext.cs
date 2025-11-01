@@ -2,18 +2,17 @@
 using BudgetTracker.Models.DatabaseModels.MainDb;
 using BudgetTracker.Models.DatabaseModels.MainDb.Income;
 using BudgetTracker.Models.DatabaseModels.MainDb.Payment;
+using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.DbContexts
 {
     public class MainDbContext : DbContext
     {
-        public MainDbContext(DbContextOptions<MainDbContext> opt) : base(opt)
+        private readonly ICurrentUserService _currentUser;
+        public MainDbContext(DbContextOptions<MainDbContext> opt, ICurrentUserService currentUser) : base(opt)
         {
-        }
-
-        public MainDbContext()
-        {
+            _currentUser = currentUser;
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -44,8 +43,20 @@ namespace BudgetTracker.DbContexts
                 b.Property(e => e.Name).IsRequired().HasMaxLength(150);
                 b.Property(e => e.DateStart).IsRequired();
                 b.Property(e => e.DateEnd).IsRequired();
-                b.Property(e => e.IdUser).IsRequired();
+                //b.Property(e => e.IdUser).IsRequired();
             });
+
+            modelBuilder.Entity<BudgetModel>()
+                .HasQueryFilter(b => !string.IsNullOrEmpty(_currentUser.UserId) ? b.OwnerId == Guid.Parse(_currentUser.UserId) : false);
+
+            modelBuilder.Entity<IncomeModel>()
+                .HasQueryFilter(b => !string.IsNullOrEmpty(_currentUser.UserId) ? b.OwnerId == Guid.Parse(_currentUser.UserId) : false);
+
+            modelBuilder.Entity<PaymentBase>()
+                .HasQueryFilter(b => !string.IsNullOrEmpty(_currentUser.UserId) ? b.OwnerId == Guid.Parse(_currentUser.UserId) : false);
+
+            modelBuilder.Entity<CategoryModel>()
+                .HasQueryFilter(b => !string.IsNullOrEmpty(_currentUser.UserId) ? b.OwnerId == Guid.Parse(_currentUser.UserId) : false);
 
             modelBuilder.Entity<IncomeModel>(i =>
             {
@@ -128,7 +139,8 @@ namespace BudgetTracker.DbContexts
                     IsWants = true,
                     IsSavings = false,
                     DateUpdated = DateTime.Parse("02/03/2024"),
-                    Description = "Np: akumulator, płyny do felg, serwis, chemikalia, wycieraczki itp."
+                    Description = "Np: akumulator, płyny do felg, serwis, chemikalia, wycieraczki itp.",
+                    OwnerId = DbSeed.User.User1.Id
                 });
 
                 pc.HasData(new PaymentCategoryModel
@@ -139,7 +151,8 @@ namespace BudgetTracker.DbContexts
                     IsWants = false,
                     IsSavings = false,
                     DateUpdated = DateTime.Parse("03/03/2024"),
-                    Description = "Np: prywatne wizyty u lekarza, zdrowie psychiczne/fizyczne."
+                    Description = "Np: prywatne wizyty u lekarza, zdrowie psychiczne/fizyczne.",
+                    OwnerId = DbSeed.User.User1.Id
                 });
 
                 pc.HasData(new PaymentCategoryModel
@@ -150,7 +163,8 @@ namespace BudgetTracker.DbContexts
                     IsWants = false,
                     IsSavings = false,
                     DateUpdated = DateTime.Parse("01/03/2024"),
-                    Description = "Np: wizyty u weterynarza, operacje, leki dla zwierząt, jedzenie."
+                    Description = "Np: wizyty u weterynarza, operacje, leki dla zwierząt, jedzenie.",
+                    OwnerId = DbSeed.User.User1.Id
                 });
 
                 pc.HasData(new PaymentCategoryModel
@@ -161,7 +175,8 @@ namespace BudgetTracker.DbContexts
                     IsWants = false,
                     IsSavings = false,
                     DateUpdated = DateTime.Parse("02/03/2024"),
-                    Description = "Np: jedzenie."
+                    Description = "Np: jedzenie.",
+                    OwnerId = DbSeed.User.User1.Id
                 });
 
                 pc.HasData(new PaymentCategoryModel
@@ -172,7 +187,8 @@ namespace BudgetTracker.DbContexts
                     IsWants = false,
                     IsSavings = true,
                     DateUpdated = DateTime.Parse("03/02/2024"),
-                    Description = "Np: reguralne oszczędzanie, dedykowane przelewy."
+                    Description = "Np: reguralne oszczędzanie, dedykowane przelewy.",
+                    OwnerId = DbSeed.User.User1.Id
                 });
             });
 
@@ -187,6 +203,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("01/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid,
+                    OwnerId = DbSeed.User.User1.Id
                 });
 
                 p.HasData(new PlannedPaymentModel
@@ -198,6 +215,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("02/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid,
+                    OwnerId = DbSeed.User.User1.Id
                 });
 
                 p.HasData(new PlannedPaymentModel
@@ -209,6 +227,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("03/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid,
+                    OwnerId = DbSeed.User.User1.Id
                 });
 
                 p.HasData(new PlannedPaymentModel
@@ -220,6 +239,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("04/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid,
+                    OwnerId = DbSeed.User.User1.Id
                 });
             });
 
@@ -234,6 +254,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("12/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid,
+                    OwnerId = DbSeed.User.User1.Id
                 });
 
                 p.HasData(new RegularPaymentModel
@@ -245,6 +266,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("13/01/2025"),
                     IsPaid = true,
                     IdBudget = budgetGuid,
+                    OwnerId = DbSeed.User.User1.Id
                 });
 
                 p.HasData(new RegularPaymentModel
@@ -256,6 +278,7 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("15/01/2025"),
                     IsPaid = false,
                     IdBudget = budgetGuid,
+                    OwnerId = DbSeed.User.User1.Id
                 });
             });
 
@@ -318,7 +341,8 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("29/12/2024"),
                     IsSurplus = true,
                     ForSavings = true,
-                    IdBudget = budgetGuid
+                    IdBudget = budgetGuid,
+                    OwnerId = DbSeed.User.User1.Id
                 });
                 i.HasData(new IncomeModel
                 {
@@ -329,7 +353,8 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("11/01/2025"),
                     IsSurplus = false,
                     ForSavings = false,
-                    IdBudget = budgetGuid
+                    IdBudget = budgetGuid,
+                    OwnerId = DbSeed.User.User1.Id
                 });
                 i.HasData(new IncomeModel
                 {
@@ -340,7 +365,8 @@ namespace BudgetTracker.DbContexts
                     DateUpdated = DateTime.Parse("10/01/2025"),
                     IsSurplus = false,
                     ForSavings = false,
-                    IdBudget = budgetGuid
+                    IdBudget = budgetGuid,
+                    OwnerId = DbSeed.User.User1.Id
                 });
             });
 
@@ -351,14 +377,16 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.IncomeCategory.Paycheck,
                     Name = "Wypłata",
                     DateUpdated = DateTime.Parse("29/12/2024"),
-                    Description = ""
+                    Description = "",
+                    OwnerId = DbSeed.User.User1.Id
                 });
                 i.HasData(new IncomeCategoryModel
                 {
                     Id = DbSeed.IncomeCategory.Savings,
                     Name = "Oszczędności",
                     DateUpdated = DateTime.Parse("02/01/2025"),
-                    Description = "cos tam"
+                    Description = "cos tam",
+                    OwnerId = DbSeed.User.User1.Id
                 });
             });
 
@@ -494,7 +522,8 @@ namespace BudgetTracker.DbContexts
                     Name = "January",
                     DateStart = DbSeed.BudgetDate.JanStartDate,
                     DateEnd = DbSeed.BudgetDate.JanEndDate,
-                    IdUser = DbSeed.User.User1.Id
+                    OwnerId = DbSeed.User.User1.Id
+                    //IdUser = DbSeed.User.User1.Id
                 });
 
                 b.HasData(new BudgetModel
@@ -503,7 +532,8 @@ namespace BudgetTracker.DbContexts
                     Name = "February",
                     DateStart = DbSeed.BudgetDate.FebStartDate,
                     DateEnd = DbSeed.BudgetDate.FebEndDate,
-                    IdUser = DbSeed.User.User1.Id
+                    OwnerId = DbSeed.User.User1.Id
+                    //IdUser = DbSeed.User.User1.Id
                 });
 
                 b.HasData(new BudgetModel
@@ -512,7 +542,8 @@ namespace BudgetTracker.DbContexts
                     Name = "March",
                     DateStart = DbSeed.BudgetDate.MarStartDate,
                     DateEnd = DbSeed.BudgetDate.MarEndDate,
-                    IdUser = DbSeed.User.User2.Id
+                    OwnerId = DbSeed.User.User2.Id
+                    //IdUser = DbSeed.User.User2.Id
                 });
             });
         }

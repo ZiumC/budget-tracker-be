@@ -1,6 +1,10 @@
-﻿using BudgetTracker.DbContexts;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.DbContexts;
+using BudgetTracker.Services.AuthServices;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using System.Security.Claims;
 
 namespace BudgetTracker.Tests.DbContexts
 {
@@ -13,7 +17,18 @@ namespace BudgetTracker.Tests.DbContexts
                 .ConfigureWarnings(x => x.Ignore(InMemoryEventId.TransactionIgnoredWarning))
                 .Options;
 
-            var mainDb = new MainDbContext(options);
+            var httpContextAccessor = new HttpContextAccessor();
+            httpContextAccessor.HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(new ClaimsIdentity(new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, DbSeed.User.User1.Id.ToString())
+                }, "fake auth"))
+            };
+
+            var currentUserService = new CurrentUserService(httpContextAccessor);
+
+            var mainDb = new MainDbContext(options, currentUserService);
             await mainDb.Database.EnsureCreatedAsync();
             return mainDb;
         }
