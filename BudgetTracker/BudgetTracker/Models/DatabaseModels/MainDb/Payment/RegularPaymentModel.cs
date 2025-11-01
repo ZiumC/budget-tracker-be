@@ -2,7 +2,7 @@
 
 namespace BudgetTracker.Models.DatabaseModels.MainDb.Payment
 {
-    public class PaymentBase
+    public class PaymentBase : OwnedEntity
     {
         public Guid Id { get; set; }
         public required string Name { get; set; }

@@ -2,7 +2,7 @@
 
 namespace BudgetTracker.Models.DatabaseModels.MainDb.Income
 {
-    public class IncomeModel
+    public class IncomeModel : OwnedEntity
     {
         public Guid Id { get; set; }
         public required string Name { get; set; }

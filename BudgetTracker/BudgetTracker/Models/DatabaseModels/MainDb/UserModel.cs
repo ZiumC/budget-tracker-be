@@ -11,7 +11,5 @@
         public required bool IsEmailConfirmed { get; set; }
         public string? RefreshToken { get; set; }
         public DateTime? SuspendedDate { get; set; }
-
-        public virtual ICollection<BudgetModel>? Budgets { get; set; }
     }
 }

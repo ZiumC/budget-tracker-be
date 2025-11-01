@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251031120445_Task-177_AddedMoreSeedUserData")]
-    partial class Task177_AddedMoreSeedUserData
+    [Migration("20251101102644_Task-180_AlteredTablesAddedOwnerShip")]
+    partial class Task180_AlteredTablesAddedOwnerShip
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -37,17 +37,15 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     b.Property<DateTime>("DateStart")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("IdUser")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.HasKey("Id");
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.HasIndex("IdUser");
+                    b.HasKey("Id");
 
                     b.ToTable("Budget");
 
@@ -57,24 +55,24 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             DateEnd = new DateTime(2025, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DateStart = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdUser = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Name = "January"
+                            Name = "January",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17")
                         },
                         new
                         {
                             Id = new Guid("11d270ff-d7af-4c73-a333-8266bc930f2f"),
                             DateEnd = new DateTime(2025, 2, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DateStart = new DateTime(2025, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdUser = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Name = "February"
+                            Name = "February",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17")
                         },
                         new
                         {
                             Id = new Guid("25b65146-47b7-4441-a7e6-86444a847884"),
                             DateEnd = new DateTime(2025, 3, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DateStart = new DateTime(2025, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdUser = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"),
-                            Name = "March"
+                            Name = "March",
+                            OwnerId = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a")
                         });
                 });
 
@@ -102,6 +100,9 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
                     b.ToTable("Category");
@@ -124,7 +125,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     b.Property<DateTime>("DateUpdated")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("IdCategory")
+                    b.Property<Guid?>("IdCategory")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("IdIncome")
@@ -182,6 +183,9 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<decimal>("Savings")
                         .HasColumnType("money");
 
@@ -203,6 +207,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsSurplus = true,
                             Name = "Nadwyżka",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Savings = 0.00m,
                             Wage = 121.22m
                         },
@@ -214,6 +219,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsSurplus = false,
                             Name = "Wypłata",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Savings = 123m,
                             Wage = 2355m
                         },
@@ -225,6 +231,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsSurplus = false,
                             Name = "Oszczednosci",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Savings = 0.00m,
                             Wage = 2055m
                         });
@@ -259,6 +266,9 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
                     b.HasIndex("IdBudget");
@@ -283,7 +293,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     b.Property<DateTime>("DateUpdated")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("IdCategory")
+                    b.Property<Guid?>("IdCategory")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("IdPayment")
@@ -497,14 +507,16 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"),
                             DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "",
-                            Name = "Wypłata"
+                            Name = "Wypłata",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17")
                         },
                         new
                         {
                             Id = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"),
                             DateUpdated = new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "cos tam",
-                            Name = "Oszczędności"
+                            Name = "Oszczędności",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17")
                         });
                 });
 
@@ -530,6 +542,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             DateUpdated = new DateTime(2024, 3, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Np: akumulator, płyny do felg, serwis, chemikalia, wycieraczki itp.",
                             Name = "Motoryzacja",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             IsNeeds = false,
                             IsSavings = false,
                             IsWants = true
@@ -540,6 +553,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             DateUpdated = new DateTime(2024, 3, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Np: prywatne wizyty u lekarza, zdrowie psychiczne/fizyczne.",
                             Name = "Zdrowie",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             IsNeeds = true,
                             IsSavings = false,
                             IsWants = false
@@ -550,6 +564,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             DateUpdated = new DateTime(2024, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Np: wizyty u weterynarza, operacje, leki dla zwierząt, jedzenie.",
                             Name = "Weterynarz",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             IsNeeds = true,
                             IsSavings = false,
                             IsWants = false
@@ -560,6 +575,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             DateUpdated = new DateTime(2024, 3, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Np: jedzenie.",
                             Name = "Jedzenie",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             IsNeeds = true,
                             IsSavings = false,
                             IsWants = false
@@ -570,6 +586,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             DateUpdated = new DateTime(2024, 2, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Description = "Np: reguralne oszczędzanie, dedykowane przelewy.",
                             Name = "Oszczędzanie",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             IsNeeds = false,
                             IsSavings = true,
                             IsWants = false
@@ -596,6 +613,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsPaid = false,
                             Name = "Serwis motocykla",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Estimated = 254.01m,
                             RealPrice = 300.01m
                         },
@@ -606,6 +624,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsPaid = false,
                             Name = "Lekarz",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Estimated = 600.00m,
                             RealPrice = 200.00m
                         },
@@ -616,6 +635,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsPaid = true,
                             Name = "Weterynarz",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Estimated = 400.00m,
                             RealPrice = 339.00m
                         },
@@ -626,6 +646,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsPaid = true,
                             Name = "Klawiatura",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Estimated = 123.00m,
                             RealPrice = 123.00m
                         });
@@ -651,6 +672,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsPaid = false,
                             Name = "Nelka",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Price = 180.00m,
                             Refund = 95.00m
                         },
@@ -661,6 +683,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsPaid = true,
                             Name = "Jedzenie",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Price = 210.00m,
                             Refund = 0.00m
                         },
@@ -671,29 +694,17 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
                             IsPaid = false,
                             Name = "Leki",
+                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Price = 285.22m,
                             Refund = 56.02m
                         });
-                });
-
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.BudgetModel", b =>
-                {
-                    b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.UserModel", "User")
-                        .WithMany("Budgets")
-                        .HasForeignKey("IdUser")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryAssignmentModel", b =>
                 {
                     b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryModel", "IncomeCategory")
                         .WithOne("IncomeAssignment")
-                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryAssignmentModel", "IdCategory")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryAssignmentModel", "IdCategory");
 
                     b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeModel", "Income")
                         .WithMany()
@@ -730,9 +741,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                 {
                     b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentCategoryModel", "Category")
                         .WithOne("PaymentAssignment")
-                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentCategoryAssignmentModel", "IdCategory")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentCategoryAssignmentModel", "IdCategory");
 
                     b.HasOne("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentBase", "Payment")
                         .WithMany()
@@ -748,11 +757,6 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     b.Navigation("Incomes");
 
                     b.Navigation("Payments");
-                });
-
-            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.UserModel", b =>
-                {
-                    b.Navigation("Budgets");
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryModel", b =>

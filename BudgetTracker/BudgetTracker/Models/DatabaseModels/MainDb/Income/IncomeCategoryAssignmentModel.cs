@@ -12,7 +12,7 @@ namespace BudgetTracker.Models.DatabaseModels.MainDb.Income
         [ForeignKey(nameof(IdIncome))]
         public virtual IncomeModel? Income { get; set; }
 
-        public Guid IdCategory { get; set; }
+        public Guid? IdCategory { get; set; }
         [ForeignKey(nameof(IdCategory))]
         public virtual IncomeCategoryModel? IncomeCategory { get; set; }
     }

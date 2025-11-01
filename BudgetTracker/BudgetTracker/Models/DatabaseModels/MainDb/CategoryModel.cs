@@ -1,6 +1,6 @@
 ﻿namespace BudgetTracker.Models.DatabaseModels.MainDb
 {
-    public class CategoryModel
+    public class CategoryModel : OwnedEntity
     {
         public Guid Id { get; set; }
         public required string Name { get; set; }

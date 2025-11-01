@@ -6,7 +6,7 @@ namespace BudgetTracker.Repositories.Interfaces
 {
     public interface ICategoryRepository
     {
-        public Task<PaymentCategoryModel?> GetCategoryBaseEntityAsync(Guid guid);
+        public Task<PaymentCategoryModel?> GetCategoryBaseEntityAsync(Guid? guid);
         public Task<PaymentCategoryAssignmentModel?> GetPaymentAssignmentEntityAsync(
             Guid paymentGuid);
         public Task<IEnumerable<Guid?>> GetPaymentCategoryAssignmentEntitiesAsync(
@@ -37,7 +37,7 @@ namespace BudgetTracker.Repositories.Interfaces
             int pageSize,
             string? orderBy,
             string? order);
-        public Task<IncomeCategoryModel?> GetIncomeCategoryEntityAsync(Guid guid);
-        public Task<IncomeCategoryAssignmentModel?> GetIncomeAssignmentEntityAsync(Guid guid);
+        public Task<IncomeCategoryModel?> GetIncomeCategoryEntityAsync(Guid? guid);
+        public Task<IncomeCategoryAssignmentModel?> GetIncomeAssignmentEntityAsync(Guid? guid);
     }
 }
