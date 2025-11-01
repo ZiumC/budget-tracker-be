@@ -144,7 +144,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> RegenerateCode(HttpContext context)
+        public async Task<ServiceStatus<bool>> RegenerateCodeAsync(HttpContext context)
         {
             string? emailToConfirm = context.Request.Headers["x-email-confirm"];
             if (string.IsNullOrEmpty(emailToConfirm))
@@ -177,9 +177,14 @@ namespace BudgetTracker.Services.AppServices
                 .GetEmailToConfirmAsync(emailToConfirm);
             if (challangeEmailEntity == null)
             {
+                var emailDetails = _mapper.Map<ChallangeEmailModel>(userEntity);
+                emailDetails.ChallangeCode = Security.GenerateChallangeCode();
+                emailDetails.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
+                await _authRepository.SaveEmailToConfirmationAsync(emailDetails);
+
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_FOUND
+                    Status = Status.SUCCESS
                 };
             }
 

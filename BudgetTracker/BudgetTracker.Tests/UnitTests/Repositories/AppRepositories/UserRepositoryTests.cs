@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.DatabaseModels.MainDb;
 using BudgetTracker.Repositories;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
@@ -77,6 +78,31 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             updateResult.Should().BeTrue();
             userDataAfterUpdate.Should().NotBeNull();
             userDataAfterUpdate!.Email.Should().Be(newEmail);
+        }
+
+        [Fact]
+        public async Task CreateUserAsync_ShouldReturnTrue()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var userRepository = new UserRepository(dbContext);
+            var userModel = new UserModel
+            {
+                Email = "ttr@tt.tt",
+                Login = "ttr",
+                Password = "supersecurepass",
+                PasswordSalt = "PasswordSalt",
+                LoginAttempts = 0,
+                IsEmailConfirmed = false
+            };
+
+            //Act
+            var result = await userRepository
+                .CreateUserAsync(userModel);
+
+            //Assert
+            result.Should().BeTrue();
         }
     }
 }
