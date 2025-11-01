@@ -5,6 +5,7 @@ using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
+using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
@@ -19,6 +20,8 @@ namespace BudgetTracker.Controllers
     {
         private readonly IConfiguration _config;
         private readonly ICategoryAppService _categoryAppService;
+        private readonly ICurrentUserService _currentUser;
+
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedPaymentCategoryTypesQuery;
         private readonly string[]? _allowedPaymentCategoryOrderQuery;
@@ -26,10 +29,12 @@ namespace BudgetTracker.Controllers
 
         public CategoriesController(
             IConfiguration config,
-            ICategoryAppService categoryAppService)
+            ICategoryAppService categoryAppService,
+            ICurrentUserService currentUser)
         {
             _config = config;
             _categoryAppService = categoryAppService;
+            _currentUser = currentUser;
             _errorResponse = new ErrorModelUtils();
 
             _allowedPaymentCategoryTypesQuery = _config
@@ -121,7 +126,8 @@ namespace BudgetTracker.Controllers
 
             var serviceStatus = await _categoryAppService
                 .CreatePaymentCategoryAsync(
-                    paymentCategoryDto);
+                    paymentCategoryDto,
+                    _currentUser.UserId);
 
             if (serviceStatus.Status == Status.VALIDATION_FAILURE)
             {
@@ -278,7 +284,8 @@ namespace BudgetTracker.Controllers
         {
             var serviceStatus = await _categoryAppService
             .CreateIncomeCategoryAsync(
-                incomeCategoryDto);
+                incomeCategoryDto,
+                _currentUser.UserId);
             if (serviceStatus.Status != Status.SUCCESS)
             {
                 return StatusCode(

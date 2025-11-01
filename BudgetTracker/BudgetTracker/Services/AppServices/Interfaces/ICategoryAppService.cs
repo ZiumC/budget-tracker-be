@@ -14,7 +14,8 @@ namespace BudgetTracker.Services.AppServices.Interfaces
                 string? order);
 
         public Task<ServiceStatus<Guid>> CreatePaymentCategoryAsync(
-            PostPaymentCategoryDto paymentCategoryDto);
+            PostPaymentCategoryDto paymentCategoryDto,
+            string? userId);
         public Task<ServiceStatus<bool>> UpdatePaymentCategoryAsync(
             Guid guid,
             PutPaymentCategoryDto paymentCategoryDto);
@@ -27,7 +28,8 @@ namespace BudgetTracker.Services.AppServices.Interfaces
                 string? orderBy,
                 string? order);
         public Task<ServiceStatus<Guid>> CreateIncomeCategoryAsync(
-            PostIncomeCategoryDto incomeCategoryDto);
+            PostIncomeCategoryDto incomeCategoryDto,
+            string? userId);
         public Task<ServiceStatus<bool>> UpdateIncomeCategoryAsync(
             Guid guid,
             PutIncomeCategoryDto incomeCategoryDto);

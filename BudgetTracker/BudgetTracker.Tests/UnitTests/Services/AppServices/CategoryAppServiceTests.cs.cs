@@ -6,6 +6,7 @@ using BudgetTracker.Models.Dtos;
 using BudgetTracker.Repositories;
 using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
 
@@ -15,6 +16,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
     {
         private readonly IMapper _mapper;
         private readonly IConfiguration _config;
+        private readonly FakeCurrentUserService _currentUser;
 
         public CategoryAppServiceTests()
         {
@@ -40,6 +42,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config = new ConfigurationBuilder()
                     .AddInMemoryCollection(inMemorySettings)
                     .Build();
+            }
+
+            if (_currentUser == null)
+            {
+                _currentUser = new FakeCurrentUserService();
             }
         }
 
@@ -189,7 +196,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await categoryAppService
-                .CreatePaymentCategoryAsync(postPaymentCategoryDto);
+                .CreatePaymentCategoryAsync(
+                    postPaymentCategoryDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status!.Should().Be(Status.VALIDATION_FAILURE);
@@ -217,7 +226,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await categoryAppService
-                .CreatePaymentCategoryAsync(postPaymentCategoryDto);
+                .CreatePaymentCategoryAsync(
+                    postPaymentCategoryDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status!.Should().Be(Status.VALIDATION_FAILURE);
@@ -245,7 +256,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await categoryAppService
-                .CreatePaymentCategoryAsync(postPaymentCategoryDto);
+                .CreatePaymentCategoryAsync(
+                    postPaymentCategoryDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status!.Should().Be(Status.VALIDATION_FAILURE);
@@ -273,7 +286,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await categoryAppService
-                .CreatePaymentCategoryAsync(postPaymentCategoryDto);
+                .CreatePaymentCategoryAsync(
+                    postPaymentCategoryDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status!.Should().Be(Status.SUCCESS);
@@ -541,8 +556,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             };
 
             //Act
-            var result = await categoryAppService.
-                CreateIncomeCategoryAsync(postIncomeCategoryDto);
+            var result = await categoryAppService
+                .CreateIncomeCategoryAsync(
+                    postIncomeCategoryDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);

@@ -5,6 +5,7 @@ using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
+using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
@@ -19,6 +20,8 @@ namespace BudgetTracker.Controllers
     {
         private readonly IConfiguration _config;
         private readonly IBudgetAppService _budgetAppService;
+        private readonly ICurrentUserService _currentUser;
+
         private readonly ErrorModelUtils _errorResponse;
         private readonly string[]? _allowedIncomeQuery;
         private readonly string[]? _allowedPaymentQuery;
@@ -27,10 +30,12 @@ namespace BudgetTracker.Controllers
 
         public BudgetsController(
             IConfiguration config,
+            ICurrentUserService currentUser,
             IBudgetAppService budgetAppService)
         {
             _config = config;
             _budgetAppService = budgetAppService;
+            _currentUser = currentUser;
             _errorResponse = new ErrorModelUtils();
 
             _allowedIncomeQuery = _config
@@ -323,7 +328,8 @@ namespace BudgetTracker.Controllers
             var serviceStatus = await _budgetAppService
                 .CreateBudgetIncomeAsync(
                     guid,
-                    incomeDto);
+                    incomeDto,
+                    _currentUser.UserId);
 
             if (serviceStatus.Status == Status.NOT_FOUND)
             {
@@ -368,7 +374,10 @@ namespace BudgetTracker.Controllers
             PostReguralPaymentDto paymentDto)
         {
             var serviceStatus = await _budgetAppService
-                .CreateBudgetPaymentAsync(guid, paymentDto);
+                .CreateBudgetPaymentAsync(
+                    guid,
+                    paymentDto,
+                    _currentUser.UserId);
 
             if (serviceStatus.Status == Status.NOT_FOUND)
             {
@@ -407,7 +416,8 @@ namespace BudgetTracker.Controllers
             var serviceStatuts = await _budgetAppService
                 .CreateBudgetPlannedPaymentAsync(
                     guid,
-                    plannedPaymentDto);
+                    plannedPaymentDto,
+                    _currentUser.UserId);
 
             if (serviceStatuts.Status == Status.NOT_FOUND)
             {
@@ -449,7 +459,15 @@ namespace BudgetTracker.Controllers
             }
 
             var serviceStatus = await _budgetAppService
-                .CreateBudgetAsync(parsedBudgetDate.Value);
+                .CreateBudgetAsync(
+                    parsedBudgetDate.Value,
+                    _currentUser.UserId);
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse.Create404ErrorModel(
+                    HttpContext.Request.Path));
+            }
 
             if (serviceStatus.Status == Status.CONFLICT)
             {
