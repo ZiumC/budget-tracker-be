@@ -331,8 +331,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
                 .GetCategoryBaseEntityAsync(categoryGuid);
             var result = await categoryRepository
                 .DeletePaymentCategoryAsync(
-                    paymentCategory!,
-                    [null]);
+                    paymentCategory!);
 
             //Assert
             result.Should().BeTrue();
@@ -353,8 +352,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
                 .GetCategoryBaseEntityAsync(categoryGuid);
             var result = await categoryRepository
                 .DeletePaymentCategoryAsync(
-                    paymentCategory!,
-                    [paymentGuid]);
+                    paymentCategory!);
 
             //Assert
             result.Should().BeTrue();
