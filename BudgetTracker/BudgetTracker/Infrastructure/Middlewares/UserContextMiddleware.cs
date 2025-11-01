@@ -7,7 +7,6 @@ namespace BudgetTracker.Infrastructure.Middlewares
 {
     public class UserContextMiddleware
     {
-        public const string ContextKey = "UserId";
         private readonly RequestDelegate _next;
 
         public UserContextMiddleware(RequestDelegate next)
@@ -19,22 +18,19 @@ namespace BudgetTracker.Infrastructure.Middlewares
         {
             string? userId = null;
             var principal = context.User;
-            if (principal?.Identity?.IsAuthenticated == true)
+            bool isAuthenticated = principal?.Identity?.IsAuthenticated == true;
+
+            if (isAuthenticated)
             {
                 userId = context.User?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
                     ?? context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             }
 
-            //string? userId = context.User?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
-            //             ?? context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
             if (!string.IsNullOrEmpty(userId))
             {
-                context.Items[ContextKey] = userId;
-
                 if (currentUserService is CurrentUserService impl)
                 {
-                    impl.SetUser(userId, true);
+                    impl.SetUser(userId, isAuthenticated);
                 }
             }
 

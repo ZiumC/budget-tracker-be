@@ -43,7 +43,6 @@ namespace BudgetTracker.DbContexts
                 b.Property(e => e.Name).IsRequired().HasMaxLength(150);
                 b.Property(e => e.DateStart).IsRequired();
                 b.Property(e => e.DateEnd).IsRequired();
-                //b.Property(e => e.IdUser).IsRequired();
             });
 
             modelBuilder.Entity<BudgetModel>()
