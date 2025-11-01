@@ -30,8 +30,7 @@ namespace BudgetTracker.Repositories.Interfaces
         public Task<bool> UpdateCategoryBaseEntityDataAsync(CategoryModel categoryBase);
         public Task<bool> DeleteIncomeCategoryAsync(CategoryModel incomeCategory);
         public Task<bool> DeletePaymentCategoryAsync(
-            CategoryModel paymentCategory,
-            IEnumerable<Guid?> paymentGuids);
+            CategoryModel paymentCategory);
         public Task<IEnumerable<IncomeCategoryModel>?> GetIncomeCategoryEntitiesAsync(
             int page,
             int pageSize,

@@ -191,13 +191,9 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var assignedPaymentEntities = await _categoryRepository
-                .GetPaymentCategoryAssignmentEntitiesAsync(guid);
-
             var isSuccessfullyDeleted = await _categoryRepository
                 .DeletePaymentCategoryAsync(
-                    paymentCategoryEntity,
-                    assignedPaymentEntities);
+                    paymentCategoryEntity);
 
             if (!isSuccessfullyDeleted)
             {
