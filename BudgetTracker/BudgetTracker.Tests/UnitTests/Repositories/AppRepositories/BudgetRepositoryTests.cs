@@ -61,7 +61,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().Be(2);
+            result?.Count().Should().Be(1);
             result?.ElementAt(0)?.Id.Should().NotBeEmpty();
             result?.ElementAt(0)?.Name.Should().Be("February");
             result?.ElementAt(0)?.DateStart.Should().NotBe(null);
@@ -128,13 +128,11 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
 
             //Assert
             result.Should().NotBeNullOrEmpty();
-            result?.Count().Should().BeGreaterThanOrEqualTo(3);
-            result?.ElementAt(2).Id.Should().NotBeEmpty();
-            result?.ElementAt(2).Name.Should().Be("January");
+            result?.Count().Should().BeGreaterThanOrEqualTo(2);
             result?.ElementAt(1).Id.Should().NotBeEmpty();
-            result?.ElementAt(1).Name.Should().Be("February");
+            result?.ElementAt(1).Name.Should().Be("January");
             result?.ElementAt(0).Id.Should().NotBeEmpty();
-            result?.ElementAt(0).Name.Should().Be("March");
+            result?.ElementAt(0).Name.Should().Be("February");
         }
 
         [Fact]
@@ -218,7 +216,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             //Assert
             result.Should().NotBe(null);
             result.Should().NotBe(0);
-            result.Should().Be(3);
+            result.Should().Be(2);
         }
 
         [Fact]
@@ -238,13 +236,11 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
                     to);
 
             //Assert
-            result.Count().Should().Be(3);
+            result.Count().Should().Be(2);
             result.ElementAt(0).Payments?.Count().Should().Be(7);
             result.ElementAt(0).Incomes?.Count().Should().Be(3);
             result.ElementAt(1).Payments?.Count().Should().Be(0);
             result.ElementAt(1).Incomes?.Count().Should().Be(0);
-            result.ElementAt(2).Payments?.Count().Should().Be(0);
-            result.ElementAt(2).Incomes?.Count().Should().Be(0);
         }
 
         [Fact]

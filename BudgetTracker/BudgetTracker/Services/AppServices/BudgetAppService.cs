@@ -90,8 +90,18 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<Guid>> CreateBudgetAsync(DateTime budgetDate)
+        public async Task<ServiceStatus<Guid>> CreateBudgetAsync(
+            DateTime budgetDate,
+            string? userId)
         {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.INVALID_PARAMS
+                };
+            }
+
             var firstDayOfMonth = new DateTime(budgetDate.Year, budgetDate.Month, 1);
             var lastDayOfMonth = firstDayOfMonth.AddMonths(1).AddDays(-1);
             string newBudgetName = budgetDate.ToString("MMMM", CultureInfo.InvariantCulture);
@@ -120,12 +130,13 @@ namespace BudgetTracker.Services.AppServices
             {
                 Status = Status.SUCCESS,
                 Result = await _budgetRepository
-                .CreateBudgetEntityAsync(new BudgetModel
-                {
-                    Name = newBudgetName,
-                    DateStart = firstDayOfMonth,
-                    DateEnd = lastDayOfMonth
-                })
+                    .CreateBudgetEntityAsync(new BudgetModel
+                    {
+                        Name = newBudgetName,
+                        DateStart = firstDayOfMonth,
+                        DateEnd = lastDayOfMonth,
+                        OwnerId = Guid.Parse(userId)
+                    })
             };
         }
 
@@ -162,8 +173,17 @@ namespace BudgetTracker.Services.AppServices
 
         public async Task<ServiceStatus<Guid>> CreateBudgetIncomeAsync(
             Guid guid,
-            PostIncomeDto postIncomeDto)
+            PostIncomeDto postIncomeDto,
+            string? userId)
         {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.INVALID_PARAMS
+                };
+            }
+
             var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
@@ -209,6 +229,7 @@ namespace BudgetTracker.Services.AppServices
 
             IncomeModel mappedIncome = _mapper.Map<IncomeModel>(postIncomeDto);
             mappedIncome.DateUpdated = DateTime.Now;
+            mappedIncome.OwnerId = Guid.Parse(userId);
             mappedIncome.Budget = budgetEntity;
 
             string? assignmentComment = mappedIncomeDto.AssignmentComment;
@@ -269,8 +290,17 @@ namespace BudgetTracker.Services.AppServices
 
         public async Task<ServiceStatus<Guid>> CreateBudgetPaymentAsync(
             Guid guid,
-            PostReguralPaymentDto newPaymentDto)
+            PostReguralPaymentDto newPaymentDto,
+            string? userId)
         {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.INVALID_PARAMS
+                };
+            }
+
             var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
@@ -298,6 +328,7 @@ namespace BudgetTracker.Services.AppServices
 
             RegularPaymentModel mappedPayment = _mapper.Map<RegularPaymentModel>(newPaymentDto);
             mappedPayment.DateUpdated = DateTime.Now;
+            mappedPayment.OwnerId = Guid.Parse(userId);
             mappedPayment.Budget = budgetEntity;
 
             string? assignmentComment = _mapper.Map<string?>(newPaymentDto);
@@ -326,8 +357,17 @@ namespace BudgetTracker.Services.AppServices
 
         public async Task<ServiceStatus<Guid>> CreateBudgetPlannedPaymentAsync(
             Guid guid,
-            PostPlannedPaymentDto newPlannedPaymentDto)
+            PostPlannedPaymentDto newPlannedPaymentDto,
+            string? userId)
         {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.INVALID_PARAMS
+                };
+            }
+
             var budgetEntity = await _budgetRepository
                 .GetBudgetEntityAsync(guid);
 
@@ -355,6 +395,7 @@ namespace BudgetTracker.Services.AppServices
 
             PlannedPaymentModel mappedPayment = _mapper.Map<PlannedPaymentModel>(newPlannedPaymentDto);
             mappedPayment.DateUpdated = DateTime.Now;
+            mappedPayment.OwnerId = Guid.Parse(userId);
             mappedPayment.Budget = budgetEntity;
 
             string? assignmentComment = _mapper.Map<string?>(newPlannedPaymentDto);

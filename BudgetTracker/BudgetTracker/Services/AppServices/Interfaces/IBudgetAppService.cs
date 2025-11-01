@@ -15,7 +15,8 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             string? orderBy,
             string? order);
         public Task<ServiceStatus<Guid>> CreateBudgetAsync(
-            DateTime budgetDate);
+            DateTime budgetDate,
+            string? userId);
         public Task<ServiceStatus<IEnumerable<GetIncomeDto>>> GetBudgetIncomesAsync(
             Guid guid,
             int page,
@@ -24,7 +25,8 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             string? order);
         public Task<ServiceStatus<Guid>> CreateBudgetIncomeAsync(
             Guid guid,
-            PostIncomeDto newIncomeDto);
+            PostIncomeDto newIncomeDto,
+            string? userId);
         public Task<ServiceStatus<IEnumerable<GetReguralPaymentDto>>> GetBudgetPaymentsAsync(
             Guid guid,
             int page,
@@ -39,10 +41,12 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             string? order);
         public Task<ServiceStatus<Guid>> CreateBudgetPaymentAsync(
             Guid guid,
-            PostReguralPaymentDto newPaymentDto);
+            PostReguralPaymentDto newPaymentDto,
+            string? userId);
         public Task<ServiceStatus<Guid>> CreateBudgetPlannedPaymentAsync(
             Guid guid,
-            PostPlannedPaymentDto newPlannedPaymentDto);
+            PostPlannedPaymentDto newPlannedPaymentDto,
+            string? userId);
         public Task<ServiceStatus<bool>> UpdateBudgetAsync(
             Guid guid,
             PutBudgetDto budgetDto);

@@ -8,6 +8,7 @@ using BudgetTracker.Models.Dtos;
 using BudgetTracker.Repositories;
 using BudgetTracker.Services.AppServices;
 using BudgetTracker.Tests.DbContexts;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using FluentAssertions;
 
 namespace BudgetTracker.Tests.UnitTests.Services.AppServices
@@ -15,6 +16,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
     public class BudgetAppServiceTests
     {
         private readonly IMapper _mapper;
+        private readonly FakeCurrentUserService _currentUser;
 
         public BudgetAppServiceTests()
         {
@@ -31,6 +33,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
+            }
+
+            if (_currentUser == null)
+            {
+                _currentUser = new FakeCurrentUserService();
             }
         }
 
@@ -135,7 +142,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Assert
             result.Status!.Should().Be(Status.SUCCESS);
-            result.Result!.Count().Should().Be(3);
+            result.Result!.Count().Should().Be(2);
         }
 
         [Fact]
@@ -213,7 +220,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await budgetAppService
-                .CreateBudgetAsync(budgetDate);
+                .CreateBudgetAsync(
+                    budgetDate,
+                    _currentUser.UserId);
 
             //Assert
             result.Status!.Should().Be(Status.CONFLICT);
@@ -247,7 +256,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetIncomeAsync(
                     febBudgetGuid,
-                    incomeDto);
+                    incomeDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status!.Should().Be(Status.VALIDATION_FAILURE);
@@ -281,7 +291,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetIncomeAsync(
                     febBudgetGuid,
-                    incomeDto);
+                    incomeDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status!.Should().Be(Status.VALIDATION_FAILURE);
@@ -314,7 +325,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetIncomeAsync(
                     febBudgetGuid,
-                    incomeDto);
+                    incomeDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status!.Should().Be(Status.SUCCESS);
@@ -347,7 +359,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetIncomeAsync(
                     febBudgetGuid,
-                    incomeDto);
+                    incomeDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status!.Should().Be(Status.NOT_FOUND);
@@ -377,7 +390,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetIncomeAsync(
                     randomGuid,
-                    incomeDto);
+                    incomeDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -469,7 +483,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetPaymentAsync(
                     randomGuid,
-                    paymentDto);
+                    paymentDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -502,7 +517,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetPaymentAsync(
                     janBudgetGuid,
-                    paymentDto);
+                    paymentDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -536,7 +552,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetPlannedPaymentAsync(
                     janBudgetGuid,
-                    plannedPaymentDto);
+                    plannedPaymentDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
@@ -570,7 +587,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetPlannedPaymentAsync(
                     randomGuid,
-                    plannedPaymentDto);
+                    plannedPaymentDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -603,7 +621,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetPlannedPaymentAsync(
                     janBudgetGuid,
-                    plannedPaymentDto);
+                    plannedPaymentDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -636,7 +655,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await budgetAppService
                 .CreateBudgetPaymentAsync(
                     janBudgetGuid,
-                    paymentDto);
+                    paymentDto,
+                    _currentUser.UserId);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);

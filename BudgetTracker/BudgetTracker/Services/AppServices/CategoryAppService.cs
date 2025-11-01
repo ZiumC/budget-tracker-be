@@ -101,8 +101,18 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<Guid>> CreatePaymentCategoryAsync(PostPaymentCategoryDto paymentCategoryDto)
+        public async Task<ServiceStatus<Guid>> CreatePaymentCategoryAsync(
+            PostPaymentCategoryDto paymentCategoryDto,
+            string? userId)
         {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.INVALID_PARAMS
+                };
+            }
+
             PaymentCategoryModel mappedCategory = _mapper.Map<PaymentCategoryModel>(paymentCategoryDto);
 
             if (!IsSingleFlag(mappedCategory))
@@ -115,6 +125,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             mappedCategory.DateUpdated = DateTime.Now;
+            mappedCategory.OwnerId = Guid.Parse(userId);
 
             return new ServiceStatus<Guid>
             {
@@ -234,11 +245,22 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<Guid>> CreateIncomeCategoryAsync(PostIncomeCategoryDto incomeCategoryDto)
+        public async Task<ServiceStatus<Guid>> CreateIncomeCategoryAsync(
+            PostIncomeCategoryDto incomeCategoryDto,
+            string? userId)
         {
+            if (string.IsNullOrEmpty(userId))
+            {
+                return new ServiceStatus<Guid>
+                {
+                    Status = Status.INVALID_PARAMS
+                };
+            }
+
             IncomeCategoryModel mappedCategory = _mapper.Map<IncomeCategoryModel>(incomeCategoryDto);
 
             mappedCategory.DateUpdated = DateTime.Now;
+            mappedCategory.OwnerId = Guid.Parse(userId);
 
             return new ServiceStatus<Guid>
             {
