@@ -54,7 +54,7 @@ namespace BudgetTracker.Controllers
                 return Unauthorized(_errorResponse
                     .Create401ErrorModel(
                         HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:Token"]));
+                        _config["Application:ErrorMessages:BrokenToken"]));
             }
 
             _logger.LogInformation($"UserAppService.RefreshUserTokensAsync service status is {serviceStatus.Status}");
@@ -65,7 +65,7 @@ namespace BudgetTracker.Controllers
                 return Unauthorized(_errorResponse
                     .Create401ErrorModel(
                         HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:Token"]));
+                        _config["Application:ErrorMessages:BrokenToken"]));
             }
 
             if (serviceStatus.Status == Status.FORBIDDEN)
