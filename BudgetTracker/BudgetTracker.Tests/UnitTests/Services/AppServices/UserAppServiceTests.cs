@@ -24,7 +24,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 var inMemoryStringSettings = new Dictionary<string, string>
                  {
                      {"Application:PasswordPepper", "dummy-password-pepper"},
-                     {"Application:ChallangeValidInDays", "1"},
+                     {"Application:EmailChallangeValidInDays", "1"},
                  };
 
                 _config = new ConfigurationBuilder()
@@ -299,6 +299,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                     httpContext);
 
             //Assert
+            registerResult.Status.Should().Be(Status.SUCCESS);
             confirmResult.Status.Should().Be(Status.EMAIL_NOT_CONFIRMED);
         }
 

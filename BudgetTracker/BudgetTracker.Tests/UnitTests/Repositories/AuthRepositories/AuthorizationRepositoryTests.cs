@@ -51,7 +51,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
 
             //Act
             var saveEmailToConfirmResult = await authRepository
-                .SaveEmailToConfirmationAsync(challangeEmailEntity);
+                .SaveChallangeEmailAsync(challangeEmailEntity);
             var getChallangeEmailResult = await authRepository
                 .GetEmailToConfirmAsync(challangeEmailEntity.Email);
 
@@ -77,7 +77,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
 
             //Act
             var saveEmailToConfirmResult = await authRepository
-                .SaveEmailToConfirmationAsync(challangeEmailEntity);
+                .SaveChallangeEmailAsync(challangeEmailEntity);
             var deleteChallangeEmailResult = await authRepository
                 .DeleteChallangeEmailModelAsync(challangeEmailEntity);
             var getChallangeEmailResult = await authRepository

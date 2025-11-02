@@ -1,11 +1,13 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
+using BudgetTracker.Infrastructure.Authorization.Policies;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.ErrorModels;
-using BudgetTracker.Services.AuthServices.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
+using IAuthorizationService = BudgetTracker.Services.AuthServices.Interfaces.IAuthorizationService;
 
 namespace BudgetTracker.Controllers
 {
@@ -39,6 +41,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Refresh)]
         public async Task<IActionResult> Refresh(JwtDto jwt)
         {
@@ -149,9 +152,10 @@ namespace BudgetTracker.Controllers
         /// <summary>
         /// Revocate Jwt present in cookies or headers
         /// </summary>
-        [SwaggerResponse(200, "Ok")]
+        [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Recovation)]
         public async Task<IActionResult> RevocateToken()
         {
@@ -177,9 +181,17 @@ namespace BudgetTracker.Controllers
                     _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok();
+            return NoContent();
         }
 
+        /// <summary>
+        /// Resets user password and creates temporaty password
+        /// </summary>
+        /// <param name="resetPassword">User login and email</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Auth.PasswordReset)]
         public async Task<IActionResult> ResetPassword(ResetPasswordDto resetPassword)
         {
@@ -188,7 +200,31 @@ namespace BudgetTracker.Controllers
 
             _logger.LogInformation($"AuthService.ResetPasswordAsync service status is {serviceStatus.Status}");
 
-            return Ok();
+            if (serviceStatus.Status == Status.NOT_FOUND ||
+                serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:TokenNotExist"]));
+            }
+
+            if (serviceStatus.Status == Status.UNAUTHENTICATED ||
+                serviceStatus.Status == Status.SUSPENDED)
+            {
+                string message = _config["Application:ErrorMessages:Unauthorized"]!;
+                if (serviceStatus.Status == Status.SUSPENDED)
+                {
+                    message = serviceStatus.Message!;
+                }
+
+                return Unauthorized(_errorResponse
+                    .Create401ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
+            }
+
+            return NoContent();
         }
     }
 }
