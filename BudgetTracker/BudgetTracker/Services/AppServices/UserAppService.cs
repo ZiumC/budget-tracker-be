@@ -96,7 +96,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var challangeEmailEntity = await _authRepository
-                .GetEmailToConfirmAsync(emailToConfirm);
+                .GetChallangeEmailAsync(emailToConfirm);
             if (challangeEmailEntity == null)
             {
                 return new ServiceStatus<bool>
@@ -187,9 +187,9 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var challangeEmailEntity = await _authRepository
-                .GetEmailToConfirmAsync(emailToConfirm);
-            if (challangeEmailEntity == null)
+            var challangeEntity = await _authRepository
+                .GetChallangeEmailAsync(emailToConfirm);
+            if (challangeEntity == null)
             {
                 //when challange code not exist in db and user email is not confirmed
                 var emailDetails = _mapper.Map<ChallangeEmailModel>(userEntity);
@@ -212,7 +212,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            if (challangeEmailEntity.ExpiriationDate >= DateTime.Now)
+            if (challangeEntity.ExpiriationDate >= DateTime.Now)
             {
                 return new ServiceStatus<bool>
                 {
@@ -220,10 +220,10 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            challangeEmailEntity.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
-            challangeEmailEntity.ChallangeCode = Security.GenerateChallangeCode();
+            challangeEntity.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
+            challangeEntity.ChallangeCode = Security.GenerateChallangeCode();
             bool isChallangeUpdated = await _authRepository
-                .UpdateChallangeEmailAsync(challangeEmailEntity);
+                .UpdateChallangeEmailAsync(challangeEntity);
             if (!isChallangeUpdated)
             {
                 return new ServiceStatus<bool>

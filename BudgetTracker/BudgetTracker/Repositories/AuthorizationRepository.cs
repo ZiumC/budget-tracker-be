@@ -21,6 +21,13 @@ namespace BudgetTracker.Repositories
             return true;
         }
 
+        public async Task<bool> DeleteChallangePasswordModelAsync(ChallangePasswordModel challangePassword)
+        {
+            _authDbContext.ChallangePassword.Remove(challangePassword);
+            await _authDbContext.SaveChangesAsync();
+            return true;
+        }
+
         public async Task<BlackListTokenModel?> GetBlackListedTokenAsync(string token)
         {
             return await _authDbContext.BlackListToken
@@ -28,9 +35,17 @@ namespace BudgetTracker.Repositories
                        .FirstOrDefaultAsync();
         }
 
-        public async Task<ChallangeEmailModel?> GetEmailToConfirmAsync(string email)
+        public async Task<ChallangeEmailModel?> GetChallangeEmailAsync(string email)
         {
             return await _authDbContext.ChallangeEmail
+                .Where(c => c.Email.Equals(email))
+                .OrderByDescending(c => c.ExpiriationDate)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<ChallangePasswordModel?> GetChallangePasswordAsync(string email)
+        {
+            return await _authDbContext.ChallangePassword
                 .Where(c => c.Email.Equals(email))
                 .OrderByDescending(c => c.ExpiriationDate)
                 .FirstOrDefaultAsync();

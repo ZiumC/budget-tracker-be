@@ -115,7 +115,7 @@ namespace BudgetTracker.Controllers
 
             _logger.LogInformation($"AuthService.AuthenticateUserAsync service status is {serviceStatus.Status}");
 
-            if (serviceStatus.Status == Status.UNAUTHENTICATED ||
+            if (serviceStatus.Status == Status.UNAUTHORIZED ||
                 serviceStatus.Status == Status.NOT_FOUND ||
                 serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED ||
                 serviceStatus.Status == Status.SUSPENDED)
@@ -214,7 +214,7 @@ namespace BudgetTracker.Controllers
                         HttpContext.Request.Path));
             }
 
-            if (serviceStatus.Status == Status.UNAUTHENTICATED ||
+            if (serviceStatus.Status == Status.UNAUTHORIZED ||
                 serviceStatus.Status == Status.SUSPENDED)
             {
                 string message = _config["Application:ErrorMessages:Unauthorized"]!;
@@ -227,6 +227,60 @@ namespace BudgetTracker.Controllers
                     .Create401ErrorModel(
                         HttpContext.Request.Path,
                         message));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
+        }
+
+        [HttpPost(ApiRoutesConfig.Auth.PasswordSet)]
+        public async Task<IActionResult> SetNewPassword(SetPasswordDto password)
+        {
+            var serviceStatus = await _authService
+                .SetPasswordAsync(password);
+
+            _logger.LogInformation($"AuthorizationService.SetPasswordAsync service status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.UNAUTHORIZED)
+            {
+                _logger.LogInformation($"Message is {serviceStatus.Message}");
+                return Unauthorized(_errorResponse
+                    .Create401ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:ChallangePassword:Unauthorized"]));
+            }
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                _logger.LogInformation($"Message is {serviceStatus.Message}");
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:ChallangePassword:NotFound"]));
+            }
+
+            if (serviceStatus.Status == Status.EXPIRED)
+            {
+                return StatusCode(
+                    410,
+                    _errorResponse
+                    .Create410ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:ChallangePassword:Expired"]));
+
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
             return NoContent();
