@@ -5,6 +5,15 @@ namespace BudgetTracker.Infrastructure.Security
 {
     public sealed class Security
     {
+
+        public static string GeneratePassword()
+        {
+            const string baseCharacters = "abcdefghijklmnouprstwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            Random random = new Random();
+            return new string(Enumerable.Repeat(baseCharacters, 12)
+                .Select(s => s[random.Next(s.Length)]).ToArray());
+        }
+
         public static string GenerateChallangeCode()
         {
             const string baseCharacters = "0123456789";

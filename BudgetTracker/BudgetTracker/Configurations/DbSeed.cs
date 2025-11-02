@@ -3,7 +3,8 @@
     public static class DbSeed
     {
         public static UserSeed User = new UserSeed();
-        public static ConfirmEmailSeed Confirm = new ConfirmEmailSeed();
+        public static ChallangeEmailSeed ChallangeEmail = new ChallangeEmailSeed();
+        public static ChallangePasswordSeed ChallangePassword = new ChallangePasswordSeed();
         public static BudgetSeed Budget = new BudgetSeed();
         public static PlannedPaymentSeed PlannedPayment = new PlannedPaymentSeed();
         public static PaymentSeed Payment = new PaymentSeed();
@@ -14,9 +15,38 @@
         public static IncomeCategorySeed IncomeCategory = new IncomeCategorySeed();
         public static IncomeCategoryAssignmentSeed IncomeCategoryAssignment = new IncomeCategoryAssignmentSeed();
 
-        public class ConfirmEmailSeed
+        public class ChallangePasswordSeed
         {
-            public ChallangeEmail ChallangeNotExpired = new ChallangeEmail
+            public ChallangePass NotExpired = new ChallangePass
+            {
+                Id = new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"),
+                ExpiriationDate = DateTime.Parse("31/10/2030"),
+                Login = "TestUser113",
+                Email = "Test@user113.pl",
+                ChallangePassword = "challange1"
+            };
+
+            public ChallangePass Expired = new ChallangePass
+            {
+                Id = new Guid("4648f576-cd01-4342-ba8c-f96400769179"),
+                ExpiriationDate = DateTime.Parse("31/10/2024"),
+                Login = "TestUser114",
+                Email = "Test@user114.pl",
+                ChallangePassword = "challange2"
+            };
+
+            public class ChallangePass
+            {
+                public Guid Id { get; set; }
+                public DateTime ExpiriationDate { get; set; }
+                public required string Login { get; set; }
+                public required string Email { get; set; }
+                public required string ChallangePassword { get; set; }
+            }
+        }
+        public class ChallangeEmailSeed
+        {
+            public ChallangeEmail NotExpired = new ChallangeEmail
             {
                 Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
                 ExpiriationDate = DateTime.Parse("31/10/2030"),
@@ -25,7 +55,7 @@
                 ChallangeCode = "000000001"
             };
 
-            public ChallangeEmail ChallangeExpired = new ChallangeEmail
+            public ChallangeEmail Expired = new ChallangeEmail
             {
                 Id = new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"),
                 ExpiriationDate = DateTime.Parse("31/10/2024"),

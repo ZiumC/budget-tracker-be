@@ -392,7 +392,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _mapper);
 
             var httpContext = new DefaultHttpContext();
-            httpContext.Request.Headers["x-email-confirm"] = DbSeed.Confirm.ChallangeNotExpired.Email;
+            httpContext.Request.Headers["x-email-confirm"] = DbSeed.ChallangeEmail.NotExpired.Email;
 
             //Act
             var result = await userAppService.RegenerateCodeAsync(httpContext);
@@ -417,7 +417,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _mapper);
 
             var httpContext = new DefaultHttpContext();
-            httpContext.Request.Headers["x-email-confirm"] = DbSeed.Confirm.ChallangeExpired.Email;
+            httpContext.Request.Headers["x-email-confirm"] = DbSeed.ChallangeEmail.Expired.Email;
 
             //Act
             var result = await userAppService.RegenerateCodeAsync(httpContext);

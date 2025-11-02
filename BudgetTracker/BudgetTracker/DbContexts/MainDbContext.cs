@@ -492,9 +492,9 @@ namespace BudgetTracker.DbContexts
 
                 u.HasData(new UserModel
                 {
-                    Id = DbSeed.Confirm.ChallangeNotExpired.Id,
-                    Email = DbSeed.Confirm.ChallangeNotExpired.Email,
-                    Login = DbSeed.Confirm.ChallangeNotExpired.Login,
+                    Id = DbSeed.ChallangeEmail.NotExpired.Id,
+                    Email = DbSeed.ChallangeEmail.NotExpired.Email,
+                    Login = DbSeed.ChallangeEmail.NotExpired.Login,
                     Password = "test",
                     PasswordSalt = "test",
                     LoginAttempts = 0,
@@ -503,13 +503,35 @@ namespace BudgetTracker.DbContexts
 
                 u.HasData(new UserModel
                 {
-                    Id = DbSeed.Confirm.ChallangeExpired.Id,
-                    Email = DbSeed.Confirm.ChallangeExpired.Email,
-                    Login = DbSeed.Confirm.ChallangeExpired.Login,
+                    Id = DbSeed.ChallangeEmail.Expired.Id,
+                    Email = DbSeed.ChallangeEmail.Expired.Email,
+                    Login = DbSeed.ChallangeEmail.Expired.Login,
                     Password = "test",
                     PasswordSalt = "test",
                     LoginAttempts = 0,
                     IsEmailConfirmed = false,
+                });
+
+                u.HasData(new UserModel
+                {
+                    Id = DbSeed.ChallangePassword.NotExpired.Id,
+                    Email = DbSeed.ChallangePassword.NotExpired.Email,
+                    Login = DbSeed.ChallangePassword.NotExpired.Login,
+                    Password = "",
+                    PasswordSalt = "",
+                    LoginAttempts = 0,
+                    IsEmailConfirmed = true,
+                });
+
+                u.HasData(new UserModel
+                {
+                    Id = DbSeed.ChallangePassword.Expired.Id,
+                    Email = DbSeed.ChallangePassword.Expired.Email,
+                    Login = DbSeed.ChallangePassword.Expired.Login,
+                    Password = "",
+                    PasswordSalt = "",
+                    LoginAttempts = 0,
+                    IsEmailConfirmed = true,
                 });
             });
 
@@ -522,7 +544,6 @@ namespace BudgetTracker.DbContexts
                     DateStart = DbSeed.BudgetDate.JanStartDate,
                     DateEnd = DbSeed.BudgetDate.JanEndDate,
                     OwnerId = DbSeed.User.User1.Id
-                    //IdUser = DbSeed.User.User1.Id
                 });
 
                 b.HasData(new BudgetModel
@@ -532,7 +553,6 @@ namespace BudgetTracker.DbContexts
                     DateStart = DbSeed.BudgetDate.FebStartDate,
                     DateEnd = DbSeed.BudgetDate.FebEndDate,
                     OwnerId = DbSeed.User.User1.Id
-                    //IdUser = DbSeed.User.User1.Id
                 });
 
                 b.HasData(new BudgetModel
@@ -542,7 +562,6 @@ namespace BudgetTracker.DbContexts
                     DateStart = DbSeed.BudgetDate.MarStartDate,
                     DateEnd = DbSeed.BudgetDate.MarEndDate,
                     OwnerId = DbSeed.User.User2.Id
-                    //IdUser = DbSeed.User.User2.Id
                 });
             });
         }

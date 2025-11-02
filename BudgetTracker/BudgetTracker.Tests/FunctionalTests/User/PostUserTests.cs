@@ -129,8 +129,8 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             string confirmUri = "/api/Users/confirm";
             var emailChallangeDto = new ChallangeEmailDto
             {
-                Email = DbSeed.Confirm.ChallangeExpired.Email,
-                Code = DbSeed.Confirm.ChallangeExpired.ChallangeCode
+                Email = DbSeed.ChallangeEmail.Expired.Email,
+                Code = DbSeed.ChallangeEmail.Expired.ChallangeCode
             };
 
             //Act
@@ -150,8 +150,8 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             string confirmUri = "/api/Users/confirm";
             var emailChallangeDto = new ChallangeEmailDto
             {
-                Email = DbSeed.Confirm.ChallangeNotExpired.Email,
-                Code = DbSeed.Confirm.ChallangeNotExpired.ChallangeCode
+                Email = DbSeed.ChallangeEmail.NotExpired.Email,
+                Code = DbSeed.ChallangeEmail.NotExpired.ChallangeCode
             };
 
             //Act
@@ -171,7 +171,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             string confirmUri = "/api/Users/confirm";
             var emailChallangeDto = new ChallangeEmailDto
             {
-                Email = DbSeed.Confirm.ChallangeNotExpired.Email,
+                Email = DbSeed.ChallangeEmail.NotExpired.Email,
                 Code = "000000000"
             };
 
@@ -198,7 +198,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             string confirmUri = "/api/Users/confirm";
             var emailChallangeDto = new ChallangeEmailDto
             {
-                Email = DbSeed.Confirm.ChallangeNotExpired.Email,
+                Email = DbSeed.ChallangeEmail.NotExpired.Email,
                 Code = "0o0-000-0"
             };
 
@@ -277,7 +277,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         {
             //Arrange
             string resendUri = "/api/Users/resend";
-            _client.DefaultRequestHeaders.Add("x-email-confirm", DbSeed.Confirm.ChallangeNotExpired.Email);
+            _client.DefaultRequestHeaders.Add("x-email-confirm", DbSeed.ChallangeEmail.NotExpired.Email);
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
 
@@ -297,7 +297,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         {
             //Arrange
             string resendUri = "/api/Users/resend";
-            _client.DefaultRequestHeaders.Add("x-email-confirm", DbSeed.Confirm.ChallangeExpired.Email);
+            _client.DefaultRequestHeaders.Add("x-email-confirm", DbSeed.ChallangeEmail.Expired.Email);
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
 

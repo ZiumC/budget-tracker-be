@@ -7,8 +7,9 @@
         public static class Auth
         {
             public const string Login = $"login";
-            public const string Refresh = $"refresh";
-            public const string Recovation = $"revocation";
+            public const string Refresh = $"jwt/refresh";
+            public const string Recovation = $"jwt/revocation";
+            public const string PasswordReset = $"password/reset";
         }
 
         public static class User

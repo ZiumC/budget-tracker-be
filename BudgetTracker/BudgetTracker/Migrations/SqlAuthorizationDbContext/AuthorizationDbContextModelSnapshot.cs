@@ -66,7 +66,8 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
 
                     b.Property<string>("Login")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
 
@@ -88,6 +89,53 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
                             Email = "Test@user112.pl",
                             ExpiriationDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Login = "TestUser112"
+                        });
+                });
+
+            modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.AuthorizationDb.ChallangePasswordModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ChallangePassword")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("nvarchar(15)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("ExpiriationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Login")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ChallangePassword");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"),
+                            ChallangePassword = "challange1",
+                            Email = "Test@user113.pl",
+                            ExpiriationDate = new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Login = "TestUser113"
+                        },
+                        new
+                        {
+                            Id = new Guid("4648f576-cd01-4342-ba8c-f96400769179"),
+                            ChallangePassword = "challange2",
+                            Email = "Test@user114.pl",
+                            ExpiriationDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Login = "TestUser114"
                         });
                 });
 #pragma warning restore 612, 618
