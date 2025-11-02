@@ -88,5 +88,62 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
             deleteChallangeEmailResult.Should().BeTrue();
             getChallangeEmailResult.Should().BeNull();
         }
+
+        [Fact]
+        public async Task SaveChallangePasswordAsync_SavesChallangePassword()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authRepository = new AuthorizationRepository(dbContext);
+            var challangeEntity = new ChallangePasswordModel
+            {
+                Email = "aa@aa.aa",
+                Login = "aaaa",
+                ExpiriationDate = DateTime.Now.AddDays(1),
+                ChallangePassword = "aaaa",
+            };
+
+            //Act
+            var saveResult = await authRepository
+                .SaveChallangePasswordAsync(challangeEntity);
+            var getChallangePasswordResult = await authRepository
+                .GetChallangePasswordAsync(challangeEntity.Email);
+
+            //Assert
+            saveResult.Should().BeTrue();
+            getChallangePasswordResult.Should().NotBeNull();
+            getChallangePasswordResult!.Email.Should().Be(challangeEntity.Email);
+        }
+
+        [Fact]
+        public async Task SaveChallangePasswordAsync_DeletesChallangeEntity()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authRepository = new AuthorizationRepository(dbContext);
+            var challangeEntity = new ChallangePasswordModel
+            {
+                Email = "aa@aa.aa",
+                Login = "aaaa",
+                ExpiriationDate = DateTime.Now.AddDays(1),
+                ChallangePassword = "aaaa",
+            };
+
+            //Act
+            var saveResult = await authRepository
+                .SaveChallangePasswordAsync(challangeEntity);
+            var deleteResult = await authRepository
+                .DeleteChallangePasswordModelAsync(challangeEntity);
+            var getChallangePasswordResult = await authRepository
+                .GetChallangePasswordAsync(challangeEntity.Email);
+
+            //Assert
+            saveResult.Should().BeTrue();
+            deleteResult.Should().BeTrue();
+            getChallangePasswordResult.Should().BeNull();
+
+        }
     }
 }
