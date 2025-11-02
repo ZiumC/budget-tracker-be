@@ -3,10 +3,11 @@ using BudgetTracker.Models.Dtos.Auth;
 
 namespace BudgetTracker.Services.AuthServices.Interfaces
 {
-    public interface ITokenAuthService
+    public interface IAuthorizationService
     {
         public Task<ServiceStatus<JwtDto>> AuthenticateUserAsync(LoginDto loginRequest);
         public Task<ServiceStatus<JwtDto>> RefreshUserTokensAsync(JwtDto jwt);
         public Task<ServiceStatus<bool>> RevocateTokenAsync(HttpContext context);
+        public Task<ServiceStatus<bool>> ResetPasswordAsync(ResetPasswordDto resetPasswordRequest);
     }
 }

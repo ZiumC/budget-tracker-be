@@ -15,17 +15,17 @@ namespace BudgetTracker.Controllers
     {
         private readonly ILogger<AuthController> _logger;
         private readonly IConfiguration _config;
-        private readonly ITokenAuthService _tokenAuthService;
+        private readonly IAuthorizationService _authService;
         private readonly ErrorModelUtils _errorResponse;
 
         public AuthController(
             ILogger<AuthController> logger,
             IConfiguration config,
-            ITokenAuthService tokenAuthService)
+            IAuthorizationService authService)
         {
             _config = config;
             _logger = logger;
-            _tokenAuthService = tokenAuthService;
+            _authService = authService;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -45,12 +45,12 @@ namespace BudgetTracker.Controllers
             ServiceStatus<JwtDto> serviceStatus;
             try
             {
-                serviceStatus = await _tokenAuthService
+                serviceStatus = await _authService
                     .RefreshUserTokensAsync(jwt);
             }
             catch (Exception ex)
             {
-                _logger.LogError($"TokenAuthService.RefreshUserTokensAsync returned exception: {ex}");
+                _logger.LogError($"AuthService.RefreshUserTokensAsync returned exception: {ex}");
                 return Unauthorized(_errorResponse
                     .Create401ErrorModel(
                         HttpContext.Request.Path,
@@ -58,6 +58,13 @@ namespace BudgetTracker.Controllers
             }
 
             _logger.LogInformation($"UserAppService.RefreshUserTokensAsync service status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path));
+            }
 
             if (serviceStatus.Status == Status.INVALID_REFRESH_TOKEN ||
                 serviceStatus.Status == Status.NOT_FOUND)
@@ -100,10 +107,10 @@ namespace BudgetTracker.Controllers
         [HttpPost(ApiRoutesConfig.Auth.Login)]
         public async Task<IActionResult> Login(LoginDto login)
         {
-            var serviceStatus = await _tokenAuthService
+            var serviceStatus = await _authService
                 .AuthenticateUserAsync(login);
 
-            _logger.LogInformation($"TokenAuthService.AuthenticateUserAsync service status is {serviceStatus.Status}");
+            _logger.LogInformation($"AuthService.AuthenticateUserAsync service status is {serviceStatus.Status}");
 
             if (serviceStatus.Status == Status.UNAUTHENTICATED ||
                 serviceStatus.Status == Status.NOT_FOUND ||
@@ -120,6 +127,13 @@ namespace BudgetTracker.Controllers
                     .Create401ErrorModel(
                         HttpContext.Request.Path,
                         message));
+            }
+
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path));
             }
 
             if (serviceStatus.Status != Status.AUTHENTICATED)
@@ -141,12 +155,13 @@ namespace BudgetTracker.Controllers
         [HttpPost(ApiRoutesConfig.Auth.Recovation)]
         public async Task<IActionResult> RevocateToken()
         {
-            var serviceStatus = await _tokenAuthService
+            var serviceStatus = await _authService
                 .RevocateTokenAsync(HttpContext);
 
-            _logger.LogInformation($"TokenAuthService.RevocateTokenAsync service status is {serviceStatus.Status}");
+            _logger.LogInformation($"AuthService.RevocateTokenAsync service status is {serviceStatus.Status}");
 
-            if (serviceStatus.Status == Status.NOT_FOUND)
+            if (serviceStatus.Status == Status.NOT_FOUND ||
+                serviceStatus.Status == Status.ENTITY_FAILURE)
             {
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(
@@ -161,6 +176,17 @@ namespace BudgetTracker.Controllers
                     512,
                     _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
+
+            return Ok();
+        }
+
+        [HttpPost(ApiRoutesConfig.Auth.PasswordReset)]
+        public async Task<IActionResult> ResetPassword(ResetPasswordDto resetPassword)
+        {
+            var serviceStatus = await _authService
+                .ResetPasswordAsync(resetPassword);
+
+            _logger.LogInformation($"AuthService.ResetPasswordAsync service status is {serviceStatus.Status}");
 
             return Ok();
         }
