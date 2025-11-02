@@ -106,8 +106,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string resetPasswordUri = "/api/Auth/password/reset";
             var resetPasswordRequest = new PasswordBase
             {
-                Email = DbSeed.User.User5.Email,
-                Login = DbSeed.User.User5.Login
+                Email = DbSeed.User.User3.Email,
+                Login = DbSeed.User.User3.Login
             };
 
             //Act

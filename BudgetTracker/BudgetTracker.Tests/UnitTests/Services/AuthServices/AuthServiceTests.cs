@@ -330,7 +330,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
-            var userToReset = new PasswordBase
+            var userToReset = new ResetPasswordDto
             {
                 Email = DbSeed.User.User7.Email,
                 Login = DbSeed.User.User7.Login
@@ -358,7 +358,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
-            var userToReset = new PasswordBase
+            var userToReset = new ResetPasswordDto
             {
                 Email = Guid.NewGuid().ToString(),
                 Login = DbSeed.User.User7.Login
@@ -386,7 +386,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
-            var userToReset = new PasswordBase
+            var userToReset = new ResetPasswordDto
             {
                 Email = DbSeed.User.User7.Email,
                 Login = DbSeed.User.User7.Login.ToUpper()
@@ -415,7 +415,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
-            var userToReset = new PasswordBase
+            var userToReset = new ResetPasswordDto
             {
                 Email = DbSeed.User.User4.Email,
                 Login = DbSeed.User.User4.Login

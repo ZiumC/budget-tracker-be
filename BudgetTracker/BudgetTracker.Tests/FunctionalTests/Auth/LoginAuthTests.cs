@@ -25,7 +25,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string loginUri = "/api/Auth/login";
             var loginCreditionals = new LoginDto
             {
-                EmailOrLogin = DbSeed.User.User3.Login,
+                EmailOrLogin = DbSeed.User.User2.Login,
                 Password = DbSeed.User.User3.Password
             };
 
