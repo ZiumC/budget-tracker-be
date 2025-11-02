@@ -1,7 +1,6 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
-using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
@@ -128,7 +127,8 @@ namespace BudgetTracker.Controllers
             _logger.LogInformation($"UserAppService.RegenerateCode status is {serviceStatus.Status}");
 
             if (serviceStatus.Status == Status.NOT_EXPIRED ||
-                serviceStatus.Status == Status.VALIDATION_FAILURE)
+                serviceStatus.Status == Status.VALIDATION_FAILURE ||
+                serviceStatus.Status == Status.ENTITY_FAILURE)
             {
                 return BadRequest(
                     _errorResponse.Create400ErrorModel(
@@ -153,15 +153,6 @@ namespace BudgetTracker.Controllers
             }
 
             return NoContent();
-        }
-
-        [HttpPost(ApiRoutesConfig.Auth.PasswordReset)]
-        public async Task<IActionResult> ResetPassword(ResetPasswordDto resetPassword)
-        {
-            var serviceStatus = await _userAppService
-                .ResetPasswordAsync(resetPassword);
-
-            return Ok();
         }
     }
 }

@@ -11,7 +11,7 @@ using System.Security.Claims;
 
 namespace BudgetTracker.Services.AuthServices
 {
-    public sealed class TokenAuthService : ITokenAuthService
+    public sealed class AuthorizationService : IAuthorizationService
     {
         private readonly IAuthorizationRepository _tokenRepository;
         private readonly IUserRepository _userRepository;
@@ -21,8 +21,8 @@ namespace BudgetTracker.Services.AuthServices
         private readonly string _passwordPepper;
         private readonly int _suspencionInMinutes;
 
-        public TokenAuthService(
-            ILogger<TokenAuthService> logger,
+        public AuthorizationService(
+            ILogger<AuthorizationService> logger,
             IAuthorizationRepository tokenRepository,
             IUserRepository userRepository,
             IMapper mapper,
@@ -155,9 +155,15 @@ namespace BudgetTracker.Services.AuthServices
             userData.LoginAttempts = 0;
             userData.SuspendedDate = null;
 
-            if (!await _userRepository.UpdateUserDataAsync(userData))
+            bool isUserUpdated = await _userRepository
+                .UpdateUserDataAsync(userData);
+            if (!isUserUpdated)
             {
                 _logger.LogError($"Unable to update user data: {userData}");
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
             }
 
             return new ServiceStatus<JwtDto>
@@ -224,9 +230,15 @@ namespace BudgetTracker.Services.AuthServices
             userData.LoginAttempts = 0;
             userData.SuspendedDate = null;
 
-            if (!await _userRepository.UpdateUserDataAsync(userData))
+            bool isUserUpdated = await _userRepository
+                .UpdateUserDataAsync(userData);
+            if (!isUserUpdated)
             {
                 _logger.LogError($"Unable to update user data: {userData}");
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
             }
 
             return new ServiceStatus<JwtDto>
@@ -237,8 +249,63 @@ namespace BudgetTracker.Services.AuthServices
                     AccessToken = accessToken,
                     RefreshToken = refreshToken,
                     Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
-
                 }
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> ResetPasswordAsync(ResetPasswordDto resetPasswordRequest)
+        {
+            var email = _mapper.Map<string>(resetPasswordRequest);
+            var login = _mapper.Map<string>(resetPasswordRequest);
+
+            var userEntity = await _userRepository
+                .GetUserByEmailOrLogin(email);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            if (!userEntity.Login.Equals(login) ||
+                !userEntity.Email.Equals(email))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHENTICATED
+                };
+            }
+
+            DateTime? suspendedDate = userEntity.SuspendedDate;
+            if (suspendedDate != null && suspendedDate.Value > DateTime.Now)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.SUSPENDED,
+                    Message = $"{_config["Application:ErrorMessages:Suspended"]} to {suspendedDate}"
+                };
+            }
+
+            userEntity.RefreshToken = "";
+            userEntity.Password = "";
+            userEntity.PasswordSalt = "";
+
+            bool isUserUpdated = await _userRepository
+                .UpdateUserDataAsync(userEntity);
+            if (!isUserUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS
             };
         }
     }

@@ -75,7 +75,7 @@ builder.Services.AddTransient<IPaginationAppService, PaginationAppService>();
 builder.Services.AddTransient<ICategoryAppService, CategoryAppService>();
 builder.Services.AddTransient<IStatisticsAppService, StatisticsAppService>();
 builder.Services.AddTransient<IAuthorizationRepository, AuthorizationRepository>();
-builder.Services.AddTransient<ITokenAuthService, TokenAuthService>();
+builder.Services.AddTransient<BudgetTracker.Services.AuthServices.Interfaces.IAuthorizationService, AuthorizationService>();
 builder.Services.AddSingleton<IAuthorizationHandler, EmailVerifiedHandler>();
 //builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
