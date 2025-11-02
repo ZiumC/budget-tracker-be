@@ -14,13 +14,13 @@ using Microsoft.Extensions.Logging;
 
 namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
 {
-    public class TokenAuthServiceTests
+    public class AuthServiceTests
     {
         private readonly IConfiguration _config;
         private readonly IMapper _mapper;
         private readonly ILogger<AuthorizationService> _logger;
 
-        public TokenAuthServiceTests()
+        public AuthServiceTests()
         {
             if (_config == null)
             {
@@ -61,17 +61,17 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             //Arrange
             var mainDbContext = await new InMemoryContext()
                 .GetMainDatabaseContextAsync();
-            var tokenDbContext = await new InMemoryContext()
+            var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
-            var tokenAuthService = new AuthorizationService(
+            var authService = new AuthorizationService(
                 _logger,
-                new AuthorizationRepository(tokenDbContext),
+                new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
 
             //Act
-            var result = await tokenAuthService.AuthenticateUserAsync(
+            var result = await authService.AuthenticateUserAsync(
                 new LoginDto
                 {
                     EmailOrLogin = "AAAA",
@@ -88,17 +88,17 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             //Arrange
             var mainDbContext = await new InMemoryContext()
                 .GetMainDatabaseContextAsync();
-            var tokenDbContext = await new InMemoryContext()
+            var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
-            var tokenAuthService = new AuthorizationService(
+            var authService = new AuthorizationService(
                 _logger,
-                new AuthorizationRepository(tokenDbContext),
+                new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
 
             //Act
-            var result = await tokenAuthService.AuthenticateUserAsync(
+            var result = await authService.AuthenticateUserAsync(
                 new LoginDto
                 {
                     EmailOrLogin = DbSeed.User.User6.Email,
@@ -115,11 +115,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             //Arrange
             var mainDbContext = await new InMemoryContext()
                 .GetMainDatabaseContextAsync();
-            var tokenDbContext = await new InMemoryContext()
+            var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
             var tokenAuthService = new AuthorizationService(
                 _logger,
-                new AuthorizationRepository(tokenDbContext),
+                new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -151,17 +151,17 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             //Arrange
             var mainDbContext = await new InMemoryContext()
                 .GetMainDatabaseContextAsync();
-            var tokenDbContext = await new InMemoryContext()
+            var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
-            var tokenAuthService = new AuthorizationService(
+            var authService = new AuthorizationService(
                 _logger,
-                new AuthorizationRepository(tokenDbContext),
+                new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
 
             //Act
-            var result = await tokenAuthService.AuthenticateUserAsync(
+            var result = await authService.AuthenticateUserAsync(
                 new LoginDto
                 {
                     EmailOrLogin = DbSeed.User.User5.Email,
@@ -178,11 +178,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             //Arrange
             var mainDbContext = await new InMemoryContext()
                 .GetMainDatabaseContextAsync();
-            var tokenDbContext = await new InMemoryContext()
+            var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
-            var tokenAuthService = new AuthorizationService(
+            var authService = new AuthorizationService(
                 _logger,
-                new AuthorizationRepository(tokenDbContext),
+                new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -196,7 +196,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             string refreshToken = tokenHandler.CreateRefreshToken();
 
             //Act
-            var result = await tokenAuthService.RefreshUserTokensAsync(
+            var result = await authService.RefreshUserTokensAsync(
                 new JwtDto
                 {
                     AccessToken = accessToken,
@@ -214,11 +214,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             //Arrange
             var mainDbContext = await new InMemoryContext()
                 .GetMainDatabaseContextAsync();
-            var tokenDbContext = await new InMemoryContext()
+            var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
-            var tokenAuthService = new AuthorizationService(
+            var authService = new AuthorizationService(
                 _logger,
-                new AuthorizationRepository(tokenDbContext),
+                new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -232,7 +232,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             string refreshToken = tokenHandler.CreateRefreshToken();
 
             //Act
-            var result = await tokenAuthService.RefreshUserTokensAsync(
+            var result = await authService.RefreshUserTokensAsync(
                 new JwtDto
                 {
                     AccessToken = accessToken,
@@ -250,11 +250,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             //Arrange
             var mainDbContext = await new InMemoryContext()
                 .GetMainDatabaseContextAsync();
-            var tokenDbContext = await new InMemoryContext()
+            var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
-            var tokenAuthService = new AuthorizationService(
+            var authService = new AuthorizationService(
                 _logger,
-                new AuthorizationRepository(tokenDbContext),
+                new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -268,7 +268,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             string refreshToken = tokenHandler.CreateRefreshToken();
 
             //Act
-            var result = await tokenAuthService.RefreshUserTokensAsync(
+            var result = await authService.RefreshUserTokensAsync(
                 new JwtDto
                 {
                     AccessToken = accessToken,
@@ -286,11 +286,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             //Arrange
             var mainDbContext = await new InMemoryContext()
                 .GetMainDatabaseContextAsync();
-            var tokenDbContext = await new InMemoryContext()
+            var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
-            var tokenAuthService = new AuthorizationService(
+            var authService = new AuthorizationService(
                 _logger,
-                new AuthorizationRepository(tokenDbContext),
+                new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
@@ -304,7 +304,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             string refreshToken = tokenHandler.CreateRefreshToken();
 
             //Act
-            var result = await tokenAuthService.RefreshUserTokensAsync(
+            var result = await authService.RefreshUserTokensAsync(
                 new JwtDto
                 {
                     AccessToken = accessToken,
@@ -314,6 +314,119 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
 
             //Assert
             result.Status.Should().Be(Status.INVALID_REFRESH_TOKEN);
+        }
+
+        [Fact]
+        public async Task ResetPasswordAsync_ShouldSuccessFoundStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var userToReset = new ResetPasswordDto
+            {
+                Email = DbSeed.User.User7.Email,
+                Login = DbSeed.User.User7.Login
+            };
+
+            //Act
+            var result = await authService
+                .ResetPasswordAsync(userToReset);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+        }
+
+        [Fact]
+        public async Task ResetPasswordAsync_ShouldReturnNotFoundStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var userToReset = new ResetPasswordDto
+            {
+                Email = Guid.NewGuid().ToString(),
+                Login = DbSeed.User.User7.Login
+            };
+
+            //Act
+            var result = await authService
+                .ResetPasswordAsync(userToReset);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task ResetPasswordAsync_ShouldReturnUnauthenticatedStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var userToReset = new ResetPasswordDto
+            {
+                Email = DbSeed.User.User7.Email,
+                Login = DbSeed.User.User7.Login.ToUpper()
+            };
+
+            //Act
+            var result = await authService
+                .ResetPasswordAsync(userToReset);
+
+            //Assert
+            result.Status.Should().Be(Status.UNAUTHENTICATED);
+        }
+
+
+        [Fact]
+        public async Task ResetPasswordAsync_ShouldReturnSuspendedStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var userToReset = new ResetPasswordDto
+            {
+                Email = DbSeed.User.User4.Email,
+                Login = DbSeed.User.User4.Login
+            };
+
+            //Act
+            var result = await authService
+                .ResetPasswordAsync(userToReset);
+
+            //Assert
+            result.Status.Should().Be(Status.SUSPENDED);
         }
     }
 }
