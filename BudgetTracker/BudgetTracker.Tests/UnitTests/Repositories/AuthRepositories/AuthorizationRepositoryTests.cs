@@ -35,7 +35,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
         }
 
         [Fact]
-        public async Task UpdateEmailToConfirmAsync_SavesChallangeEmail()
+        public async Task SaveChallangeEmailAsync_SavesChallangeEmail()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -60,8 +60,10 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
             getChallangeEmailResult.Should().NotBeNull();
         }
 
+
+
         [Fact]
-        public async Task UpdateEmailToConfirmAsync_DeletesChallangeEmail()
+        public async Task SaveChallangeEmailAsync_DeletesChallangeEmail()
         {
             //Arrange
             var dbContext = await new InMemoryContext()
@@ -87,6 +89,39 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
             saveEmailToConfirmResult.Should().BeTrue();
             deleteChallangeEmailResult.Should().BeTrue();
             getChallangeEmailResult.Should().BeNull();
+        }
+
+        public async Task UpdateChallangeEmailAsync_UpdatesChallangeEntity()
+        {
+            //Arrange
+            var dbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authRepository = new AuthorizationRepository(dbContext);
+            string changedChallangeCode = "100000000";
+            var challangeEmailEntity = new ChallangeEmailModel
+            {
+                Email = DbSeed.User.User7.Email,
+                Login = DbSeed.User.User7.Login,
+                ChallangeCode = "000000000",
+                ExpiriationDate = DateTime.Now.AddDays(1)
+            };
+
+            //Act
+            var saveResult = await authRepository
+                .SaveChallangeEmailAsync(challangeEmailEntity);
+
+            challangeEmailEntity.ChallangeCode = changedChallangeCode;
+            var updateResult = await authRepository
+                .UpdateChallangeEmailAsync(challangeEmailEntity);
+
+            var getChallangeEntityResult = await authRepository
+                .GetChallangeEmailAsync(challangeEmailEntity.Email);
+
+            //Assert
+            saveResult.Should().BeTrue();
+            updateResult.Should().BeTrue();
+            getChallangeEntityResult.Should().NotBeNull();
+            getChallangeEntityResult!.ChallangeCode.Should().Be(changedChallangeCode);
         }
 
         [Fact]
