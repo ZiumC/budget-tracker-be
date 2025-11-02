@@ -43,7 +43,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         [Fact]
@@ -58,13 +58,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Bad Request");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Bearer token in request not found");
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
 
         [Fact]

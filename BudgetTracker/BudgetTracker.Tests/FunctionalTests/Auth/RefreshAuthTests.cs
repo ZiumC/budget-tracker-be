@@ -6,6 +6,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Auth
@@ -42,8 +43,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
                 Expires = 0
             };
 
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            token.AccessToken);
+
             var response = await _httpClient
                 .PostAsJsonAsync(refreshUri, jwtDto);
+
+            _httpClient.DefaultRequestHeaders.Authorization = null;
 
             //Assert
             response.Should().NotBeNull();
@@ -81,8 +88,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
                 Expires = 0
             };
 
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer",
+            token.AccessToken);
+
             var refreshResponse = await _httpClient
                 .PostAsJsonAsync(refreshUri, jwtDto);
+
+            _httpClient.DefaultRequestHeaders.Authorization = null;
 
             //Assert
             refreshResponse.Should().NotBeNull();
@@ -119,8 +132,14 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
                 Expires = 0
             };
 
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                token.AccessToken);
+
             var refreshResponse = await _httpClient
                 .PostAsJsonAsync(refreshUri, jwtDto);
+
+            _httpClient.DefaultRequestHeaders.Authorization = null;
 
             //Assert
             refreshResponse.Should().NotBeNull();

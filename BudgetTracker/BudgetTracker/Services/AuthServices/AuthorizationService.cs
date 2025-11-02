@@ -13,22 +13,23 @@ namespace BudgetTracker.Services.AuthServices
 {
     public sealed class AuthorizationService : IAuthorizationService
     {
-        private readonly IAuthorizationRepository _tokenRepository;
+        private readonly IAuthorizationRepository _authRepository;
         private readonly IUserRepository _userRepository;
         private readonly IConfiguration _config;
         private readonly IMapper _mapper;
         private readonly ILogger _logger;
         private readonly string _passwordPepper;
         private readonly int _suspencionInMinutes;
+        private readonly int _passChallangeExpiriationInMinutes;
 
         public AuthorizationService(
             ILogger<AuthorizationService> logger,
-            IAuthorizationRepository tokenRepository,
+            IAuthorizationRepository authRepository,
             IUserRepository userRepository,
             IMapper mapper,
             IConfiguration config)
         {
-            _tokenRepository = tokenRepository;
+            _authRepository = authRepository;
             _userRepository = userRepository;
             _mapper = mapper;
             _logger = logger;
@@ -36,6 +37,7 @@ namespace BudgetTracker.Services.AuthServices
 
             _passwordPepper = config["Application:PasswordPepper"]!;
             _suspencionInMinutes = config.GetValue<int>("Application:SuspencionInMinutes");
+            _passChallangeExpiriationInMinutes = config.GetValue<int>("Application:PassChallangeValidInMinutes");
         }
 
         public async Task<ServiceStatus<bool>> RevocateTokenAsync(HttpContext context)
@@ -62,7 +64,7 @@ namespace BudgetTracker.Services.AuthServices
             }
 
             string[] token = tokenToRevocate.Split(" ");
-            bool result = await _tokenRepository.SaveTokenAsync(new BlackListTokenModel
+            bool result = await _authRepository.SaveTokenAsync(new BlackListTokenModel
             {
                 Type = token.Length > 0 ? token[0] : null,
                 AccessToken = token.Length > 0 ? token[1] : token[0],
@@ -301,7 +303,22 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
+            bool isChallangeCreated = await _authRepository
+                .SaveChallangePasswordAsync(new ChallangePasswordModel
+                {
+                    Email = email,
+                    Login = login,
+                    ExpiriationDate = DateTime.Now.AddMinutes(_passChallangeExpiriationInMinutes),
+                    ChallangePassword = Security.GeneratePassword()
+                });
 
+            if (!isChallangeCreated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
 
             return new ServiceStatus<bool>
             {

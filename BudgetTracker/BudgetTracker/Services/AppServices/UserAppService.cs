@@ -30,7 +30,7 @@ namespace BudgetTracker.Services.AppServices
             _mapper = mapper;
 
             _passwordPepper = config["Application:PasswordPepper"]!;
-            _challangeDaysValid = config.GetValue<int>("Application:ChallangeValidInDays");
+            _challangeDaysValid = config.GetValue<int>("Application:EmailChallangeValidInDays");
         }
 
         public async Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register)
@@ -61,7 +61,14 @@ namespace BudgetTracker.Services.AppServices
                 var emailDetails = _mapper.Map<ChallangeEmailModel>(userToCreate);
                 emailDetails.ChallangeCode = Security.GenerateChallangeCode();
                 emailDetails.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
-                await _authRepository.SaveEmailToConfirmationAsync(emailDetails);
+                await _authRepository.SaveChallangeEmailAsync(emailDetails);
+            }
+            else
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
             }
 
             return new ServiceStatus<bool>
@@ -189,7 +196,7 @@ namespace BudgetTracker.Services.AppServices
                 emailDetails.ChallangeCode = Security.GenerateChallangeCode();
                 emailDetails.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
                 bool isChallangeSaved = await _authRepository
-                    .SaveEmailToConfirmationAsync(emailDetails);
+                    .SaveChallangeEmailAsync(emailDetails);
 
                 if (!isChallangeSaved)
                 {
@@ -216,7 +223,7 @@ namespace BudgetTracker.Services.AppServices
             challangeEmailEntity.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
             challangeEmailEntity.ChallangeCode = Security.GenerateChallangeCode();
             bool isChallangeUpdated = await _authRepository
-                .UpdateEmailToConfirmAsync(challangeEmailEntity);
+                .UpdateChallangeEmailAsync(challangeEmailEntity);
             if (!isChallangeUpdated)
             {
                 return new ServiceStatus<bool>

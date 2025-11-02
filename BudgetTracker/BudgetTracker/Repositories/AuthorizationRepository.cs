@@ -7,53 +7,60 @@ namespace BudgetTracker.Repositories
 {
     public class AuthorizationRepository : IAuthorizationRepository
     {
-        private readonly AuthorizationDbContext _tokenDbContext;
+        private readonly AuthorizationDbContext _authDbContext;
 
         public AuthorizationRepository(AuthorizationDbContext tokenDbContext)
         {
-            _tokenDbContext = tokenDbContext;
+            _authDbContext = tokenDbContext;
         }
 
         public async Task<bool> DeleteChallangeEmailModelAsync(ChallangeEmailModel challangeEmail)
         {
-            _tokenDbContext.ChallangeEmail.Remove(challangeEmail);
-            await _tokenDbContext.SaveChangesAsync();
+            _authDbContext.ChallangeEmail.Remove(challangeEmail);
+            await _authDbContext.SaveChangesAsync();
             return true;
         }
 
         public async Task<BlackListTokenModel?> GetBlackListedTokenAsync(string token)
         {
-            return await _tokenDbContext.BlackListToken
+            return await _authDbContext.BlackListToken
                        .Where(t => token.Contains(t.AccessToken))
                        .FirstOrDefaultAsync();
         }
 
         public async Task<ChallangeEmailModel?> GetEmailToConfirmAsync(string email)
         {
-            return await _tokenDbContext.ChallangeEmail
+            return await _authDbContext.ChallangeEmail
                 .Where(c => c.Email.Equals(email))
                 .OrderByDescending(c => c.ExpiriationDate)
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<bool> SaveEmailToConfirmationAsync(ChallangeEmailModel email)
+        public async Task<bool> SaveChallangeEmailAsync(ChallangeEmailModel email)
         {
-            _tokenDbContext.ChallangeEmail.Add(email);
-            await _tokenDbContext.SaveChangesAsync();
+            _authDbContext.ChallangeEmail.Add(email);
+            await _authDbContext.SaveChangesAsync();
+            return true;
+        }
+
+        public async Task<bool> SaveChallangePasswordAsync(ChallangePasswordModel password)
+        {
+            _authDbContext.ChallangePassword.Add(password);
+            await _authDbContext.SaveChangesAsync();
             return true;
         }
 
         public async Task<bool> SaveTokenAsync(BlackListTokenModel token)
         {
-            _tokenDbContext.BlackListToken.Add(token);
-            await _tokenDbContext.SaveChangesAsync();
+            _authDbContext.BlackListToken.Add(token);
+            await _authDbContext.SaveChangesAsync();
             return true;
         }
 
-        public async Task<bool> UpdateEmailToConfirmAsync(ChallangeEmailModel email)
+        public async Task<bool> UpdateChallangeEmailAsync(ChallangeEmailModel email)
         {
-            _tokenDbContext.ChallangeEmail.Update(email);
-            await _tokenDbContext.SaveChangesAsync();
+            _authDbContext.ChallangeEmail.Update(email);
+            await _authDbContext.SaveChangesAsync();
             return true;
         }
     }
