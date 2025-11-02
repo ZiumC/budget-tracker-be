@@ -23,7 +23,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         public async Task Should_ReturnOk_WhenUserSendTokenInHeader()
         {
             //Arrange
-            string revoceUri = "/api/Auth/revocation";
+            string revoceUri = "/api/Auth/jwt/revocation";
             string loginUri = "/api/Auth/login";
             var loginCreditionals = new LoginDto
             {
@@ -50,7 +50,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         public async Task Should_ReturnBadRequest_WhenUserDoNotSendToken()
         {
             //Arrange
-            string revoceUri = "/api/Auth/revocation";
+            string revoceUri = "/api/Auth/jwt/revocation";
             _httpClient.DefaultRequestHeaders.Authorization = null;
 
             //Act
@@ -71,7 +71,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         public async Task Should_ReturnForbidden_WhenTokenIsRevoced()
         {
             //Arrange
-            string revoceUri = "/api/Auth/revocation";
+            string revoceUri = "/api/Auth/jwt/revocation";
             string loginUri = "/api/Auth/login";
             var loginCreditionals = new LoginDto
             {

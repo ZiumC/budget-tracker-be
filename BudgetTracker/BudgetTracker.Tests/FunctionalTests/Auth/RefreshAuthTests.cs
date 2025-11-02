@@ -23,7 +23,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         {
             //Arrange
             string loginUri = "/api/Auth/login";
-            string refreshUri = "/api/Auth/refresh";
+            string refreshUri = "/api/Auth/jwt/refresh";
             var loginCreditionals = new LoginDto
             {
                 EmailOrLogin = DbSeed.User.User1.Email,
@@ -61,7 +61,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         {
             //Arrange
             string loginUri = "/api/Auth/login";
-            string refreshUri = "/api/Auth/refresh";
+            string refreshUri = "/api/Auth/jwt/refresh";
             var loginCreditionals = new LoginDto
             {
                 EmailOrLogin = DbSeed.User.User1.Email,
@@ -100,7 +100,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         {
             //Arrange
             string loginUri = "/api/Auth/login";
-            string refreshUri = "/api/Auth/refresh";
+            string refreshUri = "/api/Auth/jwt/refresh";
             var loginCreditionals = new LoginDto
             {
                 EmailOrLogin = DbSeed.User.User1.Email,

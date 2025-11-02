@@ -3,6 +3,7 @@ using BudgetTracker.Infrastructure.Security;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
 using BudgetTracker.Models.DatabaseModels.MainDb;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
@@ -13,6 +14,7 @@ namespace BudgetTracker.Services.AppServices
     {
         private readonly IUserRepository _userRepository;
         private readonly IAuthorizationRepository _authRepository;
+        private readonly IConfiguration _config;
         private readonly IMapper _mapper;
         private readonly string _passwordPepper;
         private readonly int _challangeDaysValid;
@@ -25,6 +27,7 @@ namespace BudgetTracker.Services.AppServices
         {
             _userRepository = userRepository;
             _authRepository = authRepository;
+            _config = config;
             _mapper = mapper;
 
             _passwordPepper = config["Application:PasswordPepper"]!;
@@ -149,6 +152,11 @@ namespace BudgetTracker.Services.AppServices
             string? emailToConfirm = context.Request.Headers["x-email-confirm"];
             if (string.IsNullOrEmpty(emailToConfirm))
             {
+                emailToConfirm = context.Request.Cookies["EmailConfirm"];
+            }
+
+            if (string.IsNullOrEmpty(emailToConfirm))
+            {
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND
@@ -177,6 +185,7 @@ namespace BudgetTracker.Services.AppServices
                 .GetEmailToConfirmAsync(emailToConfirm);
             if (challangeEmailEntity == null)
             {
+                //when challange code not exist in db and user email is not confirmed
                 var emailDetails = _mapper.Map<ChallangeEmailModel>(userEntity);
                 emailDetails.ChallangeCode = Security.GenerateChallangeCode();
                 emailDetails.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
@@ -199,6 +208,61 @@ namespace BudgetTracker.Services.AppServices
             challangeEmailEntity.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
             challangeEmailEntity.ChallangeCode = Security.GenerateChallangeCode();
             await _authRepository.UpdateEmailToConfirmAsync(challangeEmailEntity);
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> ResetPasswordAsync(ResetPasswordDto resetPassword)
+        {
+            var email = _mapper.Map<string>(resetPassword);
+            var login = _mapper.Map<string>(resetPassword);
+
+            var userEntity = await _userRepository
+                .GetUserByEmailOrLogin(email);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            if (!userEntity.Login.Equals(login) ||
+                !userEntity.Email.Equals(email))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHENTICATED
+                };
+            }
+
+            DateTime? suspendedDate = userEntity.SuspendedDate;
+            if (suspendedDate != null && suspendedDate.Value > DateTime.Now)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.SUSPENDED,
+                    Message = $"{_config["Application:ErrorMessages:Suspended"]} to {suspendedDate}"
+                };
+            }
+
+            userEntity.RefreshToken = "";
+            userEntity.Password = "";
+            userEntity.PasswordSalt = "";
+
+            bool isUserUpdated = await _userRepository
+                .UpdateUserDataAsync(userEntity);
+            if (!isUserUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
 
             return new ServiceStatus<bool>
             {

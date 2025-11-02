@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
 {
     /// <inheritdoc />
-    public partial class Task177_AlteredTableChallangeEmail : Migration
+    public partial class Task178AddedNewTableToChallangePassword : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -33,13 +33,28 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ExpiriationDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Login = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Login = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     ChallangeCode = table.Column<string>(type: "nvarchar(9)", maxLength: 9, nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ChallangeEmail", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ChallangePassword",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                    ExpiriationDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Login = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    ChallangePassword = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ChallangePassword", x => x.Id);
                 });
 
             migrationBuilder.InsertData(
@@ -49,6 +64,15 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
                 {
                     { new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"), "000000002", "Test@user112.pl", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser112" },
                     { new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"), "000000001", "Test@user111.pl", new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser111" }
+                });
+
+            migrationBuilder.InsertData(
+                table: "ChallangePassword",
+                columns: new[] { "Id", "ChallangePassword", "Email", "ExpiriationDate", "Login" },
+                values: new object[,]
+                {
+                    { new Guid("4648f576-cd01-4342-ba8c-f96400769179"), "challange2", "Test@user114.pl", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser114" },
+                    { new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"), "challange1", "Test@user113.pl", new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser113" }
                 });
         }
 
@@ -60,6 +84,9 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
 
             migrationBuilder.DropTable(
                 name: "ChallangeEmail");
+
+            migrationBuilder.DropTable(
+                name: "ChallangePassword");
         }
     }
 }

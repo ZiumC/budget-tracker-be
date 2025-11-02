@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 
 namespace BudgetTracker.Services.AppServices.Interfaces
@@ -10,5 +11,6 @@ namespace BudgetTracker.Services.AppServices.Interfaces
             ChallangeEmailDto challangeEmail,
             HttpContext context);
         public Task<ServiceStatus<bool>> RegenerateCodeAsync(HttpContext context);
+        public Task<ServiceStatus<bool>> ResetPasswordAsync(ResetPasswordDto resetPassword);
     }
 }

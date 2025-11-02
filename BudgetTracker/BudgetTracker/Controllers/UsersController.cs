@@ -1,6 +1,7 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
@@ -111,6 +112,13 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Resends user challange code.
+        /// </summary>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.Resend)]
         public async Task<IActionResult> ResendUserCode()
         {
@@ -145,6 +153,15 @@ namespace BudgetTracker.Controllers
             }
 
             return NoContent();
+        }
+
+        [HttpPost(ApiRoutesConfig.Auth.PasswordReset)]
+        public async Task<IActionResult> ResetPassword(ResetPasswordDto resetPassword)
+        {
+            var serviceStatus = await _userAppService
+                .ResetPasswordAsync(resetPassword);
+
+            return Ok();
         }
     }
 }
