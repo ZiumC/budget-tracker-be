@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251102124426_Task-178_AddedMoreDbSeedForPassReset")]
+    [Migration("20251102185523_Task-178_AddedMoreDbSeedForPassReset")]
     partial class Task178_AddedMoreDbSeedForPassReset
     {
         /// <inheritdoc />

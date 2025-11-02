@@ -27,9 +27,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string loginUri = "/api/Auth/login";
             var loginCreditionals = new LoginDto
             {
-                EmailOrLogin = DbSeed.User.User5.Login,
-                Password = DbSeed.User.User5.Password
+                EmailOrLogin = DbSeed.User.User1.Login,
+                Password = DbSeed.User.User1.Password
             };
+
+            //Act
             var loginResponse = await _httpClient
                 .PostAsJsonAsync(loginUri, loginCreditionals);
             var tokens = await loginResponse.GetTokenAsync();
@@ -37,7 +39,6 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
                 "Bearer",
                 tokens!.AccessToken);
 
-            //Act
             var response = await _httpClient.PostAsJsonAsync(revoceUri, "");
             _httpClient.DefaultRequestHeaders.Authorization = null;
 
@@ -69,9 +70,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string loginUri = "/api/Auth/login";
             var loginCreditionals = new LoginDto
             {
-                EmailOrLogin = DbSeed.User.User5.Login,
-                Password = DbSeed.User.User5.Password
+                EmailOrLogin = DbSeed.User.User7.Login,
+                Password = DbSeed.User.User7.Password
             };
+
+            //Act
             var loginResponse = await _httpClient
                 .PostAsJsonAsync(loginUri, loginCreditionals);
             var tokens = await loginResponse.GetTokenAsync();
@@ -80,7 +83,6 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
                 tokens!.AccessToken);
             await _httpClient.PostAsJsonAsync(revoceUri, "");
 
-            //Act
             var response = await _httpClient.PostAsJsonAsync(revoceUri, "");
             _httpClient.DefaultRequestHeaders.Authorization = null;
 
