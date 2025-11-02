@@ -169,7 +169,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 });
 
             //Assert
-            result.Status.Should().Be(Status.UNAUTHENTICATED);
+            result.Status.Should().Be(Status.UNAUTHORIZED);
         }
 
         [Fact]
@@ -330,7 +330,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
-            var userToReset = new ResetPasswordDto
+            var userToReset = new PasswordBase
             {
                 Email = DbSeed.User.User7.Email,
                 Login = DbSeed.User.User7.Login
@@ -358,7 +358,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
-            var userToReset = new ResetPasswordDto
+            var userToReset = new PasswordBase
             {
                 Email = Guid.NewGuid().ToString(),
                 Login = DbSeed.User.User7.Login
@@ -386,7 +386,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
-            var userToReset = new ResetPasswordDto
+            var userToReset = new PasswordBase
             {
                 Email = DbSeed.User.User7.Email,
                 Login = DbSeed.User.User7.Login.ToUpper()
@@ -397,7 +397,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .ResetPasswordAsync(userToReset);
 
             //Assert
-            result.Status.Should().Be(Status.UNAUTHENTICATED);
+            result.Status.Should().Be(Status.UNAUTHORIZED);
         }
 
 
@@ -415,7 +415,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new UserRepository(mainDbContext),
                 _mapper,
                 _config);
-            var userToReset = new ResetPasswordDto
+            var userToReset = new PasswordBase
             {
                 Email = DbSeed.User.User4.Email,
                 Login = DbSeed.User.User4.Login

@@ -243,7 +243,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var registerResult = await userAppService
                 .RegisterUserAccountAsync(registerForm);
             var challangeMailEntity = await authRepository
-                .GetEmailToConfirmAsync(registerForm.Email);
+                .GetChallangeEmailAsync(registerForm.Email);
 
             var challangeMail = new ChallangeEmailDto
             {

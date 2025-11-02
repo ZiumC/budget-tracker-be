@@ -145,7 +145,7 @@ namespace BudgetTracker.Services.AuthServices
 
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.UNAUTHENTICATED,
+                    Status = Status.UNAUTHORIZED,
                 };
             }
 
@@ -279,7 +279,7 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.UNAUTHENTICATED
+                    Status = Status.UNAUTHORIZED
                 };
             }
 
@@ -290,6 +290,16 @@ namespace BudgetTracker.Services.AuthServices
                 {
                     Status = Status.SUSPENDED,
                     Message = $"{_config["Application:ErrorMessages:Suspended"]} to {suspendedDate}"
+                };
+            }
+
+            var challangePassword = await _authRepository
+                .GetChallangePasswordAsync(email);
+            if (challangePassword != null && challangePassword.ExpiriationDate > DateTime.Now)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_EXPIRED
                 };
             }
 
@@ -323,6 +333,97 @@ namespace BudgetTracker.Services.AuthServices
                     Status = Status.ENTITY_FAILURE
                 };
             }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> SetPasswordAsync(SetPasswordDto setPasswordRequest)
+        {
+            var email = _mapper.Map<string>(
+                setPasswordRequest,
+                opt => opt.Items["Field"] = "email");
+            var login = _mapper.Map<string>(
+                setPasswordRequest,
+                opt => opt.Items["Field"] = "login");
+            var challangePassword = _mapper.Map<string>(
+                setPasswordRequest,
+                opt => opt.Items["Field"] = "challangePass");
+            var password = _mapper.Map<string>(
+                setPasswordRequest,
+                opt => opt.Items["Field"] = "pass");
+
+            var challangeEntity = await _authRepository
+                .GetChallangePasswordAsync(email);
+            if (challangeEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = "Challange not found"
+                };
+            }
+
+            if (challangeEntity.ExpiriationDate < DateTime.Now)
+            {
+                await _authRepository
+                    .DeleteChallangePasswordModelAsync(challangeEntity);
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.EXPIRED
+                };
+            }
+
+            if (challangeEntity.ChallangePassword.Equals(challangePassword))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Message = "Challange password not match"
+                };
+            }
+
+            var userEntity = await _userRepository
+                .GetUserByEmailOrLogin(email);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = "User not found"
+                };
+            }
+
+            if (!userEntity.Email.Equals(email) ||
+                !userEntity.Login.Equals(login))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Message = "User login and email not match"
+                };
+            }
+
+            string salt = Security.GenerateSalt();
+            userEntity.PasswordSalt = salt;
+            userEntity.Password = Security.HashPassword(
+                password,
+                salt,
+                _passwordPepper);
+            bool isUserUpdated = await _userRepository
+                .UpdateUserDataAsync(userEntity);
+
+            if (!isUserUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+            await _authRepository.DeleteChallangePasswordModelAsync(challangeEntity);
 
             return new ServiceStatus<bool>
             {

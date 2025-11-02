@@ -23,7 +23,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         {
             //Arrange
             string resetPasswordUri = "/api/Auth/password/reset";
-            var resetPasswordRequest = new ResetPasswordDto
+            var resetPasswordRequest = new PasswordBase
             {
                 Email = Guid.NewGuid().ToString(),
                 Login = Guid.NewGuid().ToString(),
@@ -50,7 +50,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         {
             //Arrange
             string resetPasswordUri = "/api/Auth/password/reset";
-            var resetPasswordRequest = new ResetPasswordDto
+            var resetPasswordRequest = new PasswordBase
             {
                 Email = DbSeed.User.User4.Email,
                 Login = DbSeed.User.User4.Login,
@@ -77,7 +77,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         {
             //Arrange
             string resetPasswordUri = "/api/Auth/password/reset";
-            var resetPasswordRequest = new ResetPasswordDto
+            var resetPasswordRequest = new PasswordBase
             {
                 Email = DbSeed.User.User5.Email,
                 Login = DbSeed.User.User5.Login.ToUpper()
@@ -104,7 +104,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         {
             //Arrange
             string resetPasswordUri = "/api/Auth/password/reset";
-            var resetPasswordRequest = new ResetPasswordDto
+            var resetPasswordRequest = new PasswordBase
             {
                 Email = DbSeed.User.User5.Email,
                 Login = DbSeed.User.User5.Login

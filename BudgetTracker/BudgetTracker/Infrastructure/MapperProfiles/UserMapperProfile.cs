@@ -12,22 +12,25 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
         {
             CreateMap<LoginDto, string>()
                 .ConvertUsing(source => source.Password ?? string.Empty);
+
             CreateMap<UserModel, GetUserDto>()
                 .ForMember(dest => dest.Id, act => act.MapFrom(src => src.Id))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.IsEmailConfirmed, act => act.MapFrom(src => src.IsEmailConfirmed))
                 .ForMember(dest => dest.SuspendedDate, act => act.MapFrom(src => src.SuspendedDate));
+
             CreateMap<RegisterUserDto, UserModel>()
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
                 .ForMember(dest => dest.LoginAttempts, act => act.MapFrom(src => 0))
                 .ForMember(dest => dest.IsEmailConfirmed, act => act.MapFrom(src => false));
+
             CreateMap<UserModel, ChallangeEmailModel>()
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login));
 
-            CreateMap<ResetPasswordDto, string>()
+            CreateMap<PasswordBase, string>()
                 .ConvertUsing((src, dest, context) =>
                 {
                     string? field = context.Items["Field"] as string;
@@ -38,6 +41,19 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
                         _ => string.Empty,
                     };
                 });
+
+            CreateMap<SetPasswordDto, string>()
+                .ConvertUsing((src, dest, context) =>
+                {
+                    string? field = context.Items["Field"] as string;
+                    return field switch
+                    {
+                        "pas" => src.Password ?? string.Empty,
+                        "challangePass" => src.ChallangePassword ?? string.Empty,
+                        _ => string.Empty,
+                    };
+                });
+
         }
     }
 }
