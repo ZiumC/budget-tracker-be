@@ -293,9 +293,9 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            var challangePassword = await _authRepository
+            var challangeEntity = await _authRepository
                 .GetChallangePasswordAsync(email);
-            if (challangePassword != null && challangePassword.ExpiriationDate > DateTime.Now)
+            if (challangeEntity != null && challangeEntity.ExpiriationDate > DateTime.Now)
             {
                 return new ServiceStatus<bool>
                 {

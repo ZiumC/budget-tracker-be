@@ -472,6 +472,36 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         },
                         new
                         {
+                            Id = new Guid("b792fd12-dafe-4aba-9d19-0b6e1327f163"),
+                            Email = "te8@test.pl",
+                            IsEmailConfirmed = true,
+                            Login = "Test8",
+                            LoginAttempts = 0,
+                            Password = "190DCF1E981FED8FB0EC865ED2447EE7F318932E38C6E539115288748C8E8BCE",
+                            PasswordSalt = "iiii"
+                        },
+                        new
+                        {
+                            Id = new Guid("232e0cc7-3864-43e9-bb7b-ae62d7a0e65b"),
+                            Email = "te9@test.pl",
+                            IsEmailConfirmed = true,
+                            Login = "Test9",
+                            LoginAttempts = 0,
+                            Password = "08B3B233AC578DC5FA9998C1E3986B0970EB0C8F3374410A376182113AF626ED",
+                            PasswordSalt = "jjjj"
+                        },
+                        new
+                        {
+                            Id = new Guid("5ff677bd-94ed-4d26-aeca-2ab4ebd576e9"),
+                            Email = "te10@test.pl",
+                            IsEmailConfirmed = true,
+                            Login = "Test10",
+                            LoginAttempts = 0,
+                            Password = "528E35715C9FEC9B92A35D5707BECD330FAB0354EC283C58A8A0C19B489103D8",
+                            PasswordSalt = "kkkk"
+                        },
+                        new
+                        {
                             Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
                             Email = "Test@user111.pl",
                             IsEmailConfirmed = false,

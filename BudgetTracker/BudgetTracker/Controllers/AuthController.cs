@@ -200,11 +200,13 @@ namespace BudgetTracker.Controllers
 
             _logger.LogInformation($"AuthService.ResetPasswordAsync service status is {serviceStatus.Status}");
 
-            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
+                serviceStatus.Status == Status.NOT_EXPIRED)
             {
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(
-                        HttpContext.Request.Path));
+                        HttpContext.Request.Path,
+                        _config[""]));
             }
 
             if (serviceStatus.Status == Status.NOT_FOUND)
@@ -239,6 +241,14 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Sets new user password
+        /// </summary>
+        /// <param name="password">New user password creditionals</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Auth.PasswordSet)]
         public async Task<IActionResult> SetNewPassword(SetPasswordDto password)
         {
