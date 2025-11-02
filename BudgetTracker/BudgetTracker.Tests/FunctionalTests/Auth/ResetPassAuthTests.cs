@@ -10,12 +10,10 @@ using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Auth
 {
-    public class ResetPassAuthTests : AuthIntegrationTestBase
+    public class ResetPassAuthTests : IntegrationTestBase
     {
-        private readonly HttpClient _httpClient;
         public ResetPassAuthTests(WebApplicationFactory<Program> factory) : base(factory)
         {
-            _httpClient = factory.CreateClient();
         }
 
         [Fact]
@@ -30,7 +28,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             };
 
             //Act
-            var response = await _httpClient
+            var response = await _client
                 .PostAsJsonAsync(
                     resetPasswordUri,
                     resetPasswordRequest);
@@ -57,7 +55,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             };
 
             //Act
-            var response = await _httpClient
+            var response = await _client
                 .PostAsJsonAsync(
                     resetPasswordUri,
                     resetPasswordRequest);
@@ -84,7 +82,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             };
 
             //Act
-            var response = await _httpClient
+            var response = await _client
                 .PostAsJsonAsync(
                     resetPasswordUri,
                     resetPasswordRequest);
@@ -100,7 +98,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         }
 
         [Fact]
-        public async Task ResetPassword_ReturnNoContent_WhenUserDataMatch()
+        public async Task ResetPassword_ReturnNoContent_WhenChallangeNotExpired()
         {
             //Arrange
             string resetPasswordUri = "/api/Auth/password/reset";
@@ -111,7 +109,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             };
 
             //Act
-            var response = await _httpClient
+            var response = await _client
                 .PostAsJsonAsync(
                     resetPasswordUri,
                     resetPasswordRequest);
@@ -119,6 +117,28 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             //Assert
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task ResetPassword_ReturnBadRequest_WhenChallangeNotExpired()
+        {
+            //Arrange
+            string resetPasswordUri = "/api/Auth/password/reset";
+            var resetPasswordRequest = new PasswordBase
+            {
+                Email = DbSeed.ChallangePassword.NotExpired.Email,
+                Login = DbSeed.ChallangePassword.NotExpired.Login
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(
+                    resetPasswordUri,
+                    resetPasswordRequest);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
     }
 }
