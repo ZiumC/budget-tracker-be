@@ -1,0 +1,124 @@
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos.Auth;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
+using BudgetTracker.Tests.Utils.Extensions;
+using FluentAssertions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using System.Net;
+using System.Net.Http.Json;
+
+namespace BudgetTracker.Tests.FunctionalTests.Auth
+{
+    public class ResetPassAuthTests : AuthIntegrationTestBase
+    {
+        private readonly HttpClient _httpClient;
+        public ResetPassAuthTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+            _httpClient = factory.CreateClient();
+        }
+
+        [Fact]
+        public async Task ResetPassword_ReturnNotFound_WhenUserNotExist()
+        {
+            //Arrange
+            string resetPasswordUri = "/api/Auth/password/reset";
+            var resetPasswordRequest = new ResetPasswordDto
+            {
+                Email = Guid.NewGuid().ToString(),
+                Login = Guid.NewGuid().ToString(),
+            };
+
+            //Act
+            var response = await _httpClient
+                .PostAsJsonAsync(
+                    resetPasswordUri,
+                    resetPasswordRequest);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+        }
+
+        [Fact]
+        public async Task ResetPassword_ReturnUnauthorized_WhenUserIsSuspended()
+        {
+            //Arrange
+            string resetPasswordUri = "/api/Auth/password/reset";
+            var resetPasswordRequest = new ResetPasswordDto
+            {
+                Email = DbSeed.User.User4.Email,
+                Login = DbSeed.User.User4.Login,
+            };
+
+            //Act
+            var response = await _httpClient
+                .PostAsJsonAsync(
+                    resetPasswordUri,
+                    resetPasswordRequest);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unauthorized");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+        }
+
+        [Fact]
+        public async Task ResetPassword_ReturnUnauthorized_WhenUserLoginNotMatch()
+        {
+            //Arrange
+            string resetPasswordUri = "/api/Auth/password/reset";
+            var resetPasswordRequest = new ResetPasswordDto
+            {
+                Email = DbSeed.User.User5.Email,
+                Login = DbSeed.User.User5.Login.ToUpper()
+            };
+
+            //Act
+            var response = await _httpClient
+                .PostAsJsonAsync(
+                    resetPasswordUri,
+                    resetPasswordRequest);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unauthorized");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+        }
+
+        [Fact]
+        public async Task ResetPassword_ReturnNoContent_WhenUserDataMatch()
+        {
+            //Arrange
+            string resetPasswordUri = "/api/Auth/password/reset";
+            var resetPasswordRequest = new ResetPasswordDto
+            {
+                Email = DbSeed.User.User5.Email,
+                Login = DbSeed.User.User5.Login
+            };
+
+            //Act
+            var response = await _httpClient
+                .PostAsJsonAsync(
+                    resetPasswordUri,
+                    resetPasswordRequest);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+    }
+}

@@ -200,13 +200,18 @@ namespace BudgetTracker.Controllers
 
             _logger.LogInformation($"AuthService.ResetPasswordAsync service status is {serviceStatus.Status}");
 
-            if (serviceStatus.Status == Status.NOT_FOUND ||
-                serviceStatus.Status == Status.ENTITY_FAILURE)
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
             {
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:TokenNotExist"]));
+                        HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(
+                        HttpContext.Request.Path));
             }
 
             if (serviceStatus.Status == Status.UNAUTHENTICATED ||

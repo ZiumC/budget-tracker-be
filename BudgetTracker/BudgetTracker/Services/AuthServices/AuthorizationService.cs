@@ -257,8 +257,12 @@ namespace BudgetTracker.Services.AuthServices
 
         public async Task<ServiceStatus<bool>> ResetPasswordAsync(ResetPasswordDto resetPasswordRequest)
         {
-            var email = _mapper.Map<string>(resetPasswordRequest);
-            var login = _mapper.Map<string>(resetPasswordRequest);
+            var email = _mapper.Map<string>(
+                resetPasswordRequest,
+                opt => opt.Items["Field"] = "email");
+            var login = _mapper.Map<string>(
+                resetPasswordRequest,
+                opt => opt.Items["Field"] = "login");
 
             var userEntity = await _userRepository
                 .GetUserByEmailOrLogin(email);
