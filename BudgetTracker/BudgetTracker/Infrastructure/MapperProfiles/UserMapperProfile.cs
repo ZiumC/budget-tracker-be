@@ -10,9 +10,6 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
     {
         public UserMapperProfile()
         {
-            CreateMap<LoginDto, string>()
-                .ConvertUsing(source => source.Password ?? string.Empty);
-
             CreateMap<UserModel, GetUserDto>()
                 .ForMember(dest => dest.Id, act => act.MapFrom(src => src.Id))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
@@ -52,6 +49,18 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
                     {
                         "login" => src.Login ?? string.Empty,
                         "email" => src.Email ?? string.Empty,
+                        _ => string.Empty,
+                    };
+                });
+
+            CreateMap<LoginDto, string>()
+                .ConvertUsing((src, dest, context) =>
+                {
+                    string? field = context.Items["Field"] as string;
+                    return field switch
+                    {
+                        "pass" => src.Password ?? string.Empty,
+                        "code" => src.Code ?? string.Empty,
                         _ => string.Empty,
                     };
                 });

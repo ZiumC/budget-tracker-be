@@ -136,8 +136,12 @@ namespace BudgetTracker.Controllers
                         message));
             }
 
-            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
+                serviceStatus.Status == Status.OTP_INVALID_CODE)
             {
+                string message = serviceStatus.Status == Status.OTP_INVALID_CODE ?
+                    _config["Application:ErrorMessages:2FA:BadRequest"] ?? "" :
+                    "";
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(
                         HttpContext.Request.Path));

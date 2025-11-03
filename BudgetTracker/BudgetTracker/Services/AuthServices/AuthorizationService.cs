@@ -7,6 +7,7 @@ using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AuthServices.Interfaces;
+using Microsoft.AspNetCore.DataProtection;
 using System.Security.Claims;
 
 namespace BudgetTracker.Services.AuthServices
@@ -18,6 +19,7 @@ namespace BudgetTracker.Services.AuthServices
         private readonly IConfiguration _config;
         private readonly IMapper _mapper;
         private readonly ILogger _logger;
+        private readonly Security _security;
         private readonly string _passwordPepper;
         private readonly int _suspencionInMinutes;
         private readonly int _passChallangeExpiriationInMinutes;
@@ -27,6 +29,7 @@ namespace BudgetTracker.Services.AuthServices
             IAuthorizationRepository authRepository,
             IUserRepository userRepository,
             IMapper mapper,
+            IDataProtectionProvider protector,
             IConfiguration config)
         {
             _authRepository = authRepository;
@@ -34,6 +37,7 @@ namespace BudgetTracker.Services.AuthServices
             _mapper = mapper;
             _logger = logger;
             _config = config;
+            _security = new Security(protector.CreateProtector("TotpSecrets.v1"));
 
             _passwordPepper = config["Application:PasswordPepper"]!;
             _suspencionInMinutes = config.GetValue<int>("Application:SuspencionInMinutes");
@@ -89,10 +93,10 @@ namespace BudgetTracker.Services.AuthServices
 
         public async Task<ServiceStatus<JwtDto>> AuthenticateUserAsync(LoginDto loginRequest)
         {
-            var userData = await _userRepository
+            var userEntity = await _userRepository
                 .GetUserByEmailOrLogin(loginRequest.EmailOrLogin);
 
-            if (userData == null)
+            if (userEntity == null)
             {
                 return new ServiceStatus<JwtDto>
                 {
@@ -100,7 +104,7 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            if (!userData.IsEmailConfirmed)
+            if (!userEntity.IsEmailConfirmed)
             {
                 return new ServiceStatus<JwtDto>
                 {
@@ -108,7 +112,7 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            var userDto = _mapper.Map<GetUserDto>(userData);
+            var userDto = _mapper.Map<GetUserDto>(userEntity);
             DateTime? suspendedDate = userDto.SuspendedDate;
             if (suspendedDate != null && suspendedDate.Value > DateTime.Now)
             {
@@ -119,28 +123,30 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            string password = _mapper.Map<string>(loginRequest);
+            string password = _mapper.Map<string>(
+                loginRequest,
+                opt => opt.Items["Field"] = "pass");
             string hashedPassword = Security.HashPassword(
                 password,
-                userData.PasswordSalt,
+                userEntity.PasswordSalt,
                 _passwordPepper);
 
-            if (!hashedPassword.Equals(userData.Password))
+            if (!hashedPassword.Equals(userEntity.Password))
             {
-                if (userData.LoginAttempts >= 3)
+                if (userEntity.LoginAttempts >= 3)
                 {
-                    userData.SuspendedDate = DateTime.Now.AddMinutes(_suspencionInMinutes);
-                    userData.LoginAttempts = 0;
-                    userData.RefreshToken = null;
+                    userEntity.SuspendedDate = DateTime.Now.AddMinutes(_suspencionInMinutes);
+                    userEntity.LoginAttempts = 0;
+                    userEntity.RefreshToken = null;
                 }
                 else
                 {
-                    userData.LoginAttempts++;
+                    userEntity.LoginAttempts++;
                 }
 
-                if (!await _userRepository.UpdateUserDataAsync(userData))
+                if (!await _userRepository.UpdateUserDataAsync(userEntity))
                 {
-                    _logger.LogError($"Unable to save user login attempt: {userData}");
+                    _logger.LogError($"Unable to save user login attempt: {userEntity}");
                 }
 
                 return new ServiceStatus<JwtDto>
@@ -149,19 +155,44 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
+            if (userEntity.IsEnabled2Fa)
+            {
+                string? code = _mapper.Map<string>(
+                    loginRequest,
+                    opt => opt.Items["Field"] = "code");
+
+                if (code == null)
+                {
+                    return new ServiceStatus<JwtDto>
+                    {
+                        Status = Status.OTP_INVALID_CODE
+                    };
+                }
+
+                var secred = _security.UnprotectTotpSecret(userEntity.TotpSecret!);
+                bool isValid = _security.VerifyTotp(secred, code);
+                if (!isValid)
+                {
+                    return new ServiceStatus<JwtDto>
+                    {
+                        Status = Status.OTP_INVALID_CODE
+                    };
+                }
+            }
+
             var tokenHandler = new TokenHandler(_config);
             var accessToken = tokenHandler.CreateAccessToken(userDto);
             var refreshToken = tokenHandler.CreateRefreshToken();
 
-            userData.RefreshToken = refreshToken;
-            userData.LoginAttempts = 0;
-            userData.SuspendedDate = null;
+            userEntity.RefreshToken = refreshToken;
+            userEntity.LoginAttempts = 0;
+            userEntity.SuspendedDate = null;
 
             bool isUserUpdated = await _userRepository
-                .UpdateUserDataAsync(userData);
+                .UpdateUserDataAsync(userEntity);
             if (!isUserUpdated)
             {
-                _logger.LogError($"Unable to update user data: {userData}");
+                _logger.LogError($"Unable to update user data: {userEntity}");
                 return new ServiceStatus<JwtDto>
                 {
                     Status = Status.ENTITY_FAILURE
