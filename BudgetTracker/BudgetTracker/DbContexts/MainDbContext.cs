@@ -34,7 +34,9 @@ namespace BudgetTracker.DbContexts
                 u.Property(u => u.Password).IsRequired().HasMaxLength(255);
                 u.Property(u => u.PasswordSalt).IsRequired().HasMaxLength(255);
                 u.Property(u => u.RefreshToken).HasMaxLength(500);
+                u.Property(u => u.TotpSecret).HasMaxLength(255);
                 u.Property(u => u.IsEmailConfirmed).IsRequired().HasColumnType("bit");
+                u.Property(u => u.IsEnabled2Fa).IsRequired().HasColumnType("bit");
             });
 
             modelBuilder.Entity<BudgetModel>(b =>
@@ -421,6 +423,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User1.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -432,6 +435,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User2.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -443,6 +447,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User3.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -455,6 +460,7 @@ namespace BudgetTracker.DbContexts
                     LoginAttempts = 0,
                     SuspendedDate = DateTime.Parse("31/12/2026"),
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -466,6 +472,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User5.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -477,6 +484,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User6.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = false,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -488,6 +496,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User7.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -499,6 +508,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User8.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -510,6 +520,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User9.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -521,6 +532,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = DbSeed.User.User10.Salt,
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -532,6 +544,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = "test",
                     LoginAttempts = 0,
                     IsEmailConfirmed = false,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -543,6 +556,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = "test",
                     LoginAttempts = 0,
                     IsEmailConfirmed = false,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -554,6 +568,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = "",
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
 
                 u.HasData(new UserModel
@@ -565,6 +580,7 @@ namespace BudgetTracker.DbContexts
                     PasswordSalt = "",
                     LoginAttempts = 0,
                     IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
                 });
             });
 

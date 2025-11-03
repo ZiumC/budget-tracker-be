@@ -1,0 +1,135 @@
+﻿using BudgetTracker.Infrastructure.Handlers;
+using BudgetTracker.Infrastructure.Security;
+using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Models.Dtos.Auth;
+using BudgetTracker.Repositories.Interfaces;
+using BudgetTracker.Services.AuthServices.Interfaces;
+using Microsoft.AspNetCore.DataProtection;
+using System.Security.Claims;
+
+namespace BudgetTracker.Services.AuthServices
+{
+    public class TotpService : ITotpService
+    {
+        private readonly Security _security;
+        private readonly IUserRepository _userAppService;
+        private readonly IConfiguration _config;
+        private readonly string _applicationName;
+
+        public TotpService(
+            IDataProtectionProvider protector,
+            IUserRepository userAppService,
+            IConfiguration config)
+        {
+            _security = new Security(protector.CreateProtector("TotpSecrets.v1"));
+            _userAppService = userAppService;
+            _applicationName = config["Application:Name"] ?? "Budget";
+            _config = config;
+        }
+
+        public async Task<ServiceStatus<OtpAuthDto>> Entroll2FaAsync(HttpContext context)
+        {
+            JwtDto jwt;
+            var headerToken = context.Request.Headers["Authorization"];
+            var cookieToken = context.Request.Cookies["Authorization"];
+
+            if (!string.IsNullOrEmpty(cookieToken))
+            {
+                jwt = new JwtDto
+                {
+                    AccessToken = cookieToken,
+                    RefreshToken = "",
+                    Expires = 0
+                };
+            }
+            else if (!string.IsNullOrEmpty(headerToken.ToString()))
+            {
+                jwt = new JwtDto
+                {
+                    AccessToken = headerToken.ToString().Split(" ")[1],
+                    RefreshToken = "",
+                    Expires = 0
+                };
+            }
+            else
+            {
+                return new ServiceStatus<OtpAuthDto>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                };
+            }
+
+            var tokenHandler = new TokenHandler(_config);
+            ClaimsPrincipal tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+
+            var email = tokenPrincipals.Claims
+                .Where(c => c.Type == ClaimTypes.Email)
+                .Select(x => x.Value)
+                .FirstOrDefault();
+            var userId = tokenPrincipals.Claims
+                .Where(c => c.Type == ClaimTypes.NameIdentifier)
+                .Select(x => x.Value)
+                .FirstOrDefault();
+
+            if (email == null || userId == null)
+            {
+                return new ServiceStatus<OtpAuthDto>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            var userEntity = await _userAppService
+                .GetUserByEmailOrLogin(email);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<OtpAuthDto>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            if (!userEntity.Id.ToString().Equals(userId))
+            {
+                return new ServiceStatus<OtpAuthDto>
+                {
+                    Status = Status.UNAUTHORIZED
+                };
+            }
+
+            var (bytes, base32) = _security.GenerateTotpSecret(10);
+            var protectedSecret = _security.ProtectTotpSecret(base32);
+            userEntity.TotpSecret = protectedSecret;
+
+            bool isUserUpdated = await _userAppService
+                .UpdateUserDataAsync(userEntity);
+            if (!isUserUpdated)
+            {
+                return new ServiceStatus<OtpAuthDto>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+            var otpUri = _security.CreateOtpAuthUri(
+                    _applicationName,
+                    userEntity.Login,
+                    base32);
+            var png = _security.GenerateTotpQrCodePng(otpUri);
+
+            var otpDto = new OtpAuthDto
+            {
+                Issuer = _applicationName,
+                Secret = base32,
+                OtpUri = otpUri,
+                QrCode = Convert.ToBase64String(png)
+            };
+
+            return new ServiceStatus<OtpAuthDto>
+            {
+                Status = Status.SUCCESS,
+                Result = otpDto
+            };
+        }
+    }
+}
