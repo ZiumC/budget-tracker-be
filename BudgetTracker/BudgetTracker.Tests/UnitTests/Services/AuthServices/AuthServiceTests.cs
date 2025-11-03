@@ -28,7 +28,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             {
                 var inMemoryStringSettings = new Dictionary<string, string>
                 {
-                    {"Application:Passwor_dpepper", "dummy-password-pepper"},
+                    {"Application:PasswordPepper", "dummy-password-pepper"},
                     {"Application:SuspencionInMinutes", "15"},
                     {"Jwt:SecretKey", "this-is-super-secure-and-long-enough-jwt-secret-key"},
                     {"Jwt:ExpiriationInDays", "1"},
