@@ -11,6 +11,7 @@
             public const string Recovation = $"jwt/revocation";
             public const string PasswordReset = $"password/reset";
             public const string PasswordSet = $"password/set";
+            public const string Entroll2Fa = "2fa/enroll";
         }
 
         public static class User

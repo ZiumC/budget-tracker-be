@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251102190055_Task-178_AddedMoreDbSeedForPassReset")]
-    partial class Task178_AddedMoreDbSeedForPassReset
+    [Migration("20251103093017_Task-179_AlteredUserTable")]
+    partial class Task179_AlteredUserTable
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -366,6 +366,9 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     b.Property<bool>("IsEmailConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsEnabled2Fa")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Login")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -391,6 +394,10 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     b.Property<DateTime?>("SuspendedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("TotpSecret")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Email")
@@ -407,6 +414,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
                             Email = "te1@test.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "Test1",
                             LoginAttempts = 0,
                             Password = "5B4E949D957E607B71BAEA878554496F3F541A5287991FED468B3FEB3FC09744",
@@ -417,6 +425,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"),
                             Email = "te2@test.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "Test2",
                             LoginAttempts = 0,
                             Password = "649B02BE2FF8E93C851D4B3644833A8B24058413DE1168A24239125EC3656AE7",
@@ -427,6 +436,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"),
                             Email = "te3@test.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "Test3",
                             LoginAttempts = 0,
                             Password = "C7BF980291AAD15D9AB7973A73FB23408F484A6CAD7E9ADB1951EC27ED8367B4",
@@ -437,6 +447,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e"),
                             Email = "te4@test.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "Test4",
                             LoginAttempts = 0,
                             Password = "test",
@@ -448,6 +459,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("248aa68b-c11c-4294-9891-30d9844b4070"),
                             Email = "te5@test.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "Test5",
                             LoginAttempts = 0,
                             Password = "CB99E38FAA01E6BD45B3743FD9054EB895CDAA6E3735A481F6AEC5DA06AC3D78",
@@ -458,6 +470,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("63c36efe-9632-4e61-a189-d242947b380d"),
                             Email = "te6@test.pl",
                             IsEmailConfirmed = false,
+                            IsEnabled2Fa = false,
                             Login = "Test6",
                             LoginAttempts = 0,
                             Password = "test",
@@ -468,6 +481,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("7a521951-07c7-413f-8803-972a0e11acd1"),
                             Email = "te7@test.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "Test7",
                             LoginAttempts = 0,
                             Password = "1458B1BDF085F90B0319D5561DC05FBB87252B015EEEEFD1AB46EE8D63FC47C4",
@@ -478,6 +492,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("b792fd12-dafe-4aba-9d19-0b6e1327f163"),
                             Email = "te8@test.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "Test8",
                             LoginAttempts = 0,
                             Password = "190DCF1E981FED8FB0EC865ED2447EE7F318932E38C6E539115288748C8E8BCE",
@@ -488,6 +503,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("232e0cc7-3864-43e9-bb7b-ae62d7a0e65b"),
                             Email = "te9@test.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "Test9",
                             LoginAttempts = 0,
                             Password = "08B3B233AC578DC5FA9998C1E3986B0970EB0C8F3374410A376182113AF626ED",
@@ -498,6 +514,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("5ff677bd-94ed-4d26-aeca-2ab4ebd576e9"),
                             Email = "te10@test.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "Test10",
                             LoginAttempts = 0,
                             Password = "528E35715C9FEC9B92A35D5707BECD330FAB0354EC283C58A8A0C19B489103D8",
@@ -508,6 +525,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
                             Email = "Test@user111.pl",
                             IsEmailConfirmed = false,
+                            IsEnabled2Fa = false,
                             Login = "TestUser111",
                             LoginAttempts = 0,
                             Password = "test",
@@ -518,6 +536,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"),
                             Email = "Test@user112.pl",
                             IsEmailConfirmed = false,
+                            IsEnabled2Fa = false,
                             Login = "TestUser112",
                             LoginAttempts = 0,
                             Password = "test",
@@ -528,6 +547,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"),
                             Email = "Test@user113.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "TestUser113",
                             LoginAttempts = 0,
                             Password = "",
@@ -538,6 +558,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             Id = new Guid("4648f576-cd01-4342-ba8c-f96400769179"),
                             Email = "Test@user114.pl",
                             IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
                             Login = "TestUser114",
                             LoginAttempts = 0,
                             Password = "",

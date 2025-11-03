@@ -77,7 +77,7 @@ builder.Services.AddTransient<IStatisticsAppService, StatisticsAppService>();
 builder.Services.AddTransient<IAuthorizationRepository, AuthorizationRepository>();
 builder.Services.AddTransient<BudgetTracker.Services.AuthServices.Interfaces.IAuthorizationService, AuthorizationService>();
 builder.Services.AddSingleton<IAuthorizationHandler, EmailVerifiedHandler>();
-//builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ITotpService, TotpService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddDbContext<MainDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:MainDb"));
 builder.Services.AddDbContext<AuthorizationDbContext>(opt => opt.UseSqlServer("name=ConnectionStrings:AuthorizationDb"));

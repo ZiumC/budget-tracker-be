@@ -4,6 +4,7 @@ using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.ErrorModels;
+using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
@@ -18,16 +19,19 @@ namespace BudgetTracker.Controllers
         private readonly ILogger<AuthController> _logger;
         private readonly IConfiguration _config;
         private readonly IAuthorizationService _authService;
+        private readonly ITotpService _totpService;
         private readonly ErrorModelUtils _errorResponse;
 
         public AuthController(
             ILogger<AuthController> logger,
             IConfiguration config,
-            IAuthorizationService authService)
+            IAuthorizationService authService,
+            ITotpService totpService)
         {
             _config = config;
             _logger = logger;
             _authService = authService;
+            _totpService = totpService;
             _errorResponse = new ErrorModelUtils();
         }
 
@@ -294,6 +298,62 @@ namespace BudgetTracker.Controllers
             }
 
             return NoContent();
+        }
+
+
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
+        [HttpPost(ApiRoutesConfig.Auth.Entroll2Fa)]
+        public async Task<IActionResult> Entroll2Fa()
+        {
+            ServiceStatus<OtpAuthDto> serviceStatus;
+            try
+            {
+                serviceStatus = await _totpService
+                    .Entroll2FaAsync(HttpContext);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TotpService.Entroll2FaAsync returned exception: {ex}");
+                return Unauthorized(_errorResponse
+                    .Create401ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:BrokenToken"]));
+            }
+
+
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path,
+                         _config["Application:ErrorMessages:BrokenToken"]));
+            }
+
+            if (serviceStatus.Status == Status.UNAUTHORIZED)
+            {
+                return StatusCode(
+                    403,
+                    _errorResponse.Create403ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:2FA:NotFound"]));
+            }
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:2FA:NotFound"]));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return Ok(serviceStatus.Result);
         }
     }
 }
