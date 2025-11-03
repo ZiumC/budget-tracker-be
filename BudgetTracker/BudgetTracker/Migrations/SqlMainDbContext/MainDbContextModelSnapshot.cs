@@ -519,6 +519,39 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         },
                         new
                         {
+                            Id = new Guid("2226d242-0ec0-4aae-8f59-9bcbd3de30e0"),
+                            Email = "te11@test.pl",
+                            IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
+                            Login = "Test11",
+                            LoginAttempts = 0,
+                            Password = "44CC3BAB705CA7326CD8933854C496C78C636B887D279353779E29EFEC3951B3",
+                            PasswordSalt = "llll"
+                        },
+                        new
+                        {
+                            Id = new Guid("d6d14d5b-dec1-4a1d-bc0a-0078facc9b82"),
+                            Email = "te12@test.pl",
+                            IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
+                            Login = "Test12",
+                            LoginAttempts = 0,
+                            Password = "C42367128ACEC1D90517CDDD665FBC2A546755E2547E806B9D8D08BCB484BC73",
+                            PasswordSalt = "mmmm"
+                        },
+                        new
+                        {
+                            Id = new Guid("1f2e081a-7809-4edb-a56c-25ebad0f2698"),
+                            Email = "te13@test.pl",
+                            IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
+                            Login = "Test13",
+                            LoginAttempts = 0,
+                            Password = "D8F132ADF79B047337E3EDD939A589FE10FA990C35C222F939C5583735205CE2",
+                            PasswordSalt = "oooo"
+                        },
+                        new
+                        {
                             Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
                             Email = "Test@user111.pl",
                             IsEmailConfirmed = false,

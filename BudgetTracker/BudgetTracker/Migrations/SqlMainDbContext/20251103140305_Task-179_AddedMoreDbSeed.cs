@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     /// <inheritdoc />
-    public partial class Task179_AlteredUserTable : Migration
+    public partial class Task179_AddedMoreDbSeed : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -209,7 +209,9 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                 values: new object[,]
                 {
                     { new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), "te1@test.pl", true, false, "Test1", 0, "5B4E949D957E607B71BAEA878554496F3F541A5287991FED468B3FEB3FC09744", "aaaa", null, null, null },
+                    { new Guid("1f2e081a-7809-4edb-a56c-25ebad0f2698"), "te13@test.pl", true, false, "Test13", 0, "D8F132ADF79B047337E3EDD939A589FE10FA990C35C222F939C5583735205CE2", "oooo", null, null, null },
                     { new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"), "te2@test.pl", true, false, "Test2", 0, "649B02BE2FF8E93C851D4B3644833A8B24058413DE1168A24239125EC3656AE7", "bbbb", null, null, null },
+                    { new Guid("2226d242-0ec0-4aae-8f59-9bcbd3de30e0"), "te11@test.pl", true, false, "Test11", 0, "44CC3BAB705CA7326CD8933854C496C78C636B887D279353779E29EFEC3951B3", "llll", null, null, null },
                     { new Guid("232e0cc7-3864-43e9-bb7b-ae62d7a0e65b"), "te9@test.pl", true, false, "Test9", 0, "08B3B233AC578DC5FA9998C1E3986B0970EB0C8F3374410A376182113AF626ED", "jjjj", null, null, null },
                     { new Guid("248aa68b-c11c-4294-9891-30d9844b4070"), "te5@test.pl", true, false, "Test5", 0, "CB99E38FAA01E6BD45B3743FD9054EB895CDAA6E3735A481F6AEC5DA06AC3D78", "eeee", null, null, null },
                     { new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"), "Test@user112.pl", false, false, "TestUser112", 0, "test", "test", null, null, null },
@@ -221,6 +223,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     { new Guid("b792fd12-dafe-4aba-9d19-0b6e1327f163"), "te8@test.pl", true, false, "Test8", 0, "190DCF1E981FED8FB0EC865ED2447EE7F318932E38C6E539115288748C8E8BCE", "iiii", null, null, null },
                     { new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e"), "te4@test.pl", true, false, "Test4", 0, "test", "dddd", null, new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), null },
                     { new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"), "te3@test.pl", true, false, "Test3", 0, "C7BF980291AAD15D9AB7973A73FB23408F484A6CAD7E9ADB1951EC27ED8367B4", "ffff", null, null, null },
+                    { new Guid("d6d14d5b-dec1-4a1d-bc0a-0078facc9b82"), "te12@test.pl", true, false, "Test12", 0, "C42367128ACEC1D90517CDDD665FBC2A546755E2547E806B9D8D08BCB484BC73", "mmmm", null, null, null },
                     { new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"), "Test@user113.pl", true, false, "TestUser113", 0, "", "", null, null, null }
                 });
 

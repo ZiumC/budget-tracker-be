@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251103093017_Task-179_AlteredUserTable")]
-    partial class Task179_AlteredUserTable
+    [Migration("20251103140305_Task-179_AddedMoreDbSeed")]
+    partial class Task179_AddedMoreDbSeed
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -519,6 +519,39 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                             LoginAttempts = 0,
                             Password = "528E35715C9FEC9B92A35D5707BECD330FAB0354EC283C58A8A0C19B489103D8",
                             PasswordSalt = "kkkk"
+                        },
+                        new
+                        {
+                            Id = new Guid("2226d242-0ec0-4aae-8f59-9bcbd3de30e0"),
+                            Email = "te11@test.pl",
+                            IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
+                            Login = "Test11",
+                            LoginAttempts = 0,
+                            Password = "44CC3BAB705CA7326CD8933854C496C78C636B887D279353779E29EFEC3951B3",
+                            PasswordSalt = "llll"
+                        },
+                        new
+                        {
+                            Id = new Guid("d6d14d5b-dec1-4a1d-bc0a-0078facc9b82"),
+                            Email = "te12@test.pl",
+                            IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
+                            Login = "Test12",
+                            LoginAttempts = 0,
+                            Password = "C42367128ACEC1D90517CDDD665FBC2A546755E2547E806B9D8D08BCB484BC73",
+                            PasswordSalt = "mmmm"
+                        },
+                        new
+                        {
+                            Id = new Guid("1f2e081a-7809-4edb-a56c-25ebad0f2698"),
+                            Email = "te13@test.pl",
+                            IsEmailConfirmed = true,
+                            IsEnabled2Fa = false,
+                            Login = "Test13",
+                            LoginAttempts = 0,
+                            Password = "D8F132ADF79B047337E3EDD939A589FE10FA990C35C222F939C5583735205CE2",
+                            PasswordSalt = "oooo"
                         },
                         new
                         {
