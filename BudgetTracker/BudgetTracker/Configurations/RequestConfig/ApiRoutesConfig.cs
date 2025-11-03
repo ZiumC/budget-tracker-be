@@ -12,6 +12,7 @@
             public const string PasswordReset = $"password/reset";
             public const string PasswordSet = $"password/set";
             public const string Entroll2Fa = "2fa/enroll";
+            public const string Enable2Fa = "2fa/enable";
         }
 
         public static class User
