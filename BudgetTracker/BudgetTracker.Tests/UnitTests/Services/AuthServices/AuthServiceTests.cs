@@ -9,6 +9,7 @@ using BudgetTracker.Repositories;
 using BudgetTracker.Services.AuthServices;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -63,11 +64,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
 
             //Act
@@ -90,11 +93,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
 
             //Act
@@ -117,11 +122,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var tokenAuthService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
 
             //Act
@@ -153,11 +160,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
 
             //Act
@@ -180,11 +189,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -216,11 +227,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -252,11 +265,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -288,11 +303,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -324,11 +341,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var userToReset = new ResetPasswordDto
             {
@@ -352,11 +371,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var userToReset = new ResetPasswordDto
             {
@@ -380,11 +401,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var userToReset = new ResetPasswordDto
             {
@@ -409,11 +432,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var userToReset = new ResetPasswordDto
             {
@@ -437,11 +462,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var password = new SetPasswordDto
             {
@@ -467,11 +494,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var password = new SetPasswordDto
             {
@@ -497,11 +526,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var password = new SetPasswordDto
             {
@@ -527,11 +558,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var password = new SetPasswordDto
             {
@@ -557,11 +590,13 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .GetMainDatabaseContextAsync();
             var authDbContext = await new InMemoryContext()
                 .GetAuthDatabaseContextAsync();
+            var dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             var authService = new AuthorizationService(
                 _logger,
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                dp,
                 _config);
             var password = new SetPasswordDto
             {
