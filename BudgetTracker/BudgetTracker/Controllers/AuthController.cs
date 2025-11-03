@@ -300,7 +300,12 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
-
+        /// <summary>
+        /// Initialize 2FA OTP. AccessToken is required to initialize process.
+        /// </summary>
+        [SwaggerResponse(200, "Ok", typeof(OtpAuthDto))]
+        [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
+        [SwaggerResponse(403, "Forbidden", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Entroll2Fa)]
         public async Task<IActionResult> Entroll2Fa()
@@ -335,7 +340,7 @@ namespace BudgetTracker.Controllers
                     403,
                     _errorResponse.Create403ErrorModel(
                         HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:2FA:NotFound"]));
+                        _config["Application:ErrorMessages:2FA:Unauthorized"]));
             }
 
             if (serviceStatus.Status == Status.NOT_FOUND)
