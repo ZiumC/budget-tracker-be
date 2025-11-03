@@ -325,6 +325,7 @@ namespace BudgetTracker.Controllers
                         _config["Application:ErrorMessages:BrokenToken"]));
             }
 
+            _logger.LogInformation($"TotpService.Entroll2FaAsync service status is {serviceStatus.Status}");
 
             if (serviceStatus.Status == Status.ENTITY_FAILURE)
             {
@@ -359,6 +360,66 @@ namespace BudgetTracker.Controllers
             }
 
             return Ok(serviceStatus.Result);
+        }
+
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
+        [HttpPost(ApiRoutesConfig.Auth.Enable2Fa)]
+        public async Task<IActionResult> Enable2Fa(string code)
+        {
+            ServiceStatus<bool> serviceStatus;
+            try
+            {
+                serviceStatus = await _totpService
+                    .Enable2FaAsync(HttpContext, code);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TotpService.Enable2FaAsync returned exception: {ex}");
+                return Unauthorized(_errorResponse
+                    .Create401ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:BrokenToken"]));
+            }
+
+            _logger.LogInformation($"TotpService.Enable2FaAsync service status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.OTP_INVALID_CODE ||
+                serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                string message = serviceStatus.Status == Status.OTP_INVALID_CODE ?
+                    _config["Application:ErrorMessages:2FA:BadRequest"] ?? "" :
+                    "";
+
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path,
+                         message));
+            }
+
+            if (serviceStatus.Status == Status.OTP_NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(
+                        HttpContext.Request.Path,
+                         _config["Application:ErrorMessages:2FA:OtpNotFound"]));
+            }
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:2FA:NotFound"]));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
         }
     }
 }
