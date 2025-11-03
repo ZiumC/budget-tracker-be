@@ -38,7 +38,7 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
                     {
                         "login" => src.Login ?? string.Empty,
                         "email" => src.Email ?? string.Empty,
-                        "pas" => src.NewPassword ?? string.Empty,
+                        "pass" => src.NewPassword ?? string.Empty,
                         "challangePass" => src.ChallangePassword ?? string.Empty,
                         _ => string.Empty,
                     };
