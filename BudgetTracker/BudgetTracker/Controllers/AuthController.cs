@@ -362,6 +362,14 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
+        /// <summary>
+        /// Enables 2FA OTP. AccesToken is required to finalize process.
+        /// </summary>
+        /// <param name="code">Authorization code</param>
+        [SwaggerResponse(200, "No Content")]
+        [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Enable2Fa)]
         public async Task<IActionResult> Enable2Fa(string code)
@@ -386,9 +394,17 @@ namespace BudgetTracker.Controllers
             if (serviceStatus.Status == Status.OTP_INVALID_CODE ||
                 serviceStatus.Status == Status.ENTITY_FAILURE)
             {
-                string message = serviceStatus.Status == Status.OTP_INVALID_CODE ?
-                    _config["Application:ErrorMessages:2FA:BadRequest"] ?? "" :
-                    "";
+                string message = "";
+                switch (serviceStatus.Status)
+                {
+                    case Status.OTP_ALREADY_ACTIVE:
+                        message = _config["Application:ErrorMessages:2FA:AlreadyActive"] ?? "";
+                        break;
+
+                    case Status.OTP_INVALID_CODE:
+                        message = _config["Application:ErrorMessages:2FA:BadRequest"] ?? "";
+                        break;
+                }
 
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(

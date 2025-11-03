@@ -27,7 +27,9 @@ namespace BudgetTracker.Services.AuthServices
             _config = config;
         }
 
-        public async Task<ServiceStatus<bool>> Enable2FaAsync(HttpContext context, string code)
+        public async Task<ServiceStatus<bool>> Enable2FaAsync(
+            HttpContext context,
+            string code)
         {
             JwtDto jwt;
             var headerToken = context.Request.Headers["Authorization"];
@@ -86,6 +88,14 @@ namespace BudgetTracker.Services.AuthServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND
+                };
+            }
+
+            if (userEntity.IsEnabled2Fa)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.OTP_ALREADY_ACTIVE
                 };
             }
 
