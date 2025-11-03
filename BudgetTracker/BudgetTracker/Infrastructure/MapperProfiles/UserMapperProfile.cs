@@ -30,7 +30,21 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login));
 
-            CreateMap<PasswordBase, string>()
+            CreateMap<SetPasswordDto, string>()
+                .ConvertUsing((src, dest, context) =>
+                {
+                    string? field = context.Items["Field"] as string;
+                    return field switch
+                    {
+                        "login" => src.Login ?? string.Empty,
+                        "email" => src.Email ?? string.Empty,
+                        "pas" => src.NewPassword ?? string.Empty,
+                        "challangePass" => src.ChallangePassword ?? string.Empty,
+                        _ => string.Empty,
+                    };
+                });
+
+            CreateMap<ResetPasswordDto, string>()
                 .ConvertUsing((src, dest, context) =>
                 {
                     string? field = context.Items["Field"] as string;
@@ -41,19 +55,6 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
                         _ => string.Empty,
                     };
                 });
-
-            CreateMap<SetPasswordDto, string>()
-                .ConvertUsing((src, dest, context) =>
-                {
-                    string? field = context.Items["Field"] as string;
-                    return field switch
-                    {
-                        "pas" => src.Password ?? string.Empty,
-                        "challangePass" => src.ChallangePassword ?? string.Empty,
-                        _ => string.Empty,
-                    };
-                });
-
         }
     }
 }

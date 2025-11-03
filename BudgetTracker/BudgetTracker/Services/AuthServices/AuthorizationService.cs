@@ -376,7 +376,7 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            if (challangeEntity.ChallangePassword.Equals(challangePassword))
+            if (!challangeEntity.ChallangePassword.Equals(challangePassword))
             {
                 return new ServiceStatus<bool>
                 {

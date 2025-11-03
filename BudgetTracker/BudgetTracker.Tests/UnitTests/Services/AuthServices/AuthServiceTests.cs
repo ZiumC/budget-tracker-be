@@ -428,5 +428,155 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             //Assert
             result.Status.Should().Be(Status.SUSPENDED);
         }
+
+        [Fact]
+        public async Task SetPasswordAsync_ReturnsNotFoundStatus_WhenChallangeNotExist()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var password = new SetPasswordDto
+            {
+                Email = "zzz@zz.z",
+                Login = "zzzz",
+                NewPassword = "zzzzz",
+                ChallangePassword = "aa"
+            };
+
+            //Act
+            var result = await authService
+                .SetPasswordAsync(password);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task SetPasswordAsync_ReturnsExpiredStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var password = new SetPasswordDto
+            {
+                Email = DbSeed.ChallangePassword.Expired.Email,
+                Login = DbSeed.ChallangePassword.Expired.Login,
+                NewPassword = "dupa",
+                ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
+            };
+
+            //Act
+            var result = await authService
+                .SetPasswordAsync(password);
+
+            //Assert
+            result.Status.Should().Be(Status.EXPIRED);
+        }
+
+        [Fact]
+        public async Task SetPasswordAsync_ReturnsUnauthorizedStatus_WhenChallangePassIsInvalid()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var password = new SetPasswordDto
+            {
+                Email = DbSeed.ChallangePassword.NotExpired.Email,
+                Login = DbSeed.ChallangePassword.NotExpired.Login,
+                NewPassword = "dupa",
+                ChallangePassword = "aaaaaa"
+            };
+
+            //Act
+            var result = await authService
+                .SetPasswordAsync(password);
+
+            //Assert
+            result.Status.Should().Be(Status.UNAUTHORIZED);
+        }
+
+        [Fact]
+        public async Task SetPasswordAsync_ReturnsUnauthorizedStatus_WhenEmailAndLoginNotMatch()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var password = new SetPasswordDto
+            {
+                Email = DbSeed.ChallangePassword.NotExpired.Email,
+                Login = DbSeed.ChallangePassword.NotExpired.Login.ToUpper(),
+                NewPassword = "dupa",
+                ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
+            };
+
+            //Act
+            var result = await authService
+                .SetPasswordAsync(password);
+
+            //Assert
+            result.Status.Should().Be(Status.UNAUTHORIZED);
+        }
+
+        [Fact]
+        public async Task SetPasswordAsync_ReturnsSuccessStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _config);
+            var password = new SetPasswordDto
+            {
+                Email = DbSeed.ChallangePassword.NotExpired.Email,
+                Login = DbSeed.ChallangePassword.NotExpired.Login,
+                NewPassword = "dupa",
+                ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
+            };
+
+            //Act
+            var result = await authService
+                .SetPasswordAsync(password);
+
+            //Assert
+            result.Status.Should().Be(Status.SUCCESS);
+        }
     }
 }
