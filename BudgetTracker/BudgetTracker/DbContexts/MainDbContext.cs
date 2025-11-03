@@ -537,6 +537,42 @@ namespace BudgetTracker.DbContexts
 
                 u.HasData(new UserModel
                 {
+                    Id = DbSeed.User.User11.Id,
+                    Email = DbSeed.User.User11.Email,
+                    Login = DbSeed.User.User11.Login,
+                    Password = DbSeed.User.User11.PasswordHash,
+                    PasswordSalt = DbSeed.User.User11.Salt,
+                    LoginAttempts = 0,
+                    IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
+                });
+
+                u.HasData(new UserModel
+                {
+                    Id = DbSeed.User.User12.Id,
+                    Email = DbSeed.User.User12.Email,
+                    Login = DbSeed.User.User12.Login,
+                    Password = DbSeed.User.User12.PasswordHash,
+                    PasswordSalt = DbSeed.User.User12.Salt,
+                    LoginAttempts = 0,
+                    IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
+                });
+
+                u.HasData(new UserModel
+                {
+                    Id = DbSeed.User.User13.Id,
+                    Email = DbSeed.User.User13.Email,
+                    Login = DbSeed.User.User13.Login,
+                    Password = DbSeed.User.User13.PasswordHash,
+                    PasswordSalt = DbSeed.User.User13.Salt,
+                    LoginAttempts = 0,
+                    IsEmailConfirmed = true,
+                    IsEnabled2Fa = false
+                });
+
+                u.HasData(new UserModel
+                {
                     Id = DbSeed.ChallangeEmail.NotExpired.Id,
                     Email = DbSeed.ChallangeEmail.NotExpired.Email,
                     Login = DbSeed.ChallangeEmail.NotExpired.Login,

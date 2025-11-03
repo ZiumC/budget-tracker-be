@@ -166,6 +166,33 @@
                 Password = "test",
                 Salt = "kkkk"
             };
+            public User User11 = new User
+            {
+                Id = new Guid("2226d242-0ec0-4aae-8f59-9bcbd3de30e0"),
+                Login = "Test11",
+                Email = "te11@test.pl",
+                PasswordHash = "44CC3BAB705CA7326CD8933854C496C78C636B887D279353779E29EFEC3951B3",
+                Password = "test",
+                Salt = "llll"
+            };
+            public User User12 = new User
+            {
+                Id = new Guid("d6d14d5b-dec1-4a1d-bc0a-0078facc9b82"),
+                Login = "Test12",
+                Email = "te12@test.pl",
+                PasswordHash = "C42367128ACEC1D90517CDDD665FBC2A546755E2547E806B9D8D08BCB484BC73",
+                Password = "test",
+                Salt = "mmmm"
+            };
+            public User User13 = new User
+            {
+                Id = new Guid("1f2e081a-7809-4edb-a56c-25ebad0f2698"),
+                Login = "Test13",
+                Email = "te13@test.pl",
+                PasswordHash = "D8F132ADF79B047337E3EDD939A589FE10FA990C35C222F939C5583735205CE2",
+                Password = "test",
+                Salt = "oooo"
+            };
 
             public class User
             {
