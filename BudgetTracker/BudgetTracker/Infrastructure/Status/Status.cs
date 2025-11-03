@@ -18,6 +18,7 @@
         EXPIRED = 14,
         NOT_EXPIRED = 15,
         OTP_NOT_FOUND = 16,
-        OTP_INVALID_CODE = 17
+        OTP_INVALID_CODE = 17,
+        OTP_ALREADY_ACTIVE = 18
     }
 }
