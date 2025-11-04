@@ -40,7 +40,7 @@ namespace BudgetTracker.Infrastructure.Handlers
 
         public string CreateAccessToken(GetUserDto user)
         {
-            SecurityTokenDescriptor tokenDescriptior = null;
+            SecurityTokenDescriptor tokenDescriptior;
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secretKey));
             var credintionals = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
@@ -91,7 +91,7 @@ namespace BudgetTracker.Infrastructure.Handlers
 
         public static JwtDto? GetTokenFromContext(HttpContext context)
         {
-            JwtDto jwt = null;
+            JwtDto jwt;
             var headerToken = context.Request.Headers["Authorization"];
             var cookieToken = context.Request.Cookies["Authorization"];
 
@@ -112,6 +112,10 @@ namespace BudgetTracker.Infrastructure.Handlers
                     RefreshToken = "",
                     Expires = 0
                 };
+            }
+            else
+            {
+                return null;
             }
 
             return jwt;

@@ -9,6 +9,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using OtpNet;
 
 namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
 {
@@ -33,7 +34,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 };
 
                 _config = new ConfigurationBuilder()
-                    .AddInMemoryCollection(inMemoryStringSettings)
+                    .AddInMemoryCollection(inMemoryStringSettings!)
                     .Build();
             }
 
@@ -110,8 +111,6 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 _config);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
-
-            //Act
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
                 Id = DbSeed.User.User10.Id,
@@ -119,6 +118,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 Login = DbSeed.User.User11.Login,
                 IsEmailConfirmed = true
             });
+
+            //Act
             httpContext.Request.Headers["Authorization"] = $"Bearer {accessToken}";
             var result = await totpService.Entroll2FaAsync(httpContext);
             httpContext.Request.Headers["Authorization"] = "";
@@ -141,8 +142,6 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 _config);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
-
-            //Act
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
                 Id = DbSeed.User.User11.Id,
@@ -150,6 +149,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 Login = DbSeed.User.User11.Login,
                 IsEmailConfirmed = true
             });
+
+            //Act
             httpContext.Request.Headers["Authorization"] = $"Bearer {accessToken}";
             var result = await totpService.Entroll2FaAsync(httpContext);
             httpContext.Request.Headers["Authorization"] = "";
@@ -194,8 +195,6 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 _config);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
-
-            //Act
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
                 Id = DbSeed.User.User11.Id,
@@ -203,43 +202,14 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 Login = DbSeed.User.User11.Login.ToUpper(),
                 IsEmailConfirmed = true
             });
+
+            //Act
             httpContext.Request.Headers["Authorization"] = $"Bearer {accessToken}";
             var result = await totpService.Enable2FaAsync(httpContext, "123456");
             httpContext.Request.Headers["Authorization"] = "";
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
-        }
-
-        [Fact]
-        public async Task Enable2FaAsync_ReturnsOtpNotFoundStatus()
-        {
-            //Arrange
-            var mainDbContext = await new InMemoryContext()
-                .GetMainDatabaseContextAsync();
-            var authDbContext = await new InMemoryContext()
-                .GetAuthDatabaseContextAsync();
-            var totpService = new TotpService(
-                _dp,
-                new UserRepository(mainDbContext),
-                _config);
-            var httpContext = new DefaultHttpContext();
-            var tokenHandler = new TokenHandler(_config);
-
-            //Act
-            string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
-            {
-                Id = DbSeed.User.User11.Id,
-                Email = DbSeed.User.User11.Email,
-                Login = DbSeed.User.User11.Login,
-                IsEmailConfirmed = true
-            });
-            httpContext.Request.Headers["Authorization"] = $"Bearer {accessToken}";
-            var result = await totpService.Enable2FaAsync(httpContext, "123456");
-            httpContext.Request.Headers["Authorization"] = "";
-
-            //Assert
-            result.Status.Should().Be(Status.OTP_NOT_FOUND);
         }
 
         [Fact]
@@ -256,6 +226,82 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 _config);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
+            string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
+            {
+                Id = DbSeed.User.User12.Id,
+                Email = DbSeed.User.User12.Email,
+                Login = DbSeed.User.User12.Login,
+                IsEmailConfirmed = true
+            });
+
+            //Act
+            httpContext.Request.Headers["Authorization"] = $"Bearer {accessToken}";
+            var enrollResult = await totpService.Entroll2FaAsync(httpContext);
+            var enableResult = await totpService.Enable2FaAsync(httpContext, "123456");
+            httpContext.Request.Headers["Authorization"] = "";
+
+            //Assert
+            enrollResult.Status.Should().Be(Status.SUCCESS);
+            enableResult.Status.Should().Be(Status.OTP_INVALID_CODE);
+        }
+
+        [Fact]
+        public async Task Enable2FaAsync_ReturnsOtpNotFoundStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var userRepository = new UserRepository(mainDbContext);
+            var totpService = new TotpService(
+                _dp,
+                userRepository,
+                _config);
+            var httpContext = new DefaultHttpContext();
+            var tokenHandler = new TokenHandler(_config);
+            string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
+            {
+                Id = DbSeed.User.User11.Id,
+                Email = DbSeed.User.User11.Email,
+                Login = DbSeed.User.User11.Login,
+                IsEmailConfirmed = true
+            });
+
+            //Act
+            httpContext.Request.Headers["Authorization"] = $"Bearer {accessToken}";
+
+            var enrollResult = await totpService.Entroll2FaAsync(httpContext);
+
+            var user = await userRepository
+                .GetUserByEmailOrLogin(DbSeed.User.User11.Email);
+            user!.IsEnabled2Fa = false;
+            user!.TotpSecret = null;
+            await userRepository.UpdateUserDataAsync(user);
+
+            var enableResult = await totpService.Enable2FaAsync(httpContext, "123456");
+
+            httpContext.Request.Headers["Authorization"] = "";
+
+            //Assert
+            enrollResult.Status.Should().Be(Status.SUCCESS);
+            enableResult.Status.Should().Be(Status.OTP_NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task Disable2FaAsync_ReturnsOtpAlreadyDisabledStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var totpService = new TotpService(
+                _dp,
+                new UserRepository(mainDbContext),
+                _config);
+            var httpContext = new DefaultHttpContext();
+            var tokenHandler = new TokenHandler(_config);
 
             //Act
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -266,11 +312,147 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 IsEmailConfirmed = true
             });
             httpContext.Request.Headers["Authorization"] = $"Bearer {accessToken}";
-            var result = await totpService.Enable2FaAsync(httpContext, "123456");
+
+            var result = await totpService.Disable2FaAsync(httpContext, "123456");
+
             httpContext.Request.Headers["Authorization"] = "";
 
             //Assert
-            result.Status.Should().Be(Status.OTP_NOT_FOUND);
+            result.Status.Should().Be(Status.OTP_ALREADY_DISABLED);
+        }
+
+        [Fact]
+        public async Task Disable2FaAsync_ReturnsOtpInvalidCodeStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var totpService = new TotpService(
+                _dp,
+                new UserRepository(mainDbContext),
+                _config);
+            var httpContext = new DefaultHttpContext();
+            var tokenHandler = new TokenHandler(_config);
+            string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
+            {
+                Id = DbSeed.User.User11.Id,
+                Email = DbSeed.User.User11.Email,
+                Login = DbSeed.User.User11.Login,
+                IsEmailConfirmed = true
+            });
+
+            //Act
+            httpContext.Request.Headers["Authorization"] = $"Bearer {accessToken}";
+
+            var enrollResult = await totpService.Entroll2FaAsync(httpContext);
+
+            var secretBytes = Base32Encoding.ToBytes(enrollResult.Result!.Secret);
+            var totp = new Totp(secretBytes);
+            var code = totp.ComputeTotp();
+
+            var enableResult = await totpService.Enable2FaAsync(httpContext, code);
+            var disableResult = await totpService.Disable2FaAsync(httpContext, "123456");
+
+            httpContext.Request.Headers["Authorization"] = "";
+
+            //Assert
+            enrollResult.Status.Should().Be(Status.SUCCESS);
+            enableResult.Status.Should().Be(Status.SUCCESS);
+            disableResult.Status.Should().Be(Status.OTP_INVALID_CODE);
+        }
+
+        [Fact]
+        public async Task Disable2FaAsync_ReturnsSuccessStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var totpService = new TotpService(
+                _dp,
+                new UserRepository(mainDbContext),
+                _config);
+            var httpContext = new DefaultHttpContext();
+            var tokenHandler = new TokenHandler(_config);
+            string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
+            {
+                Id = DbSeed.User.User11.Id,
+                Email = DbSeed.User.User11.Email,
+                Login = DbSeed.User.User11.Login,
+                IsEmailConfirmed = true
+            });
+
+            //Act
+            httpContext.Request.Headers["Authorization"] = $"Bearer {accessToken}";
+
+            var enrollResult = await totpService.Entroll2FaAsync(httpContext);
+
+            var secretBytes = Base32Encoding.ToBytes(enrollResult.Result!.Secret);
+            var totp = new Totp(secretBytes);
+            var code = totp.ComputeTotp();
+
+            var enableResult = await totpService.Enable2FaAsync(httpContext, code);
+            var disableResult = await totpService.Disable2FaAsync(httpContext, code);
+
+            httpContext.Request.Headers["Authorization"] = "";
+
+            //Assert
+            enrollResult.Status.Should().Be(Status.SUCCESS);
+            enableResult.Status.Should().Be(Status.SUCCESS);
+            disableResult.Status.Should().Be(Status.SUCCESS);
+        }
+
+        [Fact]
+        public async Task Disable2FaAsync_ReturnsOtpNotFoundStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var userRepository = new UserRepository(mainDbContext);
+            var totpService = new TotpService(
+                _dp,
+                userRepository,
+                _config);
+            var httpContext = new DefaultHttpContext();
+            var tokenHandler = new TokenHandler(_config);
+            string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
+            {
+                Id = DbSeed.User.User11.Id,
+                Email = DbSeed.User.User11.Email,
+                Login = DbSeed.User.User11.Login,
+                IsEmailConfirmed = true
+            });
+
+            //Act
+            httpContext.Request.Headers["Authorization"] = $"Bearer {accessToken}";
+
+            var enrollResult = await totpService.Entroll2FaAsync(httpContext);
+
+            var secretBytes = Base32Encoding.ToBytes(enrollResult.Result!.Secret);
+            var totp = new Totp(secretBytes);
+            var code = totp.ComputeTotp();
+
+            var enableResult = await totpService.Enable2FaAsync(httpContext, code);
+
+            var user = await userRepository
+                .GetUserByEmailOrLogin(DbSeed.User.User11.Email);
+            user!.IsEnabled2Fa = true;
+            user!.TotpSecret = null;
+            await userRepository.UpdateUserDataAsync(user);
+
+            var disableResult = await totpService.Disable2FaAsync(httpContext, code);
+
+            httpContext.Request.Headers["Authorization"] = "";
+
+            //Assert
+            enrollResult.Status.Should().Be(Status.SUCCESS);
+            enableResult.Status.Should().Be(Status.SUCCESS);
+            disableResult.Status.Should().Be(Status.OTP_NOT_FOUND);
         }
     }
 }

@@ -37,7 +37,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 };
 
                 _config = new ConfigurationBuilder()
-                    .AddInMemoryCollection(inMemoryStringSettings)
+                    .AddInMemoryCollection(inMemoryStringSettings!)
                     .Build();
             }
 
