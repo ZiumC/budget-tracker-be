@@ -463,24 +463,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var dateStart = _mapper.Map<DateTime?>(
-                putBudgetDto,
-                c => c.Items["Field"] = "dateStart");
-
-            var dateEnd = _mapper.Map<DateTime?>(
-                putBudgetDto,
-                c => c.Items["Field"] = "dateEnd");
-
-            if (!dateStart.HasValue || !dateEnd.HasValue)
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.VALIDATION_FAILURE,
-                    Result = false
-                };
-            }
-
-            if (dateStart.Value.Month != dateEnd.Value.Month)
+            if (putBudgetDto.DateStart.Month != putBudgetDto.DateEnd.Month)
             {
                 return new ServiceStatus<bool>
                 {
@@ -501,11 +484,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            BudgetModel mappedBudget = _mapper.Map<BudgetModel>(putBudgetDto);
-            budgetEntity.DateStart = dateStart.Value;
-            budgetEntity.DateEnd = dateStart.Value;
-            budgetEntity.Name = putBudgetDto.Name;
-
+            _mapper.Map(putBudgetDto, budgetEntity);
             var isSussesfulUpdate = await _budgetRepository
                 .UpdateBudgetEntityDataAsync(budgetEntity);
 

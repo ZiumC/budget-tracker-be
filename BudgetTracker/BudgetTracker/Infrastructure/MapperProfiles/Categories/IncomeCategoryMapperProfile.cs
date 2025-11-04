@@ -11,9 +11,15 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Categories
             CreateMap<IncomeCategoryModel, GetIncomeCategoryDto>();
             CreateMap<IncomeCategoryModel[], GetIncomeCategoryDto[]>();
 
-            CreateMap<PutIncomeCategoryDto, IncomeCategoryModel>();
+            CreateMap<PutIncomeCategoryDto, IncomeCategoryModel>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))
+                .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
-            CreateMap<PostIncomeCategoryDto, IncomeCategoryModel>();
+            CreateMap<PostIncomeCategoryDto, IncomeCategoryModel>()
+                .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))
+                .ForMember(dest => dest.Name, act => act.MapFrom(src => src.Name))
+                .ForMember(dest => dest.Description, act => act.MapFrom(src => src.Description));
         }
     }
 }
