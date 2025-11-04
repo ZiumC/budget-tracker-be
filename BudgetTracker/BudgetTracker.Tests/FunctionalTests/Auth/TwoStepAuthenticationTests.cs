@@ -144,7 +144,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         }
 
         [Fact]
-        public async Task Should_ReturnNoContent_WhenUserNotExist()
+        public async Task Should_ReturnNoContent_WhenUserEnable2fa()
         {
             //Arrange
             string loginUri = "/api/Auth/login";
@@ -172,16 +172,96 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             var totp = new Totp(secretBytes);
             var code = totp.ComputeTotp();
 
-            var firstEnableResponse = await _client
+            var enableResponse = await _client
                 .PostAsJsonAsync($"{enable2faUri}?code={code}", "");
 
-            var secondEnableResponse = await _client
-                .PostAsJsonAsync($"{enable2faUri}?code={code}", "");
+            _client.DefaultRequestHeaders.Authorization = null;
 
             //Assert
             loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
             enrollResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-            firstEnableResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            enableResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task Should_ReturnNoContent_WhenDisables2fa()
+        {
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string enroll2faUri = "/api/Auth/2fa/enroll";
+            string enable2faUri = "/api/Auth/2fa/enable";
+            string disable2faUri = "/api/Auth/2fa/disable";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User11.Login,
+                Password = DbSeed.User.User11.Password,
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+            var token = await loginResponse.GetTokenAsync();
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                token!.AccessToken);
+
+            var enrollResponse = await _client
+                .PostAsJsonAsync(enroll2faUri, "");
+
+            var otpAuth = await enrollResponse.GetOtpAuthAsync();
+            var secretBytes = Base32Encoding.ToBytes(otpAuth!.Secret);
+            var totp = new Totp(secretBytes);
+            var code = totp.ComputeTotp();
+
+            var enableResponse = await _client
+                .PostAsJsonAsync($"{enable2faUri}?code={code}", "");
+
+            var disableResponse = await _client
+                .PostAsJsonAsync($"{disable2faUri}?code={code}", "");
+
+            _client.DefaultRequestHeaders.Authorization = null;
+
+            //Assert
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enrollResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enableResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            disableResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_When2faIsDisabled()
+        {
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string disable2faUri = "/api/Auth/2fa/disable";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User11.Login,
+                Password = DbSeed.User.User11.Password,
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+            var token = await loginResponse.GetTokenAsync();
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                token!.AccessToken);
+
+            var disableResponse = await _client
+                .PostAsJsonAsync($"{disable2faUri}?code=123456", "");
+
+            _client.DefaultRequestHeaders.Authorization = null;
+
+            //Assert
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            disableResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var problemDetails = await disableResponse.GetProblemDetailsAsync();
+            problemDetails.Should().NotBeNull();
+            problemDetails?.Title.Should().Be("Bad Request");
+            problemDetails?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            problemDetails?.Message.Should().Be("One Time Password is already disabled");
         }
     }
 }
