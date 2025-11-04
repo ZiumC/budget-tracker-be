@@ -45,7 +45,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await paymentAppService
-               .GetPaymentAsync(dogPaymentGuid);
+               .GetRegularPaymentAsync(dogPaymentGuid);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
@@ -69,7 +69,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await paymentAppService
-               .GetPaymentAsync(randomGuid);
+               .GetRegularPaymentAsync(randomGuid);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -90,7 +90,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await paymentAppService
-               .GetPaymentAsync(plannedPaymentGuid);
+               .GetRegularPaymentAsync(plannedPaymentGuid);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -121,7 +121,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await paymentAppService
-                .UpdatePaymentAsync(
+                .UpdateRegularPaymentAsync(
                     dogPaymentGuid,
                     paymentDto);
 
@@ -152,7 +152,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await paymentAppService
-                .UpdatePaymentAsync(
+                .UpdateRegularPaymentAsync(
                     randomGuid,
                     paymentDto);
 
@@ -522,7 +522,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await paymentAppService
-                .UpdatePaymentAsync(
+                .UpdateRegularPaymentAsync(
                     pillsPaymentGuid,
                     paymentDto);
 

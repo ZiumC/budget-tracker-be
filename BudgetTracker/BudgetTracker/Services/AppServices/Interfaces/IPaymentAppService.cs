@@ -5,12 +5,12 @@ namespace BudgetTracker.Services.AppServices.Interfaces
 {
     public interface IPaymentAppService
     {
-        public Task<ServiceStatus<GetReguralPaymentDto>> GetPaymentAsync(
+        public Task<ServiceStatus<GetReguralPaymentDto>> GetRegularPaymentAsync(
             Guid guid);
         public Task<ServiceStatus<GetPaymentAssignmentDto>> GetPaymentBaseAssignmentAsync(
             Guid guid,
             bool isPlanned);
-        public Task<ServiceStatus<bool>> UpdatePaymentAsync(
+        public Task<ServiceStatus<bool>> UpdateRegularPaymentAsync(
             Guid guid,
             PutReguralPaymentDto paymentDto);
         public Task<ServiceStatus<bool>> UpdatePlannedPaymentAsync(

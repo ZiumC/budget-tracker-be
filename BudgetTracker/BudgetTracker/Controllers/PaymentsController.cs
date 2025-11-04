@@ -41,7 +41,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> GetPayment(Guid guid)
         {
             var serviceStatus = await _paymentAppService
-                .GetPaymentAsync(guid);
+                .GetRegularPaymentAsync(guid);
 
             if (serviceStatus.Status == Status.NOT_FOUND)
             {
@@ -72,7 +72,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> UpdatePayment(Guid guid, PutReguralPaymentDto paymentDto)
         {
             var serviceStatus = await _paymentAppService
-                .UpdatePaymentAsync(
+                .UpdateRegularPaymentAsync(
                     guid,
                     paymentDto);
 
