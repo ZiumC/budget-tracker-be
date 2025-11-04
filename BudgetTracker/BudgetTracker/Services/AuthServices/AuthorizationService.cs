@@ -337,6 +337,8 @@ namespace BudgetTracker.Services.AuthServices
             userEntity.RefreshToken = "";
             userEntity.Password = "";
             userEntity.PasswordSalt = "";
+            userEntity.TotpSecret = "";
+            userEntity.IsEnabled2Fa = false;
 
             bool isUserUpdated = await _userRepository
                 .UpdateUserDataAsync(userEntity);

@@ -9,5 +9,9 @@ namespace BudgetTracker.Services.AuthServices.Interfaces
         public Task<ServiceStatus<bool>> Enable2FaAsync(
             HttpContext context,
             string code);
+        public Task<ServiceStatus<bool>> Disable2FaAsync(
+            HttpContext context,
+            string code);
+
     }
 }

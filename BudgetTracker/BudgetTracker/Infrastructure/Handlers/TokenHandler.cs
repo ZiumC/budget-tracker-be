@@ -88,5 +88,33 @@ namespace BudgetTracker.Infrastructure.Handlers
 
             return principal;
         }
+
+        public static JwtDto? GetTokenFromContext(HttpContext context)
+        {
+            JwtDto jwt = null;
+            var headerToken = context.Request.Headers["Authorization"];
+            var cookieToken = context.Request.Cookies["Authorization"];
+
+            if (!string.IsNullOrEmpty(cookieToken))
+            {
+                jwt = new JwtDto
+                {
+                    AccessToken = cookieToken,
+                    RefreshToken = "",
+                    Expires = 0
+                };
+            }
+            else if (!string.IsNullOrEmpty(headerToken.ToString()))
+            {
+                jwt = new JwtDto
+                {
+                    AccessToken = headerToken.ToString().Split(" ")[1],
+                    RefreshToken = "",
+                    Expires = 0
+                };
+            }
+
+            return jwt;
+        }
     }
 }

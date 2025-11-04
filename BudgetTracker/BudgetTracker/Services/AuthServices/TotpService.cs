@@ -27,42 +27,114 @@ namespace BudgetTracker.Services.AuthServices
             _config = config;
         }
 
-        public async Task<ServiceStatus<bool>> Enable2FaAsync(
+        public async Task<ServiceStatus<bool>> Disable2FaAsync(
             HttpContext context,
             string code)
         {
-            JwtDto jwt;
-            var headerToken = context.Request.Headers["Authorization"];
-            var cookieToken = context.Request.Cookies["Authorization"];
-
-            if (!string.IsNullOrEmpty(cookieToken))
-            {
-                jwt = new JwtDto
-                {
-                    AccessToken = cookieToken,
-                    RefreshToken = "",
-                    Expires = 0
-                };
-            }
-            else if (!string.IsNullOrEmpty(headerToken.ToString()))
-            {
-                jwt = new JwtDto
-                {
-                    AccessToken = headerToken.ToString().Split(" ")[1],
-                    RefreshToken = "",
-                    Expires = 0
-                };
-            }
-            else
+            var token = TokenHandler.GetTokenFromContext(context);
+            if (token == null)
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.ENTITY_FAILURE,
+                    Status = Status.ENTITY_FAILURE
                 };
             }
 
             var tokenHandler = new TokenHandler(_config);
-            ClaimsPrincipal tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            ClaimsPrincipal tokenPrincipals = tokenHandler
+                .GetTokenPrincipal(token);
+
+            var email = tokenPrincipals.Claims
+                .Where(c => c.Type == ClaimTypes.Email)
+                .Select(x => x.Value)
+                .FirstOrDefault();
+            var userId = tokenPrincipals.Claims
+                .Where(c => c.Type == ClaimTypes.NameIdentifier)
+                .Select(x => x.Value)
+                .FirstOrDefault();
+
+            if (email == null || userId == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            var userEntity = await _userAppService
+                .GetUserByEmailOrLogin(email);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            if (!userEntity.IsEnabled2Fa)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.OTP_ALREADY_DISABLED
+                };
+            }
+
+            var protectedSecred = userEntity.TotpSecret;
+            if (protectedSecred == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.OTP_NOT_FOUND
+                };
+            }
+
+            var unprotectedSecret = _security.UnprotectTotpSecret(protectedSecred);
+            bool isVerified = _security.VerifyTotp(
+                unprotectedSecret,
+                code,
+                allowedWindow: 1);
+            if (!isVerified)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.OTP_INVALID_CODE
+                };
+            }
+
+            userEntity.IsEnabled2Fa = false;
+            userEntity.TotpSecret = null;
+            bool isUserUpdated = await _userAppService
+                .UpdateUserDataAsync(userEntity);
+            if (!isUserUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> Enable2FaAsync(
+            HttpContext context,
+            string code)
+        {
+            var token = TokenHandler.GetTokenFromContext(context);
+            if (token == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+            var tokenHandler = new TokenHandler(_config);
+            ClaimsPrincipal tokenPrincipals = tokenHandler
+                .GetTokenPrincipal(token);
 
             var email = tokenPrincipals.Claims
                 .Where(c => c.Type == ClaimTypes.Email)
@@ -140,38 +212,18 @@ namespace BudgetTracker.Services.AuthServices
 
         public async Task<ServiceStatus<OtpAuthDto>> Entroll2FaAsync(HttpContext context)
         {
-            JwtDto jwt;
-            var headerToken = context.Request.Headers["Authorization"];
-            var cookieToken = context.Request.Cookies["Authorization"];
-
-            if (!string.IsNullOrEmpty(cookieToken))
-            {
-                jwt = new JwtDto
-                {
-                    AccessToken = cookieToken,
-                    RefreshToken = "",
-                    Expires = 0
-                };
-            }
-            else if (!string.IsNullOrEmpty(headerToken.ToString()))
-            {
-                jwt = new JwtDto
-                {
-                    AccessToken = headerToken.ToString().Split(" ")[1],
-                    RefreshToken = "",
-                    Expires = 0
-                };
-            }
-            else
+            var token = TokenHandler.GetTokenFromContext(context);
+            if (token == null)
             {
                 return new ServiceStatus<OtpAuthDto>
                 {
-                    Status = Status.ENTITY_FAILURE,
+                    Status = Status.ENTITY_FAILURE
                 };
             }
 
             var tokenHandler = new TokenHandler(_config);
-            ClaimsPrincipal tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            ClaimsPrincipal tokenPrincipals = tokenHandler
+                .GetTokenPrincipal(token);
 
             var email = tokenPrincipals.Claims
                 .Where(c => c.Type == ClaimTypes.Email)

@@ -8,6 +8,7 @@ using BudgetTracker.Services.AuthServices.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
+using System.ComponentModel.DataAnnotations;
 using IAuthorizationService = BudgetTracker.Services.AuthServices.Interfaces.IAuthorizationService;
 
 namespace BudgetTracker.Controllers
@@ -374,9 +375,13 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Enable2Fa)]
-        public async Task<IActionResult> Enable2Fa(string code)
+        public async Task<IActionResult> Enable2Fa(
+            [Required(ErrorMessage = "Code is required.")]
+            [RegularExpression("^[0-9]{6,6}$", ErrorMessage = "Code is invalid")]
+            string code)
         {
             ServiceStatus<bool> serviceStatus;
             try
@@ -404,6 +409,78 @@ namespace BudgetTracker.Controllers
                 {
                     case Status.OTP_ALREADY_ACTIVE:
                         message = _config["Application:ErrorMessages:2FA:AlreadyActive"] ?? "";
+                        break;
+
+                    case Status.OTP_INVALID_CODE:
+                        message = _config["Application:ErrorMessages:2FA:BadRequest"] ?? "";
+                        break;
+                }
+
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path,
+                         message));
+            }
+
+            if (serviceStatus.Status == Status.OTP_NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(
+                        HttpContext.Request.Path,
+                         _config["Application:ErrorMessages:2FA:OtpNotFound"]));
+            }
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:2FA:NotFound"]));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
+        }
+
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
+        [HttpPost(ApiRoutesConfig.Auth.Disable2Fa)]
+        public async Task<IActionResult> Disable2Fa(
+            [Required(ErrorMessage = "Code is required.")]
+            [RegularExpression("^[0-9]{6,6}$", ErrorMessage = "Code is invalid")]
+            string code)
+        {
+            ServiceStatus<bool> serviceStatus;
+            try
+            {
+                serviceStatus = await _totpService
+                    .Disable2FaAsync(HttpContext, code);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"TotpService.Disable2FaAsync returned exception: {ex}");
+                return Unauthorized(_errorResponse
+                    .Create401ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:BrokenToken"]));
+            }
+
+            _logger.LogInformation($"TotpService.Disable2FaAsync service status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.OTP_INVALID_CODE ||
+                serviceStatus.Status == Status.ENTITY_FAILURE ||
+                serviceStatus.Status == Status.OTP_ALREADY_DISABLED)
+            {
+                string message = "";
+                switch (serviceStatus.Status)
+                {
+                    case Status.OTP_ALREADY_DISABLED:
+                        message = _config["Application:ErrorMessages:2FA:AlreadyDisabled"] ?? "";
                         break;
 
                     case Status.OTP_INVALID_CODE:
