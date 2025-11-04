@@ -11,6 +11,9 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Categories
             CreateMap<PaymentCategoryModel, GetPaymentCategoryDto>();
             CreateMap<PaymentCategoryModel[], GetPaymentCategoryDto[]>();
 
+            CreateMap<Guid, PaymentCategoryModel>()
+                .ForMember(dest => dest.OwnerId, act => act.MapFrom(src => src));
+
             CreateMap<PostPaymentCategoryDto, PaymentCategoryModel>()
                 .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))
                 .ForMember(dest => dest.Name, act => act.MapFrom(src => src.Name))

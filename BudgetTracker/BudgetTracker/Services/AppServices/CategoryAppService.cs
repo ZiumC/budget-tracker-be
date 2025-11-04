@@ -123,7 +123,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            mappedCategory.OwnerId = Guid.Parse(userId);
+            _mapper.Map(Guid.Parse(userId), mappedCategory);
 
             return new ServiceStatus<Guid>
             {
@@ -149,6 +149,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             _mapper.Map(putPaymentCategoryDto, categoryEntity);
+
             if (!IsSingleFlag(categoryEntity))
             {
                 return new ServiceStatus<bool>
@@ -243,15 +244,15 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            IncomeCategoryModel mappedDto = _mapper.Map<IncomeCategoryModel>(postIncomeCategoryDto);
-            mappedDto.OwnerId = Guid.Parse(userId);
+            IncomeCategoryModel mappedObject = _mapper.Map<IncomeCategoryModel>(postIncomeCategoryDto);
+            _mapper.Map(Guid.Parse(userId), mappedObject);
 
             return new ServiceStatus<Guid>
             {
                 Status = Status.SUCCESS,
                 Result = await _categoryRepository
                     .CreateCategoryBaseEntityAsync(
-                        mappedDto)
+                        mappedObject)
             };
         }
 

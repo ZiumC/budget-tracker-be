@@ -11,6 +11,9 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Incomes
             CreateMap<IncomeModel, GetIncomeDto>();
             CreateMap<IncomeModel[], GetIncomeDto[]>();
 
+            CreateMap<Guid, IncomeModel>()
+                .ForMember(dest => dest.OwnerId, act => act.MapFrom(src => src));
+
             CreateMap<PostIncomeDto, IncomeModel>()
                 .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))
                 .ForMember(dest => dest.Name, act => act.MapFrom(src => src.Name))
