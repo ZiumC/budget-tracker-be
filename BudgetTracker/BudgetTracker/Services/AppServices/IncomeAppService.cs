@@ -36,10 +36,12 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            var mappedEntity = _mapper.Map<GetIncomeDto?>(incomeEntity);
+
             return new ServiceStatus<GetIncomeDto>
             {
                 Status = Status.SUCCESS,
-                Result = _mapper.Map<GetIncomeDto?>(incomeEntity)
+                Result = mappedEntity
             };
         }
 
@@ -85,7 +87,6 @@ namespace BudgetTracker.Services.AppServices
 
             var categoryEntity = await _categoryRepository
                 .GetIncomeCategoryEntityAsync(mappedIncomeDto.IdIncomeCategory);
-
             if (categoryEntity == null)
             {
                 return new ServiceStatus<bool>
@@ -98,14 +99,10 @@ namespace BudgetTracker.Services.AppServices
             var assignmentEntity = await _incomeRepository
                 .GetIncomeAssignmentEntityAsync(incomeEntity.Id);
 
-            string? assignmentComment = mappedIncomeDto.AssignmentComment;
-
             if (assignmentEntity != null)
             {
-                assignmentEntity.Comment = assignmentComment;
-                assignmentEntity.DateUpdated = DateTime.UtcNow;
-                assignmentEntity.IdIncome = incomeEntity.Id;
-                assignmentEntity.IdCategory = categoryEntity.Id;
+                _mapper.Map(mappedIncomeDto, assignmentEntity);
+                _mapper.Map(incomeEntity.Id, assignmentEntity);
             }
             else
             {
@@ -113,7 +110,7 @@ namespace BudgetTracker.Services.AppServices
                     .CreateIncomeAssignmentAsync(
                         new IncomeCategoryAssignmentModel
                         {
-                            Comment = assignmentComment,
+                            Comment = mappedIncomeDto.AssignmentComment,
                             DateUpdated = DateTime.UtcNow,
                             IdIncome = incomeEntity.Id,
                             IdCategory = categoryEntity.Id
@@ -131,15 +128,7 @@ namespace BudgetTracker.Services.AppServices
 
             }
 
-            IncomeModel mappedIncome = _mapper.Map<IncomeModel>(putIncomeDto);
-
-            incomeEntity.Name = mappedIncome.Name;
-            incomeEntity.IsSurplus = mappedIncome.IsSurplus;
-            incomeEntity.ForSavings = mappedIncome.ForSavings;
-            incomeEntity.Wage = mappedIncome.Wage;
-            incomeEntity.Savings = mappedIncome.Savings;
-            incomeEntity.DateUpdated = DateTime.Now;
-
+            _mapper.Map(putIncomeDto, incomeEntity);
 
             var isSuccessfullyUpdated = await _incomeRepository
                 .UpdateIncomeEntityDataAsync(

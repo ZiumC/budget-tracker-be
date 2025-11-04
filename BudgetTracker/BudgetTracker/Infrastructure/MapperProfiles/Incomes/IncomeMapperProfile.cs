@@ -8,7 +8,7 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Incomes
     {
         public IncomeMapperProfile()
         {
-            CreateMap<IncomeModel, GetIncomeDto>();
+            CreateMap<IncomeModel, GetIncomeDto?>();
             CreateMap<IncomeModel[], GetIncomeDto[]>();
 
             CreateMap<Guid, IncomeModel>()
@@ -22,7 +22,11 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Incomes
                 .ForMember(dest => dest.IsSurplus, act => act.MapFrom(src => src.IsSurplus))
                 .ForMember(dest => dest.ForSavings, act => act.MapFrom(src => src.ForSavings));
 
-            CreateMap<PutIncomeDto, IncomeModel>();
+            CreateMap<PutIncomeDto, IncomeModel>()
+                .ForMember(x => x.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))
+                .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
+
             CreateMap<PutIncomeDto, PutIncomeDto>();
             CreateMap<PostIncomeDto, PostIncomeDto>();
 
