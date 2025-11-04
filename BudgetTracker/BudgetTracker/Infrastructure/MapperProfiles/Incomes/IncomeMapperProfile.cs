@@ -10,20 +10,19 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Incomes
         {
             CreateMap<IncomeModel, GetIncomeDto>();
             CreateMap<IncomeModel[], GetIncomeDto[]>();
-            CreateMap<PostIncomeDto, IncomeModel>();
+
+            CreateMap<PostIncomeDto, IncomeModel>()
+                .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))
+                .ForMember(dest => dest.Name, act => act.MapFrom(src => src.Name))
+                .ForMember(dest => dest.Wage, act => act.MapFrom(src => src.Wage))
+                .ForMember(dest => dest.Savings, act => act.MapFrom(src => src.Savings))
+                .ForMember(dest => dest.IsSurplus, act => act.MapFrom(src => src.IsSurplus))
+                .ForMember(dest => dest.ForSavings, act => act.MapFrom(src => src.ForSavings));
+
             CreateMap<PutIncomeDto, IncomeModel>();
             CreateMap<PutIncomeDto, PutIncomeDto>();
             CreateMap<PostIncomeDto, PostIncomeDto>();
 
-            //CreateMap<PostIncomeDto, string?>()
-            //    .ConstructUsing(src => src.AssignmentComment);
-            //CreateMap<PostIncomeDto, Guid>()
-            //    .ConstructUsing(src => src.IdIncomeCategory);
-
-            //CreateMap<PutIncomeDto, string?>()
-            //    .ConstructUsing(src => src.AssignmentComment);
-            //CreateMap<PutIncomeDto, Guid>()
-            //    .ConstructUsing(src => src.IdIncomeCategory);
         }
     }
 }
