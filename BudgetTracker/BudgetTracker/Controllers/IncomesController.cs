@@ -43,7 +43,7 @@ namespace BudgetTracker.Controllers
             var serviceStatus = await _incomeAppService
                 .GetIncomeAsync(guid);
 
-            if (serviceStatus.Status == Status.SUCCESS)
+            if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(HttpContext.Request.Path));
