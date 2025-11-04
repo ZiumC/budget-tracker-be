@@ -370,7 +370,7 @@ namespace BudgetTracker.Controllers
         /// <summary>
         /// Enables 2FA OTP. AccesToken is required to finalize process.
         /// </summary>
-        /// <param name="code">Authorization code</param>
+        /// <param name="code">One Time Password code</param>
         [SwaggerResponse(200, "No Content")]
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
@@ -448,6 +448,15 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+        /// <summary>
+        /// Disables 2FA OTP. AccesToken is required to finalize process.
+        /// </summary>
+        /// <param name="code">One Time Password code</param>
+        [SwaggerResponse(200, "No Content")]
+        [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Disable2Fa)]
         public async Task<IActionResult> Disable2Fa(
