@@ -396,7 +396,8 @@ namespace BudgetTracker.Controllers
             _logger.LogInformation($"TotpService.Enable2FaAsync service status is {serviceStatus.Status}");
 
             if (serviceStatus.Status == Status.OTP_INVALID_CODE ||
-                serviceStatus.Status == Status.ENTITY_FAILURE)
+                serviceStatus.Status == Status.ENTITY_FAILURE ||
+                serviceStatus.Status == Status.OTP_ALREADY_ACTIVE)
             {
                 string message = "";
                 switch (serviceStatus.Status)
