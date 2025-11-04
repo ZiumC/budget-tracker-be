@@ -228,7 +228,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             IncomeModel mappedIncomeEntity = _mapper.Map<IncomeModel>(postIncomeDto);
-            mappedIncomeEntity.OwnerId = Guid.Parse(userId);
+            _mapper.Map(Guid.Parse(userId), mappedIncomeEntity);
             mappedIncomeEntity.Budget = budgetEntity;
 
             var createdEntityId = await _incomeRepository
@@ -324,7 +324,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             RegularPaymentModel mappedPayment = _mapper.Map<RegularPaymentModel>(postPaymentDto);
-            mappedPayment.OwnerId = Guid.Parse(userId);
+            _mapper.Map(Guid.Parse(userId), mappedPayment);
             mappedPayment.Budget = budgetEntity;
 
             string? assignmentComment = _mapper.Map<string?>(postPaymentDto);
@@ -390,7 +390,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             PlannedPaymentModel mappedPayment = _mapper.Map<PlannedPaymentModel>(newPlannedPaymentDto);
-            mappedPayment.OwnerId = Guid.Parse(userId);
+            _mapper.Map(Guid.Parse(userId), mappedPayment);
             mappedPayment.Budget = budgetEntity;
 
             string? assignmentComment = _mapper.Map<string?>(newPlannedPaymentDto);
