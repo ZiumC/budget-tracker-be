@@ -102,7 +102,7 @@ namespace BudgetTracker.Services.AppServices
         }
 
         public async Task<ServiceStatus<Guid>> CreatePaymentCategoryAsync(
-            PostPaymentCategoryDto paymentCategoryDto,
+            PostPaymentCategoryDto postPaymentCategoryDto,
             string? userId)
         {
             if (string.IsNullOrEmpty(userId))
@@ -113,8 +113,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            PaymentCategoryModel mappedCategory = _mapper.Map<PaymentCategoryModel>(paymentCategoryDto);
-
+            PaymentCategoryModel mappedCategory = _mapper.Map<PaymentCategoryModel>(postPaymentCategoryDto);
             if (!IsSingleFlag(mappedCategory))
             {
                 return new ServiceStatus<Guid>
@@ -124,7 +123,6 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            mappedCategory.DateUpdated = DateTime.Now;
             mappedCategory.OwnerId = Guid.Parse(userId);
 
             return new ServiceStatus<Guid>
@@ -138,12 +136,11 @@ namespace BudgetTracker.Services.AppServices
 
         public async Task<ServiceStatus<bool>> UpdatePaymentCategoryAsync(
             Guid guid,
-            PutPaymentCategoryDto paymentCategoryDto)
+            PutPaymentCategoryDto putPaymentCategoryDto)
         {
-            var paymentCategoryEntity = await _categoryRepository
+            var categoryEntity = await _categoryRepository
                 .GetCategoryBaseEntityAsync(guid);
-
-            if (paymentCategoryEntity == null)
+            if (categoryEntity == null)
             {
                 return new ServiceStatus<bool>
                 {
@@ -151,15 +148,8 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            PaymentCategoryModel mappedCategory = _mapper.Map<PaymentCategoryModel>(paymentCategoryDto);
-            paymentCategoryEntity.Name = mappedCategory.Name;
-            paymentCategoryEntity.Description = mappedCategory.Description;
-            paymentCategoryEntity.IsNeeds = mappedCategory.IsNeeds;
-            paymentCategoryEntity.IsSavings = mappedCategory.IsSavings;
-            paymentCategoryEntity.IsWants = mappedCategory.IsWants;
-            paymentCategoryEntity.DateUpdated = DateTime.Now;
-
-            if (!IsSingleFlag(mappedCategory))
+            _mapper.Map(putPaymentCategoryDto, categoryEntity);
+            if (!IsSingleFlag(categoryEntity))
             {
                 return new ServiceStatus<bool>
                 {
@@ -173,7 +163,7 @@ namespace BudgetTracker.Services.AppServices
                 Status = Status.SUCCESS,
                 Result = await _categoryRepository
                 .UpdateCategoryBaseEntityDataAsync(
-                    paymentCategoryEntity)
+                    categoryEntity)
             };
         }
 
@@ -242,7 +232,7 @@ namespace BudgetTracker.Services.AppServices
         }
 
         public async Task<ServiceStatus<Guid>> CreateIncomeCategoryAsync(
-            PostIncomeCategoryDto incomeCategoryDto,
+            PostIncomeCategoryDto postIncomeCategoryDto,
             string? userId)
         {
             if (string.IsNullOrEmpty(userId))
@@ -253,28 +243,25 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            IncomeCategoryModel mappedCategory = _mapper.Map<IncomeCategoryModel>(incomeCategoryDto);
-
-            mappedCategory.DateUpdated = DateTime.Now;
-            mappedCategory.OwnerId = Guid.Parse(userId);
+            IncomeCategoryModel mappedDto = _mapper.Map<IncomeCategoryModel>(postIncomeCategoryDto);
+            mappedDto.OwnerId = Guid.Parse(userId);
 
             return new ServiceStatus<Guid>
             {
                 Status = Status.SUCCESS,
                 Result = await _categoryRepository
                     .CreateCategoryBaseEntityAsync(
-                        mappedCategory)
+                        mappedDto)
             };
         }
 
         public async Task<ServiceStatus<bool>> UpdateIncomeCategoryAsync(
             Guid guid,
-            PutIncomeCategoryDto incomeCategoryDto)
+            PutIncomeCategoryDto putIncomeCategoryDto)
         {
-            var incomeCategoryEntity = await _categoryRepository
+            var categoryEntity = await _categoryRepository
                 .GetIncomeCategoryEntityAsync(guid);
-
-            if (incomeCategoryEntity == null)
+            if (categoryEntity == null)
             {
                 return new ServiceStatus<bool>
                 {
@@ -282,17 +269,14 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            IncomeCategoryModel mappedCategory = _mapper.Map<IncomeCategoryModel>(incomeCategoryDto);
-            incomeCategoryEntity.Name = mappedCategory.Name;
-            incomeCategoryEntity.Description = mappedCategory.Description;
-            incomeCategoryEntity.DateUpdated = DateTime.Now;
+            _mapper.Map(putIncomeCategoryDto, categoryEntity);
 
             return new ServiceStatus<bool>
             {
                 Status = Status.SUCCESS,
                 Result = await _categoryRepository
                 .UpdateCategoryBaseEntityDataAsync(
-                    incomeCategoryEntity)
+                    categoryEntity)
             };
         }
 

@@ -257,7 +257,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
             string requestUri = $"/api/Categories/income/{guid}";
             var putIncomeCategoryDto = new PutIncomeCategoryDto
             {
-                Name = ""
+                Name = "",
+                Description = null
             };
 
             //Act
