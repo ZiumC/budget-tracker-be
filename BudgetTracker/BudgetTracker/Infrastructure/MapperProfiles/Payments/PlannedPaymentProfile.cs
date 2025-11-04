@@ -15,23 +15,20 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Payments
                 .ForMember(dest => dest.OwnerId, act => act.MapFrom(src => src));
 
             CreateMap<PostPlannedPaymentDto, PlannedPaymentModel>()
+                .ForMember(x => x.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))
-                .ForMember(dest => dest.Name, act => act.MapFrom(src => src.Name))
-                .ForMember(dest => dest.IsPaid, act => act.MapFrom(src => src.IsPaid))
-                .ForMember(dest => dest.Comment, act => act.MapFrom(src => src.Comment ?? string.Empty))
-                .ForMember(dest => dest.Estimated, act => act.MapFrom(src => src.Estimated))
-                .ForMember(dest => dest.RealPrice, act => act.MapFrom(src => src.RealPrice));
+                .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
-            CreateMap<PutPlannedPaymentDto, PlannedPaymentModel>();
+            CreateMap<PutPlannedPaymentDto, PlannedPaymentModel>()
+                .ForMember(x => x.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))
+                .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
-            CreateMap<PostPlannedPaymentDto, string?>()
-                .ConstructUsing(src => src.AssignmentComment);
+            CreateMap<PutPlannedPaymentDto, PutPlannedPaymentDto>();
             CreateMap<PostPlannedPaymentDto, Guid>()
                 .ConstructUsing(src => src.IdPaymentCategory);
-            CreateMap<PutPlannedPaymentDto, string?>()
-                .ConstructUsing(src => src.AssignmentComment);
-            CreateMap<PutPlannedPaymentDto, Guid>()
-                .ConstructUsing(src => src.IdPaymentCategory);
+            CreateMap<PostPlannedPaymentDto, string?>()
+                .ConstructUsing(src => src.AssignmentComment ?? string.Empty);
         }
     }
 }

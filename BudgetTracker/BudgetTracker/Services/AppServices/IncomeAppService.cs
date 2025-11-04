@@ -36,12 +36,10 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var mappedEntity = _mapper.Map<GetIncomeDto?>(incomeEntity);
-
             return new ServiceStatus<GetIncomeDto>
             {
                 Status = Status.SUCCESS,
-                Result = mappedEntity
+                Result = _mapper.Map<GetIncomeDto?>(incomeEntity)
             };
         }
 
@@ -98,7 +96,6 @@ namespace BudgetTracker.Services.AppServices
 
             var assignmentEntity = await _incomeRepository
                 .GetIncomeAssignmentEntityAsync(incomeEntity.Id);
-
             if (assignmentEntity != null)
             {
                 _mapper.Map(mappedIncomeDto, assignmentEntity);
@@ -111,7 +108,7 @@ namespace BudgetTracker.Services.AppServices
                         new IncomeCategoryAssignmentModel
                         {
                             Comment = mappedIncomeDto.AssignmentComment,
-                            DateUpdated = DateTime.UtcNow,
+                            DateUpdated = DateTime.Now,
                             IdIncome = incomeEntity.Id,
                             IdCategory = categoryEntity.Id
                         });

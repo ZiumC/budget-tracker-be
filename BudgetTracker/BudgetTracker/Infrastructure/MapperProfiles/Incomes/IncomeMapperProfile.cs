@@ -15,12 +15,9 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Incomes
                 .ForMember(dest => dest.OwnerId, act => act.MapFrom(src => src));
 
             CreateMap<PostIncomeDto, IncomeModel>()
+                .ForMember(x => x.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))
-                .ForMember(dest => dest.Name, act => act.MapFrom(src => src.Name))
-                .ForMember(dest => dest.Wage, act => act.MapFrom(src => src.Wage))
-                .ForMember(dest => dest.Savings, act => act.MapFrom(src => src.Savings))
-                .ForMember(dest => dest.IsSurplus, act => act.MapFrom(src => src.IsSurplus))
-                .ForMember(dest => dest.ForSavings, act => act.MapFrom(src => src.ForSavings));
+                .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
             CreateMap<PutIncomeDto, IncomeModel>()
                 .ForMember(x => x.Id, opt => opt.Ignore())
