@@ -8,7 +8,7 @@
         {
             public const string Login = $"login";
             public const string Refresh = $"jwt/refresh";
-            public const string Recovation = $"jwt/revocation";
+            public const string Recovation = $"jwt/revoke";
             public const string PasswordReset = $"password/reset";
             public const string PasswordSet = $"password/set";
             public const string Entroll2Fa = "2fa/enroll";
