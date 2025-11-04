@@ -11,7 +11,13 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Payments
             CreateMap<RegularPaymentModel, GetReguralPaymentDto>();
             CreateMap<RegularPaymentModel[], GetReguralPaymentDto[]>();
 
-            CreateMap<PostReguralPaymentDto, RegularPaymentModel>();
+            CreateMap<PostReguralPaymentDto, RegularPaymentModel>()
+                .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))
+                .ForMember(dest => dest.Name, act => act.MapFrom(src => src.Name))
+                .ForMember(dest => dest.IsPaid, act => act.MapFrom(src => src.IsPaid))
+                .ForMember(dest => dest.Comment, act => act.MapFrom(src => src.Comment ?? string.Empty))
+                .ForMember(dest => dest.Price, act => act.MapFrom(src => src.Price))
+                .ForMember(dest => dest.Refund, act => act.MapFrom(src => src.Refund));
 
             CreateMap<PutReguralPaymentDto, RegularPaymentModel>();
 

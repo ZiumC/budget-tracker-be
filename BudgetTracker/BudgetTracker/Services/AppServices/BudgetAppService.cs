@@ -227,18 +227,15 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            IncomeModel mappedIncome = _mapper.Map<IncomeModel>(postIncomeDto);
-            mappedIncome.DateUpdated = DateTime.Now;
-            mappedIncome.OwnerId = Guid.Parse(userId);
-            mappedIncome.Budget = budgetEntity;
-
-            string? assignmentComment = mappedIncomeDto.AssignmentComment;
+            IncomeModel mappedIncomeEntity = _mapper.Map<IncomeModel>(postIncomeDto);
+            mappedIncomeEntity.OwnerId = Guid.Parse(userId);
+            mappedIncomeEntity.Budget = budgetEntity;
 
             var createdEntityId = await _incomeRepository
                 .CreateBudgetIncomeEntityAsync(
-                    mappedIncome,
+                    mappedIncomeEntity,
                     mappedIncomeDto.IdIncomeCategory,
-                    assignmentComment);
+                    mappedIncomeDto.AssignmentComment);
 
             if (createdEntityId == null)
             {
@@ -290,7 +287,7 @@ namespace BudgetTracker.Services.AppServices
 
         public async Task<ServiceStatus<Guid>> CreateBudgetPaymentAsync(
             Guid guid,
-            PostReguralPaymentDto newPaymentDto,
+            PostReguralPaymentDto postPaymentDto,
             string? userId)
         {
             if (string.IsNullOrEmpty(userId))
@@ -313,7 +310,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            Guid idPaymentCategory = _mapper.Map<Guid>(newPaymentDto);
+            Guid idPaymentCategory = _mapper.Map<Guid>(postPaymentDto);
             var categoryEntity = await _categoryRepository
                 .GetCategoryBaseEntityAsync(idPaymentCategory);
 
@@ -326,12 +323,11 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            RegularPaymentModel mappedPayment = _mapper.Map<RegularPaymentModel>(newPaymentDto);
-            mappedPayment.DateUpdated = DateTime.Now;
+            RegularPaymentModel mappedPayment = _mapper.Map<RegularPaymentModel>(postPaymentDto);
             mappedPayment.OwnerId = Guid.Parse(userId);
             mappedPayment.Budget = budgetEntity;
 
-            string? assignmentComment = _mapper.Map<string?>(newPaymentDto);
+            string? assignmentComment = _mapper.Map<string?>(postPaymentDto);
 
             var createdEntityId = await _paymentRepository
                 .CreateBudgetPaymentBaseEntityAsync(
@@ -394,7 +390,6 @@ namespace BudgetTracker.Services.AppServices
             }
 
             PlannedPaymentModel mappedPayment = _mapper.Map<PlannedPaymentModel>(newPlannedPaymentDto);
-            mappedPayment.DateUpdated = DateTime.Now;
             mappedPayment.OwnerId = Guid.Parse(userId);
             mappedPayment.Budget = budgetEntity;
 
@@ -457,9 +452,9 @@ namespace BudgetTracker.Services.AppServices
 
         public async Task<ServiceStatus<bool>> UpdateBudgetAsync(
             Guid guid,
-            PutBudgetDto budgetDto)
+            PutBudgetDto putBudgetDto)
         {
-            if (budgetDto.DateStart >= budgetDto.DateEnd)
+            if (putBudgetDto.DateStart >= putBudgetDto.DateEnd)
             {
                 return new ServiceStatus<bool>
                 {
@@ -468,9 +463,24 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var dateStartMonth = budgetDto.DateStart.Month;
-            var dateEndMonth = budgetDto.DateEnd.Month;
-            if (dateStartMonth != dateEndMonth)
+            var dateStart = _mapper.Map<DateTime?>(
+                putBudgetDto,
+                c => c.Items["Field"] = "dateStart");
+
+            var dateEnd = _mapper.Map<DateTime?>(
+                putBudgetDto,
+                c => c.Items["Field"] = "dateEnd");
+
+            if (!dateStart.HasValue || !dateEnd.HasValue)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Result = false
+                };
+            }
+
+            if (dateStart.Value.Month != dateEnd.Value.Month)
             {
                 return new ServiceStatus<bool>
                 {
@@ -491,10 +501,10 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            BudgetModel mappedBudget = _mapper.Map<BudgetModel>(budgetDto);
-            budgetEntity.DateStart = mappedBudget.DateStart;
-            budgetEntity.DateEnd = mappedBudget.DateEnd;
-            budgetEntity.Name = budgetDto.Name;
+            BudgetModel mappedBudget = _mapper.Map<BudgetModel>(putBudgetDto);
+            budgetEntity.DateStart = dateStart.Value;
+            budgetEntity.DateEnd = dateStart.Value;
+            budgetEntity.Name = putBudgetDto.Name;
 
             var isSussesfulUpdate = await _budgetRepository
                 .UpdateBudgetEntityDataAsync(budgetEntity);
@@ -547,13 +557,6 @@ namespace BudgetTracker.Services.AppServices
                 Status = Status.SUCCESS,
                 Result = true
             };
-        }
-
-        public Task<ServiceStatus<BudgetModel>> GetBudgetsInRangeAsync(
-            string? fromDate,
-            string? toDate)
-        {
-            throw new NotImplementedException();
         }
     }
 }
