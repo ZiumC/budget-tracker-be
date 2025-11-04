@@ -1,0 +1,183 @@
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos.Auth;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
+using BudgetTracker.Tests.Utils.Extensions;
+using FluentAssertions;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using OtpNet;
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+
+namespace BudgetTracker.Tests.FunctionalTests.Auth
+{
+    public class TwoStepAuthenticationTests : IntegrationTestBase
+    {
+        public TwoStepAuthenticationTests(WebApplicationFactory<Program> factory) : base(factory)
+        {
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenOtpIsInvalid()
+        {
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string enroll2faUri = "/api/Auth/2fa/enroll";
+            string enable2faUri = "/api/Auth/2fa/enable";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User11.Login,
+                Password = DbSeed.User.User11.Password,
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                loginResponse.GetTokenAsync().Result!.AccessToken);
+
+            var enrollResponse = await _client
+                .PostAsJsonAsync(enroll2faUri, "");
+
+            var enableResponse = await _client
+                .PostAsJsonAsync($"{enable2faUri}?code=000000", "");
+
+            _client.DefaultRequestHeaders.Authorization = null;
+
+            //Assert
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enrollResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enableResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var problemDetails = await enableResponse.GetProblemDetailsAsync();
+            problemDetails.Should().NotBeNull();
+            problemDetails?.Title.Should().Be("Bad Request");
+            problemDetails?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            problemDetails?.Message.Should().Be("Invalid code");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenOtpIsAlreadyActive()
+        {
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string enroll2faUri = "/api/Auth/2fa/enroll";
+            string enable2faUri = "/api/Auth/2fa/enable";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User11.Login,
+                Password = DbSeed.User.User11.Password,
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                loginResponse.GetTokenAsync().Result!.AccessToken);
+
+            var enrollResponse = await _client
+                .PostAsJsonAsync(enroll2faUri, "");
+
+            var otpAuth = await enrollResponse.GetOtpAuthAsync();
+            var secretBytes = Base32Encoding.ToBytes(otpAuth!.Secret);
+            var totp = new Totp(secretBytes);
+            var code = totp.ComputeTotp();
+
+            var firstEnableResponse = await _client
+                .PostAsJsonAsync($"{enable2faUri}?code={code}", "");
+
+            var secondEnableResponse = await _client
+                .PostAsJsonAsync($"{enable2faUri}?code={code}", "");
+
+            //Assert
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enrollResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            firstEnableResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            secondEnableResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var problemDetails = await secondEnableResponse.GetProblemDetailsAsync();
+            problemDetails.Should().NotBeNull();
+            problemDetails?.Title.Should().Be("Bad Request");
+            problemDetails?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            problemDetails?.Message.Should().Be("One Time Password is already acrive");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenOtpWasNotEnrolled()
+        {
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string enable2faUri = "/api/Auth/2fa/enable";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User11.Login,
+                Password = DbSeed.User.User11.Password,
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                loginResponse.GetTokenAsync().Result!.AccessToken);
+
+            var enableResponse = await _client
+                .PostAsJsonAsync($"{enable2faUri}?code=000000", "");
+
+            _client.DefaultRequestHeaders.Authorization = null;
+
+            //Assert
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enableResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var problemDetails = await enableResponse.GetProblemDetailsAsync();
+            problemDetails.Should().NotBeNull();
+            problemDetails?.Title.Should().Be("Not Found");
+            problemDetails?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            problemDetails?.Message.Should().Be("No pending 2FA");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNoContent_WhenUserNotExist()
+        {
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string enroll2faUri = "/api/Auth/2fa/enroll";
+            string enable2faUri = "/api/Auth/2fa/enable";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User11.Login,
+                Password = DbSeed.User.User11.Password,
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                loginResponse.GetTokenAsync().Result!.AccessToken);
+
+            var enrollResponse = await _client
+                .PostAsJsonAsync(enroll2faUri, "");
+
+            var otpAuth = await enrollResponse.GetOtpAuthAsync();
+            var secretBytes = Base32Encoding.ToBytes(otpAuth!.Secret);
+            var totp = new Totp(secretBytes);
+            var code = totp.ComputeTotp();
+
+            var firstEnableResponse = await _client
+                .PostAsJsonAsync($"{enable2faUri}?code={code}", "");
+
+            var secondEnableResponse = await _client
+                .PostAsJsonAsync($"{enable2faUri}?code={code}", "");
+
+            //Assert
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enrollResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            firstEnableResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+    }
+}
