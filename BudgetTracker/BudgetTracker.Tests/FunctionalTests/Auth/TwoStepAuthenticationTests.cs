@@ -34,9 +34,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             //Act
             var loginResponse = await _client
                 .PostAsJsonAsync(loginUri, loginCreditionals);
+            var token = await loginResponse.GetTokenAsync();
             _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
                 "Bearer",
-                loginResponse.GetTokenAsync().Result!.AccessToken);
+                token!.AccessToken);
 
             var enrollResponse = await _client
                 .PostAsJsonAsync(enroll2faUri, "");
@@ -74,9 +75,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             //Act
             var loginResponse = await _client
                 .PostAsJsonAsync(loginUri, loginCreditionals);
+            var token = await loginResponse.GetTokenAsync();
             _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
                 "Bearer",
-                loginResponse.GetTokenAsync().Result!.AccessToken);
+                token!.AccessToken);
 
             var enrollResponse = await _client
                 .PostAsJsonAsync(enroll2faUri, "");
@@ -120,9 +122,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             //Act
             var loginResponse = await _client
                 .PostAsJsonAsync(loginUri, loginCreditionals);
+            var token = await loginResponse.GetTokenAsync();
             _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
                 "Bearer",
-                loginResponse.GetTokenAsync().Result!.AccessToken);
+                token!.AccessToken);
 
             var enableResponse = await _client
                 .PostAsJsonAsync($"{enable2faUri}?code=000000", "");
@@ -156,9 +159,10 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             //Act
             var loginResponse = await _client
                 .PostAsJsonAsync(loginUri, loginCreditionals);
+            var token = await loginResponse.GetTokenAsync();
             _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
                 "Bearer",
-                loginResponse.GetTokenAsync().Result!.AccessToken);
+                token!.AccessToken);
 
             var enrollResponse = await _client
                 .PostAsJsonAsync(enroll2faUri, "");
