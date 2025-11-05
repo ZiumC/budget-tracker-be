@@ -122,7 +122,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> ResendUserCode()
         {
             var serviceStatus = await _userAppService
-                .RegenerateCodeAsync(HttpContext);
+                .RegenerateEmailCodeAsync(HttpContext);
 
             _logger.LogInformation($"UserAppService.RegenerateCode status is {serviceStatus.Status}");
 

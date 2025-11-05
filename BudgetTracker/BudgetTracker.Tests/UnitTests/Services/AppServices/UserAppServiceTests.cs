@@ -321,7 +321,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var httpContext = new DefaultHttpContext();
 
             //Act
-            var result = await userAppService.RegenerateCodeAsync(httpContext);
+            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -346,7 +346,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             httpContext.Request.Headers["x-email-confirm"] = "z@Z.zz";
 
             //Act
-            var result = await userAppService.RegenerateCodeAsync(httpContext);
+            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -371,7 +371,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             httpContext.Request.Headers["x-email-confirm"] = DbSeed.User.User1.Email;
 
             //Act
-            var result = await userAppService.RegenerateCodeAsync(httpContext);
+            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.VALIDATION_FAILURE);
@@ -396,7 +396,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             httpContext.Request.Headers["x-email-confirm"] = DbSeed.ChallangeEmail.NotExpired.Email;
 
             //Act
-            var result = await userAppService.RegenerateCodeAsync(httpContext);
+            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.NOT_EXPIRED);
@@ -421,7 +421,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             httpContext.Request.Headers["x-email-confirm"] = DbSeed.ChallangeEmail.Expired.Email;
 
             //Act
-            var result = await userAppService.RegenerateCodeAsync(httpContext);
+            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
@@ -446,7 +446,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             httpContext.Request.Headers["x-email-confirm"] = DbSeed.User.User6.Email;
 
             //Act
-            var result = await userAppService.RegenerateCodeAsync(httpContext);
+            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
