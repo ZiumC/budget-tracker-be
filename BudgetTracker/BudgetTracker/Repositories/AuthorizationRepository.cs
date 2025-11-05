@@ -47,7 +47,7 @@ namespace BudgetTracker.Repositories
         {
             return await _authDbContext.ChallangePassword
                 .Where(c => c.Email.Equals(email))
-                .OrderByDescending(c => c.ExpiriationDate)
+                .OrderBy(c => c.ExpiriationDate)
                 .FirstOrDefaultAsync();
         }
 

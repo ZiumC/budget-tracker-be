@@ -5,15 +5,18 @@ namespace BudgetTracker.Services.EmailServices.Interfaces
 {
     public interface IEmailService
     {
-        public Task SendConfirmEmailAsync(
+        public Task SendChallangeEmailAsync(
             UserModel user,
-            ChallangeEmailModel challangeCode);
-        public Task SendTemporaryPasswordAsync(
+            ChallangeEmailModel challange);
+        public Task ResendChallangeEmailAsync(
             UserModel user,
-            ChallangePasswordModel challangePassword,
+            ChallangeEmailModel challange);
+        public Task SendChallangePasswordAsync(
+            UserModel user,
+            ChallangePasswordModel challange,
             bool otpWasPresent);
-        public Task ResendTemporaryPassword(
+        public Task ResendChallangePassword(
             UserModel user,
-            ChallangePasswordModel challangePassword);
+            ChallangePasswordModel challange);
     }
 }
