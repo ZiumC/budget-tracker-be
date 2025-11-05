@@ -4,6 +4,7 @@ using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
+using BudgetTracker.Services.EmailServices.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 
@@ -15,18 +16,22 @@ namespace BudgetTracker.Controllers
     {
         private readonly ErrorModelUtils _errorResponse;
         private readonly IUserAppService _userAppService;
+        private readonly IEmailService _emailService;
         private readonly IConfiguration _config;
         private readonly ILogger _logger;
 
         public UsersController(
             IConfiguration config,
             IUserAppService userAppService,
+            IEmailService emailService,
             ILogger<UsersController> logger)
         {
             _errorResponse = new ErrorModelUtils();
             _userAppService = userAppService;
             _config = config;
             _logger = logger;
+
+            _emailService = emailService;
         }
 
         /// <summary>

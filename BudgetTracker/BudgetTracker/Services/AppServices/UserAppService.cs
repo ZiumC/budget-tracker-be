@@ -6,6 +6,7 @@ using BudgetTracker.Models.DatabaseModels.MainDb;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
+using BudgetTracker.Services.EmailServices.Interfaces;
 
 namespace BudgetTracker.Services.AppServices
 {
@@ -13,21 +14,23 @@ namespace BudgetTracker.Services.AppServices
     {
         private readonly IUserRepository _userRepository;
         private readonly IAuthorizationRepository _authRepository;
-        private readonly IConfiguration _config;
+        private readonly IEmailService _emailService;
         private readonly IMapper _mapper;
         private readonly string _passwordPepper;
         private readonly int _challangeDaysValid;
 
         public UserAppService(
             IConfiguration config,
+            IEmailService emailService,
             IUserRepository userRepository,
             IAuthorizationRepository authRepository,
             IMapper mapper)
         {
             _userRepository = userRepository;
             _authRepository = authRepository;
-            _config = config;
             _mapper = mapper;
+
+            _emailService = emailService;
 
             _passwordPepper = config["Application:PasswordPepper"]!;
             _challangeDaysValid = config.GetValue<int>("Application:EmailChallangeValidInDays");
@@ -62,6 +65,7 @@ namespace BudgetTracker.Services.AppServices
                 emailDetails.ChallangeCode = Security.GenerateChallangeCode();
                 emailDetails.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
                 await _authRepository.SaveChallangeEmailAsync(emailDetails);
+                await _emailService.SendEmailChallangeCode(userToCreate, emailDetails);
             }
             else
             {

@@ -20,6 +20,7 @@
         OTP_NOT_FOUND = 16,
         OTP_INVALID_CODE = 17,
         OTP_ALREADY_ACTIVE = 18,
-        OTP_ALREADY_DISABLED = 19
+        OTP_ALREADY_DISABLED = 19,
+        EMAIL_SEND = 20
     }
 }
