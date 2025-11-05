@@ -27,6 +27,10 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login));
 
+            CreateMap<UserModel, ChallangePasswordModel>()
+                .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
+                .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login));
+
             CreateMap<SetPasswordDto, string>()
                 .ConvertUsing((src, dest, context) =>
                 {

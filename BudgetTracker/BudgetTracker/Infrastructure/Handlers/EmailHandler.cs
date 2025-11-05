@@ -37,7 +37,9 @@ namespace BudgetTracker.Infrastructure.Handlers
         public async Task SendEmailAsync(MimeMessage message)
         {
             if (!_smtpClient.IsConnected || !_smtpClient.IsAuthenticated)
+            {
                 await InitializeAsync();
+            }
 
             await _smtpClient.SendAsync(message);
         }
@@ -45,7 +47,9 @@ namespace BudgetTracker.Infrastructure.Handlers
         public async ValueTask DisposeAsync()
         {
             if (_smtpClient.IsConnected)
+            {
                 await _smtpClient.DisconnectAsync(true);
+            }
 
             _smtpClient.Dispose();
         }

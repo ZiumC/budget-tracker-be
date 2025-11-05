@@ -19,20 +19,51 @@ namespace BudgetTracker.Services.EmailServices
             string emailTempaltePath = $"Infrastructure{separator}EmailTemplates{separator}";
 
             _razorEngine = new RazorLightEngineBuilder()
-                .UseFileSystemProject(Path.Combine(System.IO.Directory.GetCurrentDirectory(), emailTempaltePath))
+                .UseFileSystemProject(Path.Combine(Directory.GetCurrentDirectory(), emailTempaltePath))
                 .Build();
 
             _config = config;
         }
 
-        public async Task SendEmailChallangeCodeAsync(
+        public async Task ResendTemporaryPassword(
+            UserModel user,
+            ChallangePasswordModel challange)
+        {
+            await using var emailHandler = new EmailHandler(_config);
+            await emailHandler.InitializeAsync();
+
+            var emailModel = new ExpiredTemporaryPasswordModel
+            {
+                Login = user.Login,
+                Password = challange.ChallangePassword,
+                Expiriation = challange.ExpiriationDate.ToString(),
+            };
+
+            var emailTemplate = await _razorEngine
+                .CompileRenderAsync("ExpiredTemporaryPassword.cshtml", emailModel);
+
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress(
+                _config["Application:Name"],
+                _config["Application:Smtp:Username"]));
+            message.To.Add(MailboxAddress.Parse(user.Email));
+            message.Subject = "Temporary password expired";
+            message.Body = new TextPart("html")
+            {
+                Text = emailTemplate
+            };
+
+            await emailHandler.SendEmailAsync(message);
+        }
+
+        public async Task SendConfirmEmailAsync(
             UserModel user,
             ChallangeEmailModel challange)
         {
             await using var emailHandler = new EmailHandler(_config);
             await emailHandler.InitializeAsync();
 
-            var emailModel = new WelcomeEmailModel
+            var emailModel = new ConfirmEmailModel
             {
                 Login = user.Login,
                 Code = challange.ChallangeCode,
@@ -41,7 +72,7 @@ namespace BudgetTracker.Services.EmailServices
             };
 
             var emailTemplate = await _razorEngine
-                .CompileRenderAsync("WelcomeEmail.cshtml", emailModel);
+                .CompileRenderAsync("ConfirmEmail.cshtml", emailModel);
 
             var message = new MimeMessage();
             message.From.Add(new MailboxAddress(
@@ -49,6 +80,39 @@ namespace BudgetTracker.Services.EmailServices
                 _config["Application:Smtp:Username"]));
             message.To.Add(MailboxAddress.Parse(user.Email));
             message.Subject = "Welcome - confirm registration";
+            message.Body = new TextPart("html")
+            {
+                Text = emailTemplate
+            };
+
+            await emailHandler.SendEmailAsync(message);
+        }
+
+        public async Task SendTemporaryPasswordAsync(
+            UserModel user,
+            ChallangePasswordModel challange,
+            bool otpWasPresent)
+        {
+            await using var emailHandler = new EmailHandler(_config);
+            await emailHandler.InitializeAsync();
+
+            var emailModel = new ResetPasswordModel
+            {
+                Login = user.Login,
+                Password = challange.ChallangePassword,
+                Expiriation = challange.ExpiriationDate.ToString(),
+                OtpWasPresent = otpWasPresent
+            };
+
+            var emailTemplate = await _razorEngine
+                .CompileRenderAsync("ResetPassword.cshtml", emailModel);
+
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress(
+                _config["Application:Name"],
+                _config["Application:Smtp:Username"]));
+            message.To.Add(MailboxAddress.Parse(user.Email));
+            message.Subject = "Password reset";
             message.Body = new TextPart("html")
             {
                 Text = emailTemplate

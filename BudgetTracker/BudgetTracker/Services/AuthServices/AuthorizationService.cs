@@ -7,6 +7,7 @@ using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AuthServices.Interfaces;
+using BudgetTracker.Services.EmailServices.Interfaces;
 using Microsoft.AspNetCore.DataProtection;
 using System.Security.Claims;
 
@@ -16,6 +17,7 @@ namespace BudgetTracker.Services.AuthServices
     {
         private readonly IAuthorizationRepository _authRepository;
         private readonly IUserRepository _userRepository;
+        private readonly IEmailService _emailService;
         private readonly IConfiguration _config;
         private readonly IMapper _mapper;
         private readonly ILogger _logger;
@@ -29,11 +31,13 @@ namespace BudgetTracker.Services.AuthServices
             IAuthorizationRepository authRepository,
             IUserRepository userRepository,
             IMapper mapper,
+            IEmailService emailService,
             IDataProtectionProvider protector,
             IConfiguration config)
         {
             _authRepository = authRepository;
             _userRepository = userRepository;
+            _emailService = emailService;
             _mapper = mapper;
             _logger = logger;
             _config = config;
@@ -334,6 +338,8 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
+            bool wasEnanled2Fa = userEntity.IsEnabled2Fa;
+
             userEntity.RefreshToken = "";
             userEntity.Password = "";
             userEntity.PasswordSalt = "";
@@ -342,24 +348,26 @@ namespace BudgetTracker.Services.AuthServices
 
             bool isUserUpdated = await _userRepository
                 .UpdateUserDataAsync(userEntity);
-            if (!isUserUpdated)
+            if (isUserUpdated)
             {
-                return new ServiceStatus<bool>
+                var passwordChallange = _mapper.Map<ChallangePasswordModel>(userEntity);
+                passwordChallange.ChallangePassword = Security.GeneratePassword();
+                passwordChallange.ExpiriationDate = DateTime.Now.AddMinutes(_passChallangeExpiriationInMinutes);
+                await _authRepository.SaveChallangePasswordAsync(passwordChallange);
+
+                try
                 {
-                    Status = Status.ENTITY_FAILURE
-                };
+                    await _emailService.SendTemporaryPasswordAsync(
+                        userEntity,
+                        passwordChallange,
+                        wasEnanled2Fa);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"Exception occured during email send {ex.Message}");
+                }
             }
-
-            bool isChallangeCreated = await _authRepository
-                .SaveChallangePasswordAsync(new ChallangePasswordModel
-                {
-                    Email = email,
-                    Login = login,
-                    ExpiriationDate = DateTime.Now.AddMinutes(_passChallangeExpiriationInMinutes),
-                    ChallangePassword = Security.GeneratePassword()
-                });
-
-            if (!isChallangeCreated)
+            else
             {
                 return new ServiceStatus<bool>
                 {
@@ -388,33 +396,14 @@ namespace BudgetTracker.Services.AuthServices
                 setPasswordRequest,
                 opt => opt.Items["Field"] = "pass");
 
-            var challangeEntity = await _authRepository
+            var passwordChallange = await _authRepository
                 .GetChallangePasswordAsync(email);
-            if (challangeEntity == null)
+            if (passwordChallange == null)
             {
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND,
                     Message = "Challange not found"
-                };
-            }
-
-            if (challangeEntity.ExpiriationDate < DateTime.Now)
-            {
-                await _authRepository
-                    .DeleteChallangePasswordModelAsync(challangeEntity);
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.EXPIRED
-                };
-            }
-
-            if (!challangeEntity.ChallangePassword.Equals(challangePassword))
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.UNAUTHORIZED,
-                    Message = "Challange password not match"
                 };
             }
 
@@ -426,6 +415,42 @@ namespace BudgetTracker.Services.AuthServices
                 {
                     Status = Status.NOT_FOUND,
                     Message = "User not found"
+                };
+            }
+
+            if (passwordChallange.ExpiriationDate < DateTime.Now)
+            {
+                await _authRepository
+                    .DeleteChallangePasswordModelAsync(passwordChallange);
+
+                var newPasswordChallange = _mapper.Map<ChallangePasswordModel>(userEntity);
+                newPasswordChallange.ChallangePassword = Security.GeneratePassword();
+                newPasswordChallange.ExpiriationDate = DateTime.Now.AddMinutes(_passChallangeExpiriationInMinutes);
+                await _authRepository.SaveChallangePasswordAsync(newPasswordChallange);
+
+                try
+                {
+                    await _emailService.ResendTemporaryPassword(
+                        userEntity,
+                        newPasswordChallange);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"Exception occured during email send {ex.Message}");
+                }
+
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.EXPIRED
+                };
+            }
+
+            if (!passwordChallange.ChallangePassword.Equals(challangePassword))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Message = "Challange password not match"
                 };
             }
 
@@ -456,7 +481,7 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            await _authRepository.DeleteChallangePasswordModelAsync(challangeEntity);
+            await _authRepository.DeleteChallangePasswordModelAsync(passwordChallange);
 
             return new ServiceStatus<bool>
             {

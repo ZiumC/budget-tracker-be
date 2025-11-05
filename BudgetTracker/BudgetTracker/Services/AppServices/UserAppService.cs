@@ -16,6 +16,7 @@ namespace BudgetTracker.Services.AppServices
         private readonly IAuthorizationRepository _authRepository;
         private readonly IEmailService _emailService;
         private readonly IMapper _mapper;
+        private readonly ILogger _logger;
         private readonly string _passwordPepper;
         private readonly int _challangeMinutesValid;
 
@@ -24,12 +25,13 @@ namespace BudgetTracker.Services.AppServices
             IEmailService emailService,
             IUserRepository userRepository,
             IAuthorizationRepository authRepository,
-            IMapper mapper)
+            IMapper mapper,
+            ILogger<UserAppService> logger)
         {
             _userRepository = userRepository;
             _authRepository = authRepository;
             _mapper = mapper;
-
+            _logger = logger;
             _emailService = emailService;
 
             _passwordPepper = config["Application:PasswordPepper"]!;
@@ -61,16 +63,18 @@ namespace BudgetTracker.Services.AppServices
             var result = await _userRepository.CreateUserAsync(userToCreate);
             if (result)
             {
-                var emailDetails = _mapper.Map<ChallangeEmailModel>(userToCreate);
-                emailDetails.ChallangeCode = Security.GenerateChallangeCode();
-                emailDetails.ExpiriationDate = DateTime.Now.AddMinutes(_challangeMinutesValid);
-                await _authRepository.SaveChallangeEmailAsync(emailDetails);
+                var emailChallange = _mapper.Map<ChallangeEmailModel>(userToCreate);
+                emailChallange.ChallangeCode = Security.GenerateChallangeCode();
+                emailChallange.ExpiriationDate = DateTime.Now.AddMinutes(_challangeMinutesValid);
+                await _authRepository.SaveChallangeEmailAsync(emailChallange);
+
                 try
                 {
-                    await _emailService.SendEmailChallangeCodeAsync(userToCreate, emailDetails);
+                    await _emailService.SendConfirmEmailAsync(userToCreate, emailChallange);
                 }
                 catch (Exception ex)
                 {
+                    _logger.LogError($"Exception occured during email send {ex.Message}");
                 }
             }
             else
@@ -163,7 +167,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> RegenerateCodeAsync(HttpContext context)
+        public async Task<ServiceStatus<bool>> RegenerateEmailCodeAsync(HttpContext context)
         {
             string? emailToConfirm = context.Request.Headers["x-email-confirm"];
             if (string.IsNullOrEmpty(emailToConfirm))
