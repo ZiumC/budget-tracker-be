@@ -17,7 +17,7 @@ namespace BudgetTracker.Services.AppServices
         private readonly IEmailService _emailService;
         private readonly IMapper _mapper;
         private readonly string _passwordPepper;
-        private readonly int _challangeDaysValid;
+        private readonly int _challangeMinutesValid;
 
         public UserAppService(
             IConfiguration config,
@@ -33,7 +33,7 @@ namespace BudgetTracker.Services.AppServices
             _emailService = emailService;
 
             _passwordPepper = config["Application:PasswordPepper"]!;
-            _challangeDaysValid = config.GetValue<int>("Application:EmailChallangeValidInDays");
+            _challangeMinutesValid = config.GetValue<int>("Application:EmailChallangeValidInMinutes");
         }
 
         public async Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register)
@@ -63,9 +63,15 @@ namespace BudgetTracker.Services.AppServices
             {
                 var emailDetails = _mapper.Map<ChallangeEmailModel>(userToCreate);
                 emailDetails.ChallangeCode = Security.GenerateChallangeCode();
-                emailDetails.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
+                emailDetails.ExpiriationDate = DateTime.Now.AddMinutes(_challangeMinutesValid);
                 await _authRepository.SaveChallangeEmailAsync(emailDetails);
-                await _emailService.SendEmailChallangeCode(userToCreate, emailDetails);
+                try
+                {
+                    await _emailService.SendEmailChallangeCodeAsync(userToCreate, emailDetails);
+                }
+                catch (Exception ex)
+                {
+                }
             }
             else
             {
@@ -198,7 +204,7 @@ namespace BudgetTracker.Services.AppServices
                 //when challange code not exist in db and user email is not confirmed
                 var emailDetails = _mapper.Map<ChallangeEmailModel>(userEntity);
                 emailDetails.ChallangeCode = Security.GenerateChallangeCode();
-                emailDetails.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
+                emailDetails.ExpiriationDate = DateTime.Now.AddDays(_challangeMinutesValid);
                 bool isChallangeSaved = await _authRepository
                     .SaveChallangeEmailAsync(emailDetails);
 
@@ -224,7 +230,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            challangeEntity.ExpiriationDate = DateTime.Now.AddDays(_challangeDaysValid);
+            challangeEntity.ExpiriationDate = DateTime.Now.AddDays(_challangeMinutesValid);
             challangeEntity.ChallangeCode = Security.GenerateChallangeCode();
             bool isChallangeUpdated = await _authRepository
                 .UpdateChallangeEmailAsync(challangeEntity);
