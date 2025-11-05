@@ -112,23 +112,20 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Resends user challange code.
+        /// Regenerates user challange code.
         /// </summary>
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
-        [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.Resend)]
-        public async Task<IActionResult> ResendUserCode()
+        public async Task<IActionResult> RegenerateUserCode()
         {
             var serviceStatus = await _userAppService
                 .RegenerateEmailCodeAsync(HttpContext);
 
-            _logger.LogInformation($"UserAppService.RegenerateCode status is {serviceStatus.Status}");
+            _logger.LogInformation($"UserAppService.RegenerateEmailCodeAsync status is {serviceStatus.Status}");
 
-            if (serviceStatus.Status == Status.NOT_EXPIRED ||
-                serviceStatus.Status == Status.VALIDATION_FAILURE ||
-                serviceStatus.Status == Status.ENTITY_FAILURE)
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
             {
                 return BadRequest(
                     _errorResponse.Create400ErrorModel(

@@ -210,12 +210,15 @@ namespace BudgetTracker.Controllers
             _logger.LogInformation($"AuthService.ResetPasswordAsync service status is {serviceStatus.Status}");
 
             if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.NOT_EXPIRED)
+                serviceStatus.Status == Status.CONFLICT)
             {
+                string message = serviceStatus.Status == Status.CONFLICT ?
+                    _config["Application:ErrorMessages:ChallangePassword:Conflict"] ?? string.Empty : "";
+
                 return BadRequest(_errorResponse
                     .Create400ErrorModel(
                         HttpContext.Request.Path,
-                        _config[""]));
+                        message));
             }
 
             if (serviceStatus.Status == Status.NOT_FOUND)

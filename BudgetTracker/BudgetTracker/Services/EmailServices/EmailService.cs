@@ -25,14 +25,43 @@ namespace BudgetTracker.Services.EmailServices
             _config = config;
         }
 
-        public async Task ResendTemporaryPassword(
+        public async Task ResendChallangeEmailAsync(UserModel user, ChallangeEmailModel challange)
+        {
+            await using var emailHandler = new EmailHandler(_config);
+            await emailHandler.InitializeAsync();
+
+            var emailModel = new ExpiredChallangeCodeModel
+            {
+                Login = user.Login,
+                Code = challange.ChallangeCode,
+                Expiriation = challange.ExpiriationDate.ToString(),
+            };
+
+            var emailTemplate = await _razorEngine
+                .CompileRenderAsync("ExpiredChallangeCode.cshtml", emailModel);
+
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress(
+                _config["Application:Name"],
+                _config["Application:Smtp:Username"]));
+            message.To.Add(MailboxAddress.Parse(user.Email));
+            message.Subject = "Code expired";
+            message.Body = new TextPart("html")
+            {
+                Text = emailTemplate
+            };
+
+            await emailHandler.SendEmailAsync(message);
+        }
+
+        public async Task ResendChallangePassword(
             UserModel user,
             ChallangePasswordModel challange)
         {
             await using var emailHandler = new EmailHandler(_config);
             await emailHandler.InitializeAsync();
 
-            var emailModel = new ExpiredTemporaryPasswordModel
+            var emailModel = new ExpiredChallangePasswordModel
             {
                 Login = user.Login,
                 Password = challange.ChallangePassword,
@@ -40,7 +69,7 @@ namespace BudgetTracker.Services.EmailServices
             };
 
             var emailTemplate = await _razorEngine
-                .CompileRenderAsync("ExpiredTemporaryPassword.cshtml", emailModel);
+                .CompileRenderAsync("ExpiredChallangePassword.cshtml", emailModel);
 
             var message = new MimeMessage();
             message.From.Add(new MailboxAddress(
@@ -56,7 +85,7 @@ namespace BudgetTracker.Services.EmailServices
             await emailHandler.SendEmailAsync(message);
         }
 
-        public async Task SendConfirmEmailAsync(
+        public async Task SendChallangeEmailAsync(
             UserModel user,
             ChallangeEmailModel challange)
         {
@@ -88,7 +117,7 @@ namespace BudgetTracker.Services.EmailServices
             await emailHandler.SendEmailAsync(message);
         }
 
-        public async Task SendTemporaryPasswordAsync(
+        public async Task SendChallangePasswordAsync(
             UserModel user,
             ChallangePasswordModel challange,
             bool otpWasPresent)

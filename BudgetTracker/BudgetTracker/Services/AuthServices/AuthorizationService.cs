@@ -330,11 +330,11 @@ namespace BudgetTracker.Services.AuthServices
 
             var challangeEntity = await _authRepository
                 .GetChallangePasswordAsync(email);
-            if (challangeEntity != null && challangeEntity.ExpiriationDate > DateTime.Now)
+            if (challangeEntity != null)
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_EXPIRED
+                    Status = Status.CONFLICT
                 };
             }
 
@@ -357,7 +357,7 @@ namespace BudgetTracker.Services.AuthServices
 
                 try
                 {
-                    await _emailService.SendTemporaryPasswordAsync(
+                    await _emailService.SendChallangePasswordAsync(
                         userEntity,
                         passwordChallange,
                         wasEnanled2Fa);
@@ -430,7 +430,7 @@ namespace BudgetTracker.Services.AuthServices
 
                 try
                 {
-                    await _emailService.ResendTemporaryPassword(
+                    await _emailService.ResendChallangePassword(
                         userEntity,
                         newPasswordChallange);
                 }
