@@ -1,10 +1,8 @@
 ﻿using BudgetTracker.Infrastructure.EmailTemplates;
-using BudgetTracker.Infrastructure.Status;
+using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
 using BudgetTracker.Models.DatabaseModels.MainDb;
 using BudgetTracker.Services.EmailServices.Interfaces;
-using MailKit.Net.Smtp;
-using MailKit.Security;
 using MimeKit;
 using RazorLight;
 
@@ -13,43 +11,27 @@ namespace BudgetTracker.Services.EmailServices
     public class EmailService : IEmailService
     {
         private readonly RazorLightEngine _razorEngine;
-        private readonly SmtpClient _smtpClient;
         private readonly IConfiguration _config;
 
         public EmailService(IConfiguration config)
         {
-            string emailTempaltePath = $"Infrastructure{Path.DirectorySeparatorChar}EmailTemplates{Path.DirectorySeparatorChar}";
+            char separator = Path.DirectorySeparatorChar;
+            string emailTempaltePath = $"Infrastructure{separator}EmailTemplates{separator}";
 
             _razorEngine = new RazorLightEngineBuilder()
                 .UseFileSystemProject(Path.Combine(System.IO.Directory.GetCurrentDirectory(), emailTempaltePath))
                 .Build();
 
             _config = config;
-            _smtpClient = new SmtpClient();
         }
 
-        private async Task SendEmail(MimeMessage message)
-        {
-            await _smtpClient
-                .ConnectAsync(
-                    _config["Application:Smtp:Host"],
-                    _config.GetValue<int>("Application:Smtp:Port"),
-                    SecureSocketOptions.StartTls);
-
-            await _smtpClient
-                .AuthenticateAsync(
-                    _config["Application:Smtp:Username"],
-                    _config["Application:Smtp:Password"]);
-
-            await _smtpClient.SendAsync(message);
-
-            await _smtpClient.DisconnectAsync(true);
-        }
-
-        public async Task<ServiceStatus<bool>> SendEmailChallangeCode(
+        public async Task SendEmailChallangeCodeAsync(
             UserModel user,
             ChallangeEmailModel challange)
         {
+            await using var emailHandler = new EmailHandler(_config);
+            await emailHandler.InitializeAsync();
+
             var emailModel = new WelcomeEmailModel
             {
                 Login = user.Login,
@@ -60,36 +42,19 @@ namespace BudgetTracker.Services.EmailServices
 
             var emailTemplate = await _razorEngine
                 .CompileRenderAsync("WelcomeEmail.cshtml", emailModel);
-            try
-            {
-                var message = new MimeMessage();
-                message.From.Add(new MailboxAddress(
-                    _config["Application:Name"],
-                    _config["Application:Smtp:Username"]));
-                message.To.Add(MailboxAddress.Parse(user.Email));
-                message.Subject = "Welcome - confirm registration";
-                message.Body = new TextPart("html")
-                {
-                    Text = emailTemplate
-                };
 
-                await SendEmail(message);
-            }
-            catch (Exception ex)
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress(
+                _config["Application:Name"],
+                _config["Application:Smtp:Username"]));
+            message.To.Add(MailboxAddress.Parse(user.Email));
+            message.Subject = "Welcome - confirm registration";
+            message.Body = new TextPart("html")
             {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.FAILURE,
-                    Result = false,
-                    Message = ex.Message
-                };
-            }
-
-            return new ServiceStatus<bool>
-            {
-                Status = Status.EMAIL_SEND,
-                Result = true
+                Text = emailTemplate
             };
+
+            await emailHandler.SendEmailAsync(message);
         }
     }
 }
