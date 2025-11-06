@@ -93,7 +93,7 @@ namespace BudgetTracker.Infrastructure.Handlers
         {
             JwtDto jwt;
             var headerToken = context.Request.Headers["Authorization"];
-            var cookieToken = context.Request.Cookies["Authorization"];
+            var cookieToken = context.Request.Cookies["AccessToken"];
 
             if (!string.IsNullOrEmpty(cookieToken))
             {
