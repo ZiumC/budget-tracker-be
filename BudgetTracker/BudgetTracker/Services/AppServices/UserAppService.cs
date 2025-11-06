@@ -18,14 +18,15 @@ namespace BudgetTracker.Services.AppServices
         private readonly IMapper _mapper;
         private readonly ILogger _logger;
         private readonly string _passwordPepper;
-        private readonly int _challangeMinutesValid;
+        private readonly int _emailChallangeValidInMunutes;
+        private readonly bool _useSmtp;
 
         public UserAppService(
             IConfiguration config,
-            IEmailService emailService,
             IUserRepository userRepository,
             IAuthorizationRepository authRepository,
             IMapper mapper,
+            IEmailService emailService,
             ILogger<UserAppService> logger)
         {
             _userRepository = userRepository;
@@ -35,7 +36,8 @@ namespace BudgetTracker.Services.AppServices
             _emailService = emailService;
 
             _passwordPepper = config["Application:PasswordPepper"]!;
-            _challangeMinutesValid = config.GetValue<int>("Application:EmailChallangeValidInMinutes");
+            _emailChallangeValidInMunutes = config.GetValue<int>("Application:EmailChallangeValidInMinutes");
+            _useSmtp = config.GetValue<bool>("Application:Smtp:UseSmtp");
         }
 
         public async Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register)
@@ -65,16 +67,19 @@ namespace BudgetTracker.Services.AppServices
             {
                 var emailChallange = _mapper.Map<ChallangeEmailModel>(userToCreate);
                 emailChallange.ChallangeCode = Security.GenerateChallangeCode();
-                emailChallange.ExpiriationDate = DateTime.Now.AddMinutes(_challangeMinutesValid);
+                emailChallange.ExpiriationDate = DateTime.Now.AddMinutes(_emailChallangeValidInMunutes);
                 await _authRepository.SaveChallangeEmailAsync(emailChallange);
 
-                try
+                if (_useSmtp)
                 {
-                    await _emailService.SendChallangeEmailAsync(userToCreate, emailChallange);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"Exception occured during email send {ex.Message}");
+                    try
+                    {
+                        await _emailService.SendChallangeEmailAsync(userToCreate, emailChallange);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError($"Exception occured during email send {ex.Message}");
+                    }
                 }
             }
             else
@@ -136,16 +141,19 @@ namespace BudgetTracker.Services.AppServices
 
                 var newChallange = _mapper.Map<ChallangeEmailModel>(userEntity);
                 newChallange.ChallangeCode = Security.GenerateChallangeCode();
-                newChallange.ExpiriationDate = DateTime.Now.AddDays(_challangeMinutesValid);
+                newChallange.ExpiriationDate = DateTime.Now.AddDays(_emailChallangeValidInMunutes);
                 await _authRepository.SaveChallangeEmailAsync(newChallange);
 
-                try
+                if (_useSmtp)
                 {
-                    await _emailService.ResendChallangeEmailAsync(userEntity, newChallange);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"Exception occured during email send {ex.Message}");
+                    try
+                    {
+                        await _emailService.ResendChallangeEmailAsync(userEntity, newChallange);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError($"Exception occured during email send {ex.Message}");
+                    }
                 }
 
                 return new ServiceStatus<bool>
@@ -210,7 +218,7 @@ namespace BudgetTracker.Services.AppServices
 
             var challangeEntity = await _authRepository
                 .GetChallangeEmailAsync(emailToConfirm);
-            if (challangeEntity != null)
+            if (challangeEntity != null || userEntity.IsEmailConfirmed)
             {
                 return new ServiceStatus<bool>
                 {
@@ -220,16 +228,19 @@ namespace BudgetTracker.Services.AppServices
 
             var newChallange = _mapper.Map<ChallangeEmailModel>(userEntity);
             newChallange.ChallangeCode = Security.GenerateChallangeCode();
-            newChallange.ExpiriationDate = DateTime.Now.AddDays(_challangeMinutesValid);
+            newChallange.ExpiriationDate = DateTime.Now.AddDays(_emailChallangeValidInMunutes);
             bool isChallangeSaved = await _authRepository.SaveChallangeEmailAsync(newChallange);
 
-            try
+            if (_useSmtp)
             {
-                await _emailService.ResendChallangeEmailAsync(userEntity, newChallange);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError($"Exception occured during email send {ex.Message}");
+                try
+                {
+                    await _emailService.ResendChallangeEmailAsync(userEntity, newChallange);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"Exception occured during email send {ex.Message}");
+                }
             }
 
             return new ServiceStatus<bool>

@@ -84,14 +84,14 @@ namespace BudgetTracker.Controllers
             {
                 return BadRequest(_errorResponse.Create400ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:ChallangeCode:Unauthorized"]));
+                    _config["Application:ErrorMessages:ChallangeEmail:Unauthorized"]));
             }
 
             if (serviceStatus.Status == Status.NOT_FOUND)
             {
                 return NotFound(_errorResponse.Create404ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:ChallangeCode:BadRequest"]));
+                    _config["Application:ErrorMessages:ChallangeEmail:BadRequest"]));
             }
 
             if (serviceStatus.Status == Status.EXPIRED)
@@ -130,7 +130,7 @@ namespace BudgetTracker.Controllers
                 return BadRequest(
                     _errorResponse.Create400ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:ChallangeCode:BadRequest"]));
+                    _config["Application:ErrorMessages:ChallangeEmail:BadRequest"]));
             }
 
             if (serviceStatus.Status == Status.NOT_FOUND)
