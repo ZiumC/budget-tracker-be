@@ -10,5 +10,7 @@ namespace BudgetTracker.Services.AuthServices.Interfaces
         public Task<ServiceStatus<bool>> RevocateTokenAsync(HttpContext context);
         public Task<ServiceStatus<bool>> ResetPasswordAsync(ResetPasswordDto resetPasswordRequest);
         public Task<ServiceStatus<bool>> SetPasswordAsync(SetPasswordDto setPasswordRequest);
+        public void SetAuthorizationCookies(JwtDto jwt, HttpContext context);
+        public void DeleteAuthorizationCookies(HttpContext context);
     }
 }

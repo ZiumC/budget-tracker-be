@@ -22,7 +22,6 @@ namespace BudgetTracker.Controllers
         private readonly IAuthorizationService _authService;
         private readonly ITotpService _totpService;
         private readonly ErrorModelUtils _errorResponse;
-        private readonly int _jwtExpirationInDays;
 
         public AuthController(
             ILogger<AuthController> logger,
@@ -35,7 +34,6 @@ namespace BudgetTracker.Controllers
             _authService = authService;
             _totpService = totpService;
             _errorResponse = new ErrorModelUtils();
-            _jwtExpirationInDays = _config.GetValue<int>("Jwt:ExpiriationInDays");
         }
 
         /// <summary>
@@ -101,7 +99,9 @@ namespace BudgetTracker.Controllers
                     _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
-            return Ok(serviceStatus.Result);
+            _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
+
+            return NoContent();
         }
 
         /// <summary>
@@ -157,29 +157,7 @@ namespace BudgetTracker.Controllers
                     _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
 
-            HttpContext.Response.Cookies.Append(
-                "AccessToken",
-                serviceStatus.Result!.AccessToken,
-                new CookieOptions
-                {
-                    Expires = DateTimeOffset.Now.AddDays(_jwtExpirationInDays),
-                    HttpOnly = true,
-                    IsEssential = true,
-                    Secure = true,
-                    SameSite = SameSiteMode.None
-                });
-
-            HttpContext.Response.Cookies.Append(
-                "RefreshToken",
-                serviceStatus.Result!.RefreshToken,
-                new CookieOptions
-                {
-                    Expires = DateTimeOffset.Now.AddDays(_jwtExpirationInDays),
-                    HttpOnly = true,
-                    IsEssential = true,
-                    Secure = true,
-                    SameSite = SameSiteMode.None
-                });
+            _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
 
             return NoContent();
         }
@@ -215,6 +193,8 @@ namespace BudgetTracker.Controllers
                     512,
                     _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
+
+            _authService.DeleteAuthorizationCookies(HttpContext);
 
             return NoContent();
         }
@@ -275,6 +255,8 @@ namespace BudgetTracker.Controllers
                     512,
                     _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
             }
+
+            _authService.DeleteAuthorizationCookies(HttpContext);
 
             return NoContent();
         }
