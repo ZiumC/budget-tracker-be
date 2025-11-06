@@ -249,7 +249,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Code not expired or email is confirmed already");
+            responseProblem?.Message.Should().Be("Code exist or email is confirmed already");
         }
 
         [Fact]
@@ -289,11 +289,11 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Code not expired or email is confirmed already");
+            responseProblem?.Message.Should().Be("Code exist or email is confirmed already");
         }
 
         [Fact]
-        public async Task Should_ReturnNoContent_WhenChallangeCodeIsExpired()
+        public async Task Should_ReturnBadRequest_WhenChallangeCodeIsExpired()
         {
             //Arrange
             string resendUri = "/api/Users/resend";
@@ -303,7 +303,13 @@ namespace BudgetTracker.Tests.FunctionalTests.User
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Code exist or email is confirmed already");
         }
     }
 }

@@ -10,7 +10,7 @@ namespace BudgetTracker.Services.EmailServices
 {
     public class EmailService : IEmailService
     {
-        private readonly RazorLightEngine _razorEngine;
+        private readonly RazorLightEngine _razorEngine = null;
         private readonly IConfiguration _config;
 
         public EmailService(IConfiguration config)
@@ -18,9 +18,13 @@ namespace BudgetTracker.Services.EmailServices
             char separator = Path.DirectorySeparatorChar;
             string emailTempaltePath = $"Infrastructure{separator}EmailTemplates{separator}";
 
-            _razorEngine = new RazorLightEngineBuilder()
-                .UseFileSystemProject(Path.Combine(Directory.GetCurrentDirectory(), emailTempaltePath))
-                .Build();
+            bool useSmtp = config.GetValue<bool>("Application:Smtp:UseSmtp");
+            if (useSmtp)
+            {
+                _razorEngine = new RazorLightEngineBuilder()
+                    .UseFileSystemProject(Path.Combine(Directory.GetCurrentDirectory(), emailTempaltePath))
+                    .Build();
+            }
 
             _config = config;
         }

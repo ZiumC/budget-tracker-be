@@ -5,17 +5,22 @@ using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories;
 using BudgetTracker.Services.AppServices;
+using BudgetTracker.Services.EmailServices;
+using BudgetTracker.Services.EmailServices.Interfaces;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 
 namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 {
     public class UserAppServiceTests
     {
         private readonly IConfiguration _config;
+        private readonly IEmailService _emailService;
         private readonly IMapper _mapper;
+        private readonly ILogger<UserAppService> _logger;
 
         public UserAppServiceTests()
         {
@@ -24,11 +29,12 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 var inMemoryStringSettings = new Dictionary<string, string>
                  {
                      {"Application:PasswordPepper", "dummy-password-pepper"},
-                     {"Application:EmailChallangeValidInDays", "1"},
+                     {"Application:EmailChallangeValidInMinutes", "30"},
+                     {"Application:Smtp:UseSmtp", "false"},
                  };
 
                 _config = new ConfigurationBuilder()
-                    .AddInMemoryCollection(inMemoryStringSettings)
+                    .AddInMemoryCollection(inMemoryStringSettings!)
                     .Build();
             }
 
@@ -40,6 +46,16 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
+            }
+
+            if (_emailService == null)
+            {
+                _emailService = new EmailService(_config);
+            }
+
+            if (_logger == null)
+            {
+                _logger = new LoggerFactory().CreateLogger<UserAppService>();
             }
         }
 
@@ -55,7 +71,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 new AuthorizationRepository(authDbContext),
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
+
             var registerForm = new RegisterUserDto
             {
                 Email = DbSeed.User.User7.Email,
@@ -83,7 +102,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 new AuthorizationRepository(authDbContext),
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
+
             var registerForm = new RegisterUserDto
             {
                 Email = "AAAAAAAA@AAAA.aa",
@@ -111,7 +133,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 new AuthorizationRepository(authDbContext),
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
+
             var registerForm = new RegisterUserDto
             {
                 Email = "AAAAAAAA@AAAA.aa",
@@ -139,7 +164,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 new AuthorizationRepository(authDbContext),
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
+
             var challangeMail = new ChallangeEmailDto
             {
                 Code = "000000000"
@@ -168,7 +196,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 new AuthorizationRepository(authDbContext),
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
+
             var challangeMail = new ChallangeEmailDto
             {
                 Code = "000000000"
@@ -198,7 +229,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 new AuthorizationRepository(authDbContext),
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
+
             var challangeMail = new ChallangeEmailDto
             {
                 Email = "z@Z.zz",
@@ -229,7 +263,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 authRepository,
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
 
             var httpContext = new DefaultHttpContext();
             var registerForm = new RegisterUserDto
@@ -273,7 +309,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 authRepository,
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
 
             var httpContext = new DefaultHttpContext();
             var registerForm = new RegisterUserDto
@@ -290,7 +328,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var challangeMail = new ChallangeEmailDto
             {
                 Email = registerForm.Email,
-                Code = "000000000"
+                Code = "102030405"
             };
 
             var confirmResult = await userAppService
@@ -304,7 +342,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
         }
 
         [Fact]
-        public async Task RegenerateCodeAsync_ShouldReturnNotFoundStatusWhenEmailNotPresent()
+        public async Task RegenerateEmailCodeAsync_ShouldReturnNotFoundStatusWhenEmailNotPresent()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -316,7 +354,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 authRepository,
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
 
             var httpContext = new DefaultHttpContext();
 
@@ -328,7 +368,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
         }
 
         [Fact]
-        public async Task RegenerateCodeAsync_ShouldReturnNotFoundStatusWhenUserNotExist()
+        public async Task RegenerateEmailCodeAsync_ShouldReturnNotFoundStatusWhenUserNotExist()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -340,7 +380,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 authRepository,
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
 
             var httpContext = new DefaultHttpContext();
             httpContext.Request.Headers["x-email-confirm"] = "z@Z.zz";
@@ -353,7 +395,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
         }
 
         [Fact]
-        public async Task RegenerateCodeAsync_ShouldReturnValidationFailuteStatusWhenEmailIsConfirmed()
+        public async Task RegenerateEmailCodeAsync_ShouldReturnEntityFailureStatusWhenEmailIsConfirmed()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -365,7 +407,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 authRepository,
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
 
             var httpContext = new DefaultHttpContext();
             httpContext.Request.Headers["x-email-confirm"] = DbSeed.User.User1.Email;
@@ -374,11 +418,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
 
             //Assert
-            result.Status.Should().Be(Status.VALIDATION_FAILURE);
+            result.Status.Should().Be(Status.ENTITY_FAILURE);
         }
 
         [Fact]
-        public async Task RegenerateCodeAsync_ShouldReturnNotExpiredStatusWhenChallangeNotExpired()
+        public async Task RegenerateEmailCodeAsync_ShouldReturnEntityFailureStatusWhenChallangeAlreadyExist()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -390,7 +434,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 authRepository,
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
 
             var httpContext = new DefaultHttpContext();
             httpContext.Request.Headers["x-email-confirm"] = DbSeed.ChallangeEmail.NotExpired.Email;
@@ -399,11 +445,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
 
             //Assert
-            result.Status.Should().Be(Status.NOT_EXPIRED);
+            result.Status.Should().Be(Status.ENTITY_FAILURE);
         }
 
         [Fact]
-        public async Task RegenerateCodeAsync_ShouldReturnSuccessStatusWhenChallangeExist()
+        public async Task RegenerateEmailCodeAsync_ShouldReturnSuccessStatusWhenChallangeNotExist()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -415,32 +461,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _config,
                 new UserRepository(mainDbContext),
                 authRepository,
-                _mapper);
-
-            var httpContext = new DefaultHttpContext();
-            httpContext.Request.Headers["x-email-confirm"] = DbSeed.ChallangeEmail.Expired.Email;
-
-            //Act
-            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
-
-            //Assert
-            result.Status.Should().Be(Status.SUCCESS);
-        }
-
-        [Fact]
-        public async Task RegenerateCodeAsync_ShouldReturnSuccessStatusWhenChallangeNotExist()
-        {
-            //Arrange
-            var mainDbContext = await new InMemoryContext()
-                .GetMainDatabaseContextAsync();
-            var authDbContext = await new InMemoryContext()
-                .GetAuthDatabaseContextAsync();
-            var authRepository = new AuthorizationRepository(authDbContext);
-            var userAppService = new UserAppService(
-                _config,
-                new UserRepository(mainDbContext),
-                authRepository,
-                _mapper);
+                _mapper,
+                _emailService,
+                _logger);
 
             var httpContext = new DefaultHttpContext();
             httpContext.Request.Headers["x-email-confirm"] = DbSeed.User.User6.Email;

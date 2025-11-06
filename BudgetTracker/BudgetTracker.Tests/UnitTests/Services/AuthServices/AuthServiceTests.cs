@@ -7,6 +7,8 @@ using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories;
 using BudgetTracker.Services.AuthServices;
+using BudgetTracker.Services.EmailServices;
+using BudgetTracker.Services.EmailServices.Interfaces;
 using BudgetTracker.Tests.DbContexts;
 using FluentAssertions;
 using Microsoft.AspNetCore.DataProtection;
@@ -21,6 +23,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
         private readonly IMapper _mapper;
         private readonly ILogger<AuthorizationService> _logger;
         private readonly IDataProtectionProvider _dp;
+        private readonly IEmailService _emailService;
 
         public AuthServiceTests()
         {
@@ -34,6 +37,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                     {"Jwt:ExpiriationInDays", "1"},
                     {"Jwt:Issuer", "localhost"},
                     {"Jwt:Audience", "localhost"},
+                    {"Application:Smtp:UseSmtp", "false"},
                 };
 
                 _config = new ConfigurationBuilder()
@@ -60,6 +64,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             {
                 _dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             }
+
+            if (_emailService == null)
+            {
+                _emailService = new EmailService(_config);
+            }
         }
 
         [Fact]
@@ -76,6 +85,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
 
@@ -104,6 +114,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
 
@@ -132,6 +143,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
 
@@ -169,6 +181,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
 
@@ -197,8 +210,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
@@ -234,8 +249,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
@@ -271,8 +288,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
@@ -308,8 +327,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
             {
@@ -345,8 +366,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var userToReset = new ResetPasswordDto
             {
                 Email = DbSeed.User.User7.Email,
@@ -374,8 +397,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var userToReset = new ResetPasswordDto
             {
                 Email = Guid.NewGuid().ToString(),
@@ -403,8 +428,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var userToReset = new ResetPasswordDto
             {
                 Email = DbSeed.User.User7.Email,
@@ -433,8 +460,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var userToReset = new ResetPasswordDto
             {
                 Email = DbSeed.User.User4.Email,
@@ -462,8 +491,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var password = new SetPasswordDto
             {
                 Email = "zzz@zz.z",
@@ -493,8 +524,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var password = new SetPasswordDto
             {
                 Email = DbSeed.ChallangePassword.Expired.Email,
@@ -524,8 +557,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var password = new SetPasswordDto
             {
                 Email = DbSeed.ChallangePassword.NotExpired.Email,
@@ -555,8 +590,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var password = new SetPasswordDto
             {
                 Email = DbSeed.ChallangePassword.NotExpired.Email,
@@ -586,8 +623,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 new AuthorizationRepository(authDbContext),
                 new UserRepository(mainDbContext),
                 _mapper,
+                _emailService,
                 _dp,
                 _config);
+
             var password = new SetPasswordDto
             {
                 Email = DbSeed.ChallangePassword.NotExpired.Email,
