@@ -101,7 +101,7 @@ namespace BudgetTracker.Controllers
 
             _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
 
-            return NoContent();
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
@@ -159,7 +159,7 @@ namespace BudgetTracker.Controllers
 
             _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
 
-            return NoContent();
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>

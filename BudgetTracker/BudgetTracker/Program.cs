@@ -104,6 +104,34 @@ builder.Services.AddSwaggerGen(c =>
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     c.IncludeXmlComments(xmlPath);
+
+    var securityScheme = new OpenApiSecurityScheme
+    {
+        Name = "JWT Authentication",
+        Description = "Enter your JWT token",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = JwtBearerDefaults.AuthenticationScheme,
+        BearerFormat = "JWT"
+    };
+    c.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, securityScheme);
+
+    var securityRequirement = new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id= JwtBearerDefaults.AuthenticationScheme
+                },
+            },
+            []
+        }
+    };
+
+    c.AddSecurityRequirement(securityRequirement);
 });
 
 builder.Services.AddAuthorization(options =>
@@ -134,10 +162,35 @@ builder.Services.AddAuthentication(options =>
     {
         OnMessageReceived = context =>
         {
-            if (context.Request.Cookies.ContainsKey("AccessToken"))
+            var env = context.HttpContext.RequestServices
+                    .GetRequiredService<IWebHostEnvironment>();
+
+            string? token = string.Empty;
+
+            if (env.IsDevelopment())
             {
-                context.Token = context.Request.Cookies["AccessToken"];
+                string? authHeader = context.Request.Headers["Authorization"]
+                    .FirstOrDefault();
+                if (!string.IsNullOrEmpty(authHeader) && authHeader.StartsWith("Bearer"))
+                {
+                    token = authHeader["Bearer ".Length..].Trim();
+                }
+
+                if (context.Request.Cookies.ContainsKey("AccessToken"))
+                {
+                    token = context.Request.Cookies["AccessToken"];
+                }
             }
+            else
+            {
+                if (context.Request.Cookies.ContainsKey("AccessToken"))
+                {
+                    token = context.Request.Cookies["AccessToken"];
+                }
+            }
+
+            context.Token = token;
+
             return Task.CompletedTask;
         },
         OnAuthenticationFailed = context =>
