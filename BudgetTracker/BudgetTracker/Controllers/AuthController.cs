@@ -382,7 +382,7 @@ namespace BudgetTracker.Controllers
         /// Enables 2FA OTP. AccesToken is required to finalize process.
         /// </summary>
         /// <param name="code">One Time Password code</param>
-        [SwaggerResponse(200, "No Content")]
+        [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
@@ -463,7 +463,7 @@ namespace BudgetTracker.Controllers
         /// Disables 2FA OTP. AccesToken is required to finalize process.
         /// </summary>
         /// <param name="code">One Time Password code</param>
-        [SwaggerResponse(200, "No Content")]
+        [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
@@ -540,11 +540,16 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
-        [Authorize]
-        [HttpGet(ApiRoutesConfig.User.Me)]
-        public async Task<IActionResult> GetUserData()
+        /// <summary>
+        /// Returns if user is authorized or not
+        /// </summary>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
+        [HttpGet(ApiRoutesConfig.Auth.Me)]
+        public IActionResult GetLoginStatus()
         {
-            return Ok();
+            return NoContent();
         }
     }
 }

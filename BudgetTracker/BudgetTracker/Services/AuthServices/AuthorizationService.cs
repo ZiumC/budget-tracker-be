@@ -50,19 +50,8 @@ namespace BudgetTracker.Services.AuthServices
 
         public async Task<ServiceStatus<bool>> RevocateTokenAsync(HttpContext context)
         {
-            string tokenToRevocate;
-            var headerToken = context.Request.Headers["Authorization"];
-            var cookieToken = context.Request.Cookies["Authorization"];
-
-            if (!string.IsNullOrEmpty(cookieToken))
-            {
-                tokenToRevocate = cookieToken;
-            }
-            else if (!string.IsNullOrEmpty(headerToken.ToString()))
-            {
-                tokenToRevocate = headerToken.ToString();
-            }
-            else
+            var jwt = TokenHandler.GetTokenFromContext(context);
+            if (jwt == null)
             {
                 return new ServiceStatus<bool>
                 {
@@ -71,11 +60,11 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            string[] token = tokenToRevocate.Split(" ");
+            string[] token = jwt.AccessToken.Split(" ");
             bool result = await _authRepository.SaveTokenAsync(new BlackListTokenModel
             {
-                Type = token.Length > 0 ? token[0] : null,
-                AccessToken = token.Length > 0 ? token[1] : token[0],
+                Type = token.Length > 1 ? token[0] : null,
+                AccessToken = token.Length > 1 ? token[1] : token[0],
                 DateCreated = DateTime.Now,
             });
 
