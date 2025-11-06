@@ -160,6 +160,14 @@ builder.Services.AddAuthentication(options =>
 
     options.Events = new JwtBearerEvents
     {
+        OnMessageReceived = context =>
+        {
+            if (context.Request.Cookies.ContainsKey("AccessToken"))
+            {
+                context.Token = context.Request.Cookies["AccessToken"];
+            }
+            return Task.CompletedTask;
+        },
         OnAuthenticationFailed = context =>
         {
             if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))
@@ -170,7 +178,6 @@ builder.Services.AddAuthentication(options =>
             return Task.CompletedTask;
         }
     };
-
 });
 
 builder.Services.AddCors(options =>
@@ -179,10 +186,12 @@ builder.Services.AddCors(options =>
        name: "front",
        policy =>
         {
-            policy.WithOrigins(config["Frontend:http"]!, config["Frontend:https"]!);
-            policy.WithExposedHeaders("X-Trace-Id");
-            policy.WithHeaders("content-type");
-            policy.WithMethods("GET", "POST", "PUT", "DELETE", "PATCH");
+            policy
+                .WithOrigins(config["Frontend:http"]!, config["Frontend:https"]!)
+                .AllowCredentials()
+                .WithExposedHeaders("X-Trace-Id")
+                .WithHeaders("content-type")
+                .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH");
         });
 });
 
