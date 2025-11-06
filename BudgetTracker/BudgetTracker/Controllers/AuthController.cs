@@ -539,5 +539,12 @@ namespace BudgetTracker.Controllers
 
             return NoContent();
         }
+
+        [Authorize]
+        [HttpGet(ApiRoutesConfig.User.Me)]
+        public async Task<IActionResult> GetUserData()
+        {
+            return Ok();
+        }
     }
 }
