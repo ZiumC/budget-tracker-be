@@ -4,7 +4,6 @@ using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using OtpNet;
 using System.Net;
 using System.Net.Http.Headers;
@@ -14,7 +13,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
 {
     public class TwoStepAuthenticationTests : IntegrationTestBase
     {
-        public TwoStepAuthenticationTests(WebApplicationFactory<Program> factory) : base(factory)
+        public TwoStepAuthenticationTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
         {
         }
 

@@ -12,7 +12,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
 {
     public class GetPlannedPaymentTests : IntegrationTestBase
     {
-        public GetPlannedPaymentTests(WebApplicationFactory<Program> factory) : base(factory)
+        public GetPlannedPaymentTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
         {
         }
 

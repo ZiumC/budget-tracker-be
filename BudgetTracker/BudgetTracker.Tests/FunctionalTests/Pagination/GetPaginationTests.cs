@@ -3,14 +3,13 @@ using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Pagination
 {
     public class GetPaginationTests : IntegrationTestBase
     {
-        public GetPaginationTests(WebApplicationFactory<Program> factory) : base(factory)
+        public GetPaginationTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
         {
         }
 

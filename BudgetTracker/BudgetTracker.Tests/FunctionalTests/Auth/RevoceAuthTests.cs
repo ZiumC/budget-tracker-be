@@ -4,17 +4,16 @@ using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Auth
 {
-    public class RevoceAuthTests : AuthIntegrationTestBase
+    public class RevoceAuthTests : IntegrationTestBase
     {
         private readonly HttpClient _httpClient;
-        public RevoceAuthTests(WebApplicationFactory<Program> factory) : base(factory)
+        public RevoceAuthTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
         {
             _httpClient = factory.CreateClient();
         }
