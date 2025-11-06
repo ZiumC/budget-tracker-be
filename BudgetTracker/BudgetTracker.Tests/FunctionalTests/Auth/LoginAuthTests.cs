@@ -4,16 +4,15 @@ using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Auth
 {
-    public class LoginAuthTests : AuthIntegrationTestBase
+    public class LoginAuthTests : IntegrationTestBase
     {
         private readonly HttpClient _httpClient;
-        public LoginAuthTests(WebApplicationFactory<Program> factory) : base(factory)
+        public LoginAuthTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
         {
             _httpClient = factory.CreateClient();
         }
@@ -49,8 +48,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string loginUri = "/api/Auth/login";
             var loginCreditionals = new LoginDto
             {
-                EmailOrLogin = DbSeed.User.User5.Login.ToUpper(),
-                Password = DbSeed.User.User5.Password.ToUpper()
+                EmailOrLogin = DbSeed.User.User10.Login.ToUpper(),
+                Password = DbSeed.User.User10.Password.ToUpper()
             };
 
             //Act

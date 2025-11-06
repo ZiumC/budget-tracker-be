@@ -3,14 +3,13 @@ using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Income
 {
     public class DeleteIncomeTests : IntegrationTestBase
     {
-        public DeleteIncomeTests(WebApplicationFactory<Program> factory) : base(factory)
+        public DeleteIncomeTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
         {
         }
 

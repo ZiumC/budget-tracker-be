@@ -2,7 +2,6 @@
 using BudgetTracker.DbContexts;
 using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Tests.Utils.Extensions;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +9,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 namespace BudgetTracker.Tests.FunctionalTests.Abstractions
 {
-    public abstract class IntegrationTestBase : IClassFixture<WebApplicationFactory<Program>>, IDisposable
+    public abstract class IntegrationTestBase : IClassFixture<FunctionalWebApplicationFactory<Program>>, IDisposable
     {
         protected readonly HttpClient _client;
         protected readonly MainDbContext MainDbContext;
@@ -19,7 +18,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions
         private readonly string _mainDbName;
         private readonly string _authDbName;
 
-        protected IntegrationTestBase(WebApplicationFactory<Program> factory)
+        protected IntegrationTestBase(FunctionalWebApplicationFactory<Program> factory)
         {
             _mainDbName = Guid.NewGuid().ToString();
             _authDbName = Guid.NewGuid().ToString();

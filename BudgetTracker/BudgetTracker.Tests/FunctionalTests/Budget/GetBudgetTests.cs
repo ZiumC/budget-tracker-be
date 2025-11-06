@@ -3,7 +3,6 @@ using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Budget
@@ -11,7 +10,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Budget
     public class GetBudgetTests : IntegrationTestBase
     {
 
-        public GetBudgetTests(WebApplicationFactory<Program> factory) : base(factory)
+        public GetBudgetTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
         {
         }
 

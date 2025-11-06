@@ -3,7 +3,6 @@ using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 using System.Net.Http.Json;
 
@@ -11,7 +10,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Category
 {
     public class PostCategoryTests : IntegrationTestBase
     {
-        public PostCategoryTests(WebApplicationFactory<Program> factory) : base(factory)
+        public PostCategoryTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
         {
         }
 

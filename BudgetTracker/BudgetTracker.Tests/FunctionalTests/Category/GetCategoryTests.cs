@@ -3,14 +3,13 @@ using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
 using System.Net;
 
 namespace BudgetTracker.Tests.FunctionalTests.Category
 {
     public class GetCategoryTests : IntegrationTestBase
     {
-        public GetCategoryTests(WebApplicationFactory<Program> factory) : base(factory)
+        public GetCategoryTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
         {
         }
 
