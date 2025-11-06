@@ -6,6 +6,7 @@
 
         public static class Auth
         {
+            public const string Me = "me";
             public const string Login = $"login";
             public const string Refresh = $"jwt/refresh";
             public const string Recovation = $"jwt/revoke";
