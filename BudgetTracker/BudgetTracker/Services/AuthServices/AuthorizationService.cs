@@ -488,5 +488,42 @@ namespace BudgetTracker.Services.AuthServices
                 Status = Status.SUCCESS
             };
         }
+
+        public void SetAuthorizationCookies(JwtDto jwt, HttpContext context)
+        {
+            var cookieOptions = new CookieOptions
+            {
+                Expires = DateTimeOffset.Now.AddMinutes(jwt.Expires),
+                HttpOnly = true,
+                IsEssential = true,
+                Secure = true,
+                SameSite = SameSiteMode.None
+            };
+
+            context.Response.Cookies
+                .Append(
+                    "AccessToken",
+                    jwt.AccessToken,
+                    cookieOptions);
+
+            context.Response.Cookies
+                .Append(
+                    "RefreshToken",
+                    jwt.RefreshToken,
+                    cookieOptions);
+        }
+
+        public void DeleteAuthorizationCookies(HttpContext context)
+        {
+            if (context.Request.Cookies.ContainsKey("AccessToken"))
+            {
+                context.Response.Cookies.Delete("AccessToken");
+            }
+
+            if (context.Request.Cookies.ContainsKey("RefreshToken"))
+            {
+                context.Response.Cookies.Delete("RefreshToken");
+            }
+        }
     }
 }
