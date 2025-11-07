@@ -116,9 +116,7 @@ namespace BudgetTracker.Services.AuthServices
                 };
             }
 
-            string password = _mapper.Map<string>(
-                loginRequest,
-                opt => opt.Items["Field"] = "pass");
+            string password = _mapper.Map<string>(loginRequest);
             string hashedPassword = Security.HashPassword(
                 password,
                 userEntity.PasswordSalt,
@@ -187,7 +185,7 @@ namespace BudgetTracker.Services.AuthServices
             };
         }
 
-        public async Task<ServiceStatus<JwtDto>> VerifyOtp(VerifyDto verifyOtp)
+        public async Task<ServiceStatus<JwtDto>> VerifyOtpAsync(VerifyDto verifyOtp)
         {
             var userEntity = await _userRepository
                 .GetUserByEmailOrLogin(verifyOtp.EmailOrLogin);
@@ -208,7 +206,7 @@ namespace BudgetTracker.Services.AuthServices
             }
 
             var code = _mapper.Map<string>(verifyOtp);
-            if (code == null)
+            if (string.IsNullOrEmpty(code))
             {
                 return new ServiceStatus<JwtDto>
                 {

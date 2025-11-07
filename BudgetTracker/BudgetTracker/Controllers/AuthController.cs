@@ -179,7 +179,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> VerifyOneTimePassword(VerifyDto verify)
         {
             var serviceStatus = await _authService
-                .VerifyOtp(verify);
+                .VerifyOtpAsync(verify);
 
             _logger.LogInformation($"AuthService.VerifyOtp service status is {serviceStatus.Status}");
 
