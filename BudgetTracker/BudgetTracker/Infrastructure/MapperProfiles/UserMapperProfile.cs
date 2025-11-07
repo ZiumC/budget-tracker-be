@@ -58,16 +58,10 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
                 });
 
             CreateMap<LoginDto, string>()
-                .ConvertUsing((src, dest, context) =>
-                {
-                    string? field = context.Items["Field"] as string;
-                    return field switch
-                    {
-                        "pass" => src.Password ?? string.Empty,
-                        "code" => src.Code ?? string.Empty,
-                        _ => string.Empty,
-                    };
-                });
+                .ConstructUsing(dest => dest.Password);
+
+            CreateMap<VerifyDto, string>()
+                .ConstructUsing(dest => dest.Code);
         }
     }
 }

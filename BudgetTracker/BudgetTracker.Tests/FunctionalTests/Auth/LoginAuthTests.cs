@@ -74,7 +74,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string loginUri = "/api/Auth/login";
             var loginCreditionals = new LoginDto
             {
-                EmailOrLogin = Guid.NewGuid().ToString(),
+                EmailOrLogin = "MyTY@wp.pl",
                 Password = DbSeed.User.User5.Password.ToUpper()
             };
 

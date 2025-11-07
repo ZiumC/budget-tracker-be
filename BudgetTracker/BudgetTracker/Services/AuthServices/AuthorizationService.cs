@@ -150,27 +150,10 @@ namespace BudgetTracker.Services.AuthServices
 
             if (userEntity.IsEnabled2Fa)
             {
-                string? code = _mapper.Map<string>(
-                    loginRequest,
-                    opt => opt.Items["Field"] = "code");
-
-                if (code == null)
+                return new ServiceStatus<JwtDto>
                 {
-                    return new ServiceStatus<JwtDto>
-                    {
-                        Status = Status.OTP_INVALID_CODE
-                    };
-                }
-
-                var secred = _security.UnprotectTotpSecret(userEntity.TotpSecret!);
-                bool isValid = _security.VerifyTotp(secred, code);
-                if (!isValid)
-                {
-                    return new ServiceStatus<JwtDto>
-                    {
-                        Status = Status.OTP_INVALID_CODE
-                    };
-                }
+                    Status = Status.SUCCESS_VERIFY_OTP
+                };
             }
 
             var tokenHandler = new TokenHandler(_config);
@@ -202,6 +185,79 @@ namespace BudgetTracker.Services.AuthServices
                     Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
                 }
             };
+        }
+
+        public async Task<ServiceStatus<JwtDto>> VerifyOtp(VerifyDto verifyOtp)
+        {
+            var userEntity = await _userRepository
+                .GetUserByEmailOrLogin(verifyOtp.EmailOrLogin);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            if (!userEntity.IsEnabled2Fa || string.IsNullOrEmpty(userEntity.TotpSecret))
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+            var code = _mapper.Map<string>(verifyOtp);
+            if (code == null)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.OTP_INVALID_CODE
+                };
+            }
+
+            var secred = _security.UnprotectTotpSecret(userEntity.TotpSecret);
+            bool isValid = _security.VerifyTotp(secred, code);
+            if (!isValid)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.OTP_INVALID_CODE
+                };
+            }
+
+            var userDto = _mapper.Map<GetUserDto>(userEntity);
+
+            var tokenHandler = new TokenHandler(_config);
+            var accessToken = tokenHandler.CreateAccessToken(userDto);
+            var refreshToken = tokenHandler.CreateRefreshToken();
+
+            userEntity.RefreshToken = refreshToken;
+            userEntity.LoginAttempts = 0;
+            userEntity.SuspendedDate = null;
+
+            bool isUserUpdated = await _userRepository
+                .UpdateUserDataAsync(userEntity);
+            if (!isUserUpdated)
+            {
+                _logger.LogError($"Unable to update user data: {userEntity}");
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+            return new ServiceStatus<JwtDto>
+            {
+                Status = Status.AUTHENTICATED,
+                Result = new JwtDto
+                {
+                    AccessToken = accessToken,
+                    RefreshToken = refreshToken,
+                    Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
+                }
+            };
+
         }
 
         public async Task<ServiceStatus<JwtDto>> RefreshUserTokensAsync(JwtDto jwt)
@@ -329,10 +385,10 @@ namespace BudgetTracker.Services.AuthServices
 
             bool wasEnanled2Fa = userEntity.IsEnabled2Fa;
 
-            userEntity.RefreshToken = "";
             userEntity.Password = "";
             userEntity.PasswordSalt = "";
-            userEntity.TotpSecret = "";
+            userEntity.RefreshToken = null;
+            userEntity.TotpSecret = null;
             userEntity.IsEnabled2Fa = false;
 
             bool isUserUpdated = await _userRepository
