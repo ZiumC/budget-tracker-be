@@ -13,7 +13,7 @@ namespace BudgetTracker.Models.Dtos.User
         [Required(ErrorMessage = "Field is required.")]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
         [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
-        [RegularExpression("^[\\w\\-\\.]+@([\\w-]+\\.)+[\\w-]{2,}$|[\\w\\-\\.]+")]
+        [RegularExpression("^[\\w\\-\\.]+@([\\w-]+\\.)+[\\w-]{2,}$|[\\w\\-\\.]+", ErrorMessage = "Provided login is invalid")]
         public required string Login { get; set; }
     }
 
