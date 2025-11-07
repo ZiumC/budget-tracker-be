@@ -18,7 +18,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         }
 
         [Fact]
-        public async Task Should_ReturnOk_WhenLoginCreditionalsAreValid()
+        public async Task Should_ReturnOk_WhenLoginCreditionalsAreValidBut2FaIsDisabled()
         {
             //Arrange
             string loginUri = "/api/Auth/login";
@@ -148,6 +148,36 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             responseProblem?.Title.Should().Be("Unauthorized");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
             responseProblem?.Message.Should().Contain("Your account is suspended");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNoContent_WhenUserHadSenabled2Fa()
+        {
+            //on login
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenUserHasDisabled2FaOnOtpVerify()
+        {
+
+        }
+
+        [Fact]
+        public async Task Should_ReturnUnauthorized_WhenUserNotExistOnOtpVerify()
+        {
+
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenOtpIsInvalid()
+        {
+
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenUserCredentialsAreValid()
+        {
+
         }
     }
 }

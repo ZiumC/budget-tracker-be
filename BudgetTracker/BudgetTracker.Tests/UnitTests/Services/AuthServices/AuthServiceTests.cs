@@ -642,5 +642,136 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
         }
+
+        [Fact]
+        public async Task AuthenticateUserAsync_ReturnsSuccessVerifyOtpStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var userRepository = new UserRepository(mainDbContext);
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                userRepository,
+                _mapper,
+                _emailService,
+                _dp,
+                _config);
+            var verifyOtp = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User13.Login,
+                Password = DbSeed.User.User13.Password
+            };
+
+            //Act
+            var user = await userRepository
+                .GetUserByEmailOrLogin(verifyOtp.EmailOrLogin);
+            user!.IsEnabled2Fa = true;
+            var userUpdateResult = await userRepository.UpdateUserDataAsync(user);
+
+            var result = await authService.AuthenticateUserAsync(verifyOtp);
+
+            //Assert
+            userUpdateResult.Should().BeTrue();
+            result.Status.Should().Be(Status.SUCCESS_VERIFY_OTP);
+        }
+
+        [Fact]
+        public async Task VerifyOtpAsyncp_ReturnsNotFoundStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _emailService,
+                _dp,
+                _config);
+            var verifyOtp = new VerifyDto
+            {
+                EmailOrLogin = "taaaaaa@aa.aa",
+                Code = "000000"
+            };
+
+            //Act
+            var result = await authService.VerifyOtpAsync(verifyOtp);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task VerifyOtpAsync_ReturnsEntityFailureStatusWhen2FaIsNotEnabled()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                new UserRepository(mainDbContext),
+                _mapper,
+                _emailService,
+                _dp,
+                _config);
+            var verifyOtp = new VerifyDto
+            {
+                EmailOrLogin = DbSeed.User.User7.Login.ToUpper(),
+                Code = "000000"
+            };
+
+            //Act
+            var result = await authService.VerifyOtpAsync(verifyOtp);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+        }
+
+        [Fact]
+        public async Task VerifyOtp_ReturnsOtpInvalidCodeStatus()
+        {
+            //Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var userRepository = new UserRepository(mainDbContext);
+            var authService = new AuthorizationService(
+                _logger,
+                new AuthorizationRepository(authDbContext),
+                userRepository,
+                _mapper,
+                _emailService,
+                _dp,
+                _config);
+            var verifyOtp = new VerifyDto
+            {
+                EmailOrLogin = DbSeed.User.User7.Login,
+                Code = null
+            };
+
+            //Act
+            var user = await userRepository
+                .GetUserByEmailOrLogin(verifyOtp.EmailOrLogin);
+            user!.IsEnabled2Fa = true;
+            user!.TotpSecret = "sadasdasdasd";
+            var updateUserResult = await userRepository.UpdateUserDataAsync(user);
+
+            var result = await authService.VerifyOtpAsync(verifyOtp);
+
+            //Assert
+            updateUserResult.Should().BeTrue();
+            result.Status.Should().Be(Status.OTP_INVALID_CODE);
+        }
     }
 }
