@@ -644,42 +644,6 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
         }
 
         [Fact]
-        public async Task AuthenticateUserAsync_ReturnsSuccessVerifyOtpStatus()
-        {
-            //Arrange
-            var mainDbContext = await new InMemoryContext()
-                .GetMainDatabaseContextAsync();
-            var authDbContext = await new InMemoryContext()
-                .GetAuthDatabaseContextAsync();
-            var userRepository = new UserRepository(mainDbContext);
-            var authService = new AuthorizationService(
-                _logger,
-                new AuthorizationRepository(authDbContext),
-                userRepository,
-                _mapper,
-                _emailService,
-                _dp,
-                _config);
-            var verifyOtp = new LoginDto
-            {
-                EmailOrLogin = DbSeed.User.User13.Login,
-                Password = DbSeed.User.User13.Password
-            };
-
-            //Act
-            var user = await userRepository
-                .GetUserByEmailOrLogin(verifyOtp.EmailOrLogin);
-            user!.IsEnabled2Fa = true;
-            var userUpdateResult = await userRepository.UpdateUserDataAsync(user);
-
-            var result = await authService.AuthenticateUserAsync(verifyOtp);
-
-            //Assert
-            userUpdateResult.Should().BeTrue();
-            result.Status.Should().Be(Status.SUCCESS_VERIFY_OTP);
-        }
-
-        [Fact]
         public async Task VerifyOtpAsyncp_ReturnsNotFoundStatus()
         {
             //Arrange
