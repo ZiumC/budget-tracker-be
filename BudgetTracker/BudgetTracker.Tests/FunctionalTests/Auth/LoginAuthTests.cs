@@ -4,7 +4,9 @@ using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using OtpNet;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Auth
@@ -151,33 +153,47 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         }
 
         [Fact]
-        public async Task Should_ReturnNoContent_WhenUserHadSenabled2Fa()
+        public async Task Should_ReturnNoContent_WhenUserHasEenabled2Fa()
         {
-            //on login
-        }
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string enroll2faUri = "/api/Auth/2fa/enroll";
+            string enable2faUri = "/api/Auth/2fa/enable";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User11.Login,
+                Password = DbSeed.User.User11.Password,
+            };
 
-        [Fact]
-        public async Task Should_ReturnBadRequest_WhenUserHasDisabled2FaOnOtpVerify()
-        {
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+            var token = await loginResponse.GetTokenAsync();
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                token!.AccessToken);
 
-        }
+            var enrollResponse = await _client
+                .PostAsJsonAsync(enroll2faUri, "");
 
-        [Fact]
-        public async Task Should_ReturnUnauthorized_WhenUserNotExistOnOtpVerify()
-        {
+            var otpAuth = await enrollResponse.GetOtpAuthAsync();
+            var secretBytes = Base32Encoding.ToBytes(otpAuth!.Secret);
+            var totp = new Totp(secretBytes);
+            var code = totp.ComputeTotp();
 
-        }
+            var enableResponse = await _client
+                .PostAsJsonAsync($"{enable2faUri}?code={code}", "");
 
-        [Fact]
-        public async Task Should_ReturnBadRequest_WhenOtpIsInvalid()
-        {
+            _client.DefaultRequestHeaders.Authorization = null;
 
-        }
+            var login2FaResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
 
-        [Fact]
-        public async Task Should_ReturnOk_WhenUserCredentialsAreValid()
-        {
-
+            //Assert
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enrollResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enableResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            login2FaResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
     }
 }

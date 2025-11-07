@@ -262,5 +262,166 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             problemDetails?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             problemDetails?.Message.Should().Be("One Time Password is already disabled");
         }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenUserHasDisabled2FaOnOtpVerify()
+        {
+            //Arrange
+            string verifyOtpUri = "/api/Auth/2fa/verify-otp";
+            var verifyDto = new VerifyDto
+            {
+                EmailOrLogin = DbSeed.User.User11.Login,
+                Code = "000222"
+            };
+
+            //Act
+            var verifyOtpResponse = await _client
+                .PostAsJsonAsync(verifyOtpUri, verifyDto);
+
+            //Assert
+            verifyOtpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var problemDetails = await verifyOtpResponse.GetProblemDetailsAsync();
+            problemDetails.Should().NotBeNull();
+            problemDetails?.Title.Should().Be("Bad Request");
+            problemDetails?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            problemDetails?.Message.Should().Be("No pending 2FA");
+        }
+
+        [Fact]
+        public async Task Should_ReturnUnauthorized_WhenUserNotExistOnOtpVerify()
+        {
+            //Arrange
+            string verifyOtpUri = "/api/Auth/2fa/verify-otp";
+            var verifyDto = new VerifyDto
+            {
+                EmailOrLogin = "AAAA@aa.aa",
+                Code = "000222"
+            };
+
+            //Act
+            var verifyOtpResponse = await _client
+                .PostAsJsonAsync(verifyOtpUri, verifyDto);
+
+            //Assert
+            verifyOtpResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+            var problemDetails = await verifyOtpResponse.GetProblemDetailsAsync();
+            problemDetails.Should().NotBeNull();
+            problemDetails?.Title.Should().Be("Unauthorized");
+            problemDetails?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_WhenVerifyOtpIsInvalid()
+        {
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string enroll2faUri = "/api/Auth/2fa/enroll";
+            string enable2faUri = "/api/Auth/2fa/enable";
+            string verifyOtpUri = "/api/Auth/2fa/verify-otp";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User11.Login,
+                Password = DbSeed.User.User11.Password,
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+            var token = await loginResponse.GetTokenAsync();
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                token!.AccessToken);
+
+            var enrollResponse = await _client
+                .PostAsJsonAsync(enroll2faUri, "");
+
+            var otpAuth = await enrollResponse.GetOtpAuthAsync();
+            var secretBytes = Base32Encoding.ToBytes(otpAuth!.Secret);
+            var totp = new Totp(secretBytes);
+            var code = totp.ComputeTotp();
+
+            var enableResponse = await _client
+                .PostAsJsonAsync($"{enable2faUri}?code={code}", "");
+
+            _client.DefaultRequestHeaders.Authorization = null;
+
+            var login2FaResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+
+            var verifyOtpResponse = await _client
+                .PostAsJsonAsync(verifyOtpUri, new VerifyDto
+                {
+                    EmailOrLogin = loginCreditionals.EmailOrLogin,
+                    Code = "000222"
+                });
+
+            //Assert
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enrollResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enableResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            login2FaResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            verifyOtpResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            var problemDetails = await verifyOtpResponse.GetProblemDetailsAsync();
+            problemDetails.Should().NotBeNull();
+            problemDetails?.Title.Should().Be("Bad Request");
+            problemDetails?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            problemDetails?.Message.Should().Be("Invalid code");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenUserCredentialsAreValid()
+        {
+            //Arrange
+            string loginUri = "/api/Auth/login";
+            string enroll2faUri = "/api/Auth/2fa/enroll";
+            string enable2faUri = "/api/Auth/2fa/enable";
+            string verifyOtpUri = "/api/Auth/2fa/verify-otp";
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User11.Login,
+                Password = DbSeed.User.User11.Password,
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+            var token = await loginResponse.GetTokenAsync();
+            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+                "Bearer",
+                token!.AccessToken);
+
+            var enrollResponse = await _client
+                .PostAsJsonAsync(enroll2faUri, "");
+
+            var otpAuth = await enrollResponse.GetOtpAuthAsync();
+            var secretBytes = Base32Encoding.ToBytes(otpAuth!.Secret);
+            var totp = new Totp(secretBytes);
+            var code = totp.ComputeTotp();
+
+            var enableResponse = await _client
+                .PostAsJsonAsync($"{enable2faUri}?code={code}", "");
+
+            _client.DefaultRequestHeaders.Authorization = null;
+
+            var login2FaResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+
+            var verifyOtpResponse = await _client
+                .PostAsJsonAsync(verifyOtpUri, new VerifyDto
+                {
+                    EmailOrLogin = loginCreditionals.EmailOrLogin,
+                    Code = code
+                });
+
+            //Assert
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enrollResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            enableResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            login2FaResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            verifyOtpResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
     }
 }
