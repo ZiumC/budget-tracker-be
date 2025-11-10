@@ -122,6 +122,13 @@ namespace BudgetTracker.Controllers
 
             _logger.LogInformation($"AuthService.AuthenticateUserAsync service status is {serviceStatus.Status}");
 
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path));
+            }
+
             if (serviceStatus.Status == Status.UNAUTHORIZED ||
                 serviceStatus.Status == Status.NOT_FOUND ||
                 serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED ||
@@ -137,17 +144,6 @@ namespace BudgetTracker.Controllers
                     .Create401ErrorModel(
                         HttpContext.Request.Path,
                         message));
-            }
-
-            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.OTP_INVALID_CODE)
-            {
-                string message = serviceStatus.Status == Status.OTP_INVALID_CODE ?
-                    _config["Application:ErrorMessages:2FA:BadRequest"] ?? "" :
-                    "";
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path));
             }
 
             switch (serviceStatus.Status)

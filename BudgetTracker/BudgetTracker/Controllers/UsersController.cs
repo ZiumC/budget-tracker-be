@@ -91,7 +91,7 @@ namespace BudgetTracker.Controllers
             {
                 return NotFound(_errorResponse.Create404ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:ChallangeEmail:BadRequest"]));
+                    _config["Application:ErrorMessages:ChallangeEmail:NotFound"]));
             }
 
             if (serviceStatus.Status == Status.EXPIRED)
