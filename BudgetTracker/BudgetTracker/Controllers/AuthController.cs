@@ -279,17 +279,16 @@ namespace BudgetTracker.Controllers
             {
                 return NotFound(_errorResponse
                     .Create404ErrorModel(
-                        HttpContext.Request.Path));
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:ChallangePassword:NotFound"]));
             }
 
             if (serviceStatus.Status == Status.UNAUTHORIZED ||
                 serviceStatus.Status == Status.SUSPENDED)
             {
-                string message = _config["Application:ErrorMessages:Unauthorized"]!;
-                if (serviceStatus.Status == Status.SUSPENDED)
-                {
-                    message = serviceStatus.Message!;
-                }
+                string? message = serviceStatus.Status == Status.SUSPENDED ?
+                    message = serviceStatus.Message :
+                    _config["Application:ErrorMessages:Unauthorized"] ?? string.Empty;
 
                 return Unauthorized(_errorResponse
                     .Create401ErrorModel(
