@@ -375,10 +375,18 @@ namespace BudgetTracker.Services.AuthServices
                 .GetChallangePasswordAsync(email);
             if (challangeEntity != null)
             {
-                return new ServiceStatus<bool>
+
+                if (challangeEntity.ExpiriationDate > DateTime.Now)
                 {
-                    Status = Status.CONFLICT
-                };
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.CONFLICT
+                    };
+                }
+                else
+                {
+                    await _authRepository.DeleteChallangePasswordModelAsync(challangeEntity);
+                }
             }
 
             bool wasEnanled2Fa = userEntity.IsEnabled2Fa;

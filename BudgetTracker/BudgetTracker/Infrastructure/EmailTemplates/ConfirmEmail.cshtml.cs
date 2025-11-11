@@ -7,7 +7,7 @@ namespace BudgetTracker.Infrastructure.EmailTemplates
         public required string Login { get; set; }
         public required string Code { get; set; }
         public required string Expiriation { get; set; }
-        public required string Link { get; set; }
+        public required string? Link { get; set; }
         public void OnGet()
         {
         }
