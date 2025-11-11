@@ -46,7 +46,7 @@ namespace BudgetTracker.Controllers
             {
                 return Conflict(_errorResponse.Create409ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:Conflict"]));
+                    _config["Application:ErrorMessages:ChallangeEmail:EmailExist"]));
             }
 
             if (serviceStatus.Status != Status.SUCCESS)

@@ -101,7 +101,7 @@ namespace BudgetTracker.Services.EmailServices
                 Login = user.Login,
                 Code = challange.ChallangeCode,
                 Expiriation = challange.ExpiriationDate.ToString(),
-                Link = Path.Combine(_config["Frontend:https"]!, _config["Frontend:Links:Confirm"]!)
+                Link = _config["Frontend:Links:ConfirmEmail"]
             };
 
             var emailTemplate = await _razorEngine
@@ -134,6 +134,7 @@ namespace BudgetTracker.Services.EmailServices
                 Login = user.Login,
                 Password = challange.ChallangePassword,
                 Expiriation = challange.ExpiriationDate.ToString(),
+                Link = _config["Frontend:Links:SetPassword"],
                 OtpWasPresent = otpWasPresent
             };
 
