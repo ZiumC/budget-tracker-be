@@ -1,5 +1,4 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
-using BudgetTracker.Infrastructure.Authorization.Policies;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.Auth;
@@ -291,13 +290,49 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
-        [Authorize(Roles = AuthorizationPolicies.EmailVerified)]
+        [Authorize]
         [HttpPost(ApiRoutesConfig.User.PasswordChange)]
         public async Task<IActionResult> ChangeUserPassword(ChangeUserPasswordDto changePassword)
         {
             var serviceStatus = await _userAppService
                 .ChangePasswordAsync(changePassword, HttpContext);
-            return Ok();
+
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                return BadRequest();
+            }
+
+            if (serviceStatus.Status == Status.UNAUTHORIZED ||
+                serviceStatus.Status == Status.SUSPENDED)
+            {
+                string message = _config["Application:ErrorMessages:Unauthorized"]!;
+                if (serviceStatus.Status == Status.SUSPENDED)
+                {
+                    message = serviceStatus.Message!;
+                }
+
+                return Unauthorized(_errorResponse
+                    .Create401ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
+            }
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return NotFound(_errorResponse
+                    .Create404ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:ChallangePassword:NotFound"]));
+            }
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            return NoContent();
         }
     }
 }

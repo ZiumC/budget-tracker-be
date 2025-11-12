@@ -7,7 +7,6 @@ namespace BudgetTracker.Models.Dtos.User
         [Required(ErrorMessage = "Field is required.")]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
         [MaxLength(20, ErrorMessage = "Maximum length is {1}.")]
-        [RegularExpression("((?=.*\\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\\W]).{6,20})", ErrorMessage = "Provided password doesn't meet requirements")]
         public required string Password { get; set; }
     }
 
