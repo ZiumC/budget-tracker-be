@@ -60,6 +60,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             }
         }
 
+
         [Fact]
         public async Task RegisterUserAccountAsync_ReturnsConflictStatusWhenEmailExist()
         {
@@ -710,6 +711,72 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
+        }
+
+        [Fact]
+        public async Task ChangePasswordAsync_ReturnsValidationFailureStatus()
+        {
+            // Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var userAppService = new UserAppService(
+                _config,
+                new UserRepository(mainDbContext),
+                new AuthorizationRepository(authDbContext),
+                _mapper,
+                _emailService,
+                _logger);
+            var changePassword = new ChangeUserPasswordDto
+            {
+                Password = "AAaaa11!",
+                NewPassword = "AAaaa11!"
+            };
+            var httpContext = new DefaultHttpContext();
+
+            //Act
+            var result = await userAppService
+                .ChangePasswordAsync(
+                    changePassword,
+                    httpContext);
+
+            //Assert
+            result.Status.Should().Be(Status.VALIDATION_FAILURE);
+            result.Message.Should().NotBeEmpty();
+        }
+
+        [Fact]
+        public async Task ChangePasswordAsync_ReturnsNotFoundStatus_WhenJwtNotPresent()
+        {
+            // Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var userAppService = new UserAppService(
+                _config,
+                new UserRepository(mainDbContext),
+                new AuthorizationRepository(authDbContext),
+                _mapper,
+                _emailService,
+                _logger);
+            var changePassword = new ChangeUserPasswordDto
+            {
+                Password = "AAaaa11!",
+                NewPassword = "aAaaa11!"
+            };
+            var httpContext = new DefaultHttpContext();
+
+            //Act
+            var result = await userAppService
+                .ChangePasswordAsync(
+                    changePassword,
+                    httpContext);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Message.Should().NotBeEmpty();
         }
     }
 }

@@ -491,7 +491,8 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.ENTITY_FAILURE,
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = _config["Application:ErrorMessages:ChangePassword:PasswordsEquals"],
                     Result = false
                 };
             }
@@ -502,6 +503,7 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:ChangePassword:JwtNotFound"],
                     Result = false
                 };
             }
@@ -517,7 +519,8 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_FOUND,
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:ChangePassword:Unauthorized"],
                     Result = false
                 };
             }
@@ -527,7 +530,8 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_FOUND,
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:ChangePassword:Unauthorized"],
                     Result = false
                 };
             }
@@ -562,12 +566,13 @@ namespace BudgetTracker.Services.AppServices
 
                 if (!await _userRepository.UpdateUserDataAsync(userEntity))
                 {
-                    _logger.LogError($"Unable to save user login attempt: {userEntity}");
+                    _logger.LogError($"Unable to save user change attempt: {userEntity}");
                 }
 
                 return new ServiceStatus<bool>
                 {
                     Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:ChangePassword:Unauthorized"],
                     Result = false
                 };
             }
@@ -589,6 +594,7 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"],
                     Result = false
                 };
             }

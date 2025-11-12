@@ -295,44 +295,49 @@ namespace BudgetTracker.Controllers
         [HttpPost(ApiRoutesConfig.User.PasswordChange)]
         public async Task<IActionResult> ChangeUserPassword(ChangeUserPasswordDto changePassword)
         {
-            var serviceStatus = await _userAppService
+            var serviceResult = await _userAppService
                 .ChangePasswordAsync(changePassword, HttpContext);
-            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+
+            Status serviceStatus = serviceResult.Status;
+            string? message = serviceResult.Message;
+
+            switch (serviceStatus)
             {
-                return BadRequest();
+                case Status.VALIDATION_FAILURE:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.UNAUTHORIZED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.SUSPENDED:
+                    return StatusCode(
+                        403,
+                        _errorResponse.Create403ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.NOT_FOUND:
+                    return NotFound(_errorResponse
+                        .Create404ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.SUCCESS:
+                    return NoContent();
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
             }
-
-            if (serviceStatus.Status == Status.UNAUTHORIZED ||
-                serviceStatus.Status == Status.SUSPENDED)
-            {
-                string message = _config["Application:ErrorMessages:Unauthorized"]!;
-                if (serviceStatus.Status == Status.SUSPENDED)
-                {
-                    message = serviceStatus.Message!;
-                }
-
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        message));
-            }
-
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return NotFound(_errorResponse
-                    .Create404ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:ChallangePassword:NotFound"]));
-            }
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            return NoContent();
         }
     }
 }
