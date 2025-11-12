@@ -249,7 +249,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Code exist or email is confirmed already");
+            responseProblem?.Message.Should().Be("Email is confirmed already");
         }
 
         [Fact]

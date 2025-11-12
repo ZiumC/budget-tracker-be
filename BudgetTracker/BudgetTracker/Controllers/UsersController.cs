@@ -85,11 +85,26 @@ namespace BudgetTracker.Controllers
             _logger.LogInformation($"UserAppService.ConfirmUserEmail status is {serviceStatus.Status}");
 
             if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED)
+                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED ||
+                serviceStatus.Status == Status.LOCKED)
             {
+                string? message = "";
+                switch (serviceStatus.Status)
+                {
+                    case Status.ENTITY_FAILURE:
+                        message = _config["Application:ErrorMessages:ChallangeEmail:BadRequest"] ?? string.Empty;
+                        break;
+                    case Status.LOCKED:
+                        message = serviceStatus.Message;
+                        break;
+                    case Status.EMAIL_NOT_CONFIRMED:
+                        message = _config["Application:ErrorMessages:ChallangeEmail:Unauthorized"] ?? string.Empty;
+                        break;
+                }
+
                 return BadRequest(_errorResponse.Create400ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:ChallangeEmail:Unauthorized"]));
+                    message));
             }
 
             if (serviceStatus.Status == Status.NOT_FOUND)
@@ -130,12 +145,17 @@ namespace BudgetTracker.Controllers
 
             _logger.LogInformation($"UserAppService.RegenerateEmailCodeAsync status is {serviceStatus.Status}");
 
-            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
+                serviceStatus.Status == Status.LOCKED)
             {
+                string? message = serviceStatus.Status == Status.ENTITY_FAILURE ?
+                    _config["Application:ErrorMessages:ChallangeEmail:BadRequest"] ?? string.Empty :
+                    serviceStatus.Message ?? string.Empty;
+
                 return BadRequest(
                     _errorResponse.Create400ErrorModel(
                     HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:ChallangeEmail:BadRequest"]));
+                    message));
             }
 
             if (serviceStatus.Status == Status.NOT_FOUND)

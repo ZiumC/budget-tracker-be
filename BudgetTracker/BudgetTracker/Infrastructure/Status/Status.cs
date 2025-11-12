@@ -22,6 +22,7 @@
         OTP_ALREADY_ACTIVE = 18,
         OTP_ALREADY_DISABLED = 19,
         EMAIL_SEND = 20,
-        SUCCESS_VERIFY_OTP = 21
+        SUCCESS_VERIFY_OTP = 21,
+        LOCKED = 22,
     }
 }
