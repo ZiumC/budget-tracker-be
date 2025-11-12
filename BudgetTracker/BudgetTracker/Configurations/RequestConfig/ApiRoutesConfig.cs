@@ -23,6 +23,7 @@
             public const string Resend = "email/resend";
             public const string PasswordReset = $"password/reset";
             public const string PasswordSet = $"password/set";
+            public const string PasswordChange = $"password/change";
         }
 
         public static class Budget

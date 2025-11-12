@@ -17,7 +17,6 @@ namespace BudgetTracker.Services.AuthServices
     {
         private readonly IAuthorizationRepository _authRepository;
         private readonly IUserRepository _userRepository;
-        private readonly IEmailService _emailService;
         private readonly IConfiguration _config;
         private readonly IMapper _mapper;
         private readonly ILogger _logger;
@@ -36,7 +35,6 @@ namespace BudgetTracker.Services.AuthServices
         {
             _authRepository = authRepository;
             _userRepository = userRepository;
-            _emailService = emailService;
             _mapper = mapper;
             _logger = logger;
             _config = config;
@@ -288,7 +286,7 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.FORBIDDEN,
+                    Status = Status.SUSPENDED,
                     Message = $"{_config["Application:ErrorMessages:Suspended"]} to {suspendedDate}"
                 };
             }

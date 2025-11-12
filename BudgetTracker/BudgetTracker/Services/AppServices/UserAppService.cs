@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Infrastructure.Security;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
@@ -8,6 +9,7 @@ using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
 using BudgetTracker.Services.EmailServices.Interfaces;
+using System.Security.Claims;
 
 namespace BudgetTracker.Services.AppServices
 {
@@ -470,6 +472,47 @@ namespace BudgetTracker.Services.AppServices
             {
                 Status = Status.SUCCESS
             };
+        }
+
+        public async Task<ServiceStatus<bool>> ChangePasswordAsync(
+            ChangeUserPasswordDto changePassword,
+            HttpContext context)
+        {
+            var jwt = TokenHandler.GetTokenFromContext(context);
+            if (jwt == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Result = false
+                };
+            }
+
+            var tokenHandler = new TokenHandler(_config);
+            ClaimsPrincipal tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+
+            var userEmail = tokenPrincipals.Claims
+                .Where(c => c.Type == ClaimTypes.Email)
+                .Select(x => x.Value)
+                .FirstOrDefault();
+            if (userEmail == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            var userData = await _userRepository.GetUserByEmailOrLogin(userEmail);
+            if (userData == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                };
+            }
+
+            throw new NotImplementedException();
         }
     }
 }

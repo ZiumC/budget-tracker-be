@@ -1,13 +1,15 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
+using BudgetTracker.Infrastructure.Authorization.Policies;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Models.ErrorModels;
 using BudgetTracker.Services.AppServices.Interfaces;
-using BudgetTracker.Services.AuthServices.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
+using IAuthorizationService = BudgetTracker.Services.AuthServices.Interfaces.IAuthorizationService;
 
 namespace BudgetTracker.Controllers
 {
@@ -35,7 +37,7 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Registers user to system.
+        /// Register user account.
         /// </summary>
         /// <param name="register">User creditionals</param>
         [SwaggerResponse(204, "No Content")]
@@ -65,7 +67,7 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Confirms user email using challange code
+        /// Confirm user email using code or generate and send new code
         /// </summary>
         /// <param name="challangeEmail"></param>
         /// <returns></returns>
@@ -128,7 +130,7 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Regenerates user challange code.
+        /// Send user code. 
         /// </summary>
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
@@ -174,7 +176,7 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Resets user password and creates temporaty password
+        /// Resets user password and creates temporaty password.
         /// </summary>
         /// <param name="resetPassword">User login and email</param>
         [SwaggerResponse(204, "No Content")]
@@ -235,7 +237,7 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Sets new user password
+        /// Set user password.
         /// </summary>
         /// <param name="password">New user password creditionals</param>
         [SwaggerResponse(204, "No Content")]
@@ -287,6 +289,15 @@ namespace BudgetTracker.Controllers
             }
 
             return NoContent();
+        }
+
+        [Authorize(Roles = AuthorizationPolicies.EmailVerified)]
+        [HttpPost(ApiRoutesConfig.User.PasswordChange)]
+        public async Task<IActionResult> ChangeUserPassword(ChangeUserPasswordDto changePassword)
+        {
+            var serviceStatus = await _userAppService
+                .ChangePasswordAsync(changePassword, HttpContext);
+            return Ok();
         }
     }
 }

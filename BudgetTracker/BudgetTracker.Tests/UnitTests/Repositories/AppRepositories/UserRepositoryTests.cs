@@ -94,6 +94,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
                 Password = "supersecurepass",
                 PasswordSalt = "PasswordSalt",
                 LoginAttempts = 0,
+                ChangeAttempts = 0,
                 IsEmailConfirmed = false,
                 IsEnabled2Fa = false,
             };

@@ -31,6 +31,8 @@ namespace BudgetTracker.DbContexts
                 u.HasIndex(u => u.Email).IsUnique(true);
                 u.Property(u => u.Login).IsRequired().HasMaxLength(150);
                 u.HasIndex(u => u.Login).IsUnique(true);
+                u.Property(u => u.LoginAttempts).IsRequired();
+                u.Property(u => u.ChangeAttempts).IsRequired();
                 u.Property(u => u.Password).IsRequired().HasMaxLength(255);
                 u.Property(u => u.PasswordSalt).IsRequired().HasMaxLength(255);
                 u.Property(u => u.RefreshToken).HasMaxLength(500);
@@ -422,6 +424,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User1.PasswordHash,
                     PasswordSalt = DbSeed.User.User1.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -434,6 +437,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User2.PasswordHash,
                     PasswordSalt = DbSeed.User.User2.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -446,6 +450,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User3.PasswordHash,
                     PasswordSalt = DbSeed.User.User3.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -458,6 +463,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User4.PasswordHash,
                     PasswordSalt = DbSeed.User.User4.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     SuspendedDate = DateTime.Parse("31/12/2026"),
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
@@ -471,6 +477,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User5.PasswordHash,
                     PasswordSalt = DbSeed.User.User5.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -483,6 +490,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User6.PasswordHash,
                     PasswordSalt = DbSeed.User.User6.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = false,
                     IsEnabled2Fa = false
                 });
@@ -495,6 +503,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User7.PasswordHash,
                     PasswordSalt = DbSeed.User.User7.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -507,6 +516,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User8.PasswordHash,
                     PasswordSalt = DbSeed.User.User8.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -519,6 +529,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User9.PasswordHash,
                     PasswordSalt = DbSeed.User.User9.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -531,6 +542,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User10.PasswordHash,
                     PasswordSalt = DbSeed.User.User10.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -543,6 +555,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User11.PasswordHash,
                     PasswordSalt = DbSeed.User.User11.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -555,6 +568,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User12.PasswordHash,
                     PasswordSalt = DbSeed.User.User12.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -567,6 +581,7 @@ namespace BudgetTracker.DbContexts
                     Password = DbSeed.User.User13.PasswordHash,
                     PasswordSalt = DbSeed.User.User13.Salt,
                     LoginAttempts = 0,
+                    ChangeAttempts = 3,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -579,6 +594,7 @@ namespace BudgetTracker.DbContexts
                     Password = "test",
                     PasswordSalt = "test",
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = false,
                     IsEnabled2Fa = false
                 });
@@ -591,6 +607,7 @@ namespace BudgetTracker.DbContexts
                     Password = "test",
                     PasswordSalt = "test",
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = false,
                     IsEnabled2Fa = false
                 });
@@ -603,6 +620,7 @@ namespace BudgetTracker.DbContexts
                     Password = "",
                     PasswordSalt = "",
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
@@ -615,6 +633,7 @@ namespace BudgetTracker.DbContexts
                     Password = "",
                     PasswordSalt = "",
                     LoginAttempts = 0,
+                    ChangeAttempts = 0,
                     IsEmailConfirmed = true,
                     IsEnabled2Fa = false
                 });
