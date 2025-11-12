@@ -291,6 +291,17 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
+
+        /// <summary>
+        /// Change user password.
+        /// </summary>
+        /// <param name="changePassword">User current password and new one</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.User.PasswordChange)]
         public async Task<IActionResult> ChangeUserPassword(ChangeUserPasswordDto changePassword)
