@@ -14,15 +14,15 @@
             public const string Entroll2Fa = "2fa/enroll";
             public const string Enable2Fa = "2fa/enable";
             public const string Disable2Fa = "2fa/disable";
-            public const string PasswordReset = $"password/reset";
-            public const string PasswordSet = $"password/set";
         }
 
         public static class User
         {
             public const string Register = "register";
-            public const string Confirm = "confirm";
-            public const string Resend = "resend";
+            public const string Confirm = "email/confirm";
+            public const string Resend = "email/resend";
+            public const string PasswordReset = $"password/reset";
+            public const string PasswordSet = $"password/set";
         }
 
         public static class Budget

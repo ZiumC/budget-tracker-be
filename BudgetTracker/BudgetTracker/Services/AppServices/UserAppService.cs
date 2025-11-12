@@ -3,6 +3,7 @@ using BudgetTracker.Infrastructure.Security;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
 using BudgetTracker.Models.DatabaseModels.MainDb;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Repositories.Interfaces;
 using BudgetTracker.Services.AppServices.Interfaces;
@@ -15,11 +16,13 @@ namespace BudgetTracker.Services.AppServices
         private readonly IUserRepository _userRepository;
         private readonly IAuthorizationRepository _authRepository;
         private readonly IEmailService _emailService;
+        private readonly IConfiguration _config;
         private readonly IMapper _mapper;
         private readonly ILogger _logger;
         private readonly string _passwordPepper;
         private readonly int _emailChallangeValidInMunutes;
         private readonly bool _useSmtp;
+        private readonly int _passChallangeExpiriationInMinutes;
 
         public UserAppService(
             IConfiguration config,
@@ -31,6 +34,7 @@ namespace BudgetTracker.Services.AppServices
         {
             _userRepository = userRepository;
             _authRepository = authRepository;
+            _config = config;
             _mapper = mapper;
             _logger = logger;
             _emailService = emailService;
@@ -38,6 +42,7 @@ namespace BudgetTracker.Services.AppServices
             _passwordPepper = config["Application:PasswordPepper"]!;
             _emailChallangeValidInMunutes = config.GetValue<int>("Application:EmailChallangeValidInMinutes");
             _useSmtp = config.GetValue<bool>("Application:Smtp:UseSmtp");
+            _passChallangeExpiriationInMinutes = config.GetValue<int>("Application:PassChallangeValidInMinutes");
         }
 
         public async Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register)
@@ -242,6 +247,213 @@ namespace BudgetTracker.Services.AppServices
                     _logger.LogError($"Exception occured during email send {ex.Message}");
                 }
             }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> ResetPasswordAsync(ResetPasswordDto resetPasswordRequest)
+        {
+            var email = _mapper.Map<string>(
+                resetPasswordRequest,
+                opt => opt.Items["Field"] = "email");
+            var login = _mapper.Map<string>(
+                resetPasswordRequest,
+                opt => opt.Items["Field"] = "login");
+
+            var userEntity = await _userRepository
+                .GetUserByEmailOrLogin(email);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
+
+            if (!userEntity.Login.Equals(login) ||
+                !userEntity.Email.Equals(email))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED
+                };
+            }
+
+            DateTime? suspendedDate = userEntity.SuspendedDate;
+            if (suspendedDate != null && suspendedDate.Value > DateTime.Now)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.SUSPENDED,
+                    Message = $"{_config["Application:ErrorMessages:Suspended"]} to {suspendedDate}"
+                };
+            }
+
+            var challangeEntity = await _authRepository
+                .GetChallangePasswordAsync(email);
+            if (challangeEntity != null)
+            {
+
+                if (challangeEntity.ExpiriationDate > DateTime.Now)
+                {
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.CONFLICT
+                    };
+                }
+                else
+                {
+                    await _authRepository.DeleteChallangePasswordModelAsync(challangeEntity);
+                }
+            }
+
+            bool wasEnanled2Fa = userEntity.IsEnabled2Fa;
+
+            userEntity.Password = "";
+            userEntity.PasswordSalt = "";
+            userEntity.RefreshToken = null;
+            userEntity.TotpSecret = null;
+            userEntity.IsEnabled2Fa = false;
+
+            bool isUserUpdated = await _userRepository
+                .UpdateUserDataAsync(userEntity);
+            if (isUserUpdated)
+            {
+                var passwordChallange = _mapper.Map<ChallangePasswordModel>(userEntity);
+                passwordChallange.ChallangePassword = Security.GeneratePassword();
+                passwordChallange.ExpiriationDate = DateTime.Now.AddMinutes(_passChallangeExpiriationInMinutes);
+                await _authRepository.SaveChallangePasswordAsync(passwordChallange);
+
+                try
+                {
+                    await _emailService.SendChallangePasswordAsync(
+                        userEntity,
+                        passwordChallange,
+                        wasEnanled2Fa);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"Exception occured during email send {ex.Message}");
+                }
+            }
+            else
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> SetPasswordAsync(SetPasswordDto setPasswordRequest)
+        {
+            var email = _mapper.Map<string>(
+                setPasswordRequest,
+                opt => opt.Items["Field"] = "email");
+            var login = _mapper.Map<string>(
+                setPasswordRequest,
+                opt => opt.Items["Field"] = "login");
+            var challangePassword = _mapper.Map<string>(
+                setPasswordRequest,
+                opt => opt.Items["Field"] = "challangePass");
+            var password = _mapper.Map<string>(
+                setPasswordRequest,
+                opt => opt.Items["Field"] = "pass");
+
+            var passwordChallange = await _authRepository
+                .GetChallangePasswordAsync(email);
+            if (passwordChallange == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = "Challange not found"
+                };
+            }
+
+            var userEntity = await _userRepository
+                .GetUserByEmailOrLogin(email);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = "User not found"
+                };
+            }
+
+            if (passwordChallange.ExpiriationDate < DateTime.Now)
+            {
+                await _authRepository
+                    .DeleteChallangePasswordModelAsync(passwordChallange);
+
+                var newPasswordChallange = _mapper.Map<ChallangePasswordModel>(userEntity);
+                newPasswordChallange.ChallangePassword = Security.GeneratePassword();
+                newPasswordChallange.ExpiriationDate = DateTime.Now.AddMinutes(_passChallangeExpiriationInMinutes);
+                await _authRepository.SaveChallangePasswordAsync(newPasswordChallange);
+
+                try
+                {
+                    await _emailService.ResendChallangePassword(
+                        userEntity,
+                        newPasswordChallange);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"Exception occured during email send {ex.Message}");
+                }
+
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.EXPIRED
+                };
+            }
+
+            if (!passwordChallange.ChallangePassword.Equals(challangePassword))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Message = "Challange password not match"
+                };
+            }
+
+            if (!userEntity.Email.Equals(email) ||
+                !userEntity.Login.Equals(login))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Message = "User login and email not match"
+                };
+            }
+
+            string salt = Security.GenerateSalt();
+            userEntity.PasswordSalt = salt;
+            userEntity.Password = Security.HashPassword(
+                password,
+                salt,
+                _passwordPepper);
+            bool isUserUpdated = await _userRepository
+                .UpdateUserDataAsync(userEntity);
+
+            if (!isUserUpdated)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE
+                };
+            }
+
+            await _authRepository.DeleteChallangePasswordModelAsync(passwordChallange);
 
             return new ServiceStatus<bool>
             {

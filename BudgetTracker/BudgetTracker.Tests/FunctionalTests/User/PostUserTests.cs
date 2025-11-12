@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
 using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
@@ -125,7 +126,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         public async Task Should_ReturnGone_WhenChallangeIsExpired()
         {
             //Arrange
-            string confirmUri = "/api/Users/confirm";
+            string confirmUri = "/api/Users/email/confirm";
             var emailChallangeDto = new ChallangeEmailDto
             {
                 Email = DbSeed.ChallangeEmail.Expired.Email,
@@ -146,7 +147,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         public async Task Should_ReturnGone_WhenChallangeIsNotExpired()
         {
             //Arrange
-            string confirmUri = "/api/Users/confirm";
+            string confirmUri = "/api/Users/email/confirm";
             var emailChallangeDto = new ChallangeEmailDto
             {
                 Email = DbSeed.ChallangeEmail.NotExpired.Email,
@@ -167,7 +168,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         public async Task Should_ReturnBadRequest_WhenChallangeIsInvalid()
         {
             //Arrange
-            string confirmUri = "/api/Users/confirm";
+            string confirmUri = "/api/Users/email/confirm";
             var emailChallangeDto = new ChallangeEmailDto
             {
                 Email = DbSeed.ChallangeEmail.NotExpired.Email,
@@ -194,7 +195,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         public async Task Should_ReturnUnprocessableEntity_WhenCodeIsInvalid()
         {
             //Arrange
-            string confirmUri = "/api/Users/confirm";
+            string confirmUri = "/api/Users/email/confirm";
             var emailChallangeDto = new ChallangeEmailDto
             {
                 Email = DbSeed.ChallangeEmail.NotExpired.Email,
@@ -215,7 +216,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         public async Task Should_ReturnNotFound_WhenEmailNotExistInHeader()
         {
             //Arrange
-            string resendUri = "/api/Users/resend";
+            string resendUri = "/api/Users/email/resend";
 
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
@@ -235,7 +236,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         public async Task Should_ReturnBadRequest_WhenIsConfirmedEmai()
         {
             //Arrange
-            string resendUri = "/api/Users/resend";
+            string resendUri = "/api/Users/email/resend";
             _client.DefaultRequestHeaders.Add("x-email-confirm", DbSeed.User.User5.Email);
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
@@ -255,7 +256,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         public async Task Should_ReturnNotFound_WhenUserNotExist()
         {
             //Arrange
-            string resendUri = "/api/Users/resend";
+            string resendUri = "/api/Users/email/resend";
             _client.DefaultRequestHeaders.Add("x-email-confirm", "duperLongAndExtraPassword@a.aa");
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
@@ -275,7 +276,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         public async Task Should_ReturnBadRequest_WhenChallangeCodeIsNotExpired()
         {
             //Arrange
-            string resendUri = "/api/Users/resend";
+            string resendUri = "/api/Users/email/resend";
             _client.DefaultRequestHeaders.Add("x-email-confirm", DbSeed.ChallangeEmail.NotExpired.Email);
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
@@ -295,7 +296,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         public async Task Should_ReturnBadRequest_WhenChallangeCodeIsExpired()
         {
             //Arrange
-            string resendUri = "/api/Users/resend";
+            string resendUri = "/api/Users/email/resend";
             _client.DefaultRequestHeaders.Add("x-email-confirm", DbSeed.ChallangeEmail.Expired.Email);
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
@@ -309,6 +310,242 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Code exist or email is confirmed already");
+        }
+
+        [Fact]
+        public async Task Should_ReturnOk_WhenUserResetsAndSetNewPassword()
+        {
+            //Arrange
+            string setPassUri = "/api/Users/password/set";
+            string loginUri = "/api/Auth/login";
+            var password = new SetPasswordDto
+            {
+                Login = DbSeed.ChallangePassword.NotExpired.Login,
+                Email = DbSeed.ChallangePassword.NotExpired.Email,
+                NewPassword = "aaaAA1@!1",
+                ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
+            };
+            var loginCreditionals = new LoginDto
+            {
+                EmailOrLogin = password.Login,
+                Password = password.NewPassword
+            };
+
+            //Act
+            var setPassResponse = await _client
+                .PostAsJsonAsync(setPassUri, password);
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUri, loginCreditionals);
+
+            //Assert
+            setPassResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        [Fact]
+        public async Task Should_ReturnGone_WhenChallangeExpired()
+        {
+            //Arrange
+            string setPassUri = "/api/Users/password/set";
+            var password = new SetPasswordDto
+            {
+                Login = DbSeed.ChallangePassword.Expired.Login,
+                Email = DbSeed.ChallangePassword.Expired.Email,
+                NewPassword = "aaaAA1@!1",
+                ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(setPassUri, password);
+
+            //Assert
+            response.StatusCode.Should().Be(HttpStatusCode.Gone);
+            var responseProblem = await response.GetProblemDetailsAsync();
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Gone");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status410Gone);
+            responseProblem?.Message.Should().Be("Temporaty password has expired");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_WhenChallangeNotFound()
+        {
+            //Arrange
+            string setPassUri = "/api/Users/password/set";
+            var password = new SetPasswordDto
+            {
+                Login = "abby1",
+                Email = "grabby@aa.aa",
+                NewPassword = "aaaAA1@!1",
+                ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(setPassUri, password);
+
+            //Assert
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            var responseProblem = await response.GetProblemDetailsAsync();
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().Be("User or temporaty password not found");
+        }
+
+        [Fact]
+        public async Task Should_ReturnUnauthorized_WhenChallangePasswordIsInvalid()
+        {
+            //Arrange
+            string setPassUri = "/api/Users/password/set";
+            var password = new SetPasswordDto
+            {
+                Login = DbSeed.ChallangePassword.NotExpired.Login,
+                Email = DbSeed.ChallangePassword.NotExpired.Email,
+                NewPassword = "aaaAA11!",
+                ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword.ToUpper()
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(setPassUri, password);
+
+            //Assert
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            var responseProblem = await response.GetProblemDetailsAsync();
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unauthorized");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+            responseProblem?.Message.Should().Be("User email, login or temporaty password is invalid");
+        }
+
+        [Fact]
+        public async Task ResetPassword_ReturnNotFound_WhenUserNotExist()
+        {
+            //Arrange
+            string resetPasswordUri = "/api/Users/password/reset";
+            var resetPasswordRequest = new PasswordBase
+            {
+                Email = "SBEve@ww.aa",
+                Login = "AbbAAA11",
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(
+                    resetPasswordUri,
+                    resetPasswordRequest);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+        }
+
+        [Fact]
+        public async Task ResetPassword_ReturnUnauthorized_WhenUserIsSuspended()
+        {
+            //Arrange
+            string resetPasswordUri = "/api/Users/password/reset";
+            var resetPasswordRequest = new PasswordBase
+            {
+                Email = DbSeed.User.User4.Email,
+                Login = DbSeed.User.User4.Login,
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(
+                    resetPasswordUri,
+                    resetPasswordRequest);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unauthorized");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+        }
+
+        [Fact]
+        public async Task ResetPassword_ReturnUnauthorized_WhenUserLoginNotMatch()
+        {
+            //Arrange
+            string resetPasswordUri = "/api/Users/password/reset";
+            var resetPasswordRequest = new PasswordBase
+            {
+                Email = DbSeed.User.User5.Email,
+                Login = DbSeed.User.User5.Login.ToUpper()
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(
+                    resetPasswordUri,
+                    resetPasswordRequest);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unauthorized");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+        }
+
+        [Fact]
+        public async Task ResetPassword_ReturnNoContent_WhenChallangeNotExpired()
+        {
+            //Arrange
+            string resetPasswordUri = "/api/Users/password/reset";
+            var resetPasswordRequest = new PasswordBase
+            {
+                Email = DbSeed.User.User3.Email,
+                Login = DbSeed.User.User3.Login
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(
+                    resetPasswordUri,
+                    resetPasswordRequest);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task ResetPassword_ReturnBadRequest_WhenChallangeNotExpired()
+        {
+            //Arrange
+            string resetPasswordUri = "/api/Users/password/reset";
+            var resetPasswordRequest = new PasswordBase
+            {
+                Email = DbSeed.ChallangePassword.NotExpired.Email,
+                Login = DbSeed.ChallangePassword.NotExpired.Login
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(
+                    resetPasswordUri,
+                    resetPasswordRequest);
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
     }
 }
