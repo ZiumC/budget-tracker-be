@@ -1,4 +1,5 @@
 ﻿using BudgetTracker.Configurations.RequestConfig;
+using BudgetTracker.Infrastructure.Authorization.Policies;
 using BudgetTracker.Infrastructure.Requests.Utils;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.Auth;
@@ -290,13 +291,12 @@ namespace BudgetTracker.Controllers
             return NoContent();
         }
 
-        [Authorize]
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.User.PasswordChange)]
         public async Task<IActionResult> ChangeUserPassword(ChangeUserPasswordDto changePassword)
         {
             var serviceStatus = await _userAppService
                 .ChangePasswordAsync(changePassword, HttpContext);
-
             if (serviceStatus.Status == Status.ENTITY_FAILURE)
             {
                 return BadRequest();

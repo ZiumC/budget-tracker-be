@@ -480,6 +480,22 @@ namespace BudgetTracker.Services.AppServices
             ChangeUserPasswordDto changePassword,
             HttpContext context)
         {
+            string password = _mapper.Map<string>(
+                changePassword,
+                context => context.Items["Field"] = "pass");
+            string newPassword = _mapper.Map<string>(
+                changePassword,
+                context => context.Items["Field"] = "newPass");
+
+            if (password.Equals(newPassword))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false
+                };
+            }
+
             var jwt = TokenHandler.GetTokenFromContext(context);
             if (jwt == null)
             {
@@ -527,13 +543,12 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            string password = _mapper.Map<string>(changePassword);
-            string hashedPassword = Security.HashPassword(
+            string hashedCurrentPassword = Security.HashPassword(
                 password,
                 userEntity.PasswordSalt,
                 _passwordPepper);
 
-            if (!hashedPassword.Equals(userEntity.Password))
+            if (!hashedCurrentPassword.Equals(userEntity.Password))
             {
                 if (userEntity.ChangeAttempts >= 3)
                 {
@@ -557,6 +572,13 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            string salt = Security.GenerateSalt();
+            userEntity.Password = Security.HashPassword(
+                newPassword,
+                salt,
+                _passwordPepper);
+
+            userEntity.PasswordSalt = salt;
             userEntity.ChangeSuspendedDate = null;
             userEntity.ChangeAttempts = 0;
             bool isUserUpdated = await _userRepository
@@ -573,7 +595,7 @@ namespace BudgetTracker.Services.AppServices
 
             return new ServiceStatus<bool>
             {
-                Status = Status.AUTHENTICATED,
+                Status = Status.SUCCESS,
                 Result = true
             };
         }
