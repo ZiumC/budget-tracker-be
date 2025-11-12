@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251103140305_Task-179_AddedMoreDbSeed")]
-    partial class Task179_AddedMoreDbSeed
+    [Migration("20251112172951_Task-196_AlteredUserTableAddedColumns")]
+    partial class Task196_AlteredUserTableAddedColumns
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -358,6 +358,12 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int>("ChangeAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ChangeSuspendedDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -412,6 +418,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
+                            ChangeAttempts = 0,
                             Email = "te1@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -423,6 +430,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"),
+                            ChangeAttempts = 0,
                             Email = "te2@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -434,6 +442,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"),
+                            ChangeAttempts = 0,
                             Email = "te3@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -445,6 +454,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e"),
+                            ChangeAttempts = 0,
                             Email = "te4@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -457,6 +467,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("248aa68b-c11c-4294-9891-30d9844b4070"),
+                            ChangeAttempts = 0,
                             Email = "te5@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -468,6 +479,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("63c36efe-9632-4e61-a189-d242947b380d"),
+                            ChangeAttempts = 0,
                             Email = "te6@test.pl",
                             IsEmailConfirmed = false,
                             IsEnabled2Fa = false,
@@ -479,6 +491,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("7a521951-07c7-413f-8803-972a0e11acd1"),
+                            ChangeAttempts = 0,
                             Email = "te7@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -490,6 +503,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("b792fd12-dafe-4aba-9d19-0b6e1327f163"),
+                            ChangeAttempts = 0,
                             Email = "te8@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -501,6 +515,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("232e0cc7-3864-43e9-bb7b-ae62d7a0e65b"),
+                            ChangeAttempts = 0,
                             Email = "te9@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -512,6 +527,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("5ff677bd-94ed-4d26-aeca-2ab4ebd576e9"),
+                            ChangeAttempts = 0,
                             Email = "te10@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -523,6 +539,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("2226d242-0ec0-4aae-8f59-9bcbd3de30e0"),
+                            ChangeAttempts = 0,
                             Email = "te11@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -534,6 +551,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("d6d14d5b-dec1-4a1d-bc0a-0078facc9b82"),
+                            ChangeAttempts = 0,
                             Email = "te12@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -545,6 +563,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("1f2e081a-7809-4edb-a56c-25ebad0f2698"),
+                            ChangeAttempts = 3,
                             Email = "te13@test.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
@@ -556,6 +575,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
+                            ChangeAttempts = 0,
                             Email = "Test@user111.pl",
                             IsEmailConfirmed = false,
                             IsEnabled2Fa = false,
@@ -567,6 +587,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"),
+                            ChangeAttempts = 0,
                             Email = "Test@user112.pl",
                             IsEmailConfirmed = false,
                             IsEnabled2Fa = false,
@@ -578,7 +599,8 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"),
-                            Email = "Test@user113.pl",
+                            ChangeAttempts = 0,
+                            Email = "Test113@ww.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
                             Login = "TestUser113",
@@ -589,7 +611,8 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         new
                         {
                             Id = new Guid("4648f576-cd01-4342-ba8c-f96400769179"),
-                            Email = "Test@user114.pl",
+                            ChangeAttempts = 0,
+                            Email = "Test114@ww.pl",
                             IsEmailConfirmed = true,
                             IsEnabled2Fa = false,
                             Login = "TestUser114",
