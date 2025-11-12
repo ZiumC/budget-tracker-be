@@ -75,6 +75,7 @@ namespace BudgetTracker.Services.AppServices
                 var emailChallange = _mapper.Map<ChallangeEmailModel>(userToCreate);
                 emailChallange.ChallangeCode = Security.GenerateChallangeCode();
                 emailChallange.ExpiriationDate = DateTime.Now.AddMinutes(_emailChallangeValidInMunutes);
+                emailChallange.LockDate = DateTime.Now.AddMinutes(_resendEmailLockInMinutes);
                 await _authRepository.SaveChallangeEmailAsync(emailChallange);
 
                 if (_useSmtp)
@@ -133,15 +134,6 @@ namespace BudgetTracker.Services.AppServices
 
             var challangeEntity = await _authRepository
                 .GetChallangeEmailAsync(emailToConfirm);
-            if (challangeEntity != null && challangeEntity.LockDate > DateTime.Now)
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.LOCKED,
-                    Message = $"{_config["Application:ErrorMessages:ChallangeEmail:ResendLock"]} {challangeEntity.LockDate}"
-                };
-            }
-
             if (challangeEntity == null || challangeEntity.ExpiriationDate < DateTime.Now)
             {
                 if (challangeEntity != null)
@@ -153,7 +145,7 @@ namespace BudgetTracker.Services.AppServices
                 var newChallange = _mapper.Map<ChallangeEmailModel>(userEntity);
                 newChallange.ChallangeCode = Security.GenerateChallangeCode();
                 newChallange.ExpiriationDate = DateTime.Now.AddDays(_emailChallangeValidInMunutes);
-                newChallange.LockDate = DateTime.Now.AddMinutes(1);
+                newChallange.LockDate = DateTime.Now.AddMinutes(_resendEmailLockInMinutes);
                 await _authRepository.SaveChallangeEmailAsync(newChallange);
 
                 if (_useSmtp)
