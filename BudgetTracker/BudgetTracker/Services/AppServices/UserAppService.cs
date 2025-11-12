@@ -24,6 +24,7 @@ namespace BudgetTracker.Services.AppServices
         private readonly string _passwordPepper;
         private readonly int _emailChallangeValidInMunutes;
         private readonly int _passChallangeExpiriationInMinutes;
+        private readonly int _changePassSuspenctionInMunutes;
         private readonly int _resendEmailLockInMinutes;
         private readonly bool _useSmtp;
 
@@ -44,9 +45,10 @@ namespace BudgetTracker.Services.AppServices
 
             _passwordPepper = config["Application:PasswordPepper"]!;
             _emailChallangeValidInMunutes = config.GetValue<int>("Application:EmailChallangeValidInMinutes");
-            _useSmtp = config.GetValue<bool>("Application:Smtp:UseSmtp");
             _passChallangeExpiriationInMinutes = config.GetValue<int>("Application:PassChallangeValidInMinutes");
+            _useSmtp = config.GetValue<bool>("Application:Smtp:UseSmtp");
             _resendEmailLockInMinutes = config.GetValue<int>("Application:LockInMinutes");
+            _changePassSuspenctionInMunutes = config.GetValue<int>("Application:PassChangeSuspencionInMunuites");
         }
 
         public async Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register)
@@ -500,19 +502,80 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND,
+                    Result = false
                 };
             }
 
-            var userData = await _userRepository.GetUserByEmailOrLogin(userEmail);
-            if (userData == null)
+            var userEntity = await _userRepository.GetUserByEmailOrLogin(userEmail);
+            if (userEntity == null)
             {
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND,
+                    Result = false
                 };
             }
 
-            throw new NotImplementedException();
+            DateTime? changeSuspendedDate = userEntity.ChangeSuspendedDate;
+            if (changeSuspendedDate.HasValue && changeSuspendedDate.Value > DateTime.Now)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.SUSPENDED,
+                    Message = $"{_config["Application:ErrorMessages:ChangePassword:Suspended"]} to {changeSuspendedDate}",
+                    Result = false
+                };
+            }
+
+            string password = _mapper.Map<string>(changePassword);
+            string hashedPassword = Security.HashPassword(
+                password,
+                userEntity.PasswordSalt,
+                _passwordPepper);
+
+            if (!hashedPassword.Equals(userEntity.Password))
+            {
+                if (userEntity.ChangeAttempts >= 3)
+                {
+                    userEntity.ChangeSuspendedDate = DateTime.Now.AddMinutes(_changePassSuspenctionInMunutes);
+                    userEntity.ChangeAttempts = 0;
+                }
+                else
+                {
+                    userEntity.ChangeAttempts++;
+                }
+
+                if (!await _userRepository.UpdateUserDataAsync(userEntity))
+                {
+                    _logger.LogError($"Unable to save user login attempt: {userEntity}");
+                }
+
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Result = false
+                };
+            }
+
+            userEntity.ChangeSuspendedDate = null;
+            userEntity.ChangeAttempts = 0;
+            bool isUserUpdated = await _userRepository
+                .UpdateUserDataAsync(userEntity);
+            if (!isUserUpdated)
+            {
+                _logger.LogError($"Unable to update user data: {userEntity}");
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Result = false
+                };
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.AUTHENTICATED,
+                Result = true
+            };
         }
     }
 }
