@@ -273,6 +273,40 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
+        public async Task Should_ReturnBadRequest_WhenLockIsActive()
+        {
+            //Arrange
+            string registerUri = "/api/Users/register";
+            string resendUri = "/api/Users/email/resend";
+            var registrationForm = new RegisterUserDto
+            {
+                Email = "testEmail@aa.aaa",
+                Login = "teEmail",
+                Password = "aaaAAA11!"
+            };
+            _client.DefaultRequestHeaders.Add("x-email-confirm", registrationForm.Email);
+
+            //Act
+            var registerResponse = await _client
+                .PostAsJsonAsync(registerUri, registrationForm);
+
+            var resendReposne = await _client
+                .PostAsJsonAsync(resendUri, "");
+
+            //Assert
+            resendReposne.Should().NotBeNull();
+            registerResponse.Should().NotBeNull();
+            resendReposne.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            registerResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            var responseProblem = await resendReposne.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Contain("Unable to resend code, wait untill");
+        }
+
+        [Fact]
         public async Task Should_ReturnNoContent_WhenChallangeCodeIsExpired()
         {
             //Arrange

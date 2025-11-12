@@ -85,17 +85,13 @@ namespace BudgetTracker.Controllers
             _logger.LogInformation($"UserAppService.ConfirmUserEmail status is {serviceStatus.Status}");
 
             if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED ||
-                serviceStatus.Status == Status.LOCKED)
+                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED)
             {
                 string? message = "";
                 switch (serviceStatus.Status)
                 {
                     case Status.ENTITY_FAILURE:
                         message = _config["Application:ErrorMessages:ChallangeEmail:BadRequest"] ?? string.Empty;
-                        break;
-                    case Status.LOCKED:
-                        message = serviceStatus.Message;
                         break;
                     case Status.EMAIL_NOT_CONFIRMED:
                         message = _config["Application:ErrorMessages:ChallangeEmail:Unauthorized"] ?? string.Empty;
@@ -138,7 +134,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.Resend)]
-        public async Task<IActionResult> RegenerateUserCode()
+        public async Task<IActionResult> ResendUserCode()
         {
             var serviceStatus = await _userAppService
                 .ResendEmailCodeAsync(HttpContext);
