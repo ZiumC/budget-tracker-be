@@ -8,14 +8,14 @@
         {
             public const string Me = "me";
             public const string Login = $"login";
+            public const string Logout = $"logout";
             public const string Refresh = $"jwt/refresh";
-            public const string Recovation = $"jwt/revoke";
-            public const string PasswordReset = $"password/reset";
-            public const string PasswordSet = $"password/set";
             public const string VerifyOtp = "2fa/verify-otp";
             public const string Entroll2Fa = "2fa/enroll";
             public const string Enable2Fa = "2fa/enable";
             public const string Disable2Fa = "2fa/disable";
+            public const string PasswordReset = $"password/reset";
+            public const string PasswordSet = $"password/set";
         }
 
         public static class User

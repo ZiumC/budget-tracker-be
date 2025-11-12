@@ -22,8 +22,8 @@
                 Id = new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"),
                 ExpiriationDate = DateTime.Parse("31/10/2030"),
                 Login = "TestUser113",
-                Email = "Test@user113.pl",
-                ChallangePassword = "challange1"
+                Email = "Test113@ww.pl",
+                ChallangePassword = "AGtFppGfuorTafQ"
             };
 
             public ChallangePass Expired = new ChallangePass
@@ -31,8 +31,8 @@
                 Id = new Guid("4648f576-cd01-4342-ba8c-f96400769179"),
                 ExpiriationDate = DateTime.Parse("31/10/2024"),
                 Login = "TestUser114",
-                Email = "Test@user114.pl",
-                ChallangePassword = "challange2"
+                Email = "Test114@ww.pl",
+                ChallangePassword = "AGtFgfGfuorTafG"
             };
 
             public class ChallangePass

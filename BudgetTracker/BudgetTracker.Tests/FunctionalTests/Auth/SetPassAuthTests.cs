@@ -25,7 +25,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             {
                 Login = DbSeed.ChallangePassword.NotExpired.Login,
                 Email = DbSeed.ChallangePassword.NotExpired.Email,
-                NewPassword = "MySuper@!1",
+                NewPassword = "aaaAA1@!1",
                 ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
             };
             var loginCreditionals = new LoginDto
@@ -54,7 +54,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             {
                 Login = DbSeed.ChallangePassword.Expired.Login,
                 Email = DbSeed.ChallangePassword.Expired.Email,
-                NewPassword = "MySuper@!1",
+                NewPassword = "aaaAA1@!1",
                 ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
             };
 
@@ -79,9 +79,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string setPassUri = "/api/Auth/password/set";
             var password = new SetPasswordDto
             {
-                Login = Guid.NewGuid().ToString(),
-                Email = Guid.NewGuid().ToString(),
-                NewPassword = "MySuper@!1",
+                Login = "abby1",
+                Email = "grabby@aa.aa",
+                NewPassword = "aaaAA1@!1",
                 ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
             };
 
@@ -108,7 +108,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             {
                 Login = DbSeed.ChallangePassword.NotExpired.Login,
                 Email = DbSeed.ChallangePassword.NotExpired.Email,
-                NewPassword = "MySuper@!1",
+                NewPassword = "aaaAA11!",
                 ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword.ToUpper()
             };
 

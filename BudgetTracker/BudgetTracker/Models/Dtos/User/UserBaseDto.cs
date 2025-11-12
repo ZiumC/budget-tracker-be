@@ -7,13 +7,13 @@ namespace BudgetTracker.Models.Dtos.User
         [Required(ErrorMessage = "Field is required.")]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
         [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
-        [RegularExpression("^[\\w\\-\\.]+@([\\w-]+\\.)+[\\w-]{2,}$", ErrorMessage = "Provided email is invalid")]
+        [RegularExpression("^([\\w\\-\\.]+)@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.)|(([\\w-]+\\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\\]?)$", ErrorMessage = "Provided email is invalid")]
         public required string Email { get; set; }
 
         [Required(ErrorMessage = "Field is required.")]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
         [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
-        [RegularExpression("^[\\w\\-\\.]+@([\\w-]+\\.)+[\\w-]{2,}$|[\\w\\-\\.]+", ErrorMessage = "Provided login is invalid")]
+        [RegularExpression("^([a-zA-Z0-9]{1,})$", ErrorMessage = "Provided login is invalid")]
         public required string Login { get; set; }
     }
 

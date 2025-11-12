@@ -22,8 +22,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             string resetPasswordUri = "/api/Auth/password/reset";
             var resetPasswordRequest = new PasswordBase
             {
-                Email = Guid.NewGuid().ToString(),
-                Login = Guid.NewGuid().ToString(),
+                Email = "SBEve@ww.aa",
+                Login = "AbbAAA11",
             };
 
             //Act
