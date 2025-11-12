@@ -96,7 +96,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Conflict");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status409Conflict);
-            responseProblem?.Message.Should().Be("Resource already exist");
+            responseProblem?.Message.Should().Be("Email already exist");
         }
 
         [Fact]

@@ -37,6 +37,101 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
+        /// When user has not enabled 2fa - returns access and refresh tokens.
+        /// When user has enabled 2fa - returns 204 No Content.
+        /// </summary>
+        /// <param name="login">User credentials</param>
+        [SwaggerResponse(200, "Ok", typeof(JwtDto))]
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [HttpPost(ApiRoutesConfig.Auth.Login)]
+        public async Task<IActionResult> Login(LoginDto login)
+        {
+            var serviceStatus = await _authService
+                .AuthenticateUserAsync(login);
+
+            _logger.LogInformation($"AuthService.AuthenticateUserAsync service status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status == Status.UNAUTHORIZED ||
+                serviceStatus.Status == Status.NOT_FOUND ||
+                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED ||
+                serviceStatus.Status == Status.SUSPENDED)
+            {
+                string message = _config["Application:ErrorMessages:Unauthorized"]!;
+                if (serviceStatus.Status == Status.SUSPENDED)
+                {
+                    message = serviceStatus.Message!;
+                }
+
+                return Unauthorized(_errorResponse
+                    .Create401ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
+            }
+
+            switch (serviceStatus.Status)
+            {
+                case Status.AUTHENTICATED:
+                    _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
+                    return Ok(serviceStatus.Result);
+
+                case Status.SUCCESS_VERIFY_OTP:
+                    return NoContent();
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+        }
+
+        /// <summary>
+        /// Revocate Jwt present in cookies or headers
+        /// </summary>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
+        [HttpPost(ApiRoutesConfig.Auth.Logout)]
+        public async Task<IActionResult> RevocateToken()
+        {
+            var serviceStatus = await _authService
+                .RevocateTokenAsync(HttpContext);
+
+            _logger.LogInformation($"AuthService.RevocateTokenAsync service status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.NOT_FOUND ||
+                serviceStatus.Status == Status.ENTITY_FAILURE)
+            {
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path,
+                        _config["Application:ErrorMessages:TokenNotExist"]));
+            }
+
+
+            if (serviceStatus.Status != Status.SUCCESS)
+            {
+                return StatusCode(
+                    512,
+                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            _authService.DeleteAuthorizationCookies(HttpContext);
+
+            return NoContent();
+        }
+
+        /// <summary>
         /// Refreshes user access token
         /// </summary>
         /// <param name="jwt">User access and refresh tokens</param>
@@ -102,149 +197,6 @@ namespace BudgetTracker.Controllers
             _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
 
             return Ok(serviceStatus.Result);
-        }
-
-        /// <summary>
-        /// When user has not enabled 2fa - returns access and refresh tokens.
-        /// When user has enabled 2fa - returns 204 No Content.
-        /// </summary>
-        /// <param name="login">User credentials</param>
-        [SwaggerResponse(200, "Ok", typeof(JwtDto))]
-        [SwaggerResponse(204, "No Content")]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.Auth.Login)]
-        public async Task<IActionResult> Login(LoginDto login)
-        {
-            var serviceStatus = await _authService
-                .AuthenticateUserAsync(login);
-
-            _logger.LogInformation($"AuthService.AuthenticateUserAsync service status is {serviceStatus.Status}");
-
-            if (serviceStatus.Status == Status.ENTITY_FAILURE)
-            {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path));
-            }
-
-            if (serviceStatus.Status == Status.UNAUTHORIZED ||
-                serviceStatus.Status == Status.NOT_FOUND ||
-                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED ||
-                serviceStatus.Status == Status.SUSPENDED)
-            {
-                string message = _config["Application:ErrorMessages:Unauthorized"]!;
-                if (serviceStatus.Status == Status.SUSPENDED)
-                {
-                    message = serviceStatus.Message!;
-                }
-
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        message));
-            }
-
-            switch (serviceStatus.Status)
-            {
-                case Status.AUTHENTICATED:
-                    _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
-                    return Ok(serviceStatus.Result);
-
-                case Status.SUCCESS_VERIFY_OTP:
-                    return NoContent();
-
-                default:
-                    return StatusCode(
-                        512,
-                        _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-        }
-
-        /// <summary>
-        /// When user has enabled 2fa - returns access and refresh tokens.
-        /// </summary>
-        /// <param name="verify">User credentials</param>
-        [SwaggerResponse(200, "Ok", typeof(JwtDto))]
-        [SwaggerResponse(204, "No Content")]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.Auth.VerifyOtp)]
-        public async Task<IActionResult> VerifyOneTimePassword(VerifyDto verify)
-        {
-            var serviceStatus = await _authService
-                .VerifyOtpAsync(verify);
-
-            _logger.LogInformation($"AuthService.VerifyOtp service status is {serviceStatus.Status}");
-
-            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.OTP_INVALID_CODE)
-            {
-                string message = serviceStatus.Status == Status.OTP_INVALID_CODE ?
-                    _config["Application:ErrorMessages:2FA:BadRequest"] ?? string.Empty :
-                    _config["Application:ErrorMessages:2FA:OtpNotFound"] ?? string.Empty;
-
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path,
-                        message));
-            }
-
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path));
-            }
-
-            if (serviceStatus.Status != Status.AUTHENTICATED)
-            {
-                return StatusCode(
-                        512,
-                        _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
-            return Ok(serviceStatus.Result);
-        }
-
-        /// <summary>
-        /// Revocate Jwt present in cookies or headers
-        /// </summary>
-        [SwaggerResponse(204, "No Content")]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
-        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
-        [HttpPost(ApiRoutesConfig.Auth.Recovation)]
-        public async Task<IActionResult> RevocateToken()
-        {
-            var serviceStatus = await _authService
-                .RevocateTokenAsync(HttpContext);
-
-            _logger.LogInformation($"AuthService.RevocateTokenAsync service status is {serviceStatus.Status}");
-
-            if (serviceStatus.Status == Status.NOT_FOUND ||
-                serviceStatus.Status == Status.ENTITY_FAILURE)
-            {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:TokenNotExist"]));
-            }
-
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            _authService.DeleteAuthorizationCookies(HttpContext);
-
-            return NoContent();
         }
 
         /// <summary>
@@ -585,6 +537,54 @@ namespace BudgetTracker.Controllers
             }
 
             return NoContent();
+        }
+
+        /// <summary>
+        /// When user has enabled 2fa - returns access and refresh tokens.
+        /// </summary>
+        /// <param name="verify">User credentials</param>
+        [SwaggerResponse(200, "Ok", typeof(JwtDto))]
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [HttpPost(ApiRoutesConfig.Auth.VerifyOtp)]
+        public async Task<IActionResult> VerifyOneTimePassword(VerifyDto verify)
+        {
+            var serviceStatus = await _authService
+                .VerifyOtpAsync(verify);
+
+            _logger.LogInformation($"AuthService.VerifyOtp service status is {serviceStatus.Status}");
+
+            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
+                serviceStatus.Status == Status.OTP_INVALID_CODE)
+            {
+                string message = serviceStatus.Status == Status.OTP_INVALID_CODE ?
+                    _config["Application:ErrorMessages:2FA:BadRequest"] ?? string.Empty :
+                    _config["Application:ErrorMessages:2FA:OtpNotFound"] ?? string.Empty;
+
+                return BadRequest(_errorResponse
+                    .Create400ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
+            }
+
+            if (serviceStatus.Status == Status.NOT_FOUND)
+            {
+                return Unauthorized(_errorResponse
+                    .Create401ErrorModel(
+                        HttpContext.Request.Path));
+            }
+
+            if (serviceStatus.Status != Status.AUTHENTICATED)
+            {
+                return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+            }
+
+            _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
+            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
