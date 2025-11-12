@@ -10,10 +10,10 @@ using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Auth
 {
-    public class RevoceAuthTests : IntegrationTestBase
+    public class LogoutAuthTests : IntegrationTestBase
     {
         private readonly HttpClient _httpClient;
-        public RevoceAuthTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
+        public LogoutAuthTests(FunctionalWebApplicationFactory<Program> factory) : base(factory)
         {
             _httpClient = factory.CreateClient();
         }
