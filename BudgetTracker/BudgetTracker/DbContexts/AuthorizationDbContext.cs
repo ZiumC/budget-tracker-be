@@ -35,6 +35,7 @@ namespace BudgetTracker.DbContexts
             {
                 c.HasKey(t => t.Id);
                 c.Property(t => t.ExpiriationDate).IsRequired();
+                c.Property(t => t.LockDate).IsRequired();
                 c.Property(t => t.Login).IsRequired().HasMaxLength(150);
                 c.Property(t => t.Email).IsRequired().HasMaxLength(150);
                 c.Property(t => t.ChallangeCode).IsRequired().HasMaxLength(9);
@@ -57,6 +58,7 @@ namespace BudgetTracker.DbContexts
                     Login = DbSeed.ChallangeEmail.NotExpired.Login,
                     Email = DbSeed.ChallangeEmail.NotExpired.Email,
                     ExpiriationDate = DbSeed.ChallangeEmail.NotExpired.ExpiriationDate,
+                    LockDate = DbSeed.ChallangeEmail.NotExpired.LockDate,
                     ChallangeCode = DbSeed.ChallangeEmail.NotExpired.ChallangeCode
                 });
 
@@ -66,6 +68,7 @@ namespace BudgetTracker.DbContexts
                     Login = DbSeed.ChallangeEmail.Expired.Login,
                     Email = DbSeed.ChallangeEmail.Expired.Email,
                     ExpiriationDate = DbSeed.ChallangeEmail.Expired.ExpiriationDate,
+                    LockDate = DbSeed.ChallangeEmail.Expired.LockDate,
                     ChallangeCode = DbSeed.ChallangeEmail.Expired.ChallangeCode
                 });
             });
