@@ -199,121 +199,121 @@ namespace BudgetTracker.Controllers
             return Ok(serviceStatus.Result);
         }
 
-        /// <summary>
-        /// Resets user password and creates temporaty password
-        /// </summary>
-        /// <param name="resetPassword">User login and email</param>
-        [SwaggerResponse(204, "No Content")]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.Auth.PasswordReset)]
-        public async Task<IActionResult> ResetPassword(ResetPasswordDto resetPassword)
-        {
-            var serviceStatus = await _authService
-                .ResetPasswordAsync(resetPassword);
+        ///// <summary>
+        ///// Resets user password and creates temporaty password
+        ///// </summary>
+        ///// <param name="resetPassword">User login and email</param>
+        //[SwaggerResponse(204, "No Content")]
+        //[SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        //[SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        //[SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        //[HttpPost(ApiRoutesConfig.Auth.PasswordReset)]
+        //public async Task<IActionResult> ResetPassword(ResetPasswordDto resetPassword)
+        //{
+        //    var serviceStatus = await _authService
+        //        .ResetPasswordAsync(resetPassword);
 
-            _logger.LogInformation($"AuthService.ResetPasswordAsync service status is {serviceStatus.Status}");
+        //    _logger.LogInformation($"AuthService.ResetPasswordAsync service status is {serviceStatus.Status}");
 
-            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.CONFLICT)
-            {
-                string message = serviceStatus.Status == Status.CONFLICT ?
-                    _config["Application:ErrorMessages:ChallangePassword:Conflict"] ?? string.Empty : "";
+        //    if (serviceStatus.Status == Status.ENTITY_FAILURE ||
+        //        serviceStatus.Status == Status.CONFLICT)
+        //    {
+        //        string message = serviceStatus.Status == Status.CONFLICT ?
+        //            _config["Application:ErrorMessages:ChallangePassword:Conflict"] ?? string.Empty : "";
 
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path,
-                        message));
-            }
+        //        return BadRequest(_errorResponse
+        //            .Create400ErrorModel(
+        //                HttpContext.Request.Path,
+        //                message));
+        //    }
 
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return NotFound(_errorResponse
-                    .Create404ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:ChallangePassword:NotFound"]));
-            }
+        //    if (serviceStatus.Status == Status.NOT_FOUND)
+        //    {
+        //        return NotFound(_errorResponse
+        //            .Create404ErrorModel(
+        //                HttpContext.Request.Path,
+        //                _config["Application:ErrorMessages:ChallangePassword:NotFound"]));
+        //    }
 
-            if (serviceStatus.Status == Status.UNAUTHORIZED ||
-                serviceStatus.Status == Status.SUSPENDED)
-            {
-                string? message = serviceStatus.Status == Status.SUSPENDED ?
-                    message = serviceStatus.Message :
-                    _config["Application:ErrorMessages:Unauthorized"] ?? string.Empty;
+        //    if (serviceStatus.Status == Status.UNAUTHORIZED ||
+        //        serviceStatus.Status == Status.SUSPENDED)
+        //    {
+        //        string? message = serviceStatus.Status == Status.SUSPENDED ?
+        //            message = serviceStatus.Message :
+        //            _config["Application:ErrorMessages:Unauthorized"] ?? string.Empty;
 
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        message));
-            }
+        //        return Unauthorized(_errorResponse
+        //            .Create401ErrorModel(
+        //                HttpContext.Request.Path,
+        //                message));
+        //    }
 
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
+        //    if (serviceStatus.Status != Status.SUCCESS)
+        //    {
+        //        return StatusCode(
+        //            512,
+        //            _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+        //    }
 
-            _authService.DeleteAuthorizationCookies(HttpContext);
+        //    _authService.DeleteAuthorizationCookies(HttpContext);
 
-            return NoContent();
-        }
+        //    return NoContent();
+        //}
 
-        /// <summary>
-        /// Sets new user password
-        /// </summary>
-        /// <param name="password">New user password creditionals</param>
-        [SwaggerResponse(204, "No Content")]
-        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
-        [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.Auth.PasswordSet)]
-        public async Task<IActionResult> SetNewPassword(SetPasswordDto password)
-        {
-            var serviceStatus = await _authService
-                .SetPasswordAsync(password);
+        ///// <summary>
+        ///// Sets new user password
+        ///// </summary>
+        ///// <param name="password">New user password creditionals</param>
+        //[SwaggerResponse(204, "No Content")]
+        //[SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        //[SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
+        //[SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        //[HttpPost(ApiRoutesConfig.Auth.PasswordSet)]
+        //public async Task<IActionResult> SetNewPassword(SetPasswordDto password)
+        //{
+        //    var serviceStatus = await _authService
+        //        .SetPasswordAsync(password);
 
-            _logger.LogInformation($"AuthorizationService.SetPasswordAsync service status is {serviceStatus.Status}");
+        //    _logger.LogInformation($"AuthorizationService.SetPasswordAsync service status is {serviceStatus.Status}");
 
-            if (serviceStatus.Status == Status.UNAUTHORIZED)
-            {
-                _logger.LogInformation($"Message is {serviceStatus.Message}");
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:ChallangePassword:Unauthorized"]));
-            }
+        //    if (serviceStatus.Status == Status.UNAUTHORIZED)
+        //    {
+        //        _logger.LogInformation($"Message is {serviceStatus.Message}");
+        //        return Unauthorized(_errorResponse
+        //            .Create401ErrorModel(
+        //                HttpContext.Request.Path,
+        //                _config["Application:ErrorMessages:ChallangePassword:Unauthorized"]));
+        //    }
 
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                _logger.LogInformation($"Message is {serviceStatus.Message}");
-                return NotFound(_errorResponse
-                    .Create404ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:ChallangePassword:NotFound"]));
-            }
+        //    if (serviceStatus.Status == Status.NOT_FOUND)
+        //    {
+        //        _logger.LogInformation($"Message is {serviceStatus.Message}");
+        //        return NotFound(_errorResponse
+        //            .Create404ErrorModel(
+        //                HttpContext.Request.Path,
+        //                _config["Application:ErrorMessages:ChallangePassword:NotFound"]));
+        //    }
 
-            if (serviceStatus.Status == Status.EXPIRED)
-            {
-                return StatusCode(
-                    410,
-                    _errorResponse
-                    .Create410ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:ChallangePassword:Expired"]));
+        //    if (serviceStatus.Status == Status.EXPIRED)
+        //    {
+        //        return StatusCode(
+        //            410,
+        //            _errorResponse
+        //            .Create410ErrorModel(
+        //                HttpContext.Request.Path,
+        //                _config["Application:ErrorMessages:ChallangePassword:Expired"]));
 
-            }
+        //    }
 
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
+        //    if (serviceStatus.Status != Status.SUCCESS)
+        //    {
+        //        return StatusCode(
+        //            512,
+        //            _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+        //    }
 
-            return NoContent();
-        }
+        //    return NoContent();
+        //}
 
         /// <summary>
         /// Initialize 2FA OTP. AccessToken is required to initialize process.
