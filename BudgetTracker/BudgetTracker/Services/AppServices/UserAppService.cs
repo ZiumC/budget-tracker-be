@@ -131,14 +131,6 @@ namespace BudgetTracker.Services.AppServices
 
             var challangeEntity = await _authRepository
                 .GetChallangeEmailAsync(emailToConfirm);
-            //if (challangeEntity == null)
-            //{
-            //    return new ServiceStatus<bool>
-            //    {
-            //        Status = Status.NOT_FOUND
-            //    };
-            //}
-
             if (challangeEntity == null || challangeEntity.ExpiriationDate < DateTime.Now)
             {
                 if (challangeEntity != null)

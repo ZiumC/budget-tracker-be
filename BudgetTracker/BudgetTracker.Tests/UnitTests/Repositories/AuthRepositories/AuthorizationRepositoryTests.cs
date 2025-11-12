@@ -46,6 +46,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
                 Email = DbSeed.User.User7.Email,
                 Login = DbSeed.User.User7.Login,
                 ChallangeCode = "000000000",
+                LockDate = DateTime.Now.AddMinutes(1),
                 ExpiriationDate = DateTime.Now.AddDays(1)
             };
 
@@ -74,6 +75,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
                 Email = DbSeed.User.User7.Email,
                 Login = DbSeed.User.User7.Login,
                 ChallangeCode = "000000000",
+                LockDate = DateTime.Now.AddMinutes(1),
                 ExpiriationDate = DateTime.Now.AddDays(1)
             };
 
@@ -103,6 +105,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
                 Email = DbSeed.User.User7.Email,
                 Login = DbSeed.User.User7.Login,
                 ChallangeCode = "000000000",
+                LockDate = DateTime.Now.AddMinutes(1),
                 ExpiriationDate = DateTime.Now.AddDays(1)
             };
 

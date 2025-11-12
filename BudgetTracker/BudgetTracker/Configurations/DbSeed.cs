@@ -50,6 +50,7 @@
             {
                 Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
                 ExpiriationDate = DateTime.Parse("31/10/2030"),
+                LockDate = DateTime.Parse("31/10/2024"),
                 Login = "TestUser111",
                 Email = "Test@user111.pl",
                 ChallangeCode = "000000001"
@@ -59,6 +60,7 @@
             {
                 Id = new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"),
                 ExpiriationDate = DateTime.Parse("31/10/2024"),
+                LockDate = DateTime.Parse("31/10/2024"),
                 Login = "TestUser112",
                 Email = "Test@user112.pl",
                 ChallangeCode = "000000002"
@@ -68,6 +70,7 @@
             {
                 public Guid Id { get; set; }
                 public DateTime ExpiriationDate { get; set; }
+                public DateTime LockDate { get; set; }
                 public required string Login { get; set; }
                 public required string Email { get; set; }
                 public required string ChallangeCode { get; set; }

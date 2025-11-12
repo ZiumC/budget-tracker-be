@@ -4,19 +4,16 @@ using BudgetTracker.DbContexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
+namespace BudgetTracker.Migrations.SqlAuthDbContext
 {
     [DbContext(typeof(AuthorizationDbContext))]
-    [Migration("20251102124604_Task-178-AddedNewTableToChallangePassword")]
-    partial class Task178AddedNewTableToChallangePassword
+    partial class AuthorizationDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -67,6 +64,9 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
                     b.Property<DateTime>("ExpiriationDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime>("LockDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Login")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -83,6 +83,7 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
                             ChallangeCode = "000000001",
                             Email = "Test@user111.pl",
                             ExpiriationDate = new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LockDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Login = "TestUser111"
                         },
                         new
@@ -91,6 +92,7 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
                             ChallangeCode = "000000002",
                             Email = "Test@user112.pl",
                             ExpiriationDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            LockDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Login = "TestUser112"
                         });
                 });
@@ -127,16 +129,16 @@ namespace BudgetTracker.Migrations.SqlAuthorizationDbContext
                         new
                         {
                             Id = new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"),
-                            ChallangePassword = "challange1",
-                            Email = "Test@user113.pl",
+                            ChallangePassword = "AGtFppGfuorTafQ",
+                            Email = "Test113@ww.pl",
                             ExpiriationDate = new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Login = "TestUser113"
                         },
                         new
                         {
                             Id = new Guid("4648f576-cd01-4342-ba8c-f96400769179"),
-                            ChallangePassword = "challange2",
-                            Email = "Test@user114.pl",
+                            ChallangePassword = "AGtFgfGfuorTafG",
+                            Email = "Test114@ww.pl",
                             ExpiriationDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Login = "TestUser114"
                         });
