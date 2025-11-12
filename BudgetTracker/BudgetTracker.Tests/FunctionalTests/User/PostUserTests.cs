@@ -273,27 +273,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnBadRequest_WhenChallangeCodeIsNotExpired()
-        {
-            //Arrange
-            string resendUri = "/api/Users/email/resend";
-            _client.DefaultRequestHeaders.Add("x-email-confirm", DbSeed.ChallangeEmail.NotExpired.Email);
-            //Act
-            var response = await _client.PostAsJsonAsync(resendUri, "");
-
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Bad Request");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Code exist or email is confirmed already");
-        }
-
-        [Fact]
-        public async Task Should_ReturnBadRequest_WhenChallangeCodeIsExpired()
+        public async Task Should_ReturnNoContent_WhenChallangeCodeIsExpired()
         {
             //Arrange
             string resendUri = "/api/Users/email/resend";
@@ -303,13 +283,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Bad Request");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Code exist or email is confirmed already");
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         [Fact]

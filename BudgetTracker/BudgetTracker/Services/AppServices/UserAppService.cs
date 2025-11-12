@@ -131,18 +131,21 @@ namespace BudgetTracker.Services.AppServices
 
             var challangeEntity = await _authRepository
                 .GetChallangeEmailAsync(emailToConfirm);
-            if (challangeEntity == null)
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.NOT_FOUND
-                };
-            }
+            //if (challangeEntity == null)
+            //{
+            //    return new ServiceStatus<bool>
+            //    {
+            //        Status = Status.NOT_FOUND
+            //    };
+            //}
 
-            if (challangeEntity.ExpiriationDate < DateTime.Now)
+            if (challangeEntity == null || challangeEntity.ExpiriationDate < DateTime.Now)
             {
-                await _authRepository
-                    .DeleteChallangeEmailModelAsync(challangeEntity);
+                if (challangeEntity != null)
+                {
+                    await _authRepository
+                        .DeleteChallangeEmailModelAsync(challangeEntity);
+                }
 
                 var newChallange = _mapper.Map<ChallangeEmailModel>(userEntity);
                 newChallange.ChallangeCode = Security.GenerateChallangeCode();
@@ -195,7 +198,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> RegenerateEmailCodeAsync(HttpContext context)
+        public async Task<ServiceStatus<bool>> ResendEmailCodeAsync(HttpContext context)
         {
             string? emailToConfirm = context.Request.Headers["x-email-confirm"];
             if (string.IsNullOrEmpty(emailToConfirm))
@@ -221,9 +224,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var challangeEntity = await _authRepository
-                .GetChallangeEmailAsync(emailToConfirm);
-            if (challangeEntity != null || userEntity.IsEmailConfirmed)
+            if (userEntity.IsEmailConfirmed)
             {
                 return new ServiceStatus<bool>
                 {
@@ -231,16 +232,21 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var newChallange = _mapper.Map<ChallangeEmailModel>(userEntity);
-            newChallange.ChallangeCode = Security.GenerateChallangeCode();
-            newChallange.ExpiriationDate = DateTime.Now.AddDays(_emailChallangeValidInMunutes);
-            bool isChallangeSaved = await _authRepository.SaveChallangeEmailAsync(newChallange);
+            var challangeEntity = await _authRepository
+                .GetChallangeEmailAsync(emailToConfirm);
+            if (challangeEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND
+                };
+            }
 
             if (_useSmtp)
             {
                 try
                 {
-                    await _emailService.ResendChallangeEmailAsync(userEntity, newChallange);
+                    await _emailService.ResendChallangeEmailAsync(userEntity, challangeEntity);
                 }
                 catch (Exception ex)
                 {

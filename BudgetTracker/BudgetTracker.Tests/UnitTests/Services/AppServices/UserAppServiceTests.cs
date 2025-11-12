@@ -343,7 +343,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
         }
 
         [Fact]
-        public async Task RegenerateEmailCodeAsync_ShouldReturnNotFoundStatusWhenEmailNotPresent()
+        public async Task ResendEmailCodeAsync_ShouldReturnNotFoundStatusWhenEmailNotPresent()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -362,14 +362,14 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var httpContext = new DefaultHttpContext();
 
             //Act
-            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
+            var result = await userAppService.ResendEmailCodeAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task RegenerateEmailCodeAsync_ShouldReturnNotFoundStatusWhenUserNotExist()
+        public async Task ResendEmailCodeAsync_ShouldReturnNotFoundStatusWhenUserNotExist()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -389,14 +389,14 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             httpContext.Request.Headers["x-email-confirm"] = "z@Z.zz";
 
             //Act
-            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
+            var result = await userAppService.ResendEmailCodeAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task RegenerateEmailCodeAsync_ShouldReturnEntityFailureStatusWhenEmailIsConfirmed()
+        public async Task ResendEmailCodeAsync_ShouldReturnEntityFailureStatusWhenEmailIsConfirmed()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -416,64 +416,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             httpContext.Request.Headers["x-email-confirm"] = DbSeed.User.User1.Email;
 
             //Act
-            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
+            var result = await userAppService.ResendEmailCodeAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.ENTITY_FAILURE);
-        }
-
-        [Fact]
-        public async Task RegenerateEmailCodeAsync_ShouldReturnEntityFailureStatusWhenChallangeAlreadyExist()
-        {
-            //Arrange
-            var mainDbContext = await new InMemoryContext()
-                .GetMainDatabaseContextAsync();
-            var authDbContext = await new InMemoryContext()
-                .GetAuthDatabaseContextAsync();
-            var authRepository = new AuthorizationRepository(authDbContext);
-            var userAppService = new UserAppService(
-                _config,
-                new UserRepository(mainDbContext),
-                authRepository,
-                _mapper,
-                _emailService,
-                _logger);
-
-            var httpContext = new DefaultHttpContext();
-            httpContext.Request.Headers["x-email-confirm"] = DbSeed.ChallangeEmail.NotExpired.Email;
-
-            //Act
-            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
-
-            //Assert
-            result.Status.Should().Be(Status.ENTITY_FAILURE);
-        }
-
-        [Fact]
-        public async Task RegenerateEmailCodeAsync_ShouldReturnSuccessStatusWhenChallangeNotExist()
-        {
-            //Arrange
-            var mainDbContext = await new InMemoryContext()
-                .GetMainDatabaseContextAsync();
-            var authDbContext = await new InMemoryContext()
-                .GetAuthDatabaseContextAsync();
-            var authRepository = new AuthorizationRepository(authDbContext);
-            var userAppService = new UserAppService(
-                _config,
-                new UserRepository(mainDbContext),
-                authRepository,
-                _mapper,
-                _emailService,
-                _logger);
-
-            var httpContext = new DefaultHttpContext();
-            httpContext.Request.Headers["x-email-confirm"] = DbSeed.User.User6.Email;
-
-            //Act
-            var result = await userAppService.RegenerateEmailCodeAsync(httpContext);
-
-            //Assert
-            result.Status.Should().Be(Status.SUCCESS);
         }
 
         [Fact]
