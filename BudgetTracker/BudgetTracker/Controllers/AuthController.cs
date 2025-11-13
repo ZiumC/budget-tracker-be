@@ -45,52 +45,52 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Auth.Login)]
         public async Task<IActionResult> Login(LoginDto login)
         {
-            var serviceStatus = await _authService
+            var service = await _authService
                 .AuthenticateUserAsync(login);
 
-            _logger.LogInformation($"AuthService.AuthenticateUserAsync service status is {serviceStatus.Status}");
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
 
-            if (serviceStatus.Status == Status.ENTITY_FAILURE)
-            {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path));
-            }
+            _logger.LogInformation($"AuthService.AuthenticateUserAsync service status is {serviceStatus}");
 
-            if (serviceStatus.Status == Status.UNAUTHORIZED ||
-                serviceStatus.Status == Status.NOT_FOUND ||
-                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED ||
-                serviceStatus.Status == Status.SUSPENDED)
-            {
-                string message = _config["Application:ErrorMessages:Unauthorized"]!;
-                if (serviceStatus.Status == Status.SUSPENDED)
-                {
-                    message = serviceStatus.Message!;
-                }
-
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        message));
-            }
-
-            switch (serviceStatus.Status)
+            switch (serviceStatus)
             {
                 case Status.AUTHENTICATED:
-                    _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
-                    return Ok(serviceStatus.Result);
+                    _authService.SetAuthorizationCookies(service.Result!, HttpContext);
+                    return Ok(service.Result);
 
                 case Status.SUCCESS_VERIFY_OTP:
                     return NoContent();
 
+                case Status.EMAIL_NOT_CONFIRMED:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.UNAUTHORIZED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.SUSPENDED:
+                    return StatusCode(
+                        403,
+                        _errorResponse.Create403ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
                 default:
                     return StatusCode(
                         512,
-                        _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
             }
         }
 

@@ -89,7 +89,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.NOT_FOUND,
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"]
                 };
             }
 
@@ -98,6 +99,7 @@ namespace BudgetTracker.Services.AuthServices
                 return new ServiceStatus<JwtDto>
                 {
                     Status = Status.EMAIL_NOT_CONFIRMED,
+                    Message = _config["Application:ErrorMessages:EmailNotConfirmed"]
                 };
             }
 
@@ -134,11 +136,18 @@ namespace BudgetTracker.Services.AuthServices
                 if (!await _userRepository.UpdateUserDataAsync(userEntity))
                 {
                     _logger.LogError($"Unable to save user login attempt: {userEntity}");
+
+                    return new ServiceStatus<JwtDto>
+                    {
+                        Status = Status.ENTITY_FAILURE,
+                        Message = _config["Application:ErrorMessages:Failure"]
+                    };
                 }
 
                 return new ServiceStatus<JwtDto>
                 {
                     Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"]
                 };
             }
 
@@ -163,9 +172,11 @@ namespace BudgetTracker.Services.AuthServices
             if (!isUserUpdated)
             {
                 _logger.LogError($"Unable to update user data: {userEntity}");
+
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
                 };
             }
 
