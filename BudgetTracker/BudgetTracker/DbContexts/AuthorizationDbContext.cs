@@ -38,6 +38,7 @@ namespace BudgetTracker.DbContexts
                 c.Property(t => t.LockDate).IsRequired();
                 c.Property(t => t.Login).IsRequired().HasMaxLength(150);
                 c.Property(t => t.Email).IsRequired().HasMaxLength(150);
+                c.HasIndex(u => u.Email).IsUnique(true);
                 c.Property(t => t.ChallangeCode).IsRequired().HasMaxLength(9);
             });
 
@@ -47,6 +48,7 @@ namespace BudgetTracker.DbContexts
                 c.Property(t => t.ExpiriationDate).IsRequired();
                 c.Property(t => t.Login).IsRequired().HasMaxLength(150);
                 c.Property(t => t.Email).IsRequired().HasMaxLength(150);
+                c.HasIndex(u => u.Email).IsUnique(true);
                 c.Property(t => t.ChallangePassword).IsRequired().HasMaxLength(15);
             });
 
