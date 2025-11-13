@@ -189,7 +189,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Provided code is invalid");
+            responseProblem?.Message.Should().Be("Code is invalid - email was not confirmed");
         }
 
         [Fact]

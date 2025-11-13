@@ -102,27 +102,16 @@ namespace BudgetTracker.Services.AppServices
 
             return new ServiceStatus<bool>
             {
-                Status = Status.SUCCESS
+                Status = Status.SUCCESS,
+                Result = true
             };
         }
 
-        public async Task<ServiceStatus<bool>> ConfirmUserEmailAsync(
-            ChallangeEmailDto challangeEmailDto,
-            HttpContext context)
+        public async Task<ServiceStatus<bool>> ConfirmUserEmailAsync(ChallangeEmailDto challangeEmailDto)
         {
-            string? emailToConfirm = context.Request.Headers["x-email-confirm"];
-            if (string.IsNullOrEmpty(emailToConfirm))
-            {
-                emailToConfirm = challangeEmailDto.Email;
-            }
-
-            if (string.IsNullOrEmpty(emailToConfirm))
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.NOT_FOUND
-                };
-            }
+            var emailToConfirm = _mapper.Map<string>(
+                challangeEmailDto,
+                opt => opt.Items["Field"] = "email");
 
             var userEntity = await _userRepository
                 .GetUserByEmailOrLogin(emailToConfirm);
@@ -130,7 +119,9 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_FOUND
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:NotFound"],
+                    Result = false
                 };
             }
 
@@ -166,15 +157,22 @@ namespace BudgetTracker.Services.AppServices
 
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.EXPIRED
+                    Status = Status.EXPIRED,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:Expired"],
+                    Result = false
                 };
             }
 
-            if (!challangeEntity.ChallangeCode.Equals(challangeEmailDto.Code))
+            var code = _mapper.Map<string>(
+                challangeEmailDto,
+                opt => opt.Items["Field"] = "code");
+            if (!challangeEntity.ChallangeCode.Equals(code))
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.EMAIL_NOT_CONFIRMED
+                    Status = Status.EMAIL_NOT_CONFIRMED,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:Invalid"],
+                    Result = false
                 };
             }
 
@@ -185,7 +183,9 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"],
+                    Result = false
                 };
             }
 
@@ -194,7 +194,8 @@ namespace BudgetTracker.Services.AppServices
 
             return new ServiceStatus<bool>
             {
-                Status = Status.SUCCESS
+                Status = Status.SUCCESS,
+                Result = true
             };
         }
 

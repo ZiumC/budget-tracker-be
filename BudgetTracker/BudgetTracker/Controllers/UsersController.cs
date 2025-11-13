@@ -53,13 +53,13 @@ namespace BudgetTracker.Controllers
 
             switch (serviceStatus)
             {
+                case Status.SUCCESS:
+                    return NoContent();
+
                 case Status.CONFLICT:
                     return Conflict(_errorResponse.Create409ErrorModel(
                         HttpContext.Request.Path,
                         message));
-
-                case Status.SUCCESS:
-                    return NoContent();
 
                 default:
                     return StatusCode(
@@ -76,61 +76,49 @@ namespace BudgetTracker.Controllers
         /// <param name="challangeEmail"></param>
         /// <returns></returns>
         [SwaggerResponse(204, "No Content")]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Uncprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.Confirm)]
         public async Task<IActionResult> ConfirmUserEmail(ChallangeEmailDto challangeEmail)
         {
-            var serviceStatus = await _userAppService
-                .ConfirmUserEmailAsync(
-                    challangeEmail,
-                    HttpContext);
+            var service = await _userAppService
+                .ConfirmUserEmailAsync(challangeEmail);
 
-            _logger.LogInformation($"UserAppService.ConfirmUserEmail status is {serviceStatus.Status}");
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
 
-            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.EMAIL_NOT_CONFIRMED)
+            _logger.LogInformation($"UserAppService.ConfirmUserEmail status is {service.Status}");
+
+            switch (serviceStatus)
             {
-                string? message = "";
-                switch (serviceStatus.Status)
-                {
-                    case Status.ENTITY_FAILURE:
-                        message = _config["Application:ErrorMessages:ChallangeEmail:BadRequest"] ?? string.Empty;
-                        break;
-                    case Status.EMAIL_NOT_CONFIRMED:
-                        message = _config["Application:ErrorMessages:ChallangeEmail:Unauthorized"] ?? string.Empty;
-                        break;
-                }
+                case Status.SUCCESS:
+                    return NoContent();
 
-                return BadRequest(_errorResponse.Create400ErrorModel(
-                    HttpContext.Request.Path,
-                    message));
+                case Status.EMAIL_NOT_CONFIRMED:
+                    return BadRequest(_errorResponse.Create400ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
+
+                case Status.NOT_FOUND:
+                    return NotFound(_errorResponse.Create404ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
+
+                case Status.EXPIRED:
+                    return StatusCode(
+                        410,
+                        _errorResponse.Create410ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
             }
-
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return NotFound(_errorResponse.Create404ErrorModel(
-                    HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:ChallangeEmail:NotFound"]));
-            }
-
-            if (serviceStatus.Status == Status.EXPIRED)
-            {
-                return StatusCode(
-                    410,
-                    _errorResponse.Create410ErrorModel(HttpContext.Request.Path));
-            }
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            return NoContent();
         }
 
         /// <summary>
@@ -318,6 +306,9 @@ namespace BudgetTracker.Controllers
 
             switch (serviceStatus)
             {
+                case Status.SUCCESS:
+                    return NoContent();
+
                 case Status.VALIDATION_FAILURE:
                     return BadRequest(_errorResponse
                         .Create400ErrorModel(
@@ -342,9 +333,6 @@ namespace BudgetTracker.Controllers
                         .Create404ErrorModel(
                             HttpContext.Request.Path,
                             message));
-
-                case Status.SUCCESS:
-                    return NoContent();
 
                 default:
                     return StatusCode(
@@ -372,14 +360,14 @@ namespace BudgetTracker.Controllers
 
             switch (serviceStatus)
             {
+                case Status.SUCCESS:
+                    return Ok(service.Result);
+
                 case Status.NOT_FOUND:
                     return NotFound(_errorResponse
                         .Create404ErrorModel(
                             HttpContext.Request.Path,
                             message));
-
-                case Status.SUCCESS:
-                    return Ok(service.Result);
 
                 default:
                     return StatusCode(
