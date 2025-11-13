@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlAuthDbContext
 {
     [DbContext(typeof(AuthorizationDbContext))]
-    [Migration("20251112140615_Task-192_AlteretTableChallangeEmailModelAddedLockColumn")]
-    partial class Task192_AlteretTableChallangeEmailModelAddedLockColumn
+    [Migration("20251113140214_Task-194-ChangedDbSchemeForEmailAndPassChallenge")]
+    partial class Task194ChangedDbSchemeForEmailAndPassChallenge
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -77,6 +77,9 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
                     b.ToTable("ChallangeEmail");
 
                     b.HasData(
@@ -125,6 +128,9 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.ToTable("ChallangePassword");
 

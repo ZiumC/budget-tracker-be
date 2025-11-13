@@ -74,6 +74,9 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
                     b.ToTable("ChallangeEmail");
 
                     b.HasData(
@@ -122,6 +125,9 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                         .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.ToTable("ChallangePassword");
 

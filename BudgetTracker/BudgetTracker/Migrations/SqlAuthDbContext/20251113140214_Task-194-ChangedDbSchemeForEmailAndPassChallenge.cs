@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations.SqlAuthDbContext
 {
     /// <inheritdoc />
-    public partial class Task192_AlteretTableChallangeEmailModelAddedLockColumn : Migration
+    public partial class Task194ChangedDbSchemeForEmailAndPassChallenge : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -75,6 +75,18 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                     { new Guid("4648f576-cd01-4342-ba8c-f96400769179"), "AGtFgfGfuorTafG", "Test114@ww.pl", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser114" },
                     { new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"), "AGtFppGfuorTafQ", "Test113@ww.pl", new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser113" }
                 });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChallangeEmail_Email",
+                table: "ChallangeEmail",
+                column: "Email",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ChallangePassword_Email",
+                table: "ChallangePassword",
+                column: "Email",
+                unique: true);
         }
 
         /// <inheritdoc />
