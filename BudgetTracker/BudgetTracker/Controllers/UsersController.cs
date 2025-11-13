@@ -239,55 +239,51 @@ namespace BudgetTracker.Controllers
         /// <param name="password">New user password creditionals</param>
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.PasswordSet)]
         public async Task<IActionResult> SetNewPassword(SetPasswordDto password)
         {
-            var serviceStatus = await _userAppService
+            var service = await _userAppService
                 .SetPasswordAsync(password);
 
-            _logger.LogInformation($"AuthorizationService.SetPasswordAsync service status is {serviceStatus.Status}");
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
 
-            if (serviceStatus.Status == Status.UNAUTHORIZED)
+            _logger.LogInformation($"AuthorizationService.SetPasswordAsync service status is {serviceStatus}");
+
+            switch (serviceStatus)
             {
-                _logger.LogInformation($"Message is {serviceStatus.Message}");
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:ChallangePassword:Unauthorized"]));
+                case Status.SUCCESS:
+                    return NoContent();
+
+                case Status.UNAUTHORIZED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.NOT_FOUND:
+                    return NotFound(_errorResponse
+                        .Create404ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.EXPIRED:
+                    return StatusCode(
+                        410,
+                        _errorResponse.Create410ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
             }
-
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                _logger.LogInformation($"Message is {serviceStatus.Message}");
-                return NotFound(_errorResponse
-                    .Create404ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:ChallangePassword:NotFound"]));
-            }
-
-            if (serviceStatus.Status == Status.EXPIRED)
-            {
-                return StatusCode(
-                    410,
-                    _errorResponse
-                    .Create410ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:ChallangePassword:Expired"]));
-
-            }
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            return NoContent();
         }
-
 
         /// <summary>
         /// Change user password.

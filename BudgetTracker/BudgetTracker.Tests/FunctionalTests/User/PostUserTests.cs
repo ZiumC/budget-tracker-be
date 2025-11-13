@@ -352,7 +352,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Gone");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status410Gone);
-            responseProblem?.Message.Should().Be("Temporaty password has expired");
+            responseProblem?.Message.Should().Be("Temporary password has expired");
         }
 
         [Fact]
@@ -379,7 +379,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Not Found");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
-            responseProblem?.Message.Should().Be("User or temporaty password not found");
+            responseProblem?.Message.Should().Be("No pending password request");
         }
 
         [Fact]
@@ -406,7 +406,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Unauthorized");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
-            responseProblem?.Message.Should().Be("User email, login or temporaty password is invalid");
+            responseProblem?.Message.Should().Be("Temporary password is invalid");
         }
 
         [Fact]

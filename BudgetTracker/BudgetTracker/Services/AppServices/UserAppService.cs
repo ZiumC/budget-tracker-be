@@ -429,7 +429,8 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND,
-                    Message = "Challange not found"
+                    Message = _config["Application:ErrorMessages:Password:ChallangeNotFound"],
+                    Result = false
                 };
             }
 
@@ -439,8 +440,9 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_FOUND,
-                    Message = "User not found"
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Password:Unauthorized"],
+                    Result = false
                 };
             }
 
@@ -471,14 +473,16 @@ namespace BudgetTracker.Services.AppServices
                         {
                             Status = Status.ENTITY_FAILURE,
                             Message = _config["Application:ErrorMessages:Failure"],
-                            Result = true
+                            Result = false
                         };
                     }
                 }
 
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.EXPIRED
+                    Status = Status.EXPIRED,
+                    Message = _config["Application:ErrorMessages:Password:Expired"],
+                    Result = false
                 };
             }
 
@@ -487,7 +491,8 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.UNAUTHORIZED,
-                    Message = "Challange password not match"
+                    Message = _config["Application:ErrorMessages:Password:Unauthorized"],
+                    Result = false
                 };
             }
 
@@ -497,7 +502,8 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.UNAUTHORIZED,
-                    Message = "User login and email not match"
+                    Message = _config["Application:ErrorMessages:Password:Unauthorized"],
+                    Result = false
                 };
             }
 
@@ -514,7 +520,9 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"],
+                    Result = false
                 };
             }
 
@@ -522,7 +530,8 @@ namespace BudgetTracker.Services.AppServices
 
             return new ServiceStatus<bool>
             {
-                Status = Status.SUCCESS
+                Status = Status.SUCCESS,
+                Result = true
             };
         }
 
