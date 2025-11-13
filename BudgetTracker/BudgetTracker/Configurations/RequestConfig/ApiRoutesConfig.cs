@@ -24,6 +24,7 @@
             public const string PasswordReset = $"password/reset";
             public const string PasswordSet = $"password/set";
             public const string PasswordChange = $"password/change";
+            public const string Profile = $"profile";
         }
 
         public static class Budget
