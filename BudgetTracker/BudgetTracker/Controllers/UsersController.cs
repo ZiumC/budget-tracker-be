@@ -186,58 +186,51 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.PasswordReset)]
         public async Task<IActionResult> ResetPassword(ResetPasswordDto resetPassword)
         {
-            var serviceStatus = await _userAppService
+            var service = await _userAppService
                 .ResetPasswordAsync(resetPassword);
 
-            _logger.LogInformation($"AuthService.ResetPasswordAsync service status is {serviceStatus.Status}");
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
 
-            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.CONFLICT)
+            _logger.LogInformation($"AuthService.ResetPasswordAsync service status is {serviceStatus}");
+
+            switch (serviceStatus)
             {
-                string message = serviceStatus.Status == Status.CONFLICT ?
-                    _config["Application:ErrorMessages:ChallangePassword:Conflict"] ?? string.Empty : "";
+                case Status.SUCCESS:
+                    _authService.DeleteAuthorizationCookies(HttpContext);
+                    return NoContent();
 
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path,
-                        message));
-            }
 
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return NotFound(_errorResponse
-                    .Create404ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:ChallangePassword:NotFound"]));
-            }
+                case Status.CONFLICT:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
 
-            if (serviceStatus.Status == Status.UNAUTHORIZED ||
-                serviceStatus.Status == Status.SUSPENDED)
-            {
-                string? message = serviceStatus.Status == Status.SUSPENDED ?
-                    message = serviceStatus.Message :
-                    _config["Application:ErrorMessages:Unauthorized"] ?? string.Empty;
+                case Status.UNAUTHORIZED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
 
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        message));
-            }
+                case Status.SUSPENDED:
+                    return StatusCode(
+                        403,
+                        _errorResponse.Create403ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
 
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            _authService.DeleteAuthorizationCookies(HttpContext);
-
-            return NoContent();
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+            };
         }
 
         /// <summary>
