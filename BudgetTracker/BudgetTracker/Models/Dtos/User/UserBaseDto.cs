@@ -29,15 +29,10 @@ namespace BudgetTracker.Models.Dtos.User
     public class GetUserDto : UserBaseDto
     {
         public required Guid Id { get; set; }
-        public DateTime SuspendedDate { get; set; }
+        public DateTime? SuspendedDate { get; set; }
+        public DateTime? ChangeSuspendedDate { get; set; }
         public bool IsEmailConfirmed { get; set; }
-    }
-
-    public class GetUserProfileDto : UserBaseDto
-    {
-        public required bool is2FaEnabled { get; set; }
-        public required bool IsEmailConfirmed { get; set; }
-        public required bool hasEmailToConfirm { get; set; }
-
+        public bool is2FaEnabled { get; set; }
+        public bool hasEmailToConfirm { get; set; }
     }
 }

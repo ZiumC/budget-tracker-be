@@ -219,7 +219,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             {
                 Id = Guid.NewGuid(),
                 Email = "",
-                Login = "Test5"
+                Login = "Test5",
             });
             string refreshToken = tokenHandler.CreateRefreshToken();
 

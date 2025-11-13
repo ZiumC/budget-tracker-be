@@ -11,11 +11,15 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
         public UserMapperProfile()
         {
             CreateMap<UserModel, GetUserDto>()
-                .ForMember(dest => dest.Id, act => act.MapFrom(src => src.Id))
-                .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
-                .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
-                .ForMember(dest => dest.IsEmailConfirmed, act => act.MapFrom(src => src.IsEmailConfirmed))
-                .ForMember(dest => dest.SuspendedDate, act => act.MapFrom(src => src.SuspendedDate));
+                .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
+            //.ForMember(dest => dest.Id, act => act.MapFrom(src => src.Id))
+            //.ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login))
+            //.ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
+            //.ForMember(dest => dest.IsEmailConfirmed, act => act.MapFrom(src => src.IsEmailConfirmed))
+            //.ForMember(dest => dest.SuspendedDate, act => act.MapFrom(src => src.SuspendedDate));
+
+            CreateMap<UserModel, GetUserDto>()
+                .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
             CreateMap<RegisterUserDto, UserModel>()
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
@@ -30,9 +34,6 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
             CreateMap<UserModel, ChallangePasswordModel>()
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
                 .ForMember(dest => dest.Login, act => act.MapFrom(src => src.Login));
-
-            CreateMap<UserModel, GetUserProfileDto>()
-                .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
             CreateMap<SetPasswordDto, string>()
                 .ConvertUsing((src, dest, context) =>

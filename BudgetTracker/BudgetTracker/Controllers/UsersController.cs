@@ -351,6 +351,11 @@ namespace BudgetTracker.Controllers
             }
         }
 
+        /// <summary>
+        /// Return user details.
+        /// </summary>
+        [SwaggerResponse(200, "Ok", typeof(GetUserDto))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpGet(ApiRoutesConfig.User.Profile)]
         public async Task<IActionResult> FetchUserProfile()
