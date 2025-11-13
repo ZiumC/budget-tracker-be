@@ -135,13 +135,12 @@ namespace BudgetTracker.Controllers
         /// <summary>
         /// Refreshes user access token
         /// </summary>
-        /// <param name="jwt">User access and refresh tokens</param>
         /// <returns>Returns access and refresh tokens</returns>
         [SwaggerResponse(200, "Ok", typeof(JwtDto))]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Refresh)]
         public async Task<IActionResult> Refresh()
@@ -195,69 +194,49 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Initialize 2FA OTP. AccessToken is required to initialize process.
+        /// Initialize 2FA OTP.
         /// </summary>
         [SwaggerResponse(200, "Ok", typeof(OtpAuthDto))]
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
-        [SwaggerResponse(403, "Forbidden", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Entroll2Fa)]
         public async Task<IActionResult> Entroll2Fa()
         {
-            ServiceStatus<OtpAuthDto> serviceStatus;
-            try
-            {
-                serviceStatus = await _totpService
+            var service = await _totpService
                     .Entroll2FaAsync(HttpContext);
-            }
-            catch (Exception ex)
+
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
+
+            switch (serviceStatus)
             {
-                _logger.LogError($"TotpService.Entroll2FaAsync returned exception: {ex}");
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:BrokenToken"]));
+                case Status.SUCCESS:
+                    return Ok(service.Result);
+
+                case Status.NOT_FOUND:
+                    return NotFound(_errorResponse
+                        .Create404ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.UNAUTHORIZED:
+                    return Unauthorized(
+                        _errorResponse.Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
             }
-
-            _logger.LogInformation($"TotpService.Entroll2FaAsync service status is {serviceStatus.Status}");
-
-            if (serviceStatus.Status == Status.ENTITY_FAILURE)
-            {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path,
-                         _config["Application:ErrorMessages:BrokenToken"]));
-            }
-
-            if (serviceStatus.Status == Status.UNAUTHORIZED)
-            {
-                return StatusCode(
-                    403,
-                    _errorResponse.Create403ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:2FA:Unauthorized"]));
-            }
-
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return NotFound(_errorResponse
-                    .Create404ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:2FA:NotFound"]));
-            }
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
-        /// Enables 2FA OTP. AccesToken is required to finalize process.
+        /// Enables 2FA OTP.
         /// </summary>
         /// <param name="code">One Time Password code</param>
         [SwaggerResponse(204, "No Content")]

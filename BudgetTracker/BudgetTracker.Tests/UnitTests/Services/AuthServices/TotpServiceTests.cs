@@ -63,11 +63,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 .Entroll2FaAsync(httpContext);
 
             //Assert
-            result.Status.Should().Be(Status.ENTITY_FAILURE);
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
-        public async Task Entroll2FaAsync_ReturnsNotFoundStatus()
+        public async Task Entroll2FaAsync_ReturnsUnauthorizedStatus_WhenUserNotExist()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -94,7 +94,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             httpContext.Request.Headers["Authorization"] = "";
 
             //Assert
-            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Status.Should().Be(Status.UNAUTHORIZED);
         }
 
         [Fact]

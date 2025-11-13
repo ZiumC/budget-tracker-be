@@ -264,7 +264,6 @@ namespace BudgetTracker.Services.AuthServices
                     Expires = _config.GetValue<int>("Jwt:ExpiriationInDays") * 24 * 60
                 }
             };
-
         }
 
         public async Task<ServiceStatus<JwtDto>> RefreshUserTokensAsync(HttpContext context)
