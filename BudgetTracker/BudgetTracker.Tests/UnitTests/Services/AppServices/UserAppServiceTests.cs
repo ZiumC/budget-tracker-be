@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Infrastructure.MapperProfiles.Authorization;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
@@ -44,6 +45,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 var mappingConfig = new MapperConfiguration(cfg =>
                 {
                     cfg.AddProfile(new UserMapperProfile());
+                    cfg.AddProfile(new AuthMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;
@@ -172,55 +174,20 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             var challangeMail = new ChallangeEmailDto
             {
+                Email = "",
                 Code = "000000000"
             };
-            var httpContext = new DefaultHttpContext();
 
             //Act
             var result = await userAppService
                 .ConfirmUserEmailAsync(
-                    challangeMail,
-                    httpContext);
+                    challangeMail);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
         }
-
         [Fact]
-        public async Task ConfirmUserEmailAsync_ShouldReturnNotFoundStatusWhenUserNotExistInHeader()
-        {
-            //Arrange
-            var mainDbContext = await new InMemoryContext()
-                .GetMainDatabaseContextAsync();
-            var authDbContext = await new InMemoryContext()
-                .GetAuthDatabaseContextAsync();
-            var userAppService = new UserAppService(
-                _config,
-                new UserRepository(mainDbContext),
-                new AuthorizationRepository(authDbContext),
-                _mapper,
-                _emailService,
-                _logger);
-
-            var challangeMail = new ChallangeEmailDto
-            {
-                Code = "000000000"
-            };
-            var httpContext = new DefaultHttpContext();
-            httpContext.Request.Headers["x-email-confirm"] = "z@Z.zz";
-
-            //Act
-            var result = await userAppService
-                .ConfirmUserEmailAsync(
-                    challangeMail,
-                    httpContext);
-
-            //Assert
-            result.Status.Should().Be(Status.NOT_FOUND);
-        }
-
-        [Fact]
-        public async Task ConfirmUserEmailAsync_ShouldReturnNotFoundStatusWhenUserNotExistInDto()
+        public async Task ConfirmUserEmailAsync_ShouldReturnNotFoundStatusWhenUserNotExist()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -240,13 +207,10 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 Email = "z@Z.zz",
                 Code = "000000000"
             };
-            var httpContext = new DefaultHttpContext();
 
             //Act
             var result = await userAppService
-                .ConfirmUserEmailAsync(
-                    challangeMail,
-                    httpContext);
+                .ConfirmUserEmailAsync(challangeMail);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -290,9 +254,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             };
 
             var confirmResult = await userAppService
-                .ConfirmUserEmailAsync(
-                    challangeMail,
-                    httpContext);
+                .ConfirmUserEmailAsync(challangeMail);
 
             //Assert
             confirmResult.Status.Should().Be(Status.SUCCESS);
@@ -334,9 +296,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             };
 
             var confirmResult = await userAppService
-                .ConfirmUserEmailAsync(
-                    challangeMail,
-                    httpContext);
+                .ConfirmUserEmailAsync(challangeMail);
 
             //Assert
             registerResult.Status.Should().Be(Status.SUCCESS);

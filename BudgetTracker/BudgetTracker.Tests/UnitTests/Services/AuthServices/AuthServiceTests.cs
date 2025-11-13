@@ -2,6 +2,7 @@
 using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Infrastructure.MapperProfiles;
+using BudgetTracker.Infrastructure.MapperProfiles.Authorization;
 using BudgetTracker.Infrastructure.Status;
 using BudgetTracker.Models.Dtos.Auth;
 using BudgetTracker.Models.Dtos.User;
@@ -50,6 +51,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 var mappingConfig = new MapperConfiguration(cfg =>
                 {
                     cfg.AddProfile(new UserMapperProfile());
+                    cfg.AddProfile(new AuthMapperProfile());
                 });
                 IMapper mapper = mappingConfig.CreateMapper();
                 _mapper = mapper;

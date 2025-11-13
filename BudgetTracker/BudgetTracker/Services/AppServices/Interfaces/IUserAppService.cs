@@ -7,9 +7,7 @@ namespace BudgetTracker.Services.AppServices.Interfaces
     public interface IUserAppService
     {
         public Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register);
-        public Task<ServiceStatus<bool>> ConfirmUserEmailAsync(
-            ChallangeEmailDto challangeEmail,
-            HttpContext context);
+        public Task<ServiceStatus<bool>> ConfirmUserEmailAsync(ChallangeEmailDto challangeEmail);
         public Task<ServiceStatus<bool>> ResendEmailCodeAsync(HttpContext context);
         public Task<ServiceStatus<bool>> ResetPasswordAsync(ResetPasswordDto resetPasswordRequest);
         public Task<ServiceStatus<bool>> SetPasswordAsync(SetPasswordDto setPasswordRequest);
