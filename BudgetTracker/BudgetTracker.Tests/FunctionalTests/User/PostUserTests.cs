@@ -142,6 +142,12 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             //Assert
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.Gone);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Gone");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status410Gone);
+            responseProblem?.Message.Should().Be("Confirmation code has expired");
         }
 
         [Fact]
@@ -490,6 +496,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Unauthorized");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+            responseProblem?.Message.Should().Be("Email not confirmed or login, email, password is invalid");
         }
 
         [Fact]
@@ -608,7 +615,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Unauthorized");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
-            responseProblem?.Message.Should().Contain("Email or password is invalid");
+            responseProblem?.Message.Should().Contain("Email not confirmed or login, email, password is invalid");
         }
 
         [Fact]

@@ -551,7 +551,7 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.VALIDATION_FAILURE,
-                    Message = _config["Application:ErrorMessages:ChangePassword:PasswordsEquals"],
+                    Message = _config["Application:ErrorMessages:Password:PasswordsEquals"],
                     Result = false
                 };
             }
@@ -562,7 +562,7 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND,
-                    Message = _config["Application:ErrorMessages:ChangePassword:JwtNotFound"],
+                    Message = _config["Application:ErrorMessages:TokenNotExist"],
                     Result = false
                 };
             }
@@ -579,7 +579,7 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.UNAUTHORIZED,
-                    Message = _config["Application:ErrorMessages:ChangePassword:Unauthorized"],
+                    Message = _config["Application:ErrorMessages:Unauthorized"],
                     Result = false
                 };
             }
@@ -590,7 +590,7 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.UNAUTHORIZED,
-                    Message = _config["Application:ErrorMessages:ChangePassword:Unauthorized"],
+                    Message = _config["Application:ErrorMessages:Unauthorized"],
                     Result = false
                 };
             }
@@ -601,7 +601,7 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.SUSPENDED,
-                    Message = $"{_config["Application:ErrorMessages:ChangePassword:Suspended"]} to {changeSuspendedDate}",
+                    Message = $"{_config["Application:ErrorMessages:Password:Suspended"]} to {changeSuspendedDate}",
                     Result = false
                 };
             }
@@ -632,7 +632,7 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.UNAUTHORIZED,
-                    Message = _config["Application:ErrorMessages:ChangePassword:Unauthorized"],
+                    Message = _config["Application:ErrorMessages:Unauthorized"],
                     Result = false
                 };
             }
@@ -674,7 +674,7 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<GetUserDto>
                 {
                     Status = Status.NOT_FOUND,
-                    Message = _config["Application:ErrorMessages:ChangePassword:JwtNotFound"]
+                    Message = _config["Application:ErrorMessages:TokenNotExist"]
                 };
             }
 
