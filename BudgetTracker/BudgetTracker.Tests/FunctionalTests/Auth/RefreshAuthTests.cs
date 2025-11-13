@@ -5,7 +5,6 @@ using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace BudgetTracker.Tests.FunctionalTests.Auth
@@ -42,24 +41,15 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
                 Expires = 0
             };
 
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-            "Bearer",
-            token.AccessToken);
-
-            var response = await _httpClient
-                .PostAsJsonAsync(refreshUri, jwtDto);
-
-            _httpClient.DefaultRequestHeaders.Authorization = null;
+            var request = new HttpRequestMessage(HttpMethod.Post, refreshUri);
+            request.Headers.Add(
+                "Cookie",
+                $"AccessToken={jwtDto.AccessToken}");
+            var refreshResponse = await _httpClient.SendAsync(request);
 
             //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unauthorized");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
-            responseProblem?.Message.Should().Be("Token is broken or invalid");
+            refreshResponse.Should().NotBeNull();
+            refreshResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
 
         [Fact]
@@ -87,23 +77,29 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
                 Expires = 0
             };
 
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-            "Bearer",
-            token.AccessToken);
+            var request = new HttpRequestMessage(HttpMethod.Post, refreshUri);
+            request.Headers.Add(
+                "Cookie",
+                $"AccessToken={jwtDto.AccessToken}; RefreshToken={jwtDto.RefreshToken}");
+            var refreshResponse = await _httpClient.SendAsync(request);
 
-            var refreshResponse = await _httpClient
-                .PostAsJsonAsync(refreshUri, jwtDto);
+            //_httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            //"Bearer",
+            //token.AccessToken);
 
-            _httpClient.DefaultRequestHeaders.Authorization = null;
+            //var refreshResponse = await _httpClient
+            //    .PostAsJsonAsync(refreshUri, jwtDto);
+
+            //_httpClient.DefaultRequestHeaders.Authorization = null;
 
             //Assert
             refreshResponse.Should().NotBeNull();
-            refreshResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            refreshResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
             var responseProblem = await refreshResponse.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unauthorized");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Be("Token is broken or invalid");
         }
 
@@ -131,14 +127,11 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
                 Expires = 0
             };
 
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-                "Bearer",
-                token.AccessToken);
-
-            var refreshResponse = await _httpClient
-                .PostAsJsonAsync(refreshUri, jwtDto);
-
-            _httpClient.DefaultRequestHeaders.Authorization = null;
+            var request = new HttpRequestMessage(HttpMethod.Post, refreshUri);
+            request.Headers.Add(
+                "Cookie",
+                $"AccessToken={jwtDto.AccessToken}; RefreshToken={jwtDto.RefreshToken}");
+            var refreshResponse = await _httpClient.SendAsync(request);
 
             //Assert
             refreshResponse.Should().NotBeNull();

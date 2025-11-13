@@ -98,8 +98,7 @@ namespace BudgetTracker.Controllers
         /// Revocate Jwt present in cookies or headers
         /// </summary>
         [SwaggerResponse(204, "No Content")]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
-        [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Logout)]
         public async Task<IActionResult> Logout()
@@ -145,60 +144,54 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Refresh)]
-        public async Task<IActionResult> Refresh(JwtDto jwt)
+        public async Task<IActionResult> Refresh()
         {
-            ServiceStatus<JwtDto> serviceStatus;
-            try
+            var service = await _authService
+                .RefreshUserTokensAsync(HttpContext);
+
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
+
+            _logger.LogInformation($"UserAppService.RefreshUserTokensAsync service status is {serviceStatus}");
+
+            switch (serviceStatus)
             {
-                serviceStatus = await _authService
-                    .RefreshUserTokensAsync(jwt);
+                case Status.AUTHENTICATED:
+                    _authService.SetAuthorizationCookies(service.Result!, HttpContext);
+                    return Ok(service.Result);
+
+                case Status.INVALID_REFRESH_TOKEN:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.UNAUTHORIZED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.SUSPENDED:
+                    return StatusCode(
+                        403,
+                        _errorResponse.Create403ErrorModel(
+                            HttpContext.Request.Path,
+                            service.Message));
+
+                case Status.NOT_FOUND:
+                    return NotFound(_errorResponse
+                        .Create404ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
             }
-            catch (Exception ex)
-            {
-                _logger.LogError($"AuthService.RefreshUserTokensAsync returned exception: {ex}");
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:BrokenToken"]));
-            }
-
-            _logger.LogInformation($"UserAppService.RefreshUserTokensAsync service status is {serviceStatus.Status}");
-
-            if (serviceStatus.Status == Status.ENTITY_FAILURE)
-            {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path));
-            }
-
-            if (serviceStatus.Status == Status.INVALID_REFRESH_TOKEN ||
-                serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:BrokenToken"]));
-            }
-
-            if (serviceStatus.Status == Status.FORBIDDEN)
-            {
-                return StatusCode(
-                    403,
-                    _errorResponse.Create403ErrorModel(
-                        HttpContext.Request.Path,
-                        serviceStatus.Message));
-            }
-
-            if (serviceStatus.Status != Status.AUTHENTICATED)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
-
-            return Ok(serviceStatus.Result);
         }
 
         /// <summary>

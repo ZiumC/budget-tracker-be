@@ -7,7 +7,7 @@ namespace BudgetTracker.Services.AuthServices.Interfaces
     {
         public Task<ServiceStatus<JwtDto>> AuthenticateUserAsync(LoginDto loginRequest);
         public Task<ServiceStatus<JwtDto>> VerifyOtpAsync(VerifyDto verifyOtp);
-        public Task<ServiceStatus<JwtDto>> RefreshUserTokensAsync(JwtDto jwt);
+        public Task<ServiceStatus<JwtDto>> RefreshUserTokensAsync(HttpContext context);
         public Task<ServiceStatus<bool>> RevocateTokenAsync(HttpContext context);
         public void SetAuthorizationCookies(JwtDto jwt, HttpContext context);
         public void DeleteAuthorizationCookies(HttpContext context);
