@@ -410,7 +410,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 .ResetPasswordAsync(userToReset);
 
             //Assert
-            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Status.Should().Be(Status.UNAUTHORIZED);
         }
 
         [Fact]

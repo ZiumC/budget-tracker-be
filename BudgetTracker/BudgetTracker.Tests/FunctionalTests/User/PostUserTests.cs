@@ -410,7 +410,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task ResetPassword_ReturnNotFound_WhenUserNotExist()
+        public async Task ResetPassword_ReturnUnauthorized_WhenUserNotExist()
         {
             //Arrange
             string resetPasswordUri = "/api/Users/password/reset";
@@ -428,12 +428,13 @@ namespace BudgetTracker.Tests.FunctionalTests.User
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
 
             var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Not Found");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Title.Should().Be("Unauthorized");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+            responseProblem?.Message.Should().Be("Email not confirmed or login, email, password is invalid");
         }
 
         [Fact]
@@ -455,12 +456,13 @@ namespace BudgetTracker.Tests.FunctionalTests.User
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
 
             var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unauthorized");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+            responseProblem?.Title.Should().Be("Forbidden");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+            responseProblem?.Message.Should().Contain("Your account is suspended");
         }
 
         [Fact]

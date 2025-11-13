@@ -87,6 +87,13 @@ namespace BudgetTracker.Services.AppServices
                     catch (Exception ex)
                     {
                         _logger.LogError($"Exception occured during email send {ex.Message}");
+
+                        return new ServiceStatus<bool>
+                        {
+                            Status = Status.ENTITY_FAILURE,
+                            Message = _config["Application:ErrorMessages:Failure"],
+                            Result = true
+                        };
                     }
                 }
             }
@@ -152,6 +159,13 @@ namespace BudgetTracker.Services.AppServices
                     catch (Exception ex)
                     {
                         _logger.LogError($"Exception occured during email send {ex.Message}");
+
+                        return new ServiceStatus<bool>
+                        {
+                            Status = Status.ENTITY_FAILURE,
+                            Message = _config["Application:ErrorMessages:Failure"],
+                            Result = true
+                        };
                     }
                 }
 
@@ -288,7 +302,9 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_FOUND
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"],
+                    Result = false
                 };
             }
 
@@ -297,7 +313,9 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.UNAUTHORIZED
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"],
+                    Result = false
                 };
             }
 
@@ -307,7 +325,8 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.SUSPENDED,
-                    Message = $"{_config["Application:ErrorMessages:Suspended"]} to {suspendedDate}"
+                    Message = $"{_config["Application:ErrorMessages:Suspended"]} to {suspendedDate}",
+                    Result = false
                 };
             }
 
@@ -320,7 +339,9 @@ namespace BudgetTracker.Services.AppServices
                 {
                     return new ServiceStatus<bool>
                     {
-                        Status = Status.CONFLICT
+                        Status = Status.CONFLICT,
+                        Message = _config["Application:ErrorMessages:Password:Conflict"],
+                        Result = false
                     };
                 }
                 else
@@ -347,29 +368,42 @@ namespace BudgetTracker.Services.AppServices
                     .AddMinutes(_config.GetValue<int>("Application:PassChallangeValidInMinutes"));
                 await _authRepository.SaveChallangePasswordAsync(passwordChallange);
 
-                try
+                if (_useSmtp)
                 {
-                    await _emailService.SendChallangePasswordAsync(
-                        userEntity,
-                        passwordChallange,
-                        wasEnanled2Fa);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"Exception occured during email send {ex.Message}");
+                    try
+                    {
+                        await _emailService.SendChallangePasswordAsync(
+                            userEntity,
+                            passwordChallange,
+                            wasEnanled2Fa);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError($"Exception occured during email send {ex.Message}");
+
+                        return new ServiceStatus<bool>
+                        {
+                            Status = Status.ENTITY_FAILURE,
+                            Message = _config["Application:ErrorMessages:Failure"],
+                            Result = true
+                        };
+                    }
                 }
             }
             else
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"],
+                    Result = false
                 };
             }
 
             return new ServiceStatus<bool>
             {
-                Status = Status.SUCCESS
+                Status = Status.SUCCESS,
+                Result = true
             };
         }
 
@@ -421,15 +455,25 @@ namespace BudgetTracker.Services.AppServices
                     .AddMinutes(_config.GetValue<int>("Application:PassChallangeValidInMinutes"));
                 await _authRepository.SaveChallangePasswordAsync(newPasswordChallange);
 
-                try
+                if (_useSmtp)
                 {
-                    await _emailService.ResendChallangePassword(
-                        userEntity,
-                        newPasswordChallange);
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError($"Exception occured during email send {ex.Message}");
+                    try
+                    {
+                        await _emailService.ResendChallangePassword(
+                            userEntity,
+                            newPasswordChallange);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError($"Exception occured during email send {ex.Message}");
+
+                        return new ServiceStatus<bool>
+                        {
+                            Status = Status.ENTITY_FAILURE,
+                            Message = _config["Application:ErrorMessages:Failure"],
+                            Result = true
+                        };
+                    }
                 }
 
                 return new ServiceStatus<bool>
