@@ -9,6 +9,7 @@ using BudgetTracker.Services.AppServices.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
+using System.ComponentModel.DataAnnotations;
 using IAuthorizationService = BudgetTracker.Services.AuthServices.Interfaces.IAuthorizationService;
 
 namespace BudgetTracker.Controllers
@@ -51,6 +52,8 @@ namespace BudgetTracker.Controllers
             Status serviceStatus = service.Status;
             string? message = service.Message;
 
+            _logger.LogInformation($"UserAppService.RegisterUserAccountAsync status is {serviceStatus}");
+
             switch (serviceStatus)
             {
                 case Status.SUCCESS:
@@ -88,7 +91,7 @@ namespace BudgetTracker.Controllers
             Status serviceStatus = service.Status;
             string? message = service.Message;
 
-            _logger.LogInformation($"UserAppService.ConfirmUserEmail status is {service.Status}");
+            _logger.LogInformation($"UserAppService.ConfirmUserEmailAsync status is {serviceStatus}");
 
             switch (serviceStatus)
             {
@@ -128,43 +131,52 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.Resend)]
-        public async Task<IActionResult> ResendUserCode()
+        public async Task<IActionResult> ResendUserCode(
+            [Required(ErrorMessage = "Field is required.")]
+            [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
+            [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
+            [RegularExpression("^([\\w\\-\\.]+)@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.)|(([\\w-]+\\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\\]?)$", ErrorMessage = "Provided email is invalid")]
+            string email)
         {
-            var serviceStatus = await _userAppService
-                .ResendEmailCodeAsync(HttpContext);
+            var service = await _userAppService
+                .ResendEmailCodeAsync(email);
 
-            _logger.LogInformation($"UserAppService.RegenerateEmailCodeAsync status is {serviceStatus.Status}");
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
 
-            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.LOCKED)
+            _logger.LogInformation($"UserAppService.ResendEmailCodeAsync status is {serviceStatus}");
+
+            switch (serviceStatus)
             {
-                string? message = serviceStatus.Status == Status.ENTITY_FAILURE ?
-                    _config["Application:ErrorMessages:ChallangeEmail:BadRequest"] ?? string.Empty :
-                    serviceStatus.Message ?? string.Empty;
+                case Status.SUCCESS:
+                    return NoContent();
 
-                return BadRequest(
-                    _errorResponse.Create400ErrorModel(
-                    HttpContext.Request.Path,
-                    message));
+                case Status.LOCKED:
+                    return BadRequest(
+                        _errorResponse.Create400ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
+
+                case Status.VALIDATION_FAILURE:
+                    return BadRequest(
+                        _errorResponse.Create400ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
+
+                case Status.NOT_FOUND:
+                    return NotFound(
+                        _errorResponse.Create404ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
             }
-
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return NotFound(
-                    _errorResponse.Create404ErrorModel(
-                    HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:ChallangeEmail:NotFound"]));
-            }
-
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            return NoContent();
         }
 
         /// <summary>

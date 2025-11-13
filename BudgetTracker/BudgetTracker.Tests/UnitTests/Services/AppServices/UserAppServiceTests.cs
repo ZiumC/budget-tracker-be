@@ -304,32 +304,6 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
         }
 
         [Fact]
-        public async Task ResendEmailCodeAsync_ShouldReturnNotFoundStatusWhenEmailNotPresent()
-        {
-            //Arrange
-            var mainDbContext = await new InMemoryContext()
-                .GetMainDatabaseContextAsync();
-            var authDbContext = await new InMemoryContext()
-                .GetAuthDatabaseContextAsync();
-            var authRepository = new AuthorizationRepository(authDbContext);
-            var userAppService = new UserAppService(
-                _config,
-                new UserRepository(mainDbContext),
-                authRepository,
-                _mapper,
-                _emailService,
-                _logger);
-
-            var httpContext = new DefaultHttpContext();
-
-            //Act
-            var result = await userAppService.ResendEmailCodeAsync(httpContext);
-
-            //Assert
-            result.Status.Should().Be(Status.NOT_FOUND);
-        }
-
-        [Fact]
         public async Task ResendEmailCodeAsync_ShouldReturnNotFoundStatusWhenUserNotExist()
         {
             //Arrange
@@ -346,11 +320,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _emailService,
                 _logger);
 
-            var httpContext = new DefaultHttpContext();
-            httpContext.Request.Headers["x-email-confirm"] = "z@Z.zz";
-
             //Act
-            var result = await userAppService.ResendEmailCodeAsync(httpContext);
+            var result = await userAppService.ResendEmailCodeAsync("z@Z.zz");
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -373,14 +344,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _emailService,
                 _logger);
 
-            var httpContext = new DefaultHttpContext();
-            httpContext.Request.Headers["x-email-confirm"] = DbSeed.User.User1.Email;
-
             //Act
-            var result = await userAppService.ResendEmailCodeAsync(httpContext);
+            var result = await userAppService.ResendEmailCodeAsync(DbSeed.User.User1.Email);
 
             //Assert
-            result.Status.Should().Be(Status.ENTITY_FAILURE);
+            result.Status.Should().Be(Status.VALIDATION_FAILURE);
         }
 
         [Fact]

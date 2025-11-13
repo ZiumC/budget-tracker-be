@@ -214,31 +214,10 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_WhenEmailNotExistInHeader()
-        {
-            //Arrange
-            string resendUri = "/api/Users/email/resend";
-
-            //Act
-            var response = await _client.PostAsJsonAsync(resendUri, "");
-
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
-
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Not Found");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
-            responseProblem?.Message.Should().Be("User not registered or email to confirm not found");
-        }
-
-        [Fact]
         public async Task Should_ReturnBadRequest_WhenIsConfirmedEmai()
         {
             //Arrange
-            string resendUri = "/api/Users/email/resend";
-            _client.DefaultRequestHeaders.Add("x-email-confirm", DbSeed.User.User5.Email);
+            string resendUri = $"/api/Users/email/resend?email={DbSeed.User.User5.Email}";
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
 
@@ -250,15 +229,15 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Email is confirmed already");
+            responseProblem?.Message.Should().Be("Email is already confirmed");
         }
 
         [Fact]
         public async Task Should_ReturnNotFound_WhenUserNotExist()
         {
             //Arrange
-            string resendUri = "/api/Users/email/resend";
-            _client.DefaultRequestHeaders.Add("x-email-confirm", "duperLongAndExtraPassword@a.aa");
+            string resendUri = "/api/Users/email/resend?email=duperLongAndExtraPassword@a.aa";
+
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
 
@@ -270,7 +249,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Not Found");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
-            responseProblem?.Message.Should().Be("User not registered or email to confirm not found");
+            responseProblem?.Message.Should().Be("Email not found");
         }
 
         [Fact]
@@ -278,14 +257,13 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         {
             //Arrange
             string registerUri = "/api/Users/register";
-            string resendUri = "/api/Users/email/resend";
             var registrationForm = new RegisterUserDto
             {
                 Email = "testEmail@aa.aaa",
                 Login = "teEmail",
                 Password = "aaaAAA11!"
             };
-            _client.DefaultRequestHeaders.Add("x-email-confirm", registrationForm.Email);
+            string resendUri = $"/api/Users/email/resend?email={registrationForm.Email}";
 
             //Act
             var registerResponse = await _client
@@ -311,8 +289,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         public async Task Should_ReturnNoContent_WhenChallangeCodeIsExpired()
         {
             //Arrange
-            string resendUri = "/api/Users/email/resend";
-            _client.DefaultRequestHeaders.Add("x-email-confirm", DbSeed.ChallangeEmail.Expired.Email);
+            string resendUri = $"/api/Users/email/resend?email={DbSeed.ChallangeEmail.Expired.Email}";
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
 
