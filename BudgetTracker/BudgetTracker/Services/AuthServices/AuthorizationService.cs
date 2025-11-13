@@ -267,8 +267,18 @@ namespace BudgetTracker.Services.AuthServices
 
         }
 
-        public async Task<ServiceStatus<JwtDto>> RefreshUserTokensAsync(JwtDto jwt)
+        public async Task<ServiceStatus<JwtDto>> RefreshUserTokensAsync(HttpContext context)
         {
+            var jwt = TokenHandler.GetTokenFromContext(context);
+            if (jwt == null)
+            {
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:TokenNotExist"],
+                };
+            }
+
             var tokenHandler = new TokenHandler(_config);
             ClaimsPrincipal tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
 
@@ -281,6 +291,7 @@ namespace BudgetTracker.Services.AuthServices
                 return new ServiceStatus<JwtDto>
                 {
                     Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:Unauthorized"]
                 };
             }
 
@@ -289,7 +300,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.NOT_FOUND,
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"]
                 };
             }
 
@@ -309,6 +321,7 @@ namespace BudgetTracker.Services.AuthServices
                 return new ServiceStatus<JwtDto>
                 {
                     Status = Status.INVALID_REFRESH_TOKEN,
+                    Message = _config["Application:ErrorMessages:BrokenToken"]
                 };
             }
 
@@ -326,7 +339,8 @@ namespace BudgetTracker.Services.AuthServices
                 _logger.LogError($"Unable to update user data: {userData}");
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
                 };
             }
 

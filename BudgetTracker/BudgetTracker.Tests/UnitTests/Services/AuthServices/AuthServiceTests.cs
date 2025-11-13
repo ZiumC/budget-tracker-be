@@ -11,8 +11,10 @@ using BudgetTracker.Services.AuthServices;
 using BudgetTracker.Services.EmailServices;
 using BudgetTracker.Services.EmailServices.Interfaces;
 using BudgetTracker.Tests.DbContexts;
+using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using FluentAssertions;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -224,15 +226,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 Login = "Test5",
             });
             string refreshToken = tokenHandler.CreateRefreshToken();
+            var httpContext = new DefaultHttpContext();
+            httpContext.Request.Headers["Cookie"] = new[] { "AccessToken", accessToken };
 
             //Act
-            var result = await authService.RefreshUserTokensAsync(
-                new JwtDto
-                {
-                    AccessToken = accessToken,
-                    RefreshToken = refreshToken,
-                    Expires = 0
-                });
+            var result = await authService.RefreshUserTokensAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -263,18 +261,19 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 Login = "Test5"
             });
             string refreshToken = tokenHandler.CreateRefreshToken();
+            var httpContext = new DefaultHttpContext();
+            var requestCookies = new Dictionary<string, string>
+            {
+                { "AccessToken", accessToken },
+                { "RefreshToken", refreshToken }
+            };
+            httpContext.Request.Cookies = new TestRequestCookieCollection(requestCookies);
 
             //Act
-            var result = await authService.RefreshUserTokensAsync(
-                new JwtDto
-                {
-                    AccessToken = accessToken,
-                    RefreshToken = refreshToken,
-                    Expires = 0
-                });
+            var result = await authService.RefreshUserTokensAsync(httpContext);
 
             //Assert
-            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Status.Should().Be(Status.UNAUTHORIZED);
         }
 
         [Fact]
@@ -302,15 +301,16 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 Login = DbSeed.User.User4.Login
             });
             string refreshToken = tokenHandler.CreateRefreshToken();
+            var httpContext = new DefaultHttpContext();
+            var requestCookies = new Dictionary<string, string>
+            {
+                { "AccessToken", accessToken },
+                { "RefreshToken", refreshToken }
+            };
+            httpContext.Request.Cookies = new TestRequestCookieCollection(requestCookies);
 
             //Act
-            var result = await authService.RefreshUserTokensAsync(
-                new JwtDto
-                {
-                    AccessToken = accessToken,
-                    RefreshToken = refreshToken,
-                    Expires = 0
-                });
+            var result = await authService.RefreshUserTokensAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.SUSPENDED);
@@ -341,15 +341,16 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
                 Login = DbSeed.User.User7.Login
             });
             string refreshToken = tokenHandler.CreateRefreshToken();
+            var httpContext = new DefaultHttpContext();
+            var requestCookies = new Dictionary<string, string>
+            {
+                { "AccessToken", accessToken },
+                { "RefreshToken", refreshToken }
+            };
+            httpContext.Request.Cookies = new TestRequestCookieCollection(requestCookies);
 
             //Act
-            var result = await authService.RefreshUserTokensAsync(
-                new JwtDto
-                {
-                    AccessToken = accessToken,
-                    RefreshToken = refreshToken.Remove(refreshToken.Length / 2),
-                    Expires = 0
-                });
+            var result = await authService.RefreshUserTokensAsync(httpContext);
 
             //Assert
             result.Status.Should().Be(Status.INVALID_REFRESH_TOKEN);

@@ -93,14 +93,16 @@ namespace BudgetTracker.Infrastructure.Handlers
         {
             JwtDto jwt;
             var headerToken = context.Request.Headers["Authorization"];
-            var cookieToken = context.Request.Cookies["AccessToken"];
+            var refreshHeaderToken = context.Request.Headers["RefreshToken"];
+            var cookieAccessToken = context.Request.Cookies["AccessToken"];
+            var cookieRefreshToken = context.Request.Cookies["RefreshToken"];
 
-            if (!string.IsNullOrEmpty(cookieToken))
+            if (!string.IsNullOrEmpty(cookieAccessToken))
             {
                 jwt = new JwtDto
                 {
-                    AccessToken = cookieToken,
-                    RefreshToken = "",
+                    AccessToken = cookieAccessToken,
+                    RefreshToken = cookieRefreshToken!,
                     Expires = 0
                 };
             }
@@ -109,7 +111,7 @@ namespace BudgetTracker.Infrastructure.Handlers
                 jwt = new JwtDto
                 {
                     AccessToken = headerToken.ToString().Split(" ")[1],
-                    RefreshToken = "",
+                    RefreshToken = refreshHeaderToken!,
                     Expires = 0
                 };
             }
