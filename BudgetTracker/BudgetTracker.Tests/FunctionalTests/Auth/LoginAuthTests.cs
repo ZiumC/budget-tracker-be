@@ -96,7 +96,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
         }
 
         [Fact]
-        public async Task Should_ReturnUnauthorized_WhenLoginCreditionalsAreValidButUserIsSuspended()
+        public async Task Should_ReturnForbidden_WhenLoginCreditionalsAreValidButUserIsSuspended()
         {
             //Arrange
             string loginUri = "/api/Auth/login";
@@ -112,17 +112,17 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
 
             var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unauthorized");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+            responseProblem?.Title.Should().Be("Forbidden");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
             responseProblem?.Message.Should().Contain("Your account is suspended");
         }
 
         [Fact]
-        public async Task Should_ReturnUnauthorized_WhenUserExistButBrutForceLogin()
+        public async Task Should_ReturnForbidden_WhenUserExistButBrutForceLogin()
         {
             //Arrange
             string loginUri = "/api/Auth/login";
@@ -143,12 +143,12 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
 
             var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unauthorized");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+            responseProblem?.Title.Should().Be("Forbidden");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
             responseProblem?.Message.Should().Contain("Your account is suspended");
         }
 
