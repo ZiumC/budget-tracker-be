@@ -778,5 +778,31 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             result.Status.Should().Be(Status.NOT_FOUND);
             result.Message.Should().NotBeEmpty();
         }
+
+        [Fact]
+        public async Task GetUserProfileAsync_ReturnsNotFoundStatus_WhenJwtNotPresent()
+        {
+            // Arrange
+            var mainDbContext = await new InMemoryContext()
+                .GetMainDatabaseContextAsync();
+            var authDbContext = await new InMemoryContext()
+                .GetAuthDatabaseContextAsync();
+            var userAppService = new UserAppService(
+                _config,
+                new UserRepository(mainDbContext),
+                new AuthorizationRepository(authDbContext),
+                _mapper,
+                _emailService,
+                _logger);
+            var httpContext = new DefaultHttpContext();
+
+            //Act
+            var result = await userAppService
+                .GetUserProfileAsync(httpContext);
+
+            //Assert
+            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Message.Should().NotBeEmpty();
+        }
     }
 }

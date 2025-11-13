@@ -606,12 +606,12 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<GetUserProfileDto>> GetUserProfileAsync(HttpContext context)
+        public async Task<ServiceStatus<GetUserDto>> GetUserProfileAsync(HttpContext context)
         {
             var jwt = TokenHandler.GetTokenFromContext(context);
             if (jwt == null)
             {
-                return new ServiceStatus<GetUserProfileDto>
+                return new ServiceStatus<GetUserDto>
                 {
                     Status = Status.NOT_FOUND,
                     Message = _config["Application:ErrorMessages:ChangePassword:JwtNotFound"]
@@ -627,7 +627,7 @@ namespace BudgetTracker.Services.AppServices
                 .FirstOrDefault();
             if (userEmail == null)
             {
-                return new ServiceStatus<GetUserProfileDto>
+                return new ServiceStatus<GetUserDto>
                 {
                     Status = Status.NOT_FOUND,
                     Message = _config["Application:ErrorMessages:NotFound"]
@@ -637,7 +637,7 @@ namespace BudgetTracker.Services.AppServices
             var userEntity = await _userRepository.GetUserByEmailOrLogin(userEmail);
             if (userEntity == null)
             {
-                return new ServiceStatus<GetUserProfileDto>
+                return new ServiceStatus<GetUserDto>
                 {
                     Status = Status.NOT_FOUND,
                     Message = _config["Application:ErrorMessages:NotFound"]
@@ -645,10 +645,10 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var challangeEmail = await _authRepository.GetChallangeEmailAsync(userEmail);
-            var userProfile = _mapper.Map<GetUserProfileDto>(userEntity);
+            var userProfile = _mapper.Map<GetUserDto>(userEntity);
             userProfile.hasEmailToConfirm = challangeEmail != null;
 
-            return new ServiceStatus<GetUserProfileDto>
+            return new ServiceStatus<GetUserDto>
             {
                 Status = Status.SUCCESS,
                 Result = userProfile
