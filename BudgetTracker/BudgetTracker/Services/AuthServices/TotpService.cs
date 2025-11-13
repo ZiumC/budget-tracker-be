@@ -212,18 +212,19 @@ namespace BudgetTracker.Services.AuthServices
 
         public async Task<ServiceStatus<OtpAuthDto>> Entroll2FaAsync(HttpContext context)
         {
-            var token = TokenHandler.GetTokenFromContext(context);
-            if (token == null)
+            var jwt = TokenHandler.GetTokenFromContext(context);
+            if (jwt == null)
             {
                 return new ServiceStatus<OtpAuthDto>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:TokenNotExist"]
                 };
             }
 
             var tokenHandler = new TokenHandler(_config);
             ClaimsPrincipal tokenPrincipals = tokenHandler
-                .GetTokenPrincipal(token);
+                .GetTokenPrincipal(jwt);
 
             var email = tokenPrincipals.Claims
                 .Where(c => c.Type == ClaimTypes.Email)
@@ -238,7 +239,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<OtpAuthDto>
                 {
-                    Status = Status.NOT_FOUND
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"]
                 };
             }
 
@@ -248,7 +250,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<OtpAuthDto>
                 {
-                    Status = Status.NOT_FOUND
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"]
                 };
             }
 
@@ -256,7 +259,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<OtpAuthDto>
                 {
-                    Status = Status.UNAUTHORIZED
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"]
                 };
             }
 
@@ -270,7 +274,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<OtpAuthDto>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
                 };
             }
 
