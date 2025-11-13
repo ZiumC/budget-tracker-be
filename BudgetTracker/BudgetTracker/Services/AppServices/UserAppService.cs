@@ -199,29 +199,19 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> ResendEmailCodeAsync(HttpContext context)
+        public async Task<ServiceStatus<bool>> ResendEmailCodeAsync(string email)
         {
-            string? emailToConfirm = context.Request.Headers["x-email-confirm"];
-            if (string.IsNullOrEmpty(emailToConfirm))
-            {
-                emailToConfirm = context.Request.Cookies["EmailConfirm"];
-            }
-
-            if (string.IsNullOrEmpty(emailToConfirm))
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.NOT_FOUND
-                };
-            }
+            string userEmail = _mapper.Map<string>(email);
 
             var userEntity = await _userRepository
-                .GetUserByEmailOrLogin(emailToConfirm);
+                .GetUserByEmailOrLogin(userEmail);
             if (userEntity == null)
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_FOUND
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:ResendEmail:NotFound"],
+                    Result = false
                 };
             }
 
@@ -229,17 +219,21 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = _config["Application:ErrorMessages:ResendEmail:AlreadyConfirmed"],
+                    Result = false
                 };
             }
 
             var challangeEntity = await _authRepository
-                .GetChallangeEmailAsync(emailToConfirm);
+                .GetChallangeEmailAsync(userEmail);
             if (challangeEntity == null)
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_FOUND
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:ResendEmail:NotToConfirm"],
+                    Result = false
                 };
             }
 
@@ -248,7 +242,8 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.LOCKED,
-                    Message = $"{_config["Application:ErrorMessages:ChallangeEmail:ResendLock"]} {challangeEntity.LockDate}"
+                    Message = $"{_config["Application:ErrorMessages:ResendEmail:ResendLock"]} {challangeEntity.LockDate}",
+                    Result = false
                 };
             }
 
@@ -261,12 +256,20 @@ namespace BudgetTracker.Services.AppServices
                 catch (Exception ex)
                 {
                     _logger.LogError($"Exception occured during email send {ex.Message}");
+
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.ENTITY_FAILURE,
+                        Message = _config["Application:ErrorMessages:Failure"],
+                        Result = true
+                    };
                 }
             }
 
             return new ServiceStatus<bool>
             {
-                Status = Status.SUCCESS
+                Status = Status.SUCCESS,
+                Result = true
             };
         }
 
