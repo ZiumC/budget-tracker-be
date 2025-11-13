@@ -46,24 +46,29 @@ namespace BudgetTracker.Controllers
         [HttpPost(ApiRoutesConfig.User.Register)]
         public async Task<IActionResult> RegisterUserAccount(RegisterUserDto register)
         {
-            var serviceStatus = await _userAppService
+            var service = await _userAppService
                 .RegisterUserAccountAsync(register);
 
-            if (serviceStatus.Status == Status.CONFLICT)
-            {
-                return Conflict(_errorResponse.Create409ErrorModel(
-                    HttpContext.Request.Path,
-                    _config["Application:ErrorMessages:ChallangeEmail:EmailExist"]));
-            }
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
 
-            if (serviceStatus.Status != Status.SUCCESS)
+            switch (serviceStatus)
             {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
+                case Status.CONFLICT:
+                    return Conflict(_errorResponse.Create409ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
 
-            return NoContent();
+                case Status.SUCCESS:
+                    return NoContent();
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+            }
         }
 
         /// <summary>

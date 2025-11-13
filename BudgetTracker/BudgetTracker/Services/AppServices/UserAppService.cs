@@ -22,10 +22,6 @@ namespace BudgetTracker.Services.AppServices
         private readonly IMapper _mapper;
         private readonly ILogger _logger;
         private readonly string _passwordPepper;
-        private readonly int _emailChallangeValidInMunutes;
-        private readonly int _passChallangeExpiriationInMinutes;
-        private readonly int _changePassSuspenctionInMunutes;
-        private readonly int _resendEmailLockInMinutes;
         private readonly bool _useSmtp;
 
         public UserAppService(
@@ -44,11 +40,7 @@ namespace BudgetTracker.Services.AppServices
             _emailService = emailService;
 
             _passwordPepper = config["Application:PasswordPepper"]!;
-            _emailChallangeValidInMunutes = config.GetValue<int>("Application:EmailChallangeValidInMinutes");
-            _passChallangeExpiriationInMinutes = config.GetValue<int>("Application:PassChallangeValidInMinutes");
             _useSmtp = config.GetValue<bool>("Application:Smtp:UseSmtp");
-            _resendEmailLockInMinutes = config.GetValue<int>("Application:LockInMinutes");
-            _changePassSuspenctionInMunutes = config.GetValue<int>("Application:PassChangeSuspencionInMunuites");
         }
 
         public async Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register)
@@ -59,7 +51,9 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.CONFLICT
+                    Status = Status.CONFLICT,
+                    Message = _config["Application:ErrorMessages:RegisterAccount:Conflict"],
+                    Result = false
                 };
             }
             var passwordSalt = Security.GenerateSalt();
@@ -78,8 +72,10 @@ namespace BudgetTracker.Services.AppServices
             {
                 var emailChallange = _mapper.Map<ChallangeEmailModel>(userToCreate);
                 emailChallange.ChallangeCode = Security.GenerateChallangeCode();
-                emailChallange.ExpiriationDate = DateTime.Now.AddMinutes(_emailChallangeValidInMunutes);
-                emailChallange.LockDate = DateTime.Now.AddMinutes(_resendEmailLockInMinutes);
+                emailChallange.ExpiriationDate = DateTime.Now
+                    .AddMinutes(_config.GetValue<int>("Application:EmailChallangeValidInMinutes"));
+                emailChallange.LockDate = DateTime.Now
+                    .AddMinutes(_config.GetValue<int>("Application:LockInMinutes"));
                 await _authRepository.SaveChallangeEmailAsync(emailChallange);
 
                 if (_useSmtp)
@@ -98,7 +94,9 @@ namespace BudgetTracker.Services.AppServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"],
+                    Result = false
                 };
             }
 
@@ -148,8 +146,10 @@ namespace BudgetTracker.Services.AppServices
 
                 var newChallange = _mapper.Map<ChallangeEmailModel>(userEntity);
                 newChallange.ChallangeCode = Security.GenerateChallangeCode();
-                newChallange.ExpiriationDate = DateTime.Now.AddDays(_emailChallangeValidInMunutes);
-                newChallange.LockDate = DateTime.Now.AddMinutes(_resendEmailLockInMinutes);
+                newChallange.ExpiriationDate = DateTime.Now
+                    .AddDays(_config.GetValue<int>("Application:EmailChallangeValidInMinutes"));
+                newChallange.LockDate = DateTime.Now
+                    .AddMinutes(_config.GetValue<int>("Application:LockInMinutes"));
                 await _authRepository.SaveChallangeEmailAsync(newChallange);
 
                 if (_useSmtp)
@@ -339,7 +339,8 @@ namespace BudgetTracker.Services.AppServices
             {
                 var passwordChallange = _mapper.Map<ChallangePasswordModel>(userEntity);
                 passwordChallange.ChallangePassword = Security.GeneratePassword();
-                passwordChallange.ExpiriationDate = DateTime.Now.AddMinutes(_passChallangeExpiriationInMinutes);
+                passwordChallange.ExpiriationDate = DateTime.Now
+                    .AddMinutes(_config.GetValue<int>("Application:PassChallangeValidInMinutes"));
                 await _authRepository.SaveChallangePasswordAsync(passwordChallange);
 
                 try
@@ -412,7 +413,8 @@ namespace BudgetTracker.Services.AppServices
 
                 var newPasswordChallange = _mapper.Map<ChallangePasswordModel>(userEntity);
                 newPasswordChallange.ChallangePassword = Security.GeneratePassword();
-                newPasswordChallange.ExpiriationDate = DateTime.Now.AddMinutes(_passChallangeExpiriationInMinutes);
+                newPasswordChallange.ExpiriationDate = DateTime.Now
+                    .AddMinutes(_config.GetValue<int>("Application:PassChallangeValidInMinutes"));
                 await _authRepository.SaveChallangePasswordAsync(newPasswordChallange);
 
                 try
@@ -556,7 +558,8 @@ namespace BudgetTracker.Services.AppServices
             {
                 if (userEntity.ChangeAttempts >= 3)
                 {
-                    userEntity.ChangeSuspendedDate = DateTime.Now.AddMinutes(_changePassSuspenctionInMunutes);
+                    userEntity.ChangeSuspendedDate = DateTime.Now
+                        .AddMinutes(_config.GetValue<int>("Application:PassChangeSuspencionInMunuites"));
                     userEntity.ChangeAttempts = 0;
                 }
                 else
