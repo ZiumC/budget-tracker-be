@@ -605,5 +605,54 @@ namespace BudgetTracker.Services.AppServices
                 Result = true
             };
         }
+
+        public async Task<ServiceStatus<GetUserProfileDto>> GetUserProfileAsync(HttpContext context)
+        {
+            var jwt = TokenHandler.GetTokenFromContext(context);
+            if (jwt == null)
+            {
+                return new ServiceStatus<GetUserProfileDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:ChangePassword:JwtNotFound"]
+                };
+            }
+
+            var tokenHandler = new TokenHandler(_config);
+            ClaimsPrincipal tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+
+            var userEmail = tokenPrincipals.Claims
+                .Where(c => c.Type == ClaimTypes.Email)
+                .Select(x => x.Value)
+                .FirstOrDefault();
+            if (userEmail == null)
+            {
+                return new ServiceStatus<GetUserProfileDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:NotFound"]
+                };
+            }
+
+            var userEntity = await _userRepository.GetUserByEmailOrLogin(userEmail);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<GetUserProfileDto>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:NotFound"]
+                };
+            }
+
+            var challangeEmail = await _authRepository.GetChallangeEmailAsync(userEmail);
+            var userProfile = _mapper.Map<GetUserProfileDto>(userEntity);
+            userProfile.hasEmailToConfirm = challangeEmail != null;
+
+            return new ServiceStatus<GetUserProfileDto>
+            {
+                Status = Status.SUCCESS,
+                Result = userProfile
+            };
+        }
     }
 }

@@ -306,11 +306,11 @@ namespace BudgetTracker.Controllers
         [HttpPost(ApiRoutesConfig.User.PasswordChange)]
         public async Task<IActionResult> ChangeUserPassword(ChangeUserPasswordDto changePassword)
         {
-            var serviceResult = await _userAppService
+            var service = await _userAppService
                 .ChangePasswordAsync(changePassword, HttpContext);
 
-            Status serviceStatus = serviceResult.Status;
-            string? message = serviceResult.Message;
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
 
             switch (serviceStatus)
             {
@@ -341,6 +341,36 @@ namespace BudgetTracker.Controllers
 
                 case Status.SUCCESS:
                     return NoContent();
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+            }
+        }
+
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
+        [HttpGet(ApiRoutesConfig.User.Profile)]
+        public async Task<IActionResult> FetchUserProfile()
+        {
+            var service = await _userAppService
+                .GetUserProfileAsync(HttpContext);
+
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
+
+            switch (serviceStatus)
+            {
+                case Status.NOT_FOUND:
+                    return NotFound(_errorResponse
+                        .Create404ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.SUCCESS:
+                    return Ok(service.Result);
 
                 default:
                     return StatusCode(

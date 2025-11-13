@@ -16,5 +16,6 @@ namespace BudgetTracker.Services.AppServices.Interfaces
         public Task<ServiceStatus<bool>> ChangePasswordAsync(
             ChangeUserPasswordDto changePassword,
             HttpContext context);
+        public Task<ServiceStatus<GetUserProfileDto>> GetUserProfileAsync(HttpContext context);
     }
 }
