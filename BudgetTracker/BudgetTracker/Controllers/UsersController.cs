@@ -41,7 +41,6 @@ namespace BudgetTracker.Controllers
         /// </summary>
         /// <param name="register">User creditionals</param>
         [SwaggerResponse(204, "No Content")]
-        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(409, "Conflict", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.Register)]
         public async Task<IActionResult> RegisterUserAccount(RegisterUserDto register)
