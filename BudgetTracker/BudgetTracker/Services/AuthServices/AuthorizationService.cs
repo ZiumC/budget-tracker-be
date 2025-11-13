@@ -52,6 +52,7 @@ namespace BudgetTracker.Services.AuthServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:TokenNotExist"],
                     Result = false
                 };
             }
@@ -69,6 +70,7 @@ namespace BudgetTracker.Services.AuthServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"],
                     Result = false
                 };
             }

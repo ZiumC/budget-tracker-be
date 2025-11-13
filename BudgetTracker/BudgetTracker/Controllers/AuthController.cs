@@ -102,33 +102,35 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Logout)]
-        public async Task<IActionResult> RevocateToken()
+        public async Task<IActionResult> Logout()
         {
-            var serviceStatus = await _authService
+            var service = await _authService
                 .RevocateTokenAsync(HttpContext);
 
-            _logger.LogInformation($"AuthService.RevocateTokenAsync service status is {serviceStatus.Status}");
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
 
-            if (serviceStatus.Status == Status.NOT_FOUND ||
-                serviceStatus.Status == Status.ENTITY_FAILURE)
+            _logger.LogInformation($"AuthService.RevocateTokenAsync service status is {serviceStatus}");
+
+            switch (serviceStatus)
             {
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:TokenNotExist"]));
+                case Status.SUCCESS:
+                    _authService.DeleteAuthorizationCookies(HttpContext);
+                    return NoContent();
+
+                case Status.NOT_FOUND:
+                    return NotFound(_errorResponse
+                        .Create404ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
             }
-
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            _authService.DeleteAuthorizationCookies(HttpContext);
-
-            return NoContent();
         }
 
         /// <summary>
