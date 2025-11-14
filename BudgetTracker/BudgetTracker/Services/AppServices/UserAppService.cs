@@ -228,16 +228,6 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            if (userEntity.IsEmailConfirmed)
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.VALIDATION_FAILURE,
-                    Message = _config["Application:ErrorMessages:ResendEmail:AlreadyConfirmed"],
-                    Result = false
-                };
-            }
-
             var challangeEntity = await _authRepository
                 .GetChallangeEmailAsync(userEmail);
             if (challangeEntity == null)

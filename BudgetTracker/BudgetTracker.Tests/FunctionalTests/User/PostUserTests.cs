@@ -220,7 +220,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnBadRequest_WhenIsConfirmedEmai()
+        public async Task Should_ReturnNotFound_WhenNoPendingCode()
         {
             //Arrange
             string resendUri = $"/api/Users/email/resend?email={DbSeed.User.User5.Email}";
@@ -229,13 +229,13 @@ namespace BudgetTracker.Tests.FunctionalTests.User
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
 
             var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Bad Request");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Be("Email is already confirmed");
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().Be("No pending email confimration");
         }
 
         [Fact]
