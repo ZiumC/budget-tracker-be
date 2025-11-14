@@ -285,7 +285,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Auth
             problemDetails.Should().NotBeNull();
             problemDetails?.Title.Should().Be("Bad Request");
             problemDetails?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            problemDetails?.Message.Should().Be("No pending 2FA");
+            problemDetails?.Message.Should().Be("One Time Password is not enabled");
         }
 
         [Fact]

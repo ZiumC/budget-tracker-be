@@ -357,7 +357,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
         }
 
         [Fact]
-        public async Task VerifyOtpAsyncp_ReturnsNotFoundStatus()
+        public async Task VerifyOtpAsync_ReturnsUnauthorizedStatus()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -382,11 +382,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var result = await authService.VerifyOtpAsync(verifyOtp);
 
             //Assert
-            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Status.Should().Be(Status.UNAUTHORIZED);
         }
 
         [Fact]
-        public async Task VerifyOtpAsync_ReturnsEntityFailureStatusWhen2FaIsNotEnabled()
+        public async Task VerifyOtpAsync_ReturnsUnauthorizedStatusWhenUserNotExist()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -411,7 +411,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var result = await authService.VerifyOtpAsync(verifyOtp);
 
             //Assert
-            result.Status.Should().Be(Status.NOT_FOUND);
+            result.Status.Should().Be(Status.UNAUTHORIZED);
         }
 
         [Fact]

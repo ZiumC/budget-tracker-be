@@ -395,40 +395,45 @@ namespace BudgetTracker.Controllers
         [HttpPost(ApiRoutesConfig.Auth.VerifyOtp)]
         public async Task<IActionResult> VerifyOneTimePassword(VerifyDto verify)
         {
-            var serviceStatus = await _authService
+            var service = await _authService
                 .VerifyOtpAsync(verify);
 
-            _logger.LogInformation($"AuthService.VerifyOtp service status is {serviceStatus.Status}");
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
 
-            if (serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.OTP_INVALID_CODE)
+            _logger.LogInformation($"AuthService.VerifyOtp service status is {serviceStatus}");
+
+            switch (serviceStatus)
             {
-                string message = serviceStatus.Status == Status.OTP_INVALID_CODE ?
-                    _config["Application:ErrorMessages:2FA:BadRequest"] ?? string.Empty :
-                    _config["Application:ErrorMessages:2FA:OtpNotFound"] ?? string.Empty;
+                case Status.AUTHENTICATED:
+                    _authService.SetAuthorizationCookies(service.Result!, HttpContext);
+                    return Ok(service.Result);
 
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path,
-                        message));
-            }
+                case Status.VALIDATION_FAILURE:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
 
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path));
-            }
+                case Status.OTP_INVALID_CODE:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
 
-            if (serviceStatus.Status != Status.AUTHENTICATED)
-            {
-                return StatusCode(
+                case Status.UNAUTHORIZED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                default:
+                    return StatusCode(
                         512,
-                        _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
             }
-
-            _authService.SetAuthorizationCookies(serviceStatus.Result!, HttpContext);
-            return Ok(serviceStatus.Result);
         }
 
         /// <summary>
