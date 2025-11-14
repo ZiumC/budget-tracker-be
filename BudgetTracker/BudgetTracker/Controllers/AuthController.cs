@@ -18,18 +18,15 @@ namespace BudgetTracker.Controllers
     public class AuthController : ControllerBase
     {
         private readonly ILogger<AuthController> _logger;
-        private readonly IConfiguration _config;
         private readonly IAuthorizationService _authService;
         private readonly ITotpService _totpService;
         private readonly ErrorModelUtils _errorResponse;
 
         public AuthController(
             ILogger<AuthController> logger,
-            IConfiguration config,
             IAuthorizationService authService,
             ITotpService totpService)
         {
-            _config = config;
             _logger = logger;
             _authService = authService;
             _totpService = totpService;
@@ -370,11 +367,10 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// When user has enabled 2fa - returns access and refresh tokens.
+        /// When user has enabled 2fa - returns jwt.
         /// </summary>
         /// <param name="verify">User credentials</param>
         [SwaggerResponse(200, "Ok", typeof(JwtDto))]
-        [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Auth.VerifyOtp)]
