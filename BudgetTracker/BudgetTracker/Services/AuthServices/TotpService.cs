@@ -31,18 +31,20 @@ namespace BudgetTracker.Services.AuthServices
             HttpContext context,
             string code)
         {
-            var token = TokenHandler.GetTokenFromContext(context);
-            if (token == null)
+            var jwt = TokenHandler.GetTokenFromContext(context);
+            if (jwt == null)
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:TokenNotExist"],
+                    Result = false
                 };
             }
 
             var tokenHandler = new TokenHandler(_config);
             ClaimsPrincipal tokenPrincipals = tokenHandler
-                .GetTokenPrincipal(token);
+                .GetTokenPrincipal(jwt);
 
             var email = tokenPrincipals.Claims
                 .Where(c => c.Type == ClaimTypes.Email)
@@ -57,7 +59,9 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_FOUND
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:2FA:Unauthorized"],
+                    Result = false
                 };
             }
 
@@ -67,7 +71,9 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.NOT_FOUND
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:2FA:Unauthorized"],
+                    Result = false
                 };
             }
 
@@ -75,20 +81,24 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.OTP_ALREADY_DISABLED
+                    Status = Status.OTP_ALREADY_DISABLED,
+                    Message = _config["Application:ErrorMessages:2FA:AlreadyDisabled"],
+                    Result = false
                 };
             }
 
-            var protectedSecred = userEntity.TotpSecret;
-            if (protectedSecred == null)
+
+            if (string.IsNullOrEmpty(userEntity.TotpSecret))
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.OTP_NOT_FOUND
+                    Status = Status.OTP_NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:2FA:OtpNotFound"],
+                    Result = false
                 };
             }
 
-            var unprotectedSecret = _security.UnprotectTotpSecret(protectedSecred);
+            var unprotectedSecret = _security.UnprotectTotpSecret(userEntity.TotpSecret);
             bool isVerified = _security.VerifyTotp(
                 unprotectedSecret,
                 code,
@@ -97,7 +107,9 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.OTP_INVALID_CODE
+                    Status = Status.OTP_INVALID_CODE,
+                    Message = _config["Application:ErrorMessages:2FA:InvalidCode"],
+                    Result = false
                 };
             }
 
@@ -109,13 +121,15 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
                 };
             }
 
             return new ServiceStatus<bool>
             {
-                Status = Status.SUCCESS
+                Status = Status.SUCCESS,
+                Result = true
             };
         }
 
