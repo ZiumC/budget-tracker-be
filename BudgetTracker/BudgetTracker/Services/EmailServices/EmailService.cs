@@ -29,6 +29,36 @@ namespace BudgetTracker.Services.EmailServices
             _config = config;
         }
 
+        public async Task ChangeEmailAsync(UserModel user, ChallangeEmailModel challange)
+        {
+            await using var emailHandler = new EmailHandler(_config);
+            await emailHandler.InitializeAsync();
+
+            var emailModel = new ChangeEmailModel
+            {
+                Login = user.Login,
+                Code = challange.ChallangeCode,
+                Expiriation = challange.ExpiriationDate.ToString(),
+                Link = _config["Frontend:Links:ConfirmEmail"]
+            };
+
+            var emailTemplate = await _razorEngine
+                .CompileRenderAsync("ChangeEmail.cshtml", emailModel);
+
+            var message = new MimeMessage();
+            message.From.Add(new MailboxAddress(
+                _config["Application:Name"],
+                _config["Application:Smtp:Username"]));
+            message.To.Add(MailboxAddress.Parse(user.Email));
+            message.Subject = "Email change requested";
+            message.Body = new TextPart("html")
+            {
+                Text = emailTemplate
+            };
+
+            await emailHandler.SendEmailAsync(message);
+        }
+
         public async Task ResendChallangeEmailAsync(UserModel user, ChallangeEmailModel challange)
         {
             await using var emailHandler = new EmailHandler(_config);
@@ -58,7 +88,7 @@ namespace BudgetTracker.Services.EmailServices
             await emailHandler.SendEmailAsync(message);
         }
 
-        public async Task ResendChallangePassword(
+        public async Task ResendChallangePasswordAsync(
             UserModel user,
             ChallangePasswordModel challange)
         {
