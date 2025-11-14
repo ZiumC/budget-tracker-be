@@ -1,0 +1,61 @@
+﻿@model BudgetTracker.Infrastructure.EmailTemplates.ChangeEmailModel
+@{
+}
+
+<html>
+<body>
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background-color:#FFF; height:100%; margin-top:5ex; margin-bottom:5ex; margin-left:0; margin-right:0">
+        <tr>
+            <td align="center">
+                <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                    <tr>
+                        <td stye="width: 100%;" width="570" cellpadding="0" cellspacing="0">
+
+                            <table style="background-color:#FFF;color: #333333 !important;" align="center" width="570" cellpadding="0" cellspacing="0" role="presentation">
+                                <tr>
+                                    <td>
+                                        <div style="border: 0.1ex solid black;padding: 5ex; text-align: center">
+                                            <h1 style="color:#333333">Hello, @Model.Login!</h1>
+                                            <p>You have requested a email change.</p>
+                                            <p>Please <a href="@Model.Link" style="color:#3869D4">confirm your new email</a> using code below:</p>
+                                            <table style="margin: 0 0 21px;" width="100%" cellpadding="0" cellspacing="0">
+                                                <tr>
+                                                    <td style="background-color:#c7c7c7;padding: 16px">
+                                                        <table width="100%" cellpadding="0" cellspacing="0">
+                                                            <tr>
+                                                                <td style="padding: 0;color:#333333;">
+                                                                    <span>
+                                                                        <strong>@Model.Code</strong>
+                                                                    </span>
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                            <p>Code is valid to @Model.Expiriation</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <table style="color:black;padding: 45px" align="center" width="570" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td align="center">
+                                        <p style="text-align: center">
+                                            Budget tracker
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

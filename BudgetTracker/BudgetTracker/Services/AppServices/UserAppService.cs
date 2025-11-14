@@ -473,7 +473,7 @@ namespace BudgetTracker.Services.AppServices
                 {
                     try
                     {
-                        await _emailService.ResendChallangePassword(
+                        await _emailService.ResendChallangePasswordAsync(
                             userEntity,
                             newPasswordChallange);
                     }
@@ -859,7 +859,7 @@ namespace BudgetTracker.Services.AppServices
             {
                 try
                 {
-                    //await _emailService.SendChallangeEmailAsync(userEntity, newEmailChallange);
+                    await _emailService.ChangeEmailAsync(userEntity, newEmailChallange);
                 }
                 catch (Exception ex)
                 {

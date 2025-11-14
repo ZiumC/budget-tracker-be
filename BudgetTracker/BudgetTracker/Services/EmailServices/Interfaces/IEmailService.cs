@@ -15,8 +15,11 @@ namespace BudgetTracker.Services.EmailServices.Interfaces
             UserModel user,
             ChallangePasswordModel challange,
             bool otpWasPresent);
-        public Task ResendChallangePassword(
+        public Task ResendChallangePasswordAsync(
             UserModel user,
             ChallangePasswordModel challange);
+        public Task ChangeEmailAsync(
+            UserModel user,
+            ChallangeEmailModel challange);
     }
 }
