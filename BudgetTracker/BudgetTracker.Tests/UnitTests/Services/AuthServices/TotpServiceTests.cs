@@ -9,6 +9,7 @@ using FluentAssertions;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
 using OtpNet;
 
 namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
@@ -17,6 +18,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
     {
         private readonly IDataProtectionProvider _dp;
         private readonly IConfiguration _config;
+        private readonly ILogger<TotpService> _logger;
 
         public TotpServiceTests()
         {
@@ -42,6 +44,11 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             {
                 _dp = new EphemeralDataProtectionProvider().CreateProtector("TotpSecrets.v1");
             }
+
+            if (_logger == null)
+            {
+                _logger = new LoggerFactory().CreateLogger<TotpService>();
+            }
         }
 
         [Fact]
@@ -55,7 +62,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 new UserRepository(mainDbContext),
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
 
             //Act
@@ -77,7 +85,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 new UserRepository(mainDbContext),
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
 
@@ -108,7 +117,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 new UserRepository(mainDbContext),
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -139,7 +149,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 new UserRepository(mainDbContext),
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -170,7 +181,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 new UserRepository(mainDbContext),
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
 
             //Act
@@ -192,7 +204,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 new UserRepository(mainDbContext),
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -223,7 +236,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 new UserRepository(mainDbContext),
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -257,7 +271,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 userRepository,
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -299,7 +314,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 new UserRepository(mainDbContext),
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
 
@@ -332,7 +348,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 new UserRepository(mainDbContext),
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -374,7 +391,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 new UserRepository(mainDbContext),
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto
@@ -417,7 +435,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AuthServices
             var totpService = new TotpService(
                 _dp,
                 userRepository,
-                _config);
+                _config,
+                _logger);
             var httpContext = new DefaultHttpContext();
             var tokenHandler = new TokenHandler(_config);
             string accessToken = tokenHandler.CreateAccessToken(new GetUserDto

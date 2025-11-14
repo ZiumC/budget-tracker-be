@@ -13,18 +13,21 @@ namespace BudgetTracker.Services.AuthServices
     {
         private readonly Security _security;
         private readonly IUserRepository _userAppService;
+        private readonly ILogger _logger;
         private readonly IConfiguration _config;
         private readonly string _applicationName;
 
         public TotpService(
             IDataProtectionProvider protector,
             IUserRepository userAppService,
-            IConfiguration config)
+            IConfiguration config,
+            ILogger<TotpService> logger)
         {
             _security = new Security(protector.CreateProtector("TotpSecrets.v1"));
             _userAppService = userAppService;
             _applicationName = config["Application:Name"] ?? "Budget";
             _config = config;
+            _logger = logger;
         }
 
         public async Task<ServiceStatus<bool>> Disable2FaAsync(
@@ -43,8 +46,20 @@ namespace BudgetTracker.Services.AuthServices
             }
 
             var tokenHandler = new TokenHandler(_config);
-            ClaimsPrincipal tokenPrincipals = tokenHandler
-                .GetTokenPrincipal(jwt);
+            ClaimsPrincipal tokenPrincipals;
+            try
+            {
+                tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
+                };
+            }
 
             var email = tokenPrincipals.Claims
                 .Where(c => c.Type == ClaimTypes.Email)
@@ -149,8 +164,20 @@ namespace BudgetTracker.Services.AuthServices
             }
 
             var tokenHandler = new TokenHandler(_config);
-            ClaimsPrincipal tokenPrincipals = tokenHandler
-                .GetTokenPrincipal(jwt);
+            ClaimsPrincipal tokenPrincipals;
+            try
+            {
+                tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
+                };
+            }
 
             var email = tokenPrincipals.Claims
                 .Where(c => c.Type == ClaimTypes.Email)
@@ -252,8 +279,20 @@ namespace BudgetTracker.Services.AuthServices
             }
 
             var tokenHandler = new TokenHandler(_config);
-            ClaimsPrincipal tokenPrincipals = tokenHandler
-                .GetTokenPrincipal(jwt);
+            ClaimsPrincipal tokenPrincipals;
+            try
+            {
+                tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return new ServiceStatus<OtpAuthDto>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
+                };
+            }
 
             var email = tokenPrincipals.Claims
                 .Where(c => c.Type == ClaimTypes.Email)

@@ -284,7 +284,20 @@ namespace BudgetTracker.Services.AuthServices
             }
 
             var tokenHandler = new TokenHandler(_config);
-            ClaimsPrincipal tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            ClaimsPrincipal tokenPrincipals;
+            try
+            {
+                tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return new ServiceStatus<JwtDto>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
+                };
+            }
 
             var userEmail = tokenPrincipals.Claims
                 .Where(c => c.Type == ClaimTypes.Email)
