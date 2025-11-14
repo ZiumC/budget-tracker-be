@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations.SqlAuthDbContext
 {
     /// <inheritdoc />
-    public partial class Task194ChangedDbSchemeForEmailAndPassChallenge : Migration
+    public partial class Task197AlteredTableChallangeEmailModel : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -36,6 +36,7 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                     LockDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Login = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    NewEmail = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
                     ChallangeCode = table.Column<string>(type: "nvarchar(9)", maxLength: 9, nullable: false)
                 },
                 constraints: table =>
@@ -60,11 +61,11 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
 
             migrationBuilder.InsertData(
                 table: "ChallangeEmail",
-                columns: new[] { "Id", "ChallangeCode", "Email", "ExpiriationDate", "LockDate", "Login" },
+                columns: new[] { "Id", "ChallangeCode", "Email", "ExpiriationDate", "LockDate", "Login", "NewEmail" },
                 values: new object[,]
                 {
-                    { new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"), "000000002", "Test@user112.pl", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser112" },
-                    { new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"), "000000001", "Test@user111.pl", new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser111" }
+                    { new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"), "000000002", "Test@user112.pl", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser112", null },
+                    { new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"), "000000001", "Test@user111.pl", new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser111", null }
                 });
 
             migrationBuilder.InsertData(

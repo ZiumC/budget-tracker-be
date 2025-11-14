@@ -328,7 +328,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
         }
 
         [Fact]
-        public async Task ResendEmailCodeAsync_ShouldReturnEntityFailureStatusWhenEmailIsConfirmed()
+        public async Task ResendEmailCodeAsync_ShouldReturnNotFoundStatusWhenNoPendingCode()
         {
             //Arrange
             var mainDbContext = await new InMemoryContext()
@@ -348,7 +348,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var result = await userAppService.ResendEmailCodeAsync(DbSeed.User.User1.Email);
 
             //Assert
-            result.Status.Should().Be(Status.VALIDATION_FAILURE);
+            result.Status.Should().Be(Status.NOT_FOUND);
         }
 
         [Fact]
