@@ -166,6 +166,13 @@ namespace BudgetTracker.Controllers
                             HttpContext.Request.Path,
                             message));
 
+                case Status.EXPIRED:
+                    return StatusCode(
+                        410,
+                        _errorResponse.Create410ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
                 default:
                     return StatusCode(
                         512,
@@ -177,9 +184,49 @@ namespace BudgetTracker.Controllers
         }
 
 
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.User.EmailChange)]
-        public async Task<IActionResult> InitializeChangeEmail()
+        public async Task<IActionResult> InitializeChangeEmail(ChangeUserEmailDto changeEmail)
         {
+            var service = await _userAppService
+                .ChangeEmailAsync(
+                    changeEmail,
+                    HttpContext);
+
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
+
+            switch (serviceStatus)
+            {
+                case Status.SUCCESS:
+                    return NoContent();
+
+                case Status.VALIDATION_FAILURE:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.UNAUTHORIZED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.NOT_FOUND:
+                    return NotFound(_errorResponse
+                        .Create404ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+            }
+
             //when returns validationFailure - resend email and infor in response about 'redirect call'
             return NoContent();
         }
