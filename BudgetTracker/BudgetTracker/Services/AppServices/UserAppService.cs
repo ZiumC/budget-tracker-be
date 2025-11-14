@@ -134,45 +134,22 @@ namespace BudgetTracker.Services.AppServices
 
             var challangeEntity = await _authRepository
                 .GetChallangeEmailAsync(emailToConfirm);
-            if (challangeEntity == null || challangeEntity.ExpiriationDate < DateTime.Now)
+            if (challangeEntity == null)
             {
-                if (challangeEntity != null)
-                {
-                    await _authRepository
-                        .DeleteChallangeEmailModelAsync(challangeEntity);
-                }
-
-                var newChallange = _mapper.Map<ChallangeEmailModel>(userEntity);
-                newChallange.ChallangeCode = Security.GenerateChallangeCode();
-                newChallange.ExpiriationDate = DateTime.Now
-                    .AddDays(_config.GetValue<int>("Application:EmailChallangeValidInMinutes"));
-                newChallange.LockDate = DateTime.Now
-                    .AddMinutes(_config.GetValue<int>("Application:LockInMinutes"));
-                await _authRepository.SaveChallangeEmailAsync(newChallange);
-
-                if (_useSmtp)
-                {
-                    try
-                    {
-                        await _emailService.ResendChallangeEmailAsync(userEntity, newChallange);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError($"Exception occured during email send {ex.Message}");
-
-                        return new ServiceStatus<bool>
-                        {
-                            Status = Status.ENTITY_FAILURE,
-                            Message = _config["Application:ErrorMessages:Failure"],
-                            Result = true
-                        };
-                    }
-                }
-
                 return new ServiceStatus<bool>
                 {
-                    Status = Status.EXPIRED,
-                    Message = _config["Application:ErrorMessages:ConfirmEmail:Expired"],
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:NoPendingCode"],
+                    Result = false
+                };
+            }
+
+            if (challangeEntity.LockDate > DateTime.Now)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.LOCKED,
+                    Message = $"{_config["Application:ErrorMessages:ResendEmail:ResendLock"]} {challangeEntity.LockDate}",
                     Result = false
                 };
             }
@@ -190,7 +167,29 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            if (challangeEntity.ExpiriationDate < DateTime.Now)
+            {
+                challangeEntity.ChallangeCode = Security.GenerateChallangeCode();
+                challangeEntity.ExpiriationDate = DateTime.Now
+                    .AddMinutes(_config.GetValue<int>("Application:EmailChallangeValidInMinutes"));
+                challangeEntity.LockDate = DateTime.Now
+                    .AddMinutes(_config.GetValue<int>("Application:LockInMinutes"));
+                await _authRepository.UpdateChallangeEmailAsync(challangeEntity);
+
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.EXPIRED,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:Expired"],
+                    Result = false
+                };
+            }
+
+            if (!string.IsNullOrEmpty(challangeEntity.NewEmail))
+            {
+                userEntity.Email = challangeEntity.NewEmail;
+            }
             userEntity.IsEmailConfirmed = true;
+
             var updatedResult = await _userRepository
                 .UpdateUserDataAsync(userEntity);
             if (!updatedResult)
@@ -739,6 +738,129 @@ namespace BudgetTracker.Services.AppServices
             {
                 Status = Status.SUCCESS,
                 Result = userProfile
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> ChangeEmailAsync(
+            ChangeUserEmailDto changeEmail,
+            HttpContext context)
+        {
+            var jwt = TokenHandler.GetTokenFromContext(context);
+            if (jwt == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:TokenNotExist"],
+                    Result = false
+                };
+            }
+
+            var tokenHandler = new TokenHandler(_config);
+            ClaimsPrincipal tokenPrincipals;
+            try
+            {
+                tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"],
+                    Result = false
+                };
+            }
+
+            var userEmail = tokenPrincipals.Claims
+                .Where(c => c.Type == ClaimTypes.Email)
+                .Select(x => x.Value)
+                .FirstOrDefault();
+            if (userEmail == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"],
+                    Result = false
+                };
+            }
+
+            var userEntity = await _userRepository.GetUserByEmailOrLogin(userEmail);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"],
+                    Result = false
+                };
+            }
+
+            string password = Security.HashPassword(
+                _mapper.Map<string>(changeEmail, opt => opt.Items["Field"] = "pass"),
+                userEntity.PasswordSalt,
+                _passwordPepper);
+
+            if (!password.Equals(userEntity.Password))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"],
+                    Result = false
+                };
+            }
+
+            var challangeEntity = await _authRepository.GetChallangeEmailAsync(userEmail);
+            if (challangeEntity != null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:AlreadyActive"],
+                    Result = false
+                };
+            }
+
+            string newEmail = _mapper.Map<string>(
+                changeEmail,
+                opt => opt.Items["Field"] = "email");
+
+            var newEmailChallange = _mapper.Map<ChallangeEmailModel>(userEntity);
+            newEmailChallange.NewEmail = newEmail;
+
+            newEmailChallange.ChallangeCode = Security.GenerateChallangeCode();
+            newEmailChallange.ExpiriationDate = DateTime.Now
+                .AddMinutes(_config.GetValue<int>("Application:EmailChallangeValidInMinutes"));
+            newEmailChallange.LockDate = DateTime.Now
+                .AddMinutes(_config.GetValue<int>("Application:LockInMinutes"));
+            await _authRepository.SaveChallangeEmailAsync(newEmailChallange);
+
+            if (_useSmtp)
+            {
+                try
+                {
+                    //await _emailService.SendChallangeEmailAsync(userEntity, newEmailChallange);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError($"Exception occured during email send {ex.Message}");
+
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.ENTITY_FAILURE,
+                        Message = _config["Application:ErrorMessages:Failure"],
+                        Result = false
+                    };
+                }
+            }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
             };
         }
     }

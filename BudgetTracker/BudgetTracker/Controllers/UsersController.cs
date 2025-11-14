@@ -79,7 +79,7 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.User.Confirm)]
+        [HttpPost(ApiRoutesConfig.User.EmailConfirm)]
         public async Task<IActionResult> ConfirmUserEmail(ChallangeEmailDto challangeEmail)
         {
             var service = await _userAppService
@@ -127,8 +127,8 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.User.Resend)]
-        public async Task<IActionResult> ResendUserCode(
+        [HttpPost(ApiRoutesConfig.User.EmailCodeResend)]
+        public async Task<IActionResult> ResendEmailCode(
             [Required(ErrorMessage = "Field is required.")]
             [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
             [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
@@ -174,6 +174,14 @@ namespace BudgetTracker.Controllers
                             message));
 
             }
+        }
+
+
+        [HttpPost(ApiRoutesConfig.User.EmailChange)]
+        public async Task<IActionResult> InitializeChangeEmail()
+        {
+            //when returns validationFailure - resend email and infor in response about 'redirect call'
+            return NoContent();
         }
 
         /// <summary>

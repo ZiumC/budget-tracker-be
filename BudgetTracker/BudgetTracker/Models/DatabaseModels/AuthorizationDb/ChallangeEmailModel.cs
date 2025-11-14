@@ -7,6 +7,7 @@
         public required DateTime LockDate { get; set; }
         public required string Login { get; set; }
         public required string Email { get; set; }
+        public string? NewEmail { get; set; }
         public required string ChallangeCode { get; set; }
     }
 }

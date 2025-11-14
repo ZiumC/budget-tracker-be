@@ -52,6 +52,18 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Authorization
                     };
                 });
 
+            CreateMap<ChangeUserEmailDto, string>()
+                .ConvertUsing((src, dest, context) =>
+                {
+                    string? field = context.Items["Field"] as string;
+                    return field switch
+                    {
+                        "pass" => src.Password ?? string.Empty,
+                        "email" => src.Email ?? string.Empty,
+                        _ => string.Empty,
+                    };
+                });
+
             CreateMap<ChallangeEmailDto, string>()
                 .ConvertUsing((src, dest, context) =>
                 {

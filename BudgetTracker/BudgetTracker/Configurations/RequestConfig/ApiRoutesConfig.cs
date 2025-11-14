@@ -19,8 +19,9 @@
         public static class User
         {
             public const string Register = "register";
-            public const string Confirm = "email/confirm";
-            public const string Resend = "email/resend";
+            public const string EmailConfirm = "email/confirm";
+            public const string EmailCodeResend = "email/resend";
+            public const string EmailChange = "email/change";
             public const string PasswordReset = $"password/reset";
             public const string PasswordSet = $"password/set";
             public const string PasswordChange = $"password/change";
