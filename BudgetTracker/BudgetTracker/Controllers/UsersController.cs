@@ -35,12 +35,12 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Register user account.
+        /// Initialize user requstration account
         /// </summary>
         /// <param name="register">User creditionals</param>
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(409, "Conflict", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.User.Register)]
+        [HttpPost(ApiRoutesConfig.User.RegistrationInitialize)]
         public async Task<IActionResult> RegisterUserAccount(RegisterUserDto register)
         {
             var service = await _userAppService
@@ -71,16 +71,15 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Confirm user email using code or generate and send new code
+        /// Confirms user registration using code
         /// </summary>
-        /// <param name="challangeEmail"></param>
-        /// <returns></returns>
+        /// <param name="challangeEmail">User email and code</param>
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.User.EmailConfirm)]
-        public async Task<IActionResult> ConfirmUserEmail(ChallangeEmailDto challangeEmail)
+        [HttpPost(ApiRoutesConfig.User.RegistrationConfirm)]
+        public async Task<IActionResult> RegistrationConfirm(ChallangeEmailDto challangeEmail)
         {
             var service = await _userAppService
                 .ConfirmUserEmailAsync(challangeEmail);
@@ -122,8 +121,9 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Send user code. 
+        /// Resends email with user code 
         /// </summary>
+        /// <param name="email">User email to resend code</param>
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
@@ -183,9 +183,12 @@ namespace BudgetTracker.Controllers
             }
         }
 
-
+        /// <summary>
+        /// Initialize user email change
+        /// </summary>
+        /// <param name="changeEmail">New email and password</param>
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
-        [HttpPost(ApiRoutesConfig.User.EmailChange)]
+        [HttpPost(ApiRoutesConfig.User.EmailChangeInitialize)]
         public async Task<IActionResult> InitializeChangeEmail(ChangeUserEmailDto changeEmail)
         {
             var service = await _userAppService
@@ -228,18 +231,33 @@ namespace BudgetTracker.Controllers
             }
 
             //when returns validationFailure - resend email and infor in response about 'redirect call'
+        }
+
+        /// <summary>
+        /// Confirms user email using code.
+        /// </summary>
+        /// <param name="code">9 digit code</param>
+        [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
+        [HttpPost(ApiRoutesConfig.User.EmailChangeConfirm)]
+        public async Task<IActionResult> ConfirmEmailChange(
+            [Required]
+            [MinLength(9, ErrorMessage = "Minimum length is {1}.")]
+            [MaxLength(9, ErrorMessage = "Maximum length is {1}.")]
+            [RegularExpression("^[0-9]+$", ErrorMessage = "Provided code is invalid")]
+            string code)
+        {
             return NoContent();
         }
 
         /// <summary>
-        /// Resets user password and creates temporaty password.
+        /// Initialize user password change
         /// </summary>
         /// <param name="resetPassword">User login and email</param>
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(403, "Forbiden", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.User.PasswordReset)]
+        [HttpPost(ApiRoutesConfig.User.PasswordResetInitialize)]
         public async Task<IActionResult> ResetPassword(ResetPasswordDto resetPassword)
         {
             var service = await _userAppService
@@ -286,14 +304,14 @@ namespace BudgetTracker.Controllers
         }
 
         /// <summary>
-        /// Set user password.
+        /// Confirms user new password using user creditionals
         /// </summary>
-        /// <param name="password">New user password creditionals</param>
+        /// <param name="password">New user password</param>
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
-        [HttpPost(ApiRoutesConfig.User.PasswordSet)]
+        [HttpPost(ApiRoutesConfig.User.PasswordResetComplete)]
         public async Task<IActionResult> SetNewPassword(SetPasswordDto password)
         {
             var service = await _userAppService
