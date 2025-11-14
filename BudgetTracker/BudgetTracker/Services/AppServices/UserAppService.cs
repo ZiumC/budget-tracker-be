@@ -567,8 +567,21 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            ClaimsPrincipal tokenPrincipals;
             var tokenHandler = new TokenHandler(_config);
-            ClaimsPrincipal tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            try
+            {
+                tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
+                };
+            }
 
             var userEmail = tokenPrincipals.Claims
                 .Where(c => c.Type == ClaimTypes.Email)
@@ -679,7 +692,21 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var tokenHandler = new TokenHandler(_config);
-            ClaimsPrincipal tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            ClaimsPrincipal tokenPrincipals;
+
+            try
+            {
+                tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return new ServiceStatus<GetUserDto>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
+                };
+            }
 
             var userEmail = tokenPrincipals.Claims
                 .Where(c => c.Type == ClaimTypes.Email)
