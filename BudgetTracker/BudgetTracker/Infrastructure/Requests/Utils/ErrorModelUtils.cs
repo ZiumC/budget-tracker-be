@@ -106,7 +106,7 @@ namespace BudgetTracker.Infrastructure.Requests.Utils
             {
                 Title = "Service Error",
                 Type = "https://datatracker.ietf.org/doc/html/rfc7231#section-6.6.1",
-                StatusCode = StatusCodes.Status500InternalServerError,
+                StatusCode = 512,
                 Path = path.HasValue ? path.Value : "",
                 Message = message == null ? "" : message
             };

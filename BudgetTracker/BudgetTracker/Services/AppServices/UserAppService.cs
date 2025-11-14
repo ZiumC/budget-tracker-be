@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using BudgetTracker.Configurations;
 using BudgetTracker.Infrastructure.Handlers;
 using BudgetTracker.Infrastructure.Security;
 using BudgetTracker.Infrastructure.Status;
@@ -71,7 +72,12 @@ namespace BudgetTracker.Services.AppServices
             if (result)
             {
                 var emailChallange = _mapper.Map<ChallangeEmailModel>(userToCreate);
-                emailChallange.ChallangeCode = Security.GenerateChallangeCode();
+
+                string challangeCode = _config.GetValue<bool>("Application:IsDev") ?
+                     DbSeed.ChallangeCode :
+                     Security.GenerateChallangeCode();
+
+                emailChallange.ChallangeCode = challangeCode;
                 emailChallange.ExpiriationDate = DateTime.Now
                     .AddMinutes(_config.GetValue<int>("Application:EmailChallangeValidInMinutes"));
                 emailChallange.LockDate = DateTime.Now
@@ -139,17 +145,7 @@ namespace BudgetTracker.Services.AppServices
                 return new ServiceStatus<bool>
                 {
                     Status = Status.NOT_FOUND,
-                    Message = _config["Application:ErrorMessages:ConfirmEmail:NoPendingCode"],
-                    Result = false
-                };
-            }
-
-            if (challangeEntity.LockDate > DateTime.Now)
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.LOCKED,
-                    Message = $"{_config["Application:ErrorMessages:ResendEmail:ResendLock"]} {challangeEntity.LockDate}",
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:NotToConfirm"],
                     Result = false
                 };
             }
@@ -169,7 +165,11 @@ namespace BudgetTracker.Services.AppServices
 
             if (challangeEntity.ExpiriationDate < DateTime.Now)
             {
-                challangeEntity.ChallangeCode = Security.GenerateChallangeCode();
+                string challangeCode = _config.GetValue<bool>("Application:IsDev") ?
+                     DbSeed.ChallangeCode :
+                     Security.GenerateChallangeCode();
+
+                challangeEntity.ChallangeCode = challangeCode;
                 challangeEntity.ExpiriationDate = DateTime.Now
                     .AddMinutes(_config.GetValue<int>("Application:EmailChallangeValidInMinutes"));
                 challangeEntity.LockDate = DateTime.Now
@@ -240,6 +240,16 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            if (challangeEntity.ExpiriationDate < DateTime.Now)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.EXPIRED,
+                    Message = _config["Application:ErrorMessages:ResendEmail:Expired"],
+                    Result = false
+                };
+            }
+
             if (challangeEntity.LockDate > DateTime.Now)
             {
                 return new ServiceStatus<bool>
@@ -247,6 +257,19 @@ namespace BudgetTracker.Services.AppServices
                     Status = Status.LOCKED,
                     Message = $"{_config["Application:ErrorMessages:ResendEmail:ResendLock"]} {challangeEntity.LockDate}",
                     Result = false
+                };
+            }
+
+            challangeEntity.LockDate = DateTime.Now
+                .AddMinutes(_config.GetValue<int>("Application:LockInMinutes"));
+
+            if (!await _authRepository.UpdateChallangeEmailAsync(challangeEntity))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"],
+                    Result = true
                 };
             }
 
@@ -821,7 +844,11 @@ namespace BudgetTracker.Services.AppServices
             var newEmailChallange = _mapper.Map<ChallangeEmailModel>(userEntity);
             newEmailChallange.NewEmail = newEmail;
 
-            newEmailChallange.ChallangeCode = Security.GenerateChallangeCode();
+            string challangeCode = _config.GetValue<bool>("Application:IsDev") ?
+                 DbSeed.ChallangeCode :
+                 Security.GenerateChallangeCode();
+
+            newEmailChallange.ChallangeCode = challangeCode;
             newEmailChallange.ExpiriationDate = DateTime.Now
                 .AddMinutes(_config.GetValue<int>("Application:EmailChallangeValidInMinutes"));
             newEmailChallange.LockDate = DateTime.Now

@@ -14,7 +14,7 @@
         public static IncomeSeed Income = new IncomeSeed();
         public static IncomeCategorySeed IncomeCategory = new IncomeCategorySeed();
         public static IncomeCategoryAssignmentSeed IncomeCategoryAssignment = new IncomeCategoryAssignmentSeed();
-
+        public const string ChallangeCode = "000111222";
         public class ChallangePasswordSeed
         {
             public ChallangePass NotExpired = new ChallangePass
