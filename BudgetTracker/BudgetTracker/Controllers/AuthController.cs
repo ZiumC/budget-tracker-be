@@ -310,7 +310,6 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(400, "Bad Request", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.Auth.Disable2Fa)]
         public async Task<IActionResult> Disable2Fa(
@@ -318,69 +317,56 @@ namespace BudgetTracker.Controllers
             [RegularExpression("^[0-9]{6,6}$", ErrorMessage = "Code is invalid")]
             string code)
         {
-            ServiceStatus<bool> serviceStatus;
-            try
-            {
-                serviceStatus = await _totpService
+            var service = await _totpService
                     .Disable2FaAsync(HttpContext, code);
-            }
-            catch (Exception ex)
+
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
+
+            _logger.LogInformation($"TotpService.Disable2FaAsync service status is {serviceStatus}");
+
+            switch (serviceStatus)
             {
-                _logger.LogError($"TotpService.Disable2FaAsync returned exception: {ex}");
-                return Unauthorized(_errorResponse
-                    .Create401ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:BrokenToken"]));
+                case Status.SUCCESS:
+                    return NoContent();
+
+                case Status.OTP_INVALID_CODE:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                             message));
+
+                case Status.OTP_ALREADY_DISABLED:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                             message));
+
+                case Status.UNAUTHORIZED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.NOT_FOUND:
+                    return NotFound(_errorResponse
+                        .Create404ErrorModel(
+                            HttpContext.Request.Path,
+                             message));
+
+                case Status.OTP_NOT_FOUND:
+                    return NotFound(_errorResponse
+                        .Create404ErrorModel(
+                            HttpContext.Request.Path,
+                             message));
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
             }
-
-            _logger.LogInformation($"TotpService.Disable2FaAsync service status is {serviceStatus.Status}");
-
-            if (serviceStatus.Status == Status.OTP_INVALID_CODE ||
-                serviceStatus.Status == Status.ENTITY_FAILURE ||
-                serviceStatus.Status == Status.OTP_ALREADY_DISABLED)
-            {
-                string message = "";
-                switch (serviceStatus.Status)
-                {
-                    case Status.OTP_ALREADY_DISABLED:
-                        message = _config["Application:ErrorMessages:2FA:AlreadyDisabled"] ?? "";
-                        break;
-
-                    case Status.OTP_INVALID_CODE:
-                        message = _config["Application:ErrorMessages:2FA:BadRequest"] ?? "";
-                        break;
-                }
-
-                return BadRequest(_errorResponse
-                    .Create400ErrorModel(
-                        HttpContext.Request.Path,
-                         message));
-            }
-
-            if (serviceStatus.Status == Status.OTP_NOT_FOUND)
-            {
-                return NotFound(_errorResponse
-                    .Create404ErrorModel(
-                        HttpContext.Request.Path,
-                         _config["Application:ErrorMessages:2FA:OtpNotFound"]));
-            }
-
-            if (serviceStatus.Status == Status.NOT_FOUND)
-            {
-                return NotFound(_errorResponse
-                    .Create404ErrorModel(
-                        HttpContext.Request.Path,
-                        _config["Application:ErrorMessages:2FA:NotFound"]));
-            }
-
-            if (serviceStatus.Status != Status.SUCCESS)
-            {
-                return StatusCode(
-                    512,
-                    _errorResponse.Create512ErrorModel(HttpContext.Request.Path));
-            }
-
-            return NoContent();
         }
 
         /// <summary>
@@ -391,7 +377,6 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
-        [SwaggerResponse(422, "Unprocessable Entity", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.Auth.VerifyOtp)]
         public async Task<IActionResult> VerifyOneTimePassword(VerifyDto verify)
         {
@@ -401,7 +386,7 @@ namespace BudgetTracker.Controllers
             Status serviceStatus = service.Status;
             string? message = service.Message;
 
-            _logger.LogInformation($"AuthService.VerifyOtp service status is {serviceStatus}");
+            _logger.LogInformation($"AuthService.VerifyOtpAsync service status is {serviceStatus}");
 
             switch (serviceStatus)
             {
