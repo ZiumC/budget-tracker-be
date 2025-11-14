@@ -21,11 +21,9 @@ namespace BudgetTracker.Controllers
         private readonly ErrorModelUtils _errorResponse;
         private readonly IUserAppService _userAppService;
         private readonly IAuthorizationService _authService;
-        private readonly IConfiguration _config;
         private readonly ILogger _logger;
 
         public UsersController(
-            IConfiguration config,
             IUserAppService userAppService,
             IAuthorizationService authService,
             ILogger<UsersController> logger)
@@ -33,7 +31,6 @@ namespace BudgetTracker.Controllers
             _errorResponse = new ErrorModelUtils();
             _userAppService = userAppService;
             _authService = authService;
-            _config = config;
             _logger = logger;
         }
 
