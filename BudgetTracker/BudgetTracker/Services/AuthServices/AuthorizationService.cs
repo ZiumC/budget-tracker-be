@@ -202,7 +202,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.NOT_FOUND,
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"]
                 };
             }
 
@@ -210,7 +211,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = _config["Application:ErrorMessages:2FA:NotEnabled"]
                 };
             }
 
@@ -219,7 +221,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.OTP_INVALID_CODE
+                    Status = Status.OTP_INVALID_CODE,
+                    Message = _config["Application:ErrorMessages:2FA:InvalidCode"]
                 };
             }
 
@@ -229,7 +232,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.OTP_INVALID_CODE
+                    Status = Status.OTP_INVALID_CODE,
+                    Message = _config["Application:ErrorMessages:2FA:InvalidCode"]
                 };
             }
 
@@ -250,7 +254,8 @@ namespace BudgetTracker.Services.AuthServices
                 _logger.LogError($"Unable to update user data: {userEntity}");
                 return new ServiceStatus<JwtDto>
                 {
-                    Status = Status.ENTITY_FAILURE
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"]
                 };
             }
 
