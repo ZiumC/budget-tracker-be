@@ -18,12 +18,13 @@
 
         public static class User
         {
-            public const string Register = "register";
-            public const string EmailConfirm = "email/confirm";
+            public const string RegistrationInitialize = "register/initialize";
+            public const string RegistrationConfirm = "register/confirm";
             public const string EmailCodeResend = "email/resend";
-            public const string EmailChange = "email/change";
-            public const string PasswordReset = $"password/reset";
-            public const string PasswordSet = $"password/set";
+            public const string EmailChangeInitialize = "email/change/initialize";
+            public const string EmailChangeConfirm = "email/change/confirm";
+            public const string PasswordResetInitialize = $"password/reset/initialize";
+            public const string PasswordResetComplete = $"password/reset/complete";
             public const string PasswordChange = $"password/change";
             public const string Profile = $"profile";
         }
