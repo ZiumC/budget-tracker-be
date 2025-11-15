@@ -562,38 +562,134 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             var token = await loginResponse.GetTokenAsync();
             var serialisedJson = JsonConvert.SerializeObject(changeEmailForm);
 
-            var firstChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmailUrl);
-            firstChangeEmailRequest.Content = new StringContent(serialisedJson!, Encoding.UTF8, "application/json");
-            firstChangeEmailRequest.Headers.Add(
+            var firstConfirmChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmailUrl);
+            firstConfirmChangeEmailRequest.Content = new StringContent(serialisedJson!, Encoding.UTF8, "application/json");
+            firstConfirmChangeEmailRequest.Headers.Add(
                 "Cookie",
                 $"AccessToken={token!.AccessToken}");
 
-            var secondChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmailUrl);
-            secondChangeEmailRequest.Content = new StringContent(serialisedJson!, Encoding.UTF8, "application/json");
-            secondChangeEmailRequest.Headers.Add(
+            var secondConfirmChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmailUrl);
+            secondConfirmChangeEmailRequest.Content = new StringContent(serialisedJson!, Encoding.UTF8, "application/json");
+            secondConfirmChangeEmailRequest.Headers.Add(
                 "Cookie",
                 $"AccessToken={token!.AccessToken}");
 
-            var firstChangeEmailResponse = await _client.SendAsync(firstChangeEmailRequest);
+            var firstConfirmChangeEmailResponse = await _client.SendAsync(firstConfirmChangeEmailRequest);
 
-            var secondChangeEmailResponse = await _client.SendAsync(secondChangeEmailRequest);
+            var secondConfirmChangeEmailResponse = await _client.SendAsync(secondConfirmChangeEmailRequest);
 
-            var responseProblem = await secondChangeEmailResponse.GetProblemDetailsAsync();
+            var responseProblem = await secondConfirmChangeEmailResponse.GetProblemDetailsAsync();
 
             //Assert
             loginResponse.Should().NotBeNull();
             loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
-            firstChangeEmailResponse.Should().NotBeNull();
-            firstChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            firstConfirmChangeEmailResponse.Should().NotBeNull();
+            firstConfirmChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            secondChangeEmailResponse.Should().NotBeNull();
-            secondChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            secondConfirmChangeEmailResponse.Should().NotBeNull();
+            secondConfirmChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
             responseProblem?.Message.Should().Contain("You have already requested for email change");
+        }
+
+        [Fact]
+        public async Task ShouldReturnNotFound_OnEmailChangeConfirm_WhenNoPendingEmailConfirmation()
+        {
+            //Arrange
+            string loginUrl = "/api/Auth/login";
+            var loginForm = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User3.Email,
+                Password = DbSeed.User.User3.Password
+            };
+
+            string changeEmaiCompletelUrl = "/api/Users/email/change/confirm?code=000111000";
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUrl, loginForm);
+
+            var token = await loginResponse.GetTokenAsync();
+            var confirmChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmaiCompletelUrl);
+            confirmChangeEmailRequest.Headers.Add(
+                "Cookie",
+                $"AccessToken={token!.AccessToken}");
+            var confirmChangeEmailResponse = await _client.SendAsync(confirmChangeEmailRequest);
+
+            var responseProblem = await confirmChangeEmailResponse.GetProblemDetailsAsync();
+
+            //Assert
+            loginResponse.Should().NotBeNull();
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            confirmChangeEmailResponse.Should().NotBeNull();
+            confirmChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().Contain("No pending email confirmation");
+        }
+
+        [Fact]
+        public async Task ShouldReturnBadRequest_OnEmailChangeConfirm_WhenCodeIsInvalid()
+        {
+            //Arrange
+            string loginUrl = "/api/Auth/login";
+            var loginForm = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User3.Email,
+                Password = DbSeed.User.User3.Password
+            };
+
+            string changeEmailInitializeUrl = "api/Users/email/change/initialize";
+            var changeEmailForm = new ChangeUserEmailDto
+            {
+                Email = "someone@ap.ww",
+                Password = DbSeed.User.User3.Password
+            };
+
+            string changeEmaiCompletelUrl = "/api/Users/email/change/confirm?code=000111000";
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUrl, loginForm);
+
+            var token = await loginResponse.GetTokenAsync();
+            var jsonContent = JsonConvert.SerializeObject(changeEmailForm);
+            var initializeChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmailInitializeUrl);
+            initializeChangeEmailRequest.Content = new StringContent(jsonContent!, Encoding.UTF8, "application/json");
+            initializeChangeEmailRequest.Headers.Add(
+                "Cookie",
+                $"AccessToken={token!.AccessToken}");
+            var initializeChangeEmailResponse = await _client.SendAsync(initializeChangeEmailRequest);
+
+            var confirmChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmaiCompletelUrl);
+            confirmChangeEmailRequest.Headers.Add(
+                "Cookie",
+                $"AccessToken={token!.AccessToken}");
+            var confirmChangeEmailResponse = await _client.SendAsync(confirmChangeEmailRequest);
+
+            var responseProblem = await confirmChangeEmailResponse.GetProblemDetailsAsync();
+
+            //Assert
+            loginResponse.Should().NotBeNull();
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            initializeChangeEmailResponse.Should().NotBeNull();
+            initializeChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            confirmChangeEmailResponse.Should().NotBeNull();
+            confirmChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Contain("Code is invalid - email was not confirmed");
         }
 
         [Fact]
