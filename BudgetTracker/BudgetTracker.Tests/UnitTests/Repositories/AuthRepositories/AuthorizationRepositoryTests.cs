@@ -93,6 +93,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
             getChallangeEmailResult.Should().BeNull();
         }
 
+        [Fact]
         public async Task UpdateChallangeEmailAsync_UpdatesChallangeEntity()
         {
             //Arrange
@@ -139,6 +140,8 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
                 Email = "aa@aa.aa",
                 Login = "aaaa",
                 ExpiriationDate = DateTime.Now.AddDays(1),
+                PasswordSalt = "AAAA",
+                HashedPassword = "ASADADS",
                 ChallangePassword = "aaaa",
             };
 
@@ -165,6 +168,8 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AuthRepositories
             {
                 Email = "aa@aa.aa",
                 Login = "aaaa",
+                PasswordSalt = "AAAA",
+                HashedPassword = "ASADADS",
                 ExpiriationDate = DateTime.Now.AddDays(1),
                 ChallangePassword = "aaaa",
             };

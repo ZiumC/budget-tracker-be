@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlAuthDbContext
 {
     [DbContext(typeof(AuthorizationDbContext))]
-    [Migration("20251114105152_Task-197-AlteredTableChallangeEmailModel")]
-    partial class Task197AlteredTableChallangeEmailModel
+    [Migration("20251115195151_Task-197-AlteredTableChallangePasswordModel")]
+    partial class Task197AlteredTableChallangePasswordModel
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -126,10 +126,23 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                     b.Property<DateTime>("ExpiriationDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("HashedPassword")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime>("LockDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Login")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("PasswordSalt")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.HasKey("Id");
 
@@ -145,7 +158,10 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                             ChallangePassword = "AGtFppGfuorTafQ",
                             Email = "Test113@ww.pl",
                             ExpiriationDate = new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Login = "TestUser113"
+                            HashedPassword = "3909A3DA7323639383A06D8D4021E706BEC9E14AE72CABE7C65019B1CB95CF2A",
+                            LockDate = new DateTime(2030, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Login = "TestUser113",
+                            PasswordSalt = "bbbb"
                         },
                         new
                         {
@@ -153,7 +169,10 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                             ChallangePassword = "AGtFgfGfuorTafG",
                             Email = "Test114@ww.pl",
                             ExpiriationDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Login = "TestUser114"
+                            HashedPassword = "F284F057D3EA9F56030C00EDF8F608D804DA585C83180766A9E40081C0A8DB4E",
+                            LockDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Login = "TestUser114",
+                            PasswordSalt = "aaaa"
                         });
                 });
 #pragma warning restore 612, 618

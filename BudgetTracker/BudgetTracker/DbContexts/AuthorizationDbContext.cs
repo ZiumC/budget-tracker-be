@@ -47,6 +47,9 @@ namespace BudgetTracker.DbContexts
             {
                 c.HasKey(t => t.Id);
                 c.Property(t => t.ExpiriationDate).IsRequired();
+                c.Property(t => t.LockDate).IsRequired();
+                c.Property(t => t.PasswordSalt).IsRequired().HasMaxLength(255);
+                c.Property(t => t.HashedPassword).IsRequired().HasMaxLength(255);
                 c.Property(t => t.Login).IsRequired().HasMaxLength(150);
                 c.Property(t => t.Email).IsRequired().HasMaxLength(150);
                 c.HasIndex(u => u.Email).IsUnique(true);
@@ -83,6 +86,9 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.ChallangePassword.NotExpired.Id,
                     Login = DbSeed.ChallangePassword.NotExpired.Login,
                     Email = DbSeed.ChallangePassword.NotExpired.Email,
+                    LockDate = DbSeed.ChallangePassword.NotExpired.LockDate,
+                    HashedPassword = DbSeed.ChallangePassword.NotExpired.HashedPassword,
+                    PasswordSalt = DbSeed.ChallangePassword.NotExpired.PasswordSalt,
                     ExpiriationDate = DbSeed.ChallangePassword.NotExpired.ExpiriationDate,
                     ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
                 });
@@ -92,6 +98,9 @@ namespace BudgetTracker.DbContexts
                     Id = DbSeed.ChallangePassword.Expired.Id,
                     Login = DbSeed.ChallangePassword.Expired.Login,
                     Email = DbSeed.ChallangePassword.Expired.Email,
+                    LockDate = DbSeed.ChallangePassword.Expired.LockDate,
+                    PasswordSalt = DbSeed.ChallangePassword.Expired.PasswordSalt,
+                    HashedPassword = DbSeed.ChallangePassword.Expired.HashedPassword,
                     ExpiriationDate = DbSeed.ChallangePassword.Expired.ExpiriationDate,
                     ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
                 });
