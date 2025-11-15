@@ -18,83 +18,28 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_WhenEmailIsInvalid()
+        public async Task Should_ReturnConflict_OnRegisterInitializeWhenEmailAlreadyExist()
         {
             //Arrange
-            string registerUrl = "/api/Users/register";
-            var registerForm = new RegisterUserDto
-            {
-                Email = "aaaa",
-                Login = Guid.NewGuid().ToString(),
-                Password = "abCd3f!"
-            };
-
-            //Act
-            var response = await _client.PostAsJsonAsync(
-                registerUrl,
-                registerForm);
-
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
-
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unprocessable Entity");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
-            responseProblem?.Message.Should().Be("Model contains errors");
-        }
-
-        [Fact]
-        public async Task Should_ReturnUnprocessableEntity_WhenPasswordIsTooWeak()
-        {
-            //Arrange
-            string registerUrl = "/api/Users/register";
-            var registerForm = new RegisterUserDto
-            {
-                Email = "aaaa@aa.aa",
-                Login = Guid.NewGuid().ToString(),
-                Password = "thisisdummypassword"
-            };
-
-            //Act
-            var response = await _client.PostAsJsonAsync(
-                registerUrl,
-                registerForm);
-
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
-
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unprocessable Entity");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
-            responseProblem?.Message.Should().Be("Model contains errors");
-        }
-
-        [Fact]
-        public async Task Should_ReturnConflict_WhenUserIsAlreadyRegistered()
-        {
-            //Arrange
-            string registerUrl = "/api/Users/register";
+            string uri = "/api/Users/register/initialize";
             var registerForm = new RegisterUserDto
             {
                 Email = DbSeed.User.User7.Email,
-                Login = DbSeed.User.User7.Login,
-                Password = "Th!sMyS3cure"
+                Login = "Someone12",
+                Password = "aaaAAA11!"
             };
 
             //Act
-            var response = await _client.PostAsJsonAsync(
-                registerUrl,
-                registerForm);
+            var response = await _client
+                .PostAsJsonAsync(uri, registerForm);
+
+            var responseProblem = await response
+                .GetProblemDetailsAsync();
 
             //Assert
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.Conflict);
 
-            var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Conflict");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status409Conflict);
@@ -102,96 +47,179 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnNoContent_WhenFormIsValid()
+        public async Task Should_ReturnConflict_OnRegisterInitializeWhenLoginAlreadyExist()
         {
             //Arrange
-            string registerUrl = "/api/Users/register";
+            string uri = "/api/Users/register/initialize";
             var registerForm = new RegisterUserDto
             {
-                Email = "Test@user.pl",
-                Login = "TeUsr",
-                Password = "Th!sMyS3cure"
+                Email = "Someone@example.com",
+                Login = DbSeed.User.User7.Login,
+                Password = "aaaAAA11!"
             };
 
             //Act
-            var response = await _client.PostAsJsonAsync(
-                registerUrl,
-                registerForm);
+            var response = await _client
+                .PostAsJsonAsync(uri, registerForm);
+
+            var responseProblem = await response
+                .GetProblemDetailsAsync();
 
             //Assert
             response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        }
+            response.StatusCode.Should().Be(HttpStatusCode.Conflict);
 
-        [Fact]
-        public async Task Should_ReturnGone_WhenChallangeIsExpired()
-        {
-            //Arrange
-            string confirmUri = "/api/Users/email/confirm";
-            var emailChallangeDto = new ChallangeEmailDto
-            {
-                Email = DbSeed.ChallangeEmail.Expired.Email,
-                Code = DbSeed.ChallangeEmail.Expired.ChallangeCode
-            };
-
-            //Act
-            var response = await _client.PostAsJsonAsync(
-                confirmUri,
-                emailChallangeDto);
-
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.Gone);
-
-            var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Gone");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status410Gone);
-            responseProblem?.Message.Should().Be("Confirmation code has expired");
+            responseProblem?.Title.Should().Be("Conflict");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+            responseProblem?.Message.Should().Be("Adres email or login already registered");
         }
 
         [Fact]
-        public async Task Should_ReturnGone_WhenChallangeIsNotExpired()
+        public async Task Should_ReturnNoContent_OnRegisterConfirm()
         {
             //Arrange
-            string confirmUri = "/api/Users/email/confirm";
-            var emailChallangeDto = new ChallangeEmailDto
+            string registerUri = "/api/Users/register/initialize";
+            var registerForm = new RegisterUserDto
             {
-                Email = DbSeed.ChallangeEmail.NotExpired.Email,
-                Code = DbSeed.ChallangeEmail.NotExpired.ChallangeCode
+                Email = "Someone@example.com",
+                Login = "Someone33",
+                Password = "aaaAAA11!"
+            };
+
+            string registerConfirmUri = "/api/Users/register/confirm";
+            var registerCompleteForm = new ChallangeEmailDto
+            {
+                Email = registerForm.Email,
+                Code = DbSeed.ChallangeCode
             };
 
             //Act
-            var response = await _client.PostAsJsonAsync(
-                confirmUri,
-                emailChallangeDto);
+            var reisterInitResponse = await _client
+                .PostAsJsonAsync(registerUri, registerForm);
+
+            var registerConfirmResponse = await _client
+                .PostAsJsonAsync(registerConfirmUri, registerCompleteForm);
 
             //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            reisterInitResponse.Should().NotBeNull();
+            reisterInitResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            registerConfirmResponse.Should().NotBeNull();
+            registerConfirmResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         [Fact]
-        public async Task Should_ReturnBadRequest_WhenChallangeIsInvalid()
+        public async Task Should_ReturnNotFound_OnRegisterConfirmWhenUserIsNotRegistered()
         {
             //Arrange
-            string confirmUri = "/api/Users/email/confirm";
-            var emailChallangeDto = new ChallangeEmailDto
+            string registerConfirmUri = "/api/Users/register/confirm";
+            var registerCompleteForm = new ChallangeEmailDto
             {
-                Email = DbSeed.ChallangeEmail.NotExpired.Email,
-                Code = "000000000"
+                Email = "Someone@some.com",
+                Code = DbSeed.ChallangeCode
             };
 
             //Act
-            var response = await _client.PostAsJsonAsync(
-                confirmUri,
-                emailChallangeDto);
+            var registerConfirmResponse = await _client
+                .PostAsJsonAsync(registerConfirmUri, registerCompleteForm);
+
+            var responseProblem = await registerConfirmResponse
+                .GetProblemDetailsAsync();
 
             //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            registerConfirmResponse.Should().NotBeNull();
+            registerConfirmResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
 
-            var responseProblem = await response.GetProblemDetailsAsync();
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().Be("User is not registered");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNotFound_OnRegisterConfirmWhenUserIsRegistered()
+        {
+            //Arrange
+            string registerUri = "/api/Users/register/initialize";
+            var registerForm = new RegisterUserDto
+            {
+                Email = "Someone@example.com",
+                Login = "Someone33",
+                Password = "aaaAAA11!"
+            };
+
+            string registerConfirmUri = "/api/Users/register/confirm";
+            var registerCompleteForm = new ChallangeEmailDto
+            {
+                Email = registerForm.Email,
+                Code = DbSeed.ChallangeCode
+            };
+
+            //Act
+            var reisterInitResponse = await _client
+                .PostAsJsonAsync(registerUri, registerForm);
+
+            var registerConfirmResponse = await _client
+                .PostAsJsonAsync(registerConfirmUri, registerCompleteForm);
+
+            var secondRegisterConfirmResponse = await _client
+                .PostAsJsonAsync(registerConfirmUri, registerCompleteForm);
+
+            var responseProblem = await secondRegisterConfirmResponse
+                .GetProblemDetailsAsync();
+
+            //Assert
+            reisterInitResponse.Should().NotBeNull();
+            reisterInitResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            registerConfirmResponse.Should().NotBeNull();
+            registerConfirmResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            secondRegisterConfirmResponse.Should().NotBeNull();
+            secondRegisterConfirmResponse.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().Be("No pending email confirmation");
+        }
+
+        [Fact]
+        public async Task Should_ReturnBadRequest_OnRegisterConfirm()
+        {
+            //Arrange
+            string registerUri = "/api/Users/register/initialize";
+            var registerForm = new RegisterUserDto
+            {
+                Email = "Someone@example.com",
+                Login = "Someone33",
+                Password = "aaaAAA11!"
+            };
+
+            string registerConfirmUri = "/api/Users/register/confirm";
+            var registerCompleteForm = new ChallangeEmailDto
+            {
+                Email = registerForm.Email,
+                Code = "000111000"
+            };
+
+            //Act
+            var reisterInitResponse = await _client
+                .PostAsJsonAsync(registerUri, registerForm);
+
+            var registerConfirmResponse = await _client
+                .PostAsJsonAsync(registerConfirmUri, registerCompleteForm);
+
+            var responseProblem = await registerConfirmResponse.GetProblemDetailsAsync();
+
+            //Assert
+            reisterInitResponse.Should().NotBeNull();
+            reisterInitResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            registerConfirmResponse.Should().NotBeNull();
+            registerConfirmResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
@@ -199,43 +227,121 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_WhenCodeIsInvalid()
+        public async Task Should_ReturnUnprocessableEntity_OnRegisterInitializeWhenEmailIsInvalid()
         {
             //Arrange
-            string confirmUri = "/api/Users/email/confirm";
-            var emailChallangeDto = new ChallangeEmailDto
+            string registerUrl = "/api/Users/register/initialize";
+            var registerForm = new RegisterUserDto
             {
-                Email = DbSeed.ChallangeEmail.NotExpired.Email,
-                Code = "0o0-000-0"
+                Email = "aaaa",
+                Login = "AAAbc",
+                Password = "aaaAAA11!"
             };
 
             //Act
-            var response = await _client.PostAsJsonAsync(
-                confirmUri,
-                emailChallangeDto);
+            var response = await _client
+                .PostAsJsonAsync(registerUrl, registerForm);
 
             //Assert
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
-        }
-
-        [Fact]
-        public async Task Should_ReturnNotFound_WhenNoPendingCode()
-        {
-            //Arrange
-            string resendUri = $"/api/Users/email/resend?email={DbSeed.User.User5.Email}";
-            //Act
-            var response = await _client.PostAsJsonAsync(resendUri, "");
-
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
 
             var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Not Found");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
-            responseProblem?.Message.Should().Be("No pending email confimration");
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Model contains errors");
+        }
+
+        [Fact]
+        public async Task Should_ReturnUnprocessableEntity_OnRegisterInitializeWhenPasswordIsTooWeak()
+        {
+            //Arrange
+            string registerUrl = "/api/Users/register/initialize";
+            var registerForm = new RegisterUserDto
+            {
+                Email = "aaaa@aa.aa",
+                Login = "AAaaaa123",
+                Password = "thisisdummypassword"
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(registerUrl, registerForm);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unprocessable Entity");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status422UnprocessableEntity);
+            responseProblem?.Message.Should().Be("Model contains errors");
+        }
+
+        [Fact]
+        public async Task Should_ReturnGone_OnRegisterConfirm()
+        {
+            //Arrange
+            string confirmUri = "/api/Users/register/confirm";
+            var registerConfirmForm = new ChallangeEmailDto
+            {
+                Email = DbSeed.ChallangeEmail.Expired.Email,
+                Code = DbSeed.ChallangeEmail.Expired.ChallangeCode
+            };
+
+            //Act
+            var response = await _client
+                .PostAsJsonAsync(confirmUri, registerConfirmForm);
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.Gone);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Gone");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status410Gone);
+            responseProblem?.Message.Should().Be("Confirmation code has expired");
+        }
+
+        [Fact]
+        public async Task Should_ReturnNoContent_OnRegisterConfirmWhenChallangeWasRefreshed()
+        {
+            //Arrange
+            string confirmUri = "/api/Users/register/confirm";
+            var registerConfirmForm = new ChallangeEmailDto
+            {
+                Email = DbSeed.ChallangeEmail.Expired.Email,
+                Code = DbSeed.ChallangeEmail.Expired.ChallangeCode
+            };
+
+            //Act
+            var firstRegisterCondirm = await _client
+                .PostAsJsonAsync(confirmUri, registerConfirmForm);
+
+            var responseProblem = await firstRegisterCondirm
+                .GetProblemDetailsAsync();
+
+            registerConfirmForm.Code = DbSeed.ChallangeCode;
+
+            var secondRegisterCondirm = await _client
+                .PostAsJsonAsync(confirmUri, registerConfirmForm);
+
+            //Assert
+            firstRegisterCondirm.Should().NotBeNull();
+            firstRegisterCondirm.StatusCode.Should().Be(HttpStatusCode.Gone);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Gone");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status410Gone);
+            responseProblem?.Message.Should().Be("Confirmation code has expired");
+
+            secondRegisterCondirm.Should().NotBeNull();
+            secondRegisterCondirm.StatusCode.Should().Be(HttpStatusCode.NoContent);
         }
 
         [Fact]
@@ -310,7 +416,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             //Arrange
             string setPassUri = "/api/Users/password/set";
             string loginUri = "/api/Auth/login";
-            var password = new SetPasswordDto
+            var password = new NewPasswordDto
             {
                 Login = DbSeed.ChallangePassword.NotExpired.Login,
                 Email = DbSeed.ChallangePassword.NotExpired.Email,
@@ -339,7 +445,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         {
             //Arrange
             string setPassUri = "/api/Users/password/set";
-            var password = new SetPasswordDto
+            var password = new NewPasswordDto
             {
                 Login = DbSeed.ChallangePassword.Expired.Login,
                 Email = DbSeed.ChallangePassword.Expired.Email,
@@ -366,7 +472,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         {
             //Arrange
             string setPassUri = "/api/Users/password/set";
-            var password = new SetPasswordDto
+            var password = new NewPasswordDto
             {
                 Login = "abby1",
                 Email = "grabby@aa.aa",
@@ -393,7 +499,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         {
             //Arrange
             string setPassUri = "/api/Users/password/set";
-            var password = new SetPasswordDto
+            var password = new NewPasswordDto
             {
                 Login = DbSeed.ChallangePassword.NotExpired.Login,
                 Email = DbSeed.ChallangePassword.NotExpired.Email,

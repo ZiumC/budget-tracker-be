@@ -8,7 +8,7 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Authorization
     {
         public AuthMapperProfile()
         {
-            CreateMap<SetPasswordDto, string>()
+            CreateMap<NewPasswordDto, string>()
                 .ConvertUsing((src, dest, context) =>
                 {
                     string? field = context.Items["Field"] as string;

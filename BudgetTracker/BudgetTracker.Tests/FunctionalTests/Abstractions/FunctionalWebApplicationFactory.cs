@@ -13,6 +13,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Abstractions
                 config.AddInMemoryCollection(new Dictionary<string, string?>
                 {
                     ["Application:Smtp:UseSmtp"] = "false",
+                    ["Application:IsDev"] = "true",
                 });
             });
 

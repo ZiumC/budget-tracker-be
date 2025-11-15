@@ -20,7 +20,7 @@ namespace BudgetTracker.Models.Dtos.Auth
     {
     }
 
-    public class SetPasswordDto : PasswordBase
+    public class NewPasswordDto : PasswordBase
     {
         [Required(ErrorMessage = "Field is required.")]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
