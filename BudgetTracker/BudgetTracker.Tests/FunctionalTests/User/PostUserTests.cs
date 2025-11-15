@@ -492,6 +492,111 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
+        public async Task ShouldReturnUnauthorized_OnInitializeEmailChange()
+        {
+            //Arrange
+            string loginUrl = "/api/Auth/login";
+            var loginForm = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User3.Email,
+                Password = DbSeed.User.User3.Password
+            };
+
+            string changeEmailUrl = "/api/Users/email/change/initialize";
+            var changeEmailForm = new ChangeUserEmailDto
+            {
+                Email = "myNewEmail@op.pl",
+                Password = "superDummyPass"
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUrl, loginForm);
+
+            var token = await loginResponse.GetTokenAsync();
+            var changeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmailUrl);
+            var serialisedJson = JsonConvert.SerializeObject(changeEmailForm);
+            changeEmailRequest.Content = new StringContent(serialisedJson!, Encoding.UTF8, "application/json");
+            changeEmailRequest.Headers.Add(
+                "Cookie",
+                $"AccessToken={token!.AccessToken}");
+            var changeEmailResponse = await _client.SendAsync(changeEmailRequest);
+
+            var responseProblem = await changeEmailResponse.GetProblemDetailsAsync();
+
+            //Assert
+            loginResponse.Should().NotBeNull();
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            changeEmailResponse.Should().NotBeNull();
+            changeEmailResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unauthorized");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+            responseProblem?.Message.Should().Contain("Email not confirmed or login, email, password is invalid");
+        }
+
+        [Fact]
+        public async Task ShouldReturnBadRequest_OnEmailChangeInitialize_WhenUserHasPendingEmailChange()
+        {
+            //Arrange
+            string loginUrl = "/api/Auth/login";
+            var loginForm = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User3.Email,
+                Password = DbSeed.User.User3.Password
+            };
+
+            string changeEmailUrl = "/api/Users/email/change/initialize";
+            var changeEmailForm = new ChangeUserEmailDto
+            {
+                Email = "myNewEmail@op.pl",
+                Password = DbSeed.User.User3.Password
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUrl, loginForm);
+
+            var token = await loginResponse.GetTokenAsync();
+            var serialisedJson = JsonConvert.SerializeObject(changeEmailForm);
+
+            var firstChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmailUrl);
+            firstChangeEmailRequest.Content = new StringContent(serialisedJson!, Encoding.UTF8, "application/json");
+            firstChangeEmailRequest.Headers.Add(
+                "Cookie",
+                $"AccessToken={token!.AccessToken}");
+
+            var secondChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmailUrl);
+            secondChangeEmailRequest.Content = new StringContent(serialisedJson!, Encoding.UTF8, "application/json");
+            secondChangeEmailRequest.Headers.Add(
+                "Cookie",
+                $"AccessToken={token!.AccessToken}");
+
+            var firstChangeEmailResponse = await _client.SendAsync(firstChangeEmailRequest);
+
+            var secondChangeEmailResponse = await _client.SendAsync(secondChangeEmailRequest);
+
+            var responseProblem = await secondChangeEmailResponse.GetProblemDetailsAsync();
+
+            //Assert
+            loginResponse.Should().NotBeNull();
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            firstChangeEmailResponse.Should().NotBeNull();
+            firstChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            secondChangeEmailResponse.Should().NotBeNull();
+            secondChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Contain("You have already requested for email change");
+        }
+
+        [Fact]
         public async Task Should_ReturnOk_WhenUserResetsAndSetNewPassword()
         {
             //Arrange
