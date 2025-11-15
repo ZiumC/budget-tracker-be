@@ -8,20 +8,6 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Authorization
     {
         public AuthMapperProfile()
         {
-            CreateMap<NewPasswordDto, string>()
-                .ConvertUsing((src, dest, context) =>
-                {
-                    string? field = context.Items["Field"] as string;
-                    return field switch
-                    {
-                        "login" => src.Login ?? string.Empty,
-                        "email" => src.Email ?? string.Empty,
-                        "pass" => src.NewPassword ?? string.Empty,
-                        "challangePass" => src.ChallangePassword ?? string.Empty,
-                        _ => string.Empty,
-                    };
-                });
-
             CreateMap<ResetPasswordDto, string>()
                 .ConvertUsing((src, dest, context) =>
                 {
@@ -30,6 +16,7 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Authorization
                     {
                         "login" => src.Login ?? string.Empty,
                         "email" => src.Email ?? string.Empty,
+                        "pass" => src.NewPassword ?? string.Empty,
                         _ => string.Empty,
                     };
                 });

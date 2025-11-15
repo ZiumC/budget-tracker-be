@@ -92,7 +92,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             var registerCompleteForm = new ChallangeEmailDto
             {
                 Email = registerForm.Email,
-                Code = DbSeed.ChallangeCode
+                Code = DbSeed.MockCode
             };
 
             //Act
@@ -118,7 +118,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             var registerCompleteForm = new ChallangeEmailDto
             {
                 Email = "Someone@some.com",
-                Code = DbSeed.ChallangeCode
+                Code = DbSeed.MockCode
             };
 
             //Act
@@ -154,7 +154,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             var registerCompleteForm = new ChallangeEmailDto
             {
                 Email = registerForm.Email,
-                Code = DbSeed.ChallangeCode
+                Code = DbSeed.MockCode
             };
 
             //Act
@@ -249,7 +249,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             var registerConfirmForm = new ChallangeEmailDto
             {
                 Email = DbSeed.User.User1.Email,
-                Code = DbSeed.ChallangeCode
+                Code = DbSeed.MockCode
             };
 
             //Act
@@ -381,7 +381,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             var responseProblem = await firstRegisterCondirm
                 .GetProblemDetailsAsync();
 
-            registerConfirmForm.Code = DbSeed.ChallangeCode;
+            registerConfirmForm.Code = DbSeed.MockCode;
 
             var secondRegisterCondirm = await _client
                 .PostAsJsonAsync(confirmUri, registerConfirmForm);
@@ -473,7 +473,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Contain("Unable to resend code, wait untill");
+            responseProblem?.Message.Should().Be("Unable to resend code, wait untill");
         }
 
         [Fact]
@@ -533,7 +533,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Unauthorized");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
-            responseProblem?.Message.Should().Contain("Email not confirmed or login, email, password is invalid");
+            responseProblem?.Message.Should().Be("Email not confirmed or login, email, password is invalid");
         }
 
         [Fact]
@@ -592,7 +592,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Contain("You have already requested for email change");
+            responseProblem?.Message.Should().Be("You have already requested for email change");
         }
 
         [Fact]
@@ -631,7 +631,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Not Found");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
-            responseProblem?.Message.Should().Contain("No pending email confirmation");
+            responseProblem?.Message.Should().Be("No pending email confirmation");
         }
 
         [Fact]
@@ -688,7 +688,73 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Contain("Code is invalid - email was not confirmed");
+            responseProblem?.Message.Should().Be("Code is invalid - email was not confirmed");
+        }
+
+        [Fact]
+        public async Task ShouldReturnBadRequest_OnEmailChangeConfirm_WhenUserIsSuspended()
+        {
+            //Arrange
+            string loginUrl = "/api/Auth/login";
+            var loginForm = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User3.Email,
+                Password = DbSeed.User.User3.Password
+            };
+
+            string changeEmailInitializeUrl = "api/Users/email/change/initialize";
+            var changeEmailForm = new ChangeUserEmailDto
+            {
+                Email = "someone@ap.ww",
+                Password = DbSeed.User.User3.Password
+            };
+
+            string changeEmaiCompletelUrl = "/api/Users/email/change/confirm?code=000111000";
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUrl, loginForm);
+
+            var token = await loginResponse.GetTokenAsync();
+            var jsonContent = JsonConvert.SerializeObject(changeEmailForm);
+            var initializeChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmailInitializeUrl);
+            initializeChangeEmailRequest.Content = new StringContent(jsonContent!, Encoding.UTF8, "application/json");
+            initializeChangeEmailRequest.Headers.Add(
+                "Cookie",
+                $"AccessToken={token!.AccessToken}");
+            var initializeChangeEmailResponse = await _client.SendAsync(initializeChangeEmailRequest);
+
+            for (int i = 0; i < 4; i++)
+            {
+                var request = new HttpRequestMessage(HttpMethod.Post, changeEmaiCompletelUrl);
+                request.Headers.Add(
+                    "Cookie",
+                    $"AccessToken={token!.AccessToken}");
+                await _client.SendAsync(request);
+
+            }
+            var confirmChangeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmaiCompletelUrl);
+            confirmChangeEmailRequest.Headers.Add(
+                "Cookie",
+                $"AccessToken={token!.AccessToken}");
+            var confirmChangeEmailResponse = await _client.SendAsync(confirmChangeEmailRequest);
+
+            var responseProblem = await confirmChangeEmailResponse.GetProblemDetailsAsync();
+
+            //Assert
+            loginResponse.Should().NotBeNull();
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            initializeChangeEmailResponse.Should().NotBeNull();
+            initializeChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            confirmChangeEmailResponse.Should().NotBeNull();
+            confirmChangeEmailResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Unauthorized");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+            responseProblem?.Message.Should().Contain("You have provided multiple times wrong password or code. You has been suspended to");
         }
 
         //implement change password tests

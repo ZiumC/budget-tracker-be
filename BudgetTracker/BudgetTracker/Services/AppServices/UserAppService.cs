@@ -74,7 +74,7 @@ namespace BudgetTracker.Services.AppServices
                 var emailChallange = _mapper.Map<ChallangeEmailModel>(userToCreate);
 
                 string challangeCode = _config.GetValue<bool>("Application:IsDev") ?
-                     DbSeed.ChallangeCode :
+                     DbSeed.MockCode :
                      Security.GenerateChallangeCode();
 
                 emailChallange.ChallangeCode = challangeCode;
@@ -176,7 +176,7 @@ namespace BudgetTracker.Services.AppServices
             if (challangeEntity.ExpiriationDate < DateTime.Now)
             {
                 string challangeCode = _config.GetValue<bool>("Application:IsDev") ?
-                     DbSeed.ChallangeCode :
+                     DbSeed.MockCode :
                      Security.GenerateChallangeCode();
 
                 challangeEntity.ChallangeCode = challangeCode;
@@ -347,64 +347,57 @@ namespace BudgetTracker.Services.AppServices
                     return new ServiceStatus<bool>
                     {
                         Status = Status.CONFLICT,
-                        Message = _config["Application:ErrorMessages:Password:Conflict"],
+                        Message = _config["Application:ErrorMessages:Password:AlreadyActive"],
                         Result = false
                     };
                 }
                 else
                 {
-                    await _authRepository.DeleteChallangePasswordModelAsync(challangeEntity);
+                    await _authRepository
+                        .DeleteChallangePasswordModelAsync(challangeEntity);
                 }
             }
 
-            bool wasEnanled2Fa = userEntity.IsEnabled2Fa;
+            var newPassword = _mapper.Map<string>(
+                resetPasswordRequest,
+                opt => opt.Items["Field"] = "pass");
 
-            userEntity.Password = "";
-            userEntity.PasswordSalt = "";
-            userEntity.RefreshToken = null;
-            userEntity.TotpSecret = null;
-            userEntity.IsEnabled2Fa = false;
+            var salt = Security.GenerateSalt();
+            var hashedPassword = Security
+                .HashPassword(newPassword, salt, _passwordPepper);
 
-            bool isUserUpdated = await _userRepository
-                .UpdateUserDataAsync(userEntity);
-            if (isUserUpdated)
+            string challangePassword = _config.GetValue<bool>("Application:IsDev") ?
+                DbSeed.MockPassword :
+                Security.GeneratePassword();
+
+            var newPasswordChallenge = _mapper.Map<ChallangePasswordModel>(userEntity);
+            newPasswordChallenge.PasswordSalt = salt;
+            newPasswordChallenge.HashedPassword = hashedPassword;
+            newPasswordChallenge.ChallangePassword = challangePassword;
+            newPasswordChallenge.ExpiriationDate = DateTime.Now
+                .AddMinutes(_config.GetValue<int>("Application:PassChallangeValidInMinutes"));
+
+            await _authRepository.SaveChallangePasswordAsync(newPasswordChallenge);
+            if (_useSmtp)
             {
-                var passwordChallange = _mapper.Map<ChallangePasswordModel>(userEntity);
-                passwordChallange.ChallangePassword = Security.GeneratePassword();
-                passwordChallange.ExpiriationDate = DateTime.Now
-                    .AddMinutes(_config.GetValue<int>("Application:PassChallangeValidInMinutes"));
-                await _authRepository.SaveChallangePasswordAsync(passwordChallange);
-
-                if (_useSmtp)
+                try
                 {
-                    try
-                    {
-                        await _emailService.SendChallangePasswordAsync(
-                            userEntity,
-                            passwordChallange,
-                            wasEnanled2Fa);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError($"Exception occured during email send {ex.Message}");
-
-                        return new ServiceStatus<bool>
-                        {
-                            Status = Status.ENTITY_FAILURE,
-                            Message = _config["Application:ErrorMessages:Failure"],
-                            Result = true
-                        };
-                    }
+                    await _emailService.SendChallangePasswordAsync(
+                        userEntity,
+                        newPasswordChallenge,
+                        userEntity.IsEnabled2Fa);
                 }
-            }
-            else
-            {
-                return new ServiceStatus<bool>
+                catch (Exception ex)
                 {
-                    Status = Status.ENTITY_FAILURE,
-                    Message = _config["Application:ErrorMessages:Failure"],
-                    Result = false
-                };
+                    _logger.LogError($"Exception occured during email send {ex.Message}");
+
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.ENTITY_FAILURE,
+                        Message = _config["Application:ErrorMessages:Failure"],
+                        Result = true
+                    };
+                }
             }
 
             return new ServiceStatus<bool>
@@ -414,24 +407,16 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> ConfirmResetUserPasswordAsync(NewPasswordDto newPasswordRequest)
+        public async Task<ServiceStatus<bool>> ConfirmResetUserPasswordAsync(
+            string email,
+            string challengePassword)
         {
-            var email = _mapper.Map<string>(
-                newPasswordRequest,
-                opt => opt.Items["Field"] = "email");
-            var login = _mapper.Map<string>(
-                newPasswordRequest,
-                opt => opt.Items["Field"] = "login");
-            var challangePassword = _mapper.Map<string>(
-                newPasswordRequest,
-                opt => opt.Items["Field"] = "challangePass");
-            var password = _mapper.Map<string>(
-                newPasswordRequest,
-                opt => opt.Items["Field"] = "pass");
+            var userEmail = _mapper.Map<string>(email);
+            var challengePass = _mapper.Map<string>(challengePassword);
 
-            var passwordChallange = await _authRepository
-                .GetChallangePasswordAsync(email);
-            if (passwordChallange == null)
+            var challengeEntity = await _authRepository
+                .GetChallangePasswordAsync(userEmail);
+            if (challengeEntity == null)
             {
                 return new ServiceStatus<bool>
                 {
@@ -442,7 +427,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             var userEntity = await _userRepository
-                .GetUserByEmailOrLogin(email);
+                .GetUserByEmailOrLogin(userEmail);
             if (userEntity == null)
             {
                 return new ServiceStatus<bool>
@@ -453,38 +438,51 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            if (passwordChallange.ExpiriationDate < DateTime.Now)
+            DateTime? suspendedDate = userEntity.ChangeSuspendedDate;
+            if (suspendedDate > DateTime.Now)
             {
-                await _authRepository
-                    .DeleteChallangePasswordModelAsync(passwordChallange);
-
-                var newPasswordChallange = _mapper.Map<ChallangePasswordModel>(userEntity);
-                newPasswordChallange.ChallangePassword = Security.GeneratePassword();
-                newPasswordChallange.ExpiriationDate = DateTime.Now
-                    .AddMinutes(_config.GetValue<int>("Application:PassChallangeValidInMinutes"));
-                await _authRepository.SaveChallangePasswordAsync(newPasswordChallange);
-
-                if (_useSmtp)
+                return new ServiceStatus<bool>
                 {
-                    try
-                    {
-                        await _emailService.ResendChallangePasswordAsync(
-                            userEntity,
-                            newPasswordChallange);
-                    }
-                    catch (Exception ex)
-                    {
-                        _logger.LogError($"Exception occured during email send {ex.Message}");
+                    Status = Status.SUSPENDED,
+                    Message = $"{_config["Application:ErrorMessages:ChangeSuspended"]} {suspendedDate}",
+                    Result = false
+                };
+            }
 
-                        return new ServiceStatus<bool>
-                        {
-                            Status = Status.ENTITY_FAILURE,
-                            Message = _config["Application:ErrorMessages:Failure"],
-                            Result = false
-                        };
-                    }
+            if (!challengeEntity.ChallangePassword.Equals(challengePass))
+            {
+                if (userEntity.ChangeAttempts >= 3)
+                {
+                    userEntity.ChangeSuspendedDate = DateTime.Now
+                        .AddMinutes(_config.GetValue<int>("Application:ChangeSuspencionInMunuites"));
+                    userEntity.ChangeAttempts = 0;
+                }
+                else
+                {
+                    userEntity.ChangeAttempts++;
                 }
 
+                if (!await _userRepository.UpdateUserDataAsync(userEntity))
+                {
+                    _logger.LogError($"Unable to save user login attempt: {userEntity}");
+
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.ENTITY_FAILURE,
+                        Message = _config["Application:ErrorMessages:Failure"]
+                    };
+                }
+
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.PASS_NOT_CONFIRMED,
+                    Message = _config["Application:ErrorMessages:Password:Invalid"],
+                    Result = false
+                };
+            }
+
+            if (challengeEntity.ExpiriationDate < DateTime.Now)
+            {
                 return new ServiceStatus<bool>
                 {
                     Status = Status.EXPIRED,
@@ -493,37 +491,14 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            if (!passwordChallange.ChallangePassword.Equals(challangePassword))
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.UNAUTHORIZED,
-                    Message = _config["Application:ErrorMessages:Password:Unauthorized"],
-                    Result = false
-                };
-            }
+            userEntity.PasswordSalt = challengeEntity.PasswordSalt;
+            userEntity.Password = challengeEntity.HashedPassword;
+            userEntity.ChangeSuspendedDate = null;
+            userEntity.ChangeAttempts = 0;
 
-            if (!userEntity.Email.Equals(email) ||
-                !userEntity.Login.Equals(login))
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.UNAUTHORIZED,
-                    Message = _config["Application:ErrorMessages:Password:Unauthorized"],
-                    Result = false
-                };
-            }
-
-            string salt = Security.GenerateSalt();
-            userEntity.PasswordSalt = salt;
-            userEntity.Password = Security.HashPassword(
-                password,
-                salt,
-                _passwordPepper);
-            bool isUserUpdated = await _userRepository
+            bool updatedResult = await _userRepository
                 .UpdateUserDataAsync(userEntity);
-
-            if (!isUserUpdated)
+            if (!updatedResult)
             {
                 return new ServiceStatus<bool>
                 {
@@ -533,7 +508,8 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            await _authRepository.DeleteChallangePasswordModelAsync(passwordChallange);
+            await _authRepository
+                .DeleteChallangePasswordModelAsync(challengeEntity);
 
             return new ServiceStatus<bool>
             {
@@ -858,7 +834,7 @@ namespace BudgetTracker.Services.AppServices
             newEmailChallange.NewEmail = newEmail;
 
             string challangeCode = _config.GetValue<bool>("Application:IsDev") ?
-                 DbSeed.ChallangeCode :
+                 DbSeed.MockCode :
                  Security.GenerateChallangeCode();
 
             newEmailChallange.ChallangeCode = challangeCode;
@@ -952,9 +928,9 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            var challangeEntity = await _authRepository
+            var challengeEntity = await _authRepository
                 .GetChallangeEmailAsync(userEmail);
-            if (challangeEntity == null)
+            if (challengeEntity == null)
             {
                 return new ServiceStatus<bool>
                 {
@@ -964,8 +940,41 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            if (!challangeEntity.ChallangeCode.Equals(code))
+            DateTime? suspendedDate = userEntity.ChangeSuspendedDate;
+            if (suspendedDate > DateTime.Now)
             {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.SUSPENDED,
+                    Message = $"{_config["Application:ErrorMessages:ChangeSuspended"]} {suspendedDate}",
+                    Result = false
+                };
+            }
+
+            if (!challengeEntity.ChallangeCode.Equals(code))
+            {
+                if (userEntity.ChangeAttempts >= 3)
+                {
+                    userEntity.ChangeSuspendedDate = DateTime.Now
+                        .AddMinutes(_config.GetValue<int>("Application:ChangeSuspencionInMunuites"));
+                    userEntity.ChangeAttempts = 0;
+                }
+                else
+                {
+                    userEntity.ChangeAttempts++;
+                }
+
+                if (!await _userRepository.UpdateUserDataAsync(userEntity))
+                {
+                    _logger.LogError($"Unable to save user login attempt: {userEntity}");
+
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.ENTITY_FAILURE,
+                        Message = _config["Application:ErrorMessages:Failure"]
+                    };
+                }
+
                 return new ServiceStatus<bool>
                 {
                     Status = Status.EMAIL_NOT_CONFIRMED,
@@ -974,7 +983,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            if (challangeEntity.ExpiriationDate < DateTime.Now)
+            if (challengeEntity.ExpiriationDate < DateTime.Now)
             {
                 return new ServiceStatus<bool>
                 {
@@ -984,7 +993,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            if (string.IsNullOrEmpty(challangeEntity.NewEmail))
+            if (string.IsNullOrEmpty(challengeEntity.NewEmail))
             {
                 return new ServiceStatus<bool>
                 {
@@ -994,7 +1003,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            userEntity.Email = challangeEntity.NewEmail;
+            userEntity.Email = challengeEntity.NewEmail;
             userEntity.IsEmailConfirmed = true;
             userEntity.ChangeSuspendedDate = null;
             userEntity.ChangeAttempts = 0;
@@ -1012,7 +1021,7 @@ namespace BudgetTracker.Services.AppServices
             }
 
             await _authRepository
-               .DeleteChallangeEmailModelAsync(challangeEntity);
+               .DeleteChallangeEmailModelAsync(challengeEntity);
 
             return new ServiceStatus<bool>
             {
