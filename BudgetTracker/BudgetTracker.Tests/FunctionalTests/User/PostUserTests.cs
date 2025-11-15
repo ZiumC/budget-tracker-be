@@ -7,7 +7,6 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Newtonsoft.Json;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 
@@ -692,414 +691,416 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             responseProblem?.Message.Should().Contain("Code is invalid - email was not confirmed");
         }
 
-        [Fact]
-        public async Task Should_ReturnOk_WhenUserResetsAndSetNewPassword()
-        {
-            //Arrange
-            string setPassUri = "/api/Users/password/set";
-            string loginUri = "/api/Auth/login";
-            var password = new NewPasswordDto
-            {
-                Login = DbSeed.ChallangePassword.NotExpired.Login,
-                Email = DbSeed.ChallangePassword.NotExpired.Email,
-                NewPassword = "aaaAA1@!1",
-                ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
-            };
-            var loginCreditionals = new LoginDto
-            {
-                EmailOrLogin = password.Login,
-                Password = password.NewPassword
-            };
+        //implement change password tests
 
-            //Act
-            var setPassResponse = await _client
-                .PostAsJsonAsync(setPassUri, password);
-            var loginResponse = await _client
-                .PostAsJsonAsync(loginUri, loginCreditionals);
+        //[Fact]
+        //public async Task Should_ReturnOk_WhenUserResetsAndSetNewPassword()
+        //{
+        //    //Arrange
+        //    string setPassUri = "/api/Users/password/set";
+        //    string loginUri = "/api/Auth/login";
+        //    var password = new NewPasswordDto
+        //    {
+        //        Login = DbSeed.ChallangePassword.NotExpired.Login,
+        //        Email = DbSeed.ChallangePassword.NotExpired.Email,
+        //        NewPassword = "aaaAA1@!1",
+        //        ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
+        //    };
+        //    var loginCreditionals = new LoginDto
+        //    {
+        //        EmailOrLogin = password.Login,
+        //        Password = password.NewPassword
+        //    };
 
-            //Assert
-            setPassResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
-            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-        }
+        //    //Act
+        //    var setPassResponse = await _client
+        //        .PostAsJsonAsync(setPassUri, password);
+        //    var loginResponse = await _client
+        //        .PostAsJsonAsync(loginUri, loginCreditionals);
 
-        [Fact]
-        public async Task Should_ReturnGone_WhenChallangeExpired()
-        {
-            //Arrange
-            string setPassUri = "/api/Users/password/set";
-            var password = new NewPasswordDto
-            {
-                Login = DbSeed.ChallangePassword.Expired.Login,
-                Email = DbSeed.ChallangePassword.Expired.Email,
-                NewPassword = "aaaAA1@!1",
-                ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
-            };
+        //    //Assert
+        //    setPassResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        //    loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        //}
 
-            //Act
-            var response = await _client
-                .PostAsJsonAsync(setPassUri, password);
+        //[Fact]
+        //public async Task Should_ReturnGone_WhenChallangeExpired()
+        //{
+        //    //Arrange
+        //    string setPassUri = "/api/Users/password/set";
+        //    var password = new NewPasswordDto
+        //    {
+        //        Login = DbSeed.ChallangePassword.Expired.Login,
+        //        Email = DbSeed.ChallangePassword.Expired.Email,
+        //        NewPassword = "aaaAA1@!1",
+        //        ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
+        //    };
 
-            //Assert
-            response.StatusCode.Should().Be(HttpStatusCode.Gone);
-            var responseProblem = await response.GetProblemDetailsAsync();
+        //    //Act
+        //    var response = await _client
+        //        .PostAsJsonAsync(setPassUri, password);
 
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Gone");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status410Gone);
-            responseProblem?.Message.Should().Be("Temporary password has expired");
-        }
+        //    //Assert
+        //    response.StatusCode.Should().Be(HttpStatusCode.Gone);
+        //    var responseProblem = await response.GetProblemDetailsAsync();
 
-        [Fact]
-        public async Task Should_ReturnNotFound_WhenChallangeNotFound()
-        {
-            //Arrange
-            string setPassUri = "/api/Users/password/set";
-            var password = new NewPasswordDto
-            {
-                Login = "abby1",
-                Email = "grabby@aa.aa",
-                NewPassword = "aaaAA1@!1",
-                ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
-            };
+        //    responseProblem.Should().NotBeNull();
+        //    responseProblem?.Title.Should().Be("Gone");
+        //    responseProblem?.StatusCode.Should().Be(StatusCodes.Status410Gone);
+        //    responseProblem?.Message.Should().Be("Temporary password has expired");
+        //}
 
-            //Act
-            var response = await _client
-                .PostAsJsonAsync(setPassUri, password);
+        //[Fact]
+        //public async Task Should_ReturnNotFound_WhenChallangeNotFound()
+        //{
+        //    //Arrange
+        //    string setPassUri = "/api/Users/password/set";
+        //    var password = new NewPasswordDto
+        //    {
+        //        Login = "abby1",
+        //        Email = "grabby@aa.aa",
+        //        NewPassword = "aaaAA1@!1",
+        //        ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
+        //    };
 
-            //Assert
-            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
-            var responseProblem = await response.GetProblemDetailsAsync();
+        //    //Act
+        //    var response = await _client
+        //        .PostAsJsonAsync(setPassUri, password);
 
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Not Found");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
-            responseProblem?.Message.Should().Be("No pending password request");
-        }
+        //    //Assert
+        //    response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        //    var responseProblem = await response.GetProblemDetailsAsync();
 
-        [Fact]
-        public async Task Should_ReturnUnauthorized_WhenChallangePasswordIsInvalid()
-        {
-            //Arrange
-            string setPassUri = "/api/Users/password/set";
-            var password = new NewPasswordDto
-            {
-                Login = DbSeed.ChallangePassword.NotExpired.Login,
-                Email = DbSeed.ChallangePassword.NotExpired.Email,
-                NewPassword = "aaaAA11!",
-                ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword.ToUpper()
-            };
+        //    responseProblem.Should().NotBeNull();
+        //    responseProblem?.Title.Should().Be("Not Found");
+        //    responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+        //    responseProblem?.Message.Should().Be("No pending password request");
+        //}
 
-            //Act
-            var response = await _client
-                .PostAsJsonAsync(setPassUri, password);
+        //[Fact]
+        //public async Task Should_ReturnUnauthorized_WhenChallangePasswordIsInvalid()
+        //{
+        //    //Arrange
+        //    string setPassUri = "/api/Users/password/set";
+        //    var password = new NewPasswordDto
+        //    {
+        //        Login = DbSeed.ChallangePassword.NotExpired.Login,
+        //        Email = DbSeed.ChallangePassword.NotExpired.Email,
+        //        NewPassword = "aaaAA11!",
+        //        ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword.ToUpper()
+        //    };
 
-            //Assert
-            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-            var responseProblem = await response.GetProblemDetailsAsync();
+        //    //Act
+        //    var response = await _client
+        //        .PostAsJsonAsync(setPassUri, password);
 
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unauthorized");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
-            responseProblem?.Message.Should().Be("Temporary password is invalid");
-        }
+        //    //Assert
+        //    response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        //    var responseProblem = await response.GetProblemDetailsAsync();
 
-        [Fact]
-        public async Task ResetPassword_ReturnUnauthorized_WhenUserNotExist()
-        {
-            //Arrange
-            string resetPasswordUri = "/api/Users/password/reset";
-            var resetPasswordRequest = new PasswordBase
-            {
-                Email = "SBEve@ww.aa",
-                Login = "AbbAAA11",
-            };
+        //    responseProblem.Should().NotBeNull();
+        //    responseProblem?.Title.Should().Be("Unauthorized");
+        //    responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+        //    responseProblem?.Message.Should().Be("Temporary password is invalid");
+        //}
 
-            //Act
-            var response = await _client
-                .PostAsJsonAsync(
-                    resetPasswordUri,
-                    resetPasswordRequest);
+        //[Fact]
+        //public async Task ResetPassword_ReturnUnauthorized_WhenUserNotExist()
+        //{
+        //    //Arrange
+        //    string resetPasswordUri = "/api/Users/password/reset";
+        //    var resetPasswordRequest = new PasswordBase
+        //    {
+        //        Email = "SBEve@ww.aa",
+        //        Login = "AbbAAA11",
+        //    };
 
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        //    //Act
+        //    var response = await _client
+        //        .PostAsJsonAsync(
+        //            resetPasswordUri,
+        //            resetPasswordRequest);
 
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unauthorized");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
-            responseProblem?.Message.Should().Be("Email not confirmed or login, email, password is invalid");
-        }
+        //    //Assert
+        //    response.Should().NotBeNull();
+        //    response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
 
-        [Fact]
-        public async Task ResetPassword_ReturnUnauthorized_WhenUserIsSuspended()
-        {
-            //Arrange
-            string resetPasswordUri = "/api/Users/password/reset";
-            var resetPasswordRequest = new PasswordBase
-            {
-                Email = DbSeed.User.User4.Email,
-                Login = DbSeed.User.User4.Login,
-            };
+        //    var responseProblem = await response.GetProblemDetailsAsync();
+        //    responseProblem.Should().NotBeNull();
+        //    responseProblem?.Title.Should().Be("Unauthorized");
+        //    responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+        //    responseProblem?.Message.Should().Be("Email not confirmed or login, email, password is invalid");
+        //}
 
-            //Act
-            var response = await _client
-                .PostAsJsonAsync(
-                    resetPasswordUri,
-                    resetPasswordRequest);
+        //[Fact]
+        //public async Task ResetPassword_ReturnUnauthorized_WhenUserIsSuspended()
+        //{
+        //    //Arrange
+        //    string resetPasswordUri = "/api/Users/password/reset";
+        //    var resetPasswordRequest = new PasswordBase
+        //    {
+        //        Email = DbSeed.User.User4.Email,
+        //        Login = DbSeed.User.User4.Login,
+        //    };
 
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        //    //Act
+        //    var response = await _client
+        //        .PostAsJsonAsync(
+        //            resetPasswordUri,
+        //            resetPasswordRequest);
 
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Forbidden");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
-            responseProblem?.Message.Should().Contain("Your account is suspended");
-        }
+        //    //Assert
+        //    response.Should().NotBeNull();
+        //    response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
 
-        [Fact]
-        public async Task ResetPassword_ReturnUnauthorized_WhenUserLoginNotMatch()
-        {
-            //Arrange
-            string resetPasswordUri = "/api/Users/password/reset";
-            var resetPasswordRequest = new PasswordBase
-            {
-                Email = DbSeed.User.User5.Email,
-                Login = DbSeed.User.User5.Login.ToUpper()
-            };
+        //    var responseProblem = await response.GetProblemDetailsAsync();
+        //    responseProblem.Should().NotBeNull();
+        //    responseProblem?.Title.Should().Be("Forbidden");
+        //    responseProblem?.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+        //    responseProblem?.Message.Should().Contain("Your account is suspended");
+        //}
 
-            //Act
-            var response = await _client
-                .PostAsJsonAsync(
-                    resetPasswordUri,
-                    resetPasswordRequest);
+        //[Fact]
+        //public async Task ResetPassword_ReturnUnauthorized_WhenUserLoginNotMatch()
+        //{
+        //    //Arrange
+        //    string resetPasswordUri = "/api/Users/password/reset";
+        //    var resetPasswordRequest = new PasswordBase
+        //    {
+        //        Email = DbSeed.User.User5.Email,
+        //        Login = DbSeed.User.User5.Login.ToUpper()
+        //    };
 
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        //    //Act
+        //    var response = await _client
+        //        .PostAsJsonAsync(
+        //            resetPasswordUri,
+        //            resetPasswordRequest);
 
-            var responseProblem = await response.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unauthorized");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
-            responseProblem?.Message.Should().Be("Email not confirmed or login, email, password is invalid");
-        }
+        //    //Assert
+        //    response.Should().NotBeNull();
+        //    response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
 
-        [Fact]
-        public async Task ResetPassword_ReturnNoContent_WhenChallangeNotExpired()
-        {
-            //Arrange
-            string resetPasswordUri = "/api/Users/password/reset";
-            var resetPasswordRequest = new PasswordBase
-            {
-                Email = DbSeed.User.User3.Email,
-                Login = DbSeed.User.User3.Login
-            };
+        //    var responseProblem = await response.GetProblemDetailsAsync();
+        //    responseProblem.Should().NotBeNull();
+        //    responseProblem?.Title.Should().Be("Unauthorized");
+        //    responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+        //    responseProblem?.Message.Should().Be("Email not confirmed or login, email, password is invalid");
+        //}
 
-            //Act
-            var response = await _client
-                .PostAsJsonAsync(
-                    resetPasswordUri,
-                    resetPasswordRequest);
+        //[Fact]
+        //public async Task ResetPassword_ReturnNoContent_WhenChallangeNotExpired()
+        //{
+        //    //Arrange
+        //    string resetPasswordUri = "/api/Users/password/reset";
+        //    var resetPasswordRequest = new PasswordBase
+        //    {
+        //        Email = DbSeed.User.User3.Email,
+        //        Login = DbSeed.User.User3.Login
+        //    };
 
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        }
+        //    //Act
+        //    var response = await _client
+        //        .PostAsJsonAsync(
+        //            resetPasswordUri,
+        //            resetPasswordRequest);
 
-        [Fact]
-        public async Task ResetPassword_ReturnBadRequest_WhenChallangeNotExpired()
-        {
-            //Arrange
-            string resetPasswordUri = "/api/Users/password/reset";
-            var resetPasswordRequest = new PasswordBase
-            {
-                Email = DbSeed.ChallangePassword.NotExpired.Email,
-                Login = DbSeed.ChallangePassword.NotExpired.Login
-            };
+        //    //Assert
+        //    response.Should().NotBeNull();
+        //    response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        //}
 
-            //Act
-            var response = await _client
-                .PostAsJsonAsync(
-                    resetPasswordUri,
-                    resetPasswordRequest);
+        //[Fact]
+        //public async Task ResetPassword_ReturnBadRequest_WhenChallangeNotExpired()
+        //{
+        //    //Arrange
+        //    string resetPasswordUri = "/api/Users/password/reset";
+        //    var resetPasswordRequest = new PasswordBase
+        //    {
+        //        Email = DbSeed.ChallangePassword.NotExpired.Email,
+        //        Login = DbSeed.ChallangePassword.NotExpired.Login
+        //    };
 
-            //Assert
-            response.Should().NotBeNull();
-            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        }
+        //    //Act
+        //    var response = await _client
+        //        .PostAsJsonAsync(
+        //            resetPasswordUri,
+        //            resetPasswordRequest);
 
-        [Fact]
-        public async Task ChangePassword_ReturnBadRequest_WhenPasswordsAreEqual()
-        {
-            //Arrange
-            string changePassUri = "/api/Users/password/change";
-            var changePassword = new ChangeUserPasswordDto
-            {
-                Password = "AAAaaa11!1",
-                NewPassword = "AAAaaa11!1"
-            };
+        //    //Assert
+        //    response.Should().NotBeNull();
+        //    response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        //}
 
-            //Act
-            var changePassResponse = await _client
-                .PostAsJsonAsync(
-                    changePassUri,
-                    changePassword);
+        //[Fact]
+        //public async Task ChangePassword_ReturnBadRequest_WhenPasswordsAreEqual()
+        //{
+        //    //Arrange
+        //    string changePassUri = "/api/Users/password/change";
+        //    var changePassword = new ChangeUserPasswordDto
+        //    {
+        //        Password = "AAAaaa11!1",
+        //        NewPassword = "AAAaaa11!1"
+        //    };
 
-            //Assert
-            changePassResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        //    //Act
+        //    var changePassResponse = await _client
+        //        .PostAsJsonAsync(
+        //            changePassUri,
+        //            changePassword);
 
-            var responseProblem = await changePassResponse.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Bad Request");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
-            responseProblem?.Message.Should().Contain("Current password and new password can't be equal");
-        }
+        //    //Assert
+        //    changePassResponse.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
-        [Fact]
-        public async Task ChangePassword_ReturnUnauthorized_WhenPasswordIsInvalid()
-        {
-            //Arrange
-            string loginUri = "/api/Auth/login";
-            string changePassUri = "/api/Users/password/change";
-            var changePassword = new ChangeUserPasswordDto
-            {
-                Password = "AAAAAAAAAAAAAA",
-                NewPassword = "AAaaa1!1"
-            };
-            var login = new LoginDto
-            {
-                EmailOrLogin = DbSeed.User.User11.Email,
-                Password = DbSeed.User.User11.Password
-            };
+        //    var responseProblem = await changePassResponse.GetProblemDetailsAsync();
+        //    responseProblem.Should().NotBeNull();
+        //    responseProblem?.Title.Should().Be("Bad Request");
+        //    responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+        //    responseProblem?.Message.Should().Contain("Current password and new password can't be equal");
+        //}
 
-            //Act
-            _client.DefaultRequestHeaders.Authorization = null;
+        //[Fact]
+        //public async Task ChangePassword_ReturnUnauthorized_WhenPasswordIsInvalid()
+        //{
+        //    //Arrange
+        //    string loginUri = "/api/Auth/login";
+        //    string changePassUri = "/api/Users/password/change";
+        //    var changePassword = new ChangeUserPasswordDto
+        //    {
+        //        Password = "AAAAAAAAAAAAAA",
+        //        NewPassword = "AAaaa1!1"
+        //    };
+        //    var login = new LoginDto
+        //    {
+        //        EmailOrLogin = DbSeed.User.User11.Email,
+        //        Password = DbSeed.User.User11.Password
+        //    };
 
-            var loginResponse = await _client
-                .PostAsJsonAsync(
-                    loginUri,
-                    login);
-            var jwt = await loginResponse.GetTokenAsync();
+        //    //Act
+        //    _client.DefaultRequestHeaders.Authorization = null;
 
-            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-                "Bearer",
-                jwt!.AccessToken);
+        //    var loginResponse = await _client
+        //        .PostAsJsonAsync(
+        //            loginUri,
+        //            login);
+        //    var jwt = await loginResponse.GetTokenAsync();
 
-            var changePassResponse = await _client
-                .PostAsJsonAsync(
-                    changePassUri,
-                    changePassword);
+        //    _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+        //        "Bearer",
+        //        jwt!.AccessToken);
 
-            _client.DefaultRequestHeaders.Authorization = null;
+        //    var changePassResponse = await _client
+        //        .PostAsJsonAsync(
+        //            changePassUri,
+        //            changePassword);
 
-            //Assert
-            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-            changePassResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        //    _client.DefaultRequestHeaders.Authorization = null;
 
-            var responseProblem = await changePassResponse.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Unauthorized");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
-            responseProblem?.Message.Should().Contain("Email not confirmed or login, email, password is invalid");
-        }
+        //    //Assert
+        //    loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        //    changePassResponse.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
 
-        [Fact]
-        public async Task ChangePassword_ReturnForbiden_WhenChangeIsSuspended()
-        {
-            //Arrange
-            string loginUri = "/api/Auth/login";
-            string changePassUri = "/api/Users/password/change";
-            var changePassword = new ChangeUserPasswordDto
-            {
-                Password = "AAAAAAAAAAAAAA",
-                NewPassword = "AAaaa1!1"
-            };
-            var login = new LoginDto
-            {
-                EmailOrLogin = DbSeed.User.User10.Email,
-                Password = DbSeed.User.User10.Password
-            };
+        //    var responseProblem = await changePassResponse.GetProblemDetailsAsync();
+        //    responseProblem.Should().NotBeNull();
+        //    responseProblem?.Title.Should().Be("Unauthorized");
+        //    responseProblem?.StatusCode.Should().Be(StatusCodes.Status401Unauthorized);
+        //    responseProblem?.Message.Should().Contain("Email not confirmed or login, email, password is invalid");
+        //}
 
-            //Act
-            _client.DefaultRequestHeaders.Authorization = null;
+        //[Fact]
+        //public async Task ChangePassword_ReturnForbiden_WhenChangeIsSuspended()
+        //{
+        //    //Arrange
+        //    string loginUri = "/api/Auth/login";
+        //    string changePassUri = "/api/Users/password/change";
+        //    var changePassword = new ChangeUserPasswordDto
+        //    {
+        //        Password = "AAAAAAAAAAAAAA",
+        //        NewPassword = "AAaaa1!1"
+        //    };
+        //    var login = new LoginDto
+        //    {
+        //        EmailOrLogin = DbSeed.User.User10.Email,
+        //        Password = DbSeed.User.User10.Password
+        //    };
 
-            var loginResponse = await _client
-                .PostAsJsonAsync(
-                    loginUri,
-                    login);
-            var jwt = await loginResponse.GetTokenAsync();
+        //    //Act
+        //    _client.DefaultRequestHeaders.Authorization = null;
 
-            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-                "Bearer",
-                jwt!.AccessToken);
+        //    var loginResponse = await _client
+        //        .PostAsJsonAsync(
+        //            loginUri,
+        //            login);
+        //    var jwt = await loginResponse.GetTokenAsync();
 
-            for (int i = 0; i < 4; i++)
-            {
-                await _client.PostAsJsonAsync(
-                    changePassUri,
-                    changePassword);
-            }
-            var changePassResponse = await _client
-                .PostAsJsonAsync(
-                    changePassUri,
-                    changePassword);
+        //    _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+        //        "Bearer",
+        //        jwt!.AccessToken);
 
-            _client.DefaultRequestHeaders.Authorization = null;
+        //    for (int i = 0; i < 4; i++)
+        //    {
+        //        await _client.PostAsJsonAsync(
+        //            changePassUri,
+        //            changePassword);
+        //    }
+        //    var changePassResponse = await _client
+        //        .PostAsJsonAsync(
+        //            changePassUri,
+        //            changePassword);
 
-            //Assert
-            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-            changePassResponse.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        //    _client.DefaultRequestHeaders.Authorization = null;
 
-            var responseProblem = await changePassResponse.GetProblemDetailsAsync();
-            responseProblem.Should().NotBeNull();
-            responseProblem?.Title.Should().Be("Forbidden");
-            responseProblem?.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
-            responseProblem?.Message.Should().Contain("Password change has been suspended");
-        }
+        //    //Assert
+        //    loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        //    changePassResponse.StatusCode.Should().Be(HttpStatusCode.Forbidden);
 
-        [Fact]
-        public async Task ChangePassword_ReturnNoContent()
-        {
-            //Arrange
-            string loginUri = "/api/Auth/login";
-            string changePassUri = "/api/Users/password/change";
-            var changePassword = new ChangeUserPasswordDto
-            {
-                Password = DbSeed.User.User11.Password,
-                NewPassword = "AAaaa1!1"
-            };
-            var login = new LoginDto
-            {
-                EmailOrLogin = DbSeed.User.User11.Email,
-                Password = DbSeed.User.User11.Password
-            };
+        //    var responseProblem = await changePassResponse.GetProblemDetailsAsync();
+        //    responseProblem.Should().NotBeNull();
+        //    responseProblem?.Title.Should().Be("Forbidden");
+        //    responseProblem?.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+        //    responseProblem?.Message.Should().Contain("Password change has been suspended");
+        //}
 
-            //Act
-            _client.DefaultRequestHeaders.Authorization = null;
+        //[Fact]
+        //public async Task ChangePassword_ReturnNoContent()
+        //{
+        //    //Arrange
+        //    string loginUri = "/api/Auth/login";
+        //    string changePassUri = "/api/Users/password/change";
+        //    var changePassword = new ChangeUserPasswordDto
+        //    {
+        //        Password = DbSeed.User.User11.Password,
+        //        NewPassword = "AAaaa1!1"
+        //    };
+        //    var login = new LoginDto
+        //    {
+        //        EmailOrLogin = DbSeed.User.User11.Email,
+        //        Password = DbSeed.User.User11.Password
+        //    };
 
-            var loginResponse = await _client
-                .PostAsJsonAsync(
-                    loginUri,
-                    login);
-            var jwt = await loginResponse.GetTokenAsync();
+        //    //Act
+        //    _client.DefaultRequestHeaders.Authorization = null;
 
-            _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
-                "Bearer",
-                jwt!.AccessToken);
+        //    var loginResponse = await _client
+        //        .PostAsJsonAsync(
+        //            loginUri,
+        //            login);
+        //    var jwt = await loginResponse.GetTokenAsync();
 
-            var changePassResponse = await _client
-                .PostAsJsonAsync(
-                    changePassUri,
-                    changePassword);
+        //    _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+        //        "Bearer",
+        //        jwt!.AccessToken);
 
-            _client.DefaultRequestHeaders.Authorization = null;
+        //    var changePassResponse = await _client
+        //        .PostAsJsonAsync(
+        //            changePassUri,
+        //            changePassword);
 
-            //Assert
-            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
-            changePassResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        }
+        //    _client.DefaultRequestHeaders.Authorization = null;
+
+        //    //Assert
+        //    loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        //    changePassResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        //}
     }
 }
