@@ -150,6 +150,16 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            if (!string.IsNullOrEmpty(challangeEntity.NewEmail))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.INVALID_OPERATION,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:InvalidOperation"],
+                    Result = false
+                };
+            }
+
             var code = _mapper.Map<string>(
                 challangeEmailDto,
                 opt => opt.Items["Field"] = "code");
@@ -231,16 +241,6 @@ namespace BudgetTracker.Services.AppServices
                 {
                     Status = Status.NOT_FOUND,
                     Message = _config["Application:ErrorMessages:ResendEmail:NotToConfirm"],
-                    Result = false
-                };
-            }
-
-            if (challangeEntity.ExpiriationDate < DateTime.Now)
-            {
-                return new ServiceStatus<bool>
-                {
-                    Status = Status.EXPIRED,
-                    Message = _config["Application:ErrorMessages:ResendEmail:Expired"],
                     Result = false
                 };
             }
