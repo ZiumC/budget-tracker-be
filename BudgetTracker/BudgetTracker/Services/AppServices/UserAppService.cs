@@ -44,7 +44,7 @@ namespace BudgetTracker.Services.AppServices
             _useSmtp = config.GetValue<bool>("Application:Smtp:UseSmtp");
         }
 
-        public async Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register)
+        public async Task<ServiceStatus<bool>> InitializeUserRegistrationAsync(RegisterUserDto register)
         {
             var userByEmail = await _userRepository.GetUserByEmailOrLogin(register.Email);
             var userByLogin = await _userRepository.GetUserByEmailOrLogin(register.Login);
@@ -120,7 +120,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> ConfirmUserEmailAsync(ChallangeEmailDto challangeEmailDto)
+        public async Task<ServiceStatus<bool>> ConfirmUserRegistrationAsync(ChallangeEmailDto challangeEmailDto)
         {
             var emailToConfirm = _mapper.Map<string>(
                 challangeEmailDto,
@@ -184,12 +184,7 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
-            if (!string.IsNullOrEmpty(challangeEntity.NewEmail))
-            {
-                userEntity.Email = challangeEntity.NewEmail;
-            }
             userEntity.IsEmailConfirmed = true;
-
             var updatedResult = await _userRepository
                 .UpdateUserDataAsync(userEntity);
             if (!updatedResult)
@@ -299,7 +294,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> ResetPasswordAsync(ResetPasswordDto resetPasswordRequest)
+        public async Task<ServiceStatus<bool>> InitializeResetUserPasswordAsync(ResetPasswordDto resetPasswordRequest)
         {
             var email = _mapper.Map<string>(
                 resetPasswordRequest,
@@ -419,19 +414,19 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> SetPasswordAsync(SetPasswordDto setPasswordRequest)
+        public async Task<ServiceStatus<bool>> ConfirmResetUserPasswordAsync(NewPasswordDto newPasswordRequest)
         {
             var email = _mapper.Map<string>(
-                setPasswordRequest,
+                newPasswordRequest,
                 opt => opt.Items["Field"] = "email");
             var login = _mapper.Map<string>(
-                setPasswordRequest,
+                newPasswordRequest,
                 opt => opt.Items["Field"] = "login");
             var challangePassword = _mapper.Map<string>(
-                setPasswordRequest,
+                newPasswordRequest,
                 opt => opt.Items["Field"] = "challangePass");
             var password = _mapper.Map<string>(
-                setPasswordRequest,
+                newPasswordRequest,
                 opt => opt.Items["Field"] = "pass");
 
             var passwordChallange = await _authRepository
@@ -754,7 +749,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> ChangeEmailAsync(
+        public async Task<ServiceStatus<bool>> InitializeUserEmailChangeAsync(
             ChangeUserEmailDto changeEmail,
             HttpContext context)
         {
@@ -829,12 +824,20 @@ namespace BudgetTracker.Services.AppServices
             var challangeEntity = await _authRepository.GetChallangeEmailAsync(userEmail);
             if (challangeEntity != null)
             {
-                return new ServiceStatus<bool>
+                if (challangeEntity.ExpiriationDate > DateTime.Now)
                 {
-                    Status = Status.VALIDATION_FAILURE,
-                    Message = _config["Application:ErrorMessages:ConfirmEmail:AlreadyActive"],
-                    Result = false
-                };
+                    return new ServiceStatus<bool>
+                    {
+                        Status = Status.VALIDATION_FAILURE,
+                        Message = _config["Application:ErrorMessages:ConfirmEmail:AlreadyActive"],
+                        Result = false
+                    };
+                }
+                else
+                {
+                    await _authRepository
+                        .DeleteChallangeEmailModelAsync(challangeEntity);
+                }
             }
 
             string newEmail = _mapper.Map<string>(
@@ -873,6 +876,133 @@ namespace BudgetTracker.Services.AppServices
                     };
                 }
             }
+
+            return new ServiceStatus<bool>
+            {
+                Status = Status.SUCCESS,
+                Result = true
+            };
+        }
+
+        public async Task<ServiceStatus<bool>> ConfirmUserEmailChangeAsync(
+            string code,
+            HttpContext context)
+        {
+            var jwt = TokenHandler.GetTokenFromContext(context);
+            if (jwt == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:TokenNotExist"],
+                    Result = false
+                };
+            }
+
+            var tokenHandler = new TokenHandler(_config);
+            ClaimsPrincipal tokenPrincipals;
+            try
+            {
+                tokenPrincipals = tokenHandler.GetTokenPrincipal(jwt);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex.Message);
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"],
+                    Result = false
+                };
+            }
+
+            var userEmail = tokenPrincipals.Claims
+                .Where(c => c.Type == ClaimTypes.Email)
+                .Select(x => x.Value)
+                .FirstOrDefault();
+            if (userEmail == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"],
+                    Result = false
+                };
+            }
+
+            var userEntity = await _userRepository
+                .GetUserByEmailOrLogin(userEmail);
+            if (userEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.UNAUTHORIZED,
+                    Message = _config["Application:ErrorMessages:Unauthorized"],
+                    Result = false
+                };
+            }
+
+            var challangeEntity = await _authRepository
+                .GetChallangeEmailAsync(userEmail);
+            if (challangeEntity == null)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.NOT_FOUND,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:NotToConfirm"],
+                    Result = false
+                };
+            }
+
+            if (!challangeEntity.ChallangeCode.Equals(code))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.EMAIL_NOT_CONFIRMED,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:Invalid"],
+                    Result = false
+                };
+            }
+
+            if (challangeEntity.ExpiriationDate < DateTime.Now)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.EXPIRED,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:Expired"],
+                    Result = false
+                };
+            }
+
+            if (string.IsNullOrEmpty(challangeEntity.NewEmail))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.INVALID_OPERATION,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:IncalidOperation"],
+                    Result = false
+                };
+            }
+
+            userEntity.Email = challangeEntity.NewEmail;
+            userEntity.IsEmailConfirmed = true;
+            userEntity.ChangeSuspendedDate = null;
+            userEntity.ChangeAttempts = 0;
+
+            var updatedResult = await _userRepository
+                .UpdateUserDataAsync(userEntity);
+            if (!updatedResult)
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.ENTITY_FAILURE,
+                    Message = _config["Application:ErrorMessages:Failure"],
+                    Result = false
+                };
+            }
+
+            await _authRepository
+               .DeleteChallangeEmailModelAsync(challangeEntity);
 
             return new ServiceStatus<bool>
             {

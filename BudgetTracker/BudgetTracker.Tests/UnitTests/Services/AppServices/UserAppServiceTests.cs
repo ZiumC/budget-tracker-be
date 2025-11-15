@@ -88,7 +88,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .RegisterUserAccountAsync(registerForm);
+                .InitializeUserRegistrationAsync(registerForm);
 
             //Assert
             result.Status.Should().Be(Status.CONFLICT);
@@ -119,7 +119,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .RegisterUserAccountAsync(registerForm);
+                .InitializeUserRegistrationAsync(registerForm);
 
             //Assert
             result.Status.Should().Be(Status.CONFLICT);
@@ -150,7 +150,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .RegisterUserAccountAsync(registerForm);
+                .InitializeUserRegistrationAsync(registerForm);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
@@ -180,7 +180,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .ConfirmUserEmailAsync(
+                .ConfirmUserRegistrationAsync(
                     challangeMail);
 
             //Assert
@@ -210,7 +210,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .ConfirmUserEmailAsync(challangeMail);
+                .ConfirmUserRegistrationAsync(challangeMail);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -243,7 +243,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var registerResult = await userAppService
-                .RegisterUserAccountAsync(registerForm);
+                .InitializeUserRegistrationAsync(registerForm);
             var challangeMailEntity = await authRepository
                 .GetChallangeEmailAsync(registerForm.Email);
 
@@ -254,7 +254,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             };
 
             var confirmResult = await userAppService
-                .ConfirmUserEmailAsync(challangeMail);
+                .ConfirmUserRegistrationAsync(challangeMail);
 
             //Assert
             confirmResult.Status.Should().Be(Status.SUCCESS);
@@ -287,7 +287,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var registerResult = await userAppService
-                .RegisterUserAccountAsync(registerForm);
+                .InitializeUserRegistrationAsync(registerForm);
 
             var challangeMail = new ChallangeEmailDto
             {
@@ -296,7 +296,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             };
 
             var confirmResult = await userAppService
-                .ConfirmUserEmailAsync(challangeMail);
+                .ConfirmUserRegistrationAsync(challangeMail);
 
             //Assert
             registerResult.Status.Should().Be(Status.SUCCESS);
@@ -376,7 +376,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .ResetPasswordAsync(userToReset);
+                .InitializeResetUserPasswordAsync(userToReset);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
@@ -407,7 +407,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .ResetPasswordAsync(userToReset);
+                .InitializeResetUserPasswordAsync(userToReset);
 
             //Assert
             result.Status.Should().Be(Status.UNAUTHORIZED);
@@ -438,7 +438,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .ResetPasswordAsync(userToReset);
+                .InitializeResetUserPasswordAsync(userToReset);
 
             //Assert
             result.Status.Should().Be(Status.UNAUTHORIZED);
@@ -470,7 +470,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .ResetPasswordAsync(userToReset);
+                .InitializeResetUserPasswordAsync(userToReset);
 
             //Assert
             result.Status.Should().Be(Status.SUSPENDED);
@@ -493,7 +493,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _emailService,
                 _logger);
 
-            var password = new SetPasswordDto
+            var password = new NewPasswordDto
             {
                 Email = "zzz@zz.z",
                 Login = "zzzz",
@@ -503,7 +503,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .SetPasswordAsync(password);
+                .ConfirmResetUserPasswordAsync(password);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -526,7 +526,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _emailService,
                 _logger);
 
-            var password = new SetPasswordDto
+            var password = new NewPasswordDto
             {
                 Email = DbSeed.ChallangePassword.Expired.Email,
                 Login = DbSeed.ChallangePassword.Expired.Login,
@@ -536,7 +536,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .SetPasswordAsync(password);
+                .ConfirmResetUserPasswordAsync(password);
 
             //Assert
             result.Status.Should().Be(Status.EXPIRED);
@@ -559,7 +559,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _emailService,
                 _logger);
 
-            var password = new SetPasswordDto
+            var password = new NewPasswordDto
             {
                 Email = DbSeed.ChallangePassword.NotExpired.Email,
                 Login = DbSeed.ChallangePassword.NotExpired.Login,
@@ -569,7 +569,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .SetPasswordAsync(password);
+                .ConfirmResetUserPasswordAsync(password);
 
             //Assert
             result.Status.Should().Be(Status.UNAUTHORIZED);
@@ -592,7 +592,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _emailService,
                 _logger);
 
-            var password = new SetPasswordDto
+            var password = new NewPasswordDto
             {
                 Email = DbSeed.ChallangePassword.NotExpired.Email,
                 Login = DbSeed.ChallangePassword.NotExpired.Login.ToUpper(),
@@ -602,7 +602,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .SetPasswordAsync(password);
+                .ConfirmResetUserPasswordAsync(password);
 
             //Assert
             result.Status.Should().Be(Status.UNAUTHORIZED);
@@ -625,7 +625,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
                 _emailService,
                 _logger);
 
-            var password = new SetPasswordDto
+            var password = new NewPasswordDto
             {
                 Email = DbSeed.ChallangePassword.NotExpired.Email,
                 Login = DbSeed.ChallangePassword.NotExpired.Login,
@@ -635,7 +635,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .SetPasswordAsync(password);
+                .ConfirmResetUserPasswordAsync(password);
 
             //Assert
             result.Status.Should().Be(Status.SUCCESS);

@@ -6,13 +6,16 @@ namespace BudgetTracker.Services.AppServices.Interfaces
 {
     public interface IUserAppService
     {
-        public Task<ServiceStatus<bool>> RegisterUserAccountAsync(RegisterUserDto register);
-        public Task<ServiceStatus<bool>> ConfirmUserEmailAsync(ChallangeEmailDto challangeEmail);
+        public Task<ServiceStatus<bool>> InitializeUserRegistrationAsync(RegisterUserDto register);
+        public Task<ServiceStatus<bool>> ConfirmUserRegistrationAsync(ChallangeEmailDto challangeEmail);
         public Task<ServiceStatus<bool>> ResendEmailCodeAsync(string email);
-        public Task<ServiceStatus<bool>> ResetPasswordAsync(ResetPasswordDto resetPasswordRequest);
-        public Task<ServiceStatus<bool>> SetPasswordAsync(SetPasswordDto setPasswordRequest);
-        public Task<ServiceStatus<bool>> ChangeEmailAsync(
+        public Task<ServiceStatus<bool>> InitializeResetUserPasswordAsync(ResetPasswordDto resetPasswordRequest);
+        public Task<ServiceStatus<bool>> ConfirmResetUserPasswordAsync(NewPasswordDto setPasswordRequest);
+        public Task<ServiceStatus<bool>> InitializeUserEmailChangeAsync(
             ChangeUserEmailDto changeEmail,
+            HttpContext context);
+        public Task<ServiceStatus<bool>> ConfirmUserEmailChangeAsync(
+            string code,
             HttpContext context);
         public Task<ServiceStatus<bool>> ChangePasswordAsync(
             ChangeUserPasswordDto changePassword,

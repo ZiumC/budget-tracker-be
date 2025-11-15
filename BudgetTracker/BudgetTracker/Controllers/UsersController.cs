@@ -41,10 +41,10 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(409, "Conflict", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.RegistrationInitialize)]
-        public async Task<IActionResult> RegisterUserAccount(RegisterUserDto register)
+        public async Task<IActionResult> RegistrationInitialize(RegisterUserDto register)
         {
             var service = await _userAppService
-                .RegisterUserAccountAsync(register);
+                .InitializeUserRegistrationAsync(register);
 
             Status serviceStatus = service.Status;
             string? message = service.Message;
@@ -82,7 +82,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> RegistrationConfirm(ChallangeEmailDto challangeEmail)
         {
             var service = await _userAppService
-                .ConfirmUserEmailAsync(challangeEmail);
+                .ConfirmUserRegistrationAsync(challangeEmail);
 
             Status serviceStatus = service.Status;
             string? message = service.Message;
@@ -192,7 +192,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> InitializeChangeEmail(ChangeUserEmailDto changeEmail)
         {
             var service = await _userAppService
-                .ChangeEmailAsync(
+                .InitializeUserEmailChangeAsync(
                     changeEmail,
                     HttpContext);
 
@@ -229,8 +229,6 @@ namespace BudgetTracker.Controllers
                             HttpContext.Request.Path,
                             message));
             }
-
-            //when returns validationFailure - resend email and infor in response about 'redirect call'
         }
 
         /// <summary>
@@ -246,6 +244,8 @@ namespace BudgetTracker.Controllers
             [RegularExpression("^[0-9]+$", ErrorMessage = "Provided code is invalid")]
             string code)
         {
+
+
             return NoContent();
         }
 
@@ -261,7 +261,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> ResetPassword(ResetPasswordDto resetPassword)
         {
             var service = await _userAppService
-                .ResetPasswordAsync(resetPassword);
+                .InitializeResetUserPasswordAsync(resetPassword);
 
             Status serviceStatus = service.Status;
             string? message = service.Message;
@@ -312,10 +312,10 @@ namespace BudgetTracker.Controllers
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.PasswordResetComplete)]
-        public async Task<IActionResult> SetNewPassword(SetPasswordDto password)
+        public async Task<IActionResult> SetNewPassword(NewPasswordDto password)
         {
             var service = await _userAppService
-                .SetPasswordAsync(password);
+                .ConfirmResetUserPasswordAsync(password);
 
             Status serviceStatus = service.Status;
             string? message = service.Message;
