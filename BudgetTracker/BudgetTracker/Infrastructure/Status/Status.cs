@@ -25,5 +25,6 @@
         SUCCESS_VERIFY_OTP = 21,
         LOCKED = 22,
         INVALID_OPERATION = 23,
+        PASS_NOT_CONFIRMED = 24
     }
 }

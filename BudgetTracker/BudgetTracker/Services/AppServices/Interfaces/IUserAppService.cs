@@ -10,7 +10,9 @@ namespace BudgetTracker.Services.AppServices.Interfaces
         public Task<ServiceStatus<bool>> ConfirmUserRegistrationAsync(ChallangeEmailDto challangeEmail);
         public Task<ServiceStatus<bool>> ResendEmailCodeAsync(string email);
         public Task<ServiceStatus<bool>> InitializeResetUserPasswordAsync(ResetPasswordDto resetPasswordRequest);
-        public Task<ServiceStatus<bool>> ConfirmResetUserPasswordAsync(NewPasswordDto setPasswordRequest);
+        public Task<ServiceStatus<bool>> ConfirmResetUserPasswordAsync(
+            string email,
+            string challangePassword);
         public Task<ServiceStatus<bool>> InitializeUserEmailChangeAsync(
             ChangeUserEmailDto changeEmail,
             HttpContext context);

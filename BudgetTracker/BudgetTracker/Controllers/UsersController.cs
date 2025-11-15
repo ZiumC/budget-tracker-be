@@ -283,6 +283,12 @@ namespace BudgetTracker.Controllers
                             HttpContext.Request.Path,
                             message));
 
+                case Status.SUSPENDED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
                 case Status.UNAUTHORIZED:
                     return Unauthorized(_errorResponse
                         .Create401ErrorModel(
@@ -369,16 +375,26 @@ namespace BudgetTracker.Controllers
         /// <summary>
         /// Confirms user new password using user creditionals
         /// </summary>
-        /// <param name="password">New user password</param>
+        /// <param name="email">User email</param>
+        /// <param name="challangePassword">Challange password from email</param>
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
         [HttpPost(ApiRoutesConfig.User.PasswordResetComplete)]
-        public async Task<IActionResult> SetNewPassword(NewPasswordDto password)
+        public async Task<IActionResult> ConfirmResetPassword(
+            [Required]
+            [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
+            [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
+            [RegularExpression("^([\\w\\-\\.]+)@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.)|(([\\w-]+\\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\\]?)$", ErrorMessage = "Provided email is invalid")]
+            string email,
+            [Required]
+            [MinLength(9, ErrorMessage = "Minimum length is {1}.")]
+            [MaxLength(9, ErrorMessage = "Maximum length is {1}.")]
+            string challangePassword)
         {
             var service = await _userAppService
-                .ConfirmResetUserPasswordAsync(password);
+                .ConfirmResetUserPasswordAsync(email, challangePassword);
 
             Status serviceStatus = service.Status;
             string? message = service.Message;
@@ -391,6 +407,12 @@ namespace BudgetTracker.Controllers
                     return NoContent();
 
                 case Status.UNAUTHORIZED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.SUSPENDED:
                     return Unauthorized(_errorResponse
                         .Create401ErrorModel(
                             HttpContext.Request.Path,
