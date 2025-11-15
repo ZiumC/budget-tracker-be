@@ -795,6 +795,16 @@ namespace BudgetTracker.Services.AppServices
                 };
             }
 
+            if (userEmail.Equals(changeEmail.Email))
+            {
+                return new ServiceStatus<bool>
+                {
+                    Status = Status.VALIDATION_FAILURE,
+                    Message = _config["Application:ErrorMessages:ConfirmEmail:EmailsEquals"],
+                    Result = false
+                };
+            }
+
             var userEntity = await _userRepository.GetUserByEmailOrLogin(userEmail);
             if (userEntity == null)
             {

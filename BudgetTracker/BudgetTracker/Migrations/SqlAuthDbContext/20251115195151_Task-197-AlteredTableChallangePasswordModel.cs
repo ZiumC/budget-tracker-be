@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations.SqlAuthDbContext
 {
     /// <inheritdoc />
-    public partial class Task197AlteredTableChallangeEmailModel : Migration
+    public partial class Task197AlteredTableChallangePasswordModel : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -50,8 +50,11 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ExpiriationDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    LockDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     Login = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    PasswordSalt = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    HashedPassword = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     ChallangePassword = table.Column<string>(type: "nvarchar(15)", maxLength: 15, nullable: false)
                 },
                 constraints: table =>
@@ -70,11 +73,11 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
 
             migrationBuilder.InsertData(
                 table: "ChallangePassword",
-                columns: new[] { "Id", "ChallangePassword", "Email", "ExpiriationDate", "Login" },
+                columns: new[] { "Id", "ChallangePassword", "Email", "ExpiriationDate", "HashedPassword", "LockDate", "Login", "PasswordSalt" },
                 values: new object[,]
                 {
-                    { new Guid("4648f576-cd01-4342-ba8c-f96400769179"), "AGtFgfGfuorTafG", "Test114@ww.pl", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser114" },
-                    { new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"), "AGtFppGfuorTafQ", "Test113@ww.pl", new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser113" }
+                    { new Guid("4648f576-cd01-4342-ba8c-f96400769179"), "AGtFgfGfuorTafG", "Test114@ww.pl", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "F284F057D3EA9F56030C00EDF8F608D804DA585C83180766A9E40081C0A8DB4E", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser114", "aaaa" },
+                    { new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"), "AGtFppGfuorTafQ", "Test113@ww.pl", new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "3909A3DA7323639383A06D8D4021E706BEC9E14AE72CABE7C65019B1CB95CF2A", new DateTime(2030, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser113", "bbbb" }
                 });
 
             migrationBuilder.CreateIndex(

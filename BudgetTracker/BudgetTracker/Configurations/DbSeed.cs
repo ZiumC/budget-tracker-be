@@ -21,24 +21,34 @@
             {
                 Id = new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"),
                 ExpiriationDate = DateTime.Parse("31/10/2030"),
+                LockDate = DateTime.Parse("30/10/2030"),
                 Login = "TestUser113",
                 Email = "Test113@ww.pl",
-                ChallangePassword = "AGtFppGfuorTafQ"
+                ChallangePassword = "AGtFppGfuorTafQ",
+                PasswordSalt = "bbbb",
+                HashedPassword = "3909A3DA7323639383A06D8D4021E706BEC9E14AE72CABE7C65019B1CB95CF2A"
+
             };
 
             public ChallangePass Expired = new ChallangePass
             {
                 Id = new Guid("4648f576-cd01-4342-ba8c-f96400769179"),
                 ExpiriationDate = DateTime.Parse("31/10/2024"),
+                LockDate = DateTime.Parse("31/10/2024"),
                 Login = "TestUser114",
                 Email = "Test114@ww.pl",
-                ChallangePassword = "AGtFgfGfuorTafG"
+                ChallangePassword = "AGtFgfGfuorTafG",
+                PasswordSalt = "aaaa",
+                HashedPassword = "F284F057D3EA9F56030C00EDF8F608D804DA585C83180766A9E40081C0A8DB4E"
             };
 
             public class ChallangePass
             {
                 public Guid Id { get; set; }
                 public DateTime ExpiriationDate { get; set; }
+                public DateTime LockDate { get; set; }
+                public required string PasswordSalt { get; set; }
+                public required string HashedPassword { get; set; }
                 public required string Login { get; set; }
                 public required string Email { get; set; }
                 public required string ChallangePassword { get; set; }
