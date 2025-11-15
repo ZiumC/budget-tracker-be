@@ -99,6 +99,11 @@ namespace BudgetTracker.Controllers
                         HttpContext.Request.Path,
                         message));
 
+                case Status.INVALID_OPERATION:
+                    return BadRequest(_errorResponse.Create400ErrorModel(
+                        HttpContext.Request.Path,
+                        message));
+
                 case Status.NOT_FOUND:
                     return NotFound(_errorResponse.Create404ErrorModel(
                         HttpContext.Request.Path,

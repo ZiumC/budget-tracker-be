@@ -5,9 +5,11 @@ using BudgetTracker.Tests.FunctionalTests.Abstractions;
 using BudgetTracker.Tests.Utils.Extensions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Newtonsoft.Json;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 
 namespace BudgetTracker.Tests.FunctionalTests.User
 {
@@ -18,7 +20,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnConflict_OnRegisterInitializeWhenEmailAlreadyExist()
+        public async Task ShouldReturnConflict_OnRegisterInitialize_WhenEmailAlreadyExist()
         {
             //Arrange
             string uri = "/api/Users/register/initialize";
@@ -47,7 +49,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnConflict_OnRegisterInitializeWhenLoginAlreadyExist()
+        public async Task ShouldReturnConflict_OnRegisterInitialize_WhenLoginAlreadyExist()
         {
             //Arrange
             string uri = "/api/Users/register/initialize";
@@ -76,7 +78,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnNoContent_OnRegisterConfirm()
+        public async Task ShouldReturnNoContent_OnRegisterConfirm()
         {
             //Arrange
             string registerUri = "/api/Users/register/initialize";
@@ -110,7 +112,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_OnRegisterConfirmWhenUserIsNotRegistered()
+        public async Task ShouldReturnNotFound_OnRegisterConfirm_WhenUserIsNotRegistered()
         {
             //Arrange
             string registerConfirmUri = "/api/Users/register/confirm";
@@ -138,7 +140,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_OnRegisterConfirmWhenUserIsRegistered()
+        public async Task ShouldReturnNotFound_OnRegisterConfirm_WhenUserIsRegistered()
         {
             //Arrange
             string registerUri = "/api/Users/register/initialize";
@@ -186,7 +188,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnBadRequest_OnRegisterConfirm()
+        public async Task ShouldReturnBadRequest_OnRegisterConfirm_WhenCodeIsInvalid()
         {
             //Arrange
             string registerUri = "/api/Users/register/initialize";
@@ -227,7 +229,61 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_OnRegisterInitializeWhenEmailIsInvalid()
+        public async Task ShouldReturnBadRequest_OnRegisterConfirm_WhenOperationIsInvalid()
+        {
+            //Arrange
+            string loginUrl = "/api/Auth/login";
+            var loginForm = new LoginDto
+            {
+                EmailOrLogin = DbSeed.User.User1.Email,
+                Password = DbSeed.User.User1.Password
+            };
+
+            string changeEmailUrl = "/api/Users/email/change/initialize";
+            var changeEmailForm = new ChangeUserEmailDto
+            {
+                Email = "SuperMail@example.com",
+                Password = DbSeed.User.User1.Password
+            };
+
+            string registerConfirmUrl = "/api/Users/register/confirm";
+            var registerConfirmForm = new ChallangeEmailDto
+            {
+                Email = DbSeed.User.User1.Email,
+                Code = DbSeed.ChallangeCode
+            };
+
+            //Act
+            var loginResponse = await _client
+                .PostAsJsonAsync(loginUrl, loginForm);
+
+            var token = await loginResponse.GetTokenAsync();
+            var changeEmailRequest = new HttpRequestMessage(HttpMethod.Post, changeEmailUrl);
+            var serialisedJson = JsonConvert.SerializeObject(changeEmailForm);
+            changeEmailRequest.Content = new StringContent(serialisedJson!, Encoding.UTF8, "application/json");
+            changeEmailRequest.Headers.Add(
+                "Cookie",
+                $"AccessToken={token!.AccessToken}");
+            var changeEmailResponse = await _client.SendAsync(changeEmailRequest);
+
+            var registerConfirm = await _client
+                .PostAsJsonAsync(registerConfirmUrl, registerConfirmForm);
+
+            var responseProblem = await registerConfirm.GetProblemDetailsAsync();
+
+            //Assert
+            loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+            changeEmailResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
+            registerConfirm.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Bad Request");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+            responseProblem?.Message.Should().Be("Invalid operation, use other endpoint");
+        }
+
+        [Fact]
+        public async Task ShouldReturnUnprocessableEntity_OnRegisterInitialize_WhenEmailIsInvalid()
         {
             //Arrange
             string registerUrl = "/api/Users/register/initialize";
@@ -254,7 +310,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnUnprocessableEntity_OnRegisterInitializeWhenPasswordIsTooWeak()
+        public async Task ShouldReturnUnprocessableEntity_OnRegisterInitialize_WhenPasswordIsTooWeak()
         {
             //Arrange
             string registerUrl = "/api/Users/register/initialize";
@@ -282,7 +338,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnGone_OnRegisterConfirm()
+        public async Task ShouldReturnGone_OnRegisterConfirm()
         {
             //Arrange
             string confirmUri = "/api/Users/register/confirm";
@@ -309,7 +365,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnNoContent_OnRegisterConfirmWhenChallangeWasRefreshed()
+        public async Task ShouldReturnNoContent_OnRegisterConfirm_WhenChallangeWasRefreshed()
         {
             //Arrange
             string confirmUri = "/api/Users/register/confirm";
@@ -345,7 +401,7 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnNotFound_WhenUserNotExist()
+        public async Task ShouldReturnNotFound_OnEmailResend_WhenUserNotExist()
         {
             //Arrange
             string resendUri = "/api/Users/email/resend?email=duperLongAndExtraPassword@a.aa";
@@ -353,11 +409,12 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
 
+            var responseProblem = await response.GetProblemDetailsAsync();
+
             //Assert
             response.Should().NotBeNull();
             response.StatusCode.Should().Be(HttpStatusCode.NotFound);
 
-            var responseProblem = await response.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Not Found");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
@@ -365,16 +422,38 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnBadRequest_WhenLockIsActive()
+        public async Task ShouldReturnNotFound_OnEmailResend_WhenChallangeNotExist()
         {
             //Arrange
-            string registerUri = "/api/Users/register";
+            string resendUri = $"/api/Users/email/resend?email={DbSeed.User.User10.Email}";
+
+            //Act
+            var response = await _client.PostAsJsonAsync(resendUri, "");
+
+            var responseProblem = await response.GetProblemDetailsAsync();
+
+            //Assert
+            response.Should().NotBeNull();
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+
+            responseProblem.Should().NotBeNull();
+            responseProblem?.Title.Should().Be("Not Found");
+            responseProblem?.StatusCode.Should().Be(StatusCodes.Status404NotFound);
+            responseProblem?.Message.Should().Be("No pending email confirmation");
+        }
+
+        [Fact]
+        public async Task ShouldReturnBadRequest_OnEmailResend_WhenLockIsActive()
+        {
+            //Arrange
+            string registerUri = "/api/Users/register/initialize";
             var registrationForm = new RegisterUserDto
             {
                 Email = "testEmail@aa.aaa",
                 Login = "teEmail",
                 Password = "aaaAAA11!"
             };
+
             string resendUri = $"/api/Users/email/resend?email={registrationForm.Email}";
 
             //Act
@@ -384,13 +463,14 @@ namespace BudgetTracker.Tests.FunctionalTests.User
             var resendReposne = await _client
                 .PostAsJsonAsync(resendUri, "");
 
+            var responseProblem = await resendReposne.GetProblemDetailsAsync();
+
             //Assert
             resendReposne.Should().NotBeNull();
             registerResponse.Should().NotBeNull();
             resendReposne.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             registerResponse.StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            var responseProblem = await resendReposne.GetProblemDetailsAsync();
             responseProblem.Should().NotBeNull();
             responseProblem?.Title.Should().Be("Bad Request");
             responseProblem?.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
@@ -398,10 +478,11 @@ namespace BudgetTracker.Tests.FunctionalTests.User
         }
 
         [Fact]
-        public async Task Should_ReturnNoContent_WhenChallangeCodeIsExpired()
+        public async Task ShouldReturnNoContent_OnEmailResend_WhenChallangeCodeIsExpired()
         {
             //Arrange
             string resendUri = $"/api/Users/email/resend?email={DbSeed.ChallangeEmail.Expired.Email}";
+
             //Act
             var response = await _client.PostAsJsonAsync(resendUri, "");
 
