@@ -192,6 +192,10 @@ namespace BudgetTracker.Controllers
         /// Initialize user email change
         /// </summary>
         /// <param name="changeEmail">New email and password</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.User.EmailChangeInitialize)]
         public async Task<IActionResult> InitializeChangeEmail(ChangeUserEmailDto changeEmail)
@@ -240,6 +244,11 @@ namespace BudgetTracker.Controllers
         /// Confirms user email using code.
         /// </summary>
         /// <param name="code">9 digit code</param>
+        [SwaggerResponse(204, "No Content")]
+        [SwaggerResponse(400, "Bad Bequest", typeof(ResponseErrorModel))]
+        [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
+        [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
+        [SwaggerResponse(410, "Gone", typeof(ResponseErrorModel))]
         [Authorize(Policy = AuthorizationPolicies.EmailVerified)]
         [HttpPost(ApiRoutesConfig.User.EmailChangeConfirm)]
         public async Task<IActionResult> ConfirmEmailChange(
@@ -249,9 +258,58 @@ namespace BudgetTracker.Controllers
             [RegularExpression("^[0-9]+$", ErrorMessage = "Provided code is invalid")]
             string code)
         {
+            var service = await _userAppService
+                .ConfirmUserEmailChangeAsync(
+                    code,
+                    HttpContext);
 
+            Status serviceStatus = service.Status;
+            string? message = service.Message;
 
-            return NoContent();
+            switch (serviceStatus)
+            {
+                case Status.SUCCESS:
+                    return NoContent();
+
+                case Status.INVALID_OPERATION:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.EMAIL_NOT_CONFIRMED:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.UNAUTHORIZED:
+                    return Unauthorized(_errorResponse
+                        .Create401ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.NOT_FOUND:
+                    return NotFound(_errorResponse
+                        .Create404ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                case Status.EXPIRED:
+                    return StatusCode(
+                        410,
+                        _errorResponse.Create410ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
+                default:
+                    return StatusCode(
+                        512,
+                        _errorResponse.Create512ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+            }
+
         }
 
         /// <summary>
