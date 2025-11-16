@@ -493,6 +493,8 @@ namespace BudgetTracker.Services.AppServices
 
             userEntity.PasswordSalt = challengeEntity.PasswordSalt;
             userEntity.Password = challengeEntity.HashedPassword;
+            userEntity.IsEnabled2Fa = false;
+            userEntity.TotpSecret = null;
             userEntity.ChangeSuspendedDate = null;
             userEntity.ChangeAttempts = 0;
 

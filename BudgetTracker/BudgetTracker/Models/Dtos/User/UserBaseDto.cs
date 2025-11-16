@@ -32,7 +32,7 @@ namespace BudgetTracker.Models.Dtos.User
         public DateTime? SuspendedDate { get; set; }
         public DateTime? ChangeSuspendedDate { get; set; }
         public bool IsEmailConfirmed { get; set; }
-        public bool is2FaEnabled { get; set; }
+        public bool IsEnabled2Fa { get; set; }
         public bool hasEmailToConfirm { get; set; }
     }
 }
