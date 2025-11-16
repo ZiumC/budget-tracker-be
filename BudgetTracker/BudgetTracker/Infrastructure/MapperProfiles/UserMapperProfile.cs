@@ -12,8 +12,6 @@ namespace BudgetTracker.Infrastructure.MapperProfiles
             CreateMap<UserModel, GetUserDto>()
                 .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
-            CreateMap<UserModel, GetUserDto>()
-                .ForAllMembers(opt => opt.Condition((src, dest, srcMember) => srcMember != null));
 
             CreateMap<RegisterUserDto, UserModel>()
                 .ForMember(dest => dest.Email, act => act.MapFrom(src => src.Email))
