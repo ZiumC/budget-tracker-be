@@ -614,7 +614,7 @@ namespace BudgetTracker.Services.AppServices
                 if (userEntity.ChangeAttempts >= 3)
                 {
                     userEntity.ChangeSuspendedDate = DateTime.Now
-                        .AddMinutes(_config.GetValue<int>("Application:PassChangeSuspencionInMunuites"));
+                        .AddMinutes(_config.GetValue<int>("Application:ChangeSuspencionInMunuites"));
                     userEntity.ChangeAttempts = 0;
                 }
                 else
