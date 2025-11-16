@@ -120,7 +120,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> ConfirmUserRegistrationAsync(ChallangeEmailDto challangeEmailDto)
+        public async Task<ServiceStatus<bool>> CompleteUserRegistrationAsync(ChallangeEmailDto challangeEmailDto)
         {
             var emailToConfirm = _mapper.Map<string>(
                 challangeEmailDto,
@@ -407,7 +407,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> ConfirmResetUserPasswordAsync(
+        public async Task<ServiceStatus<bool>> CompleteResetUserPasswordAsync(
             string email,
             string challengePassword)
         {
@@ -870,7 +870,7 @@ namespace BudgetTracker.Services.AppServices
             };
         }
 
-        public async Task<ServiceStatus<bool>> ConfirmUserEmailChangeAsync(
+        public async Task<ServiceStatus<bool>> CompleteUserEmailChangeAsync(
             string code,
             HttpContext context)
         {

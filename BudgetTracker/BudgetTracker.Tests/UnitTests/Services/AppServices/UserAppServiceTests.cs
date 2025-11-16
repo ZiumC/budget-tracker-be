@@ -186,7 +186,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .ConfirmUserRegistrationAsync(
+                .CompleteUserRegistrationAsync(
                     challangeMail);
 
             //Assert
@@ -216,7 +216,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .ConfirmUserRegistrationAsync(challangeMail);
+                .CompleteUserRegistrationAsync(challangeMail);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -260,7 +260,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             };
 
             var confirmResult = await userAppService
-                .ConfirmUserRegistrationAsync(challangeMail);
+                .CompleteUserRegistrationAsync(challangeMail);
 
             //Assert
             confirmResult.Status.Should().Be(Status.SUCCESS);
@@ -302,7 +302,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             };
 
             var confirmResult = await userAppService
-                .ConfirmUserRegistrationAsync(challangeMail);
+                .CompleteUserRegistrationAsync(challangeMail);
 
             //Assert
             registerResult.Status.Should().Be(Status.SUCCESS);
@@ -837,7 +837,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
 
             //Act
             var result = await userAppService
-                .ConfirmUserEmailChangeAsync("111222333", httpContext);
+                .CompleteUserEmailChangeAsync("111222333", httpContext);
 
             //Assert
             result.Status.Should().Be(Status.NOT_FOUND);
@@ -887,7 +887,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             await userRepository.UpdateUserDataAsync(userEntity);
 
             var result = await userAppService
-                .ConfirmUserEmailChangeAsync("111333111", httpContext);
+                .CompleteUserEmailChangeAsync("111333111", httpContext);
 
             //Assert
             result.Status.Should().Be(Status.UNAUTHORIZED);
@@ -929,7 +929,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var registerInitializeResult = userAppService
                 .InitializeUserRegistrationAsync(registerForm);
             var registerCompleteResult = userAppService
-                .ConfirmUserRegistrationAsync(confirmUser);
+                .CompleteUserRegistrationAsync(confirmUser);
 
             var userEntity = await userRepository
                 .GetUserByEmailOrLogin(registerForm.Email);
@@ -958,7 +958,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             challangeEntity!.ExpiriationDate = DateTime.Now;
             await authRepositroy.UpdateChallangeEmailAsync(challangeEntity);
             var confirmResult = await userAppService
-                .ConfirmUserEmailChangeAsync(DbSeed.MockCode, httpContext);
+                .CompleteUserEmailChangeAsync(DbSeed.MockCode, httpContext);
 
             //Assert
             confirmResult.Status.Should().Be(Status.EXPIRED);
@@ -1000,7 +1000,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var registerInitializeResult = userAppService
                 .InitializeUserRegistrationAsync(registerForm);
             var registerCompleteResult = userAppService
-                .ConfirmUserRegistrationAsync(confirmUser);
+                .CompleteUserRegistrationAsync(confirmUser);
 
             var userEntity = await userRepository
                 .GetUserByEmailOrLogin(registerForm.Email);
@@ -1029,7 +1029,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             challangeEntity!.NewEmail = null;
             await authRepositroy.UpdateChallangeEmailAsync(challangeEntity);
             var confirmResult = await userAppService
-                .ConfirmUserEmailChangeAsync(DbSeed.MockCode, httpContext);
+                .CompleteUserEmailChangeAsync(DbSeed.MockCode, httpContext);
 
             //Assert
             confirmResult.Status.Should().Be(Status.INVALID_OPERATION);

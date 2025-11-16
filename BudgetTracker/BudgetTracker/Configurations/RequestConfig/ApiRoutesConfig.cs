@@ -19,10 +19,10 @@
         public static class User
         {
             public const string RegistrationInitialize = "register/initialize";
-            public const string RegistrationConfirm = "register/confirm";
+            public const string RegistrationConfirm = "register/complete";
             public const string EmailCodeResend = "email/resend";
             public const string EmailChangeInitialize = "email/change/initialize";
-            public const string EmailChangeConfirm = "email/change/confirm";
+            public const string EmailChangeConfirm = "email/change/complete";
             public const string PasswordResetInitialize = $"password/reset/initialize";
             public const string PasswordResetComplete = $"password/reset/complete";
             public const string PasswordChange = $"password/change";

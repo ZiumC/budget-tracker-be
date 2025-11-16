@@ -82,7 +82,7 @@ namespace BudgetTracker.Controllers
         public async Task<IActionResult> RegistrationConfirm(ChallangeEmailDto challangeEmail)
         {
             var service = await _userAppService
-                .ConfirmUserRegistrationAsync(challangeEmail);
+                .CompleteUserRegistrationAsync(challangeEmail);
 
             Status serviceStatus = service.Status;
             string? message = service.Message;
@@ -259,7 +259,7 @@ namespace BudgetTracker.Controllers
             string code)
         {
             var service = await _userAppService
-                .ConfirmUserEmailChangeAsync(
+                .CompleteUserEmailChangeAsync(
                     code,
                     HttpContext);
 
@@ -376,7 +376,7 @@ namespace BudgetTracker.Controllers
         /// Confirms user new password using user creditionals
         /// </summary>
         /// <param name="email">User email</param>
-        /// <param name="challangePassword">Challange password from email</param>
+        /// <param name="challengePassword">Challenge password from email</param>
         [SwaggerResponse(204, "No Content")]
         [SwaggerResponse(401, "Unauthorized", typeof(ResponseErrorModel))]
         [SwaggerResponse(404, "Not Found", typeof(ResponseErrorModel))]
@@ -389,12 +389,12 @@ namespace BudgetTracker.Controllers
             [RegularExpression("^([\\w\\-\\.]+)@((\\[[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\.)|(([\\w-]+\\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\\]?)$", ErrorMessage = "Provided email is invalid")]
             string email,
             [Required]
-            [MinLength(9, ErrorMessage = "Minimum length is {1}.")]
-            [MaxLength(9, ErrorMessage = "Maximum length is {1}.")]
-            string challangePassword)
+            [MinLength(10, ErrorMessage = "Minimum length is {1}.")]
+            [MaxLength(15, ErrorMessage = "Maximum length is {1}.")]
+            string challengePassword)
         {
             var service = await _userAppService
-                .ConfirmResetUserPasswordAsync(email, challangePassword);
+                .CompleteResetUserPasswordAsync(email, challengePassword);
 
             Status serviceStatus = service.Status;
             string? message = service.Message;
@@ -406,6 +406,12 @@ namespace BudgetTracker.Controllers
                 case Status.SUCCESS:
                     return NoContent();
 
+                case Status.PASS_NOT_CONFIRMED:
+                    return BadRequest(_errorResponse
+                        .Create400ErrorModel(
+                            HttpContext.Request.Path,
+                            message));
+
                 case Status.UNAUTHORIZED:
                     return Unauthorized(_errorResponse
                         .Create401ErrorModel(
@@ -413,10 +419,12 @@ namespace BudgetTracker.Controllers
                             message));
 
                 case Status.SUSPENDED:
-                    return Unauthorized(_errorResponse
-                        .Create401ErrorModel(
-                            HttpContext.Request.Path,
-                            message));
+                    return StatusCode(
+                        403,
+                        _errorResponse
+                            .Create403ErrorModel(
+                                HttpContext.Request.Path,
+                                message));
 
                 case Status.NOT_FOUND:
                     return NotFound(_errorResponse
