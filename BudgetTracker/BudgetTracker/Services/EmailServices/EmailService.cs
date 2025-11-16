@@ -29,7 +29,10 @@ namespace BudgetTracker.Services.EmailServices
             _config = config;
         }
 
-        public async Task ChangeEmailAsync(UserModel user, ChallangeEmailModel challange)
+        public async Task ChangeEmailAsync(
+            UserModel user,
+            string newEmail,
+            ChallangeEmailModel challange)
         {
             await using var emailHandler = new EmailHandler(_config);
             await emailHandler.InitializeAsync();
@@ -39,7 +42,6 @@ namespace BudgetTracker.Services.EmailServices
                 Login = user.Login,
                 Code = challange.ChallangeCode,
                 Expiriation = challange.ExpiriationDate.ToString(),
-                Link = _config["Frontend:Links:ConfirmEmail"]
             };
 
             var emailTemplate = await _razorEngine
@@ -49,7 +51,7 @@ namespace BudgetTracker.Services.EmailServices
             message.From.Add(new MailboxAddress(
                 _config["Application:Name"],
                 _config["Application:Smtp:Username"]));
-            message.To.Add(MailboxAddress.Parse(user.Email));
+            message.To.Add(MailboxAddress.Parse(newEmail));
             message.Subject = "Email change requested";
             message.Body = new TextPart("html")
             {

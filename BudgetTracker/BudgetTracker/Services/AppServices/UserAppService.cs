@@ -848,7 +848,10 @@ namespace BudgetTracker.Services.AppServices
             {
                 try
                 {
-                    await _emailService.ChangeEmailAsync(userEntity, newEmailChallange);
+                    await _emailService.ChangeEmailAsync(
+                        userEntity,
+                        newEmail,
+                        newEmailChallange);
                 }
                 catch (Exception ex)
                 {
