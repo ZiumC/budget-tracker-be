@@ -20,6 +20,7 @@ namespace BudgetTracker.Services.EmailServices.Interfaces
             ChallangePasswordModel challange);
         public Task ChangeEmailAsync(
             UserModel user,
+            string newEmail,
             ChallangeEmailModel challange);
     }
 }
