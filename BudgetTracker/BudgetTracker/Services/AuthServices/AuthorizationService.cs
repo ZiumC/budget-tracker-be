@@ -379,8 +379,8 @@ namespace BudgetTracker.Services.AuthServices
             {
                 Expires = DateTimeOffset.Now.AddMinutes(jwt.Expires),
                 HttpOnly = true,
-                IsEssential = true,
                 Secure = true,
+                Path = "/",
                 SameSite = SameSiteMode.None
             };
 
