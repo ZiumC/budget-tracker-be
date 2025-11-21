@@ -14,6 +14,7 @@ using BudgetTracker.Services.EmailServices;
 using BudgetTracker.Services.EmailServices.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -213,11 +214,20 @@ builder.Services.AddCors(options =>
         {
             policy
                 .WithOrigins(config["Frontend:http"]!, config["Frontend:https"]!)
-                .AllowCredentials()
-                .WithExposedHeaders("X-Trace-Id")
-                .WithHeaders("content-type")
-                .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH");
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials();
         });
+});
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto;
+
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
 });
 
 // Error handling
@@ -233,6 +243,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseForwardedHeaders();
 app.UseHttpsRedirection();
 app.UseCors("front");
 
