@@ -1,4 +1,5 @@
-﻿using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
+﻿using BudgetTracker.Configurations;
+using BudgetTracker.Models.DatabaseModels.AuthorizationDb;
 using Microsoft.EntityFrameworkCore;
 
 namespace BudgetTracker.DbContexts
@@ -55,55 +56,55 @@ namespace BudgetTracker.DbContexts
                 c.Property(t => t.ChallangePassword).IsRequired().HasMaxLength(15);
             });
 
-            //modelBuilder.Entity<ChallangeEmailModel>(c =>
-            //{
-            //    c.HasData(new ChallangeEmailModel
-            //    {
-            //        Id = DbSeed.ChallangeEmail.NotExpired.Id,
-            //        Login = DbSeed.ChallangeEmail.NotExpired.Login,
-            //        Email = DbSeed.ChallangeEmail.NotExpired.Email,
-            //        ExpiriationDate = DbSeed.ChallangeEmail.NotExpired.ExpiriationDate,
-            //        LockDate = DbSeed.ChallangeEmail.NotExpired.LockDate,
-            //        ChallangeCode = DbSeed.ChallangeEmail.NotExpired.ChallangeCode
-            //    });
+            modelBuilder.Entity<ChallangeEmailModel>(c =>
+            {
+                c.HasData(new ChallangeEmailModel
+                {
+                    Id = DbSeed.ChallangeEmail.NotExpired.Id,
+                    Login = DbSeed.ChallangeEmail.NotExpired.Login,
+                    Email = DbSeed.ChallangeEmail.NotExpired.Email,
+                    ExpiriationDate = DbSeed.ChallangeEmail.NotExpired.ExpiriationDate,
+                    LockDate = DbSeed.ChallangeEmail.NotExpired.LockDate,
+                    ChallangeCode = DbSeed.ChallangeEmail.NotExpired.ChallangeCode
+                });
 
-            //    c.HasData(new ChallangeEmailModel
-            //    {
-            //        Id = DbSeed.ChallangeEmail.Expired.Id,
-            //        Login = DbSeed.ChallangeEmail.Expired.Login,
-            //        Email = DbSeed.ChallangeEmail.Expired.Email,
-            //        ExpiriationDate = DbSeed.ChallangeEmail.Expired.ExpiriationDate,
-            //        LockDate = DbSeed.ChallangeEmail.Expired.LockDate,
-            //        ChallangeCode = DbSeed.ChallangeEmail.Expired.ChallangeCode
-            //    });
-            //});
+                c.HasData(new ChallangeEmailModel
+                {
+                    Id = DbSeed.ChallangeEmail.Expired.Id,
+                    Login = DbSeed.ChallangeEmail.Expired.Login,
+                    Email = DbSeed.ChallangeEmail.Expired.Email,
+                    ExpiriationDate = DbSeed.ChallangeEmail.Expired.ExpiriationDate,
+                    LockDate = DbSeed.ChallangeEmail.Expired.LockDate,
+                    ChallangeCode = DbSeed.ChallangeEmail.Expired.ChallangeCode
+                });
+            });
 
-            //modelBuilder.Entity<ChallangePasswordModel>(c =>
-            //{
-            //    c.HasData(new ChallangePasswordModel
-            //    {
-            //        Id = DbSeed.ChallangePassword.NotExpired.Id,
-            //        Login = DbSeed.ChallangePassword.NotExpired.Login,
-            //        Email = DbSeed.ChallangePassword.NotExpired.Email,
-            //        LockDate = DbSeed.ChallangePassword.NotExpired.LockDate,
-            //        HashedPassword = DbSeed.ChallangePassword.NotExpired.HashedPassword,
-            //        PasswordSalt = DbSeed.ChallangePassword.NotExpired.PasswordSalt,
-            //        ExpiriationDate = DbSeed.ChallangePassword.NotExpired.ExpiriationDate,
-            //        ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
-            //    });
+            modelBuilder.Entity<ChallangePasswordModel>(c =>
+            {
+                c.HasData(new ChallangePasswordModel
+                {
+                    Id = DbSeed.ChallangePassword.NotExpired.Id,
+                    Login = DbSeed.ChallangePassword.NotExpired.Login,
+                    Email = DbSeed.ChallangePassword.NotExpired.Email,
+                    LockDate = DbSeed.ChallangePassword.NotExpired.LockDate,
+                    HashedPassword = DbSeed.ChallangePassword.NotExpired.HashedPassword,
+                    PasswordSalt = DbSeed.ChallangePassword.NotExpired.PasswordSalt,
+                    ExpiriationDate = DbSeed.ChallangePassword.NotExpired.ExpiriationDate,
+                    ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
+                });
 
-            //    c.HasData(new ChallangePasswordModel
-            //    {
-            //        Id = DbSeed.ChallangePassword.Expired.Id,
-            //        Login = DbSeed.ChallangePassword.Expired.Login,
-            //        Email = DbSeed.ChallangePassword.Expired.Email,
-            //        LockDate = DbSeed.ChallangePassword.Expired.LockDate,
-            //        PasswordSalt = DbSeed.ChallangePassword.Expired.PasswordSalt,
-            //        HashedPassword = DbSeed.ChallangePassword.Expired.HashedPassword,
-            //        ExpiriationDate = DbSeed.ChallangePassword.Expired.ExpiriationDate,
-            //        ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
-            //    });
-            //});
+                c.HasData(new ChallangePasswordModel
+                {
+                    Id = DbSeed.ChallangePassword.Expired.Id,
+                    Login = DbSeed.ChallangePassword.Expired.Login,
+                    Email = DbSeed.ChallangePassword.Expired.Email,
+                    LockDate = DbSeed.ChallangePassword.Expired.LockDate,
+                    PasswordSalt = DbSeed.ChallangePassword.Expired.PasswordSalt,
+                    HashedPassword = DbSeed.ChallangePassword.Expired.HashedPassword,
+                    ExpiriationDate = DbSeed.ChallangePassword.Expired.ExpiriationDate,
+                    ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
+                });
+            });
 
         }
 

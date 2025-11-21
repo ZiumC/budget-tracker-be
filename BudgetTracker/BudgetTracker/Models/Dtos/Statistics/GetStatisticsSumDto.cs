@@ -17,6 +17,7 @@
             public decimal Price { get; set; }
             public decimal Refund { get; set; }
             public decimal Paid { get; set; }
+            public decimal PaidRefundSurplus { get; set; }
         }
         public class IncomeSum
         {

@@ -53,7 +53,8 @@ namespace BudgetTracker.Infrastructure.Statistics
                 {
                     Price = 0,
                     Refund = 0,
-                    Paid = 0
+                    Paid = 0,
+                    PaidRefundSurplus = 0
                 };
             }
 
@@ -67,17 +68,29 @@ namespace BudgetTracker.Infrastructure.Statistics
                 .Select(x => x.Refund)
                 .Sum();
 
-            var paidSum = payments
+            decimal paidSum = payments
                 .OfType<RegularPaymentModel>()
                 .Where(x => x.IsPaid)
                 .Select(x => x.Price - x.Refund)
                 .Sum();
 
+            decimal paidRefundSurplus = 0;
+            if (paidSum < 0)
+            {
+                paidRefundSurplus = Math.Abs(paidSum);
+                paidSum = payments
+                    .OfType<RegularPaymentModel>()
+                    .Where(x => x.IsPaid)
+                    .Select(x => x.Price)
+                    .Sum();
+            }
+
             return new GetStatisticsSumDto.RegularSum
             {
                 Price = priceSum,
                 Refund = refundSum,
-                Paid = paidSum
+                Paid = paidSum,
+                PaidRefundSurplus = paidRefundSurplus
             };
         }
 
@@ -158,7 +171,9 @@ namespace BudgetTracker.Infrastructure.Statistics
             decimal reguralRefundSum = regularPayments
                 .Select(x => x.Refund).Sum();
 
-            return reguralPriceSum - reguralRefundSum;
+            decimal result = reguralPriceSum - reguralRefundSum;
+
+            return reguralPriceSum < reguralRefundSum ? reguralPriceSum : result;
         }
     }
 }
