@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     /// <inheritdoc />
-    public partial class Task196_AlteredUserTableAddedColumns : Migration
+    public partial class Task209UsingCollationOnLoginCol : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -53,7 +53,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Email = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Login = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Login = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false, collation: "SQL_Latin1_General_CP1_CS_AS"),
                     Password = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     PasswordSalt = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     LoginAttempts = table.Column<int>(type: "int", nullable: false),
