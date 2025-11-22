@@ -30,6 +30,7 @@ namespace BudgetTracker.DbContexts
                 u.Property(u => u.Email).IsRequired().HasMaxLength(150);
                 u.HasIndex(u => u.Email).IsUnique(true);
                 u.Property(u => u.Login).IsRequired().HasMaxLength(150);
+                u.Property(u => u.Login).UseCollation("SQL_Latin1_General_CP1_CS_AS");
                 u.HasIndex(u => u.Login).IsUnique(true);
                 u.Property(u => u.LoginAttempts).IsRequired();
                 u.Property(u => u.ChangeAttempts).IsRequired();

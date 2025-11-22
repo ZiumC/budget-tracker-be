@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
-    [Migration("20251112172951_Task-196_AlteredUserTableAddedColumns")]
-    partial class Task196_AlteredUserTableAddedColumns
+    [Migration("20251122200129_Task-209-UsingCollationOnLoginCol")]
+    partial class Task209UsingCollationOnLoginCol
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -378,7 +378,8 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     b.Property<string>("Login")
                         .IsRequired()
                         .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
+                        .HasColumnType("nvarchar(150)")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
 
                     b.Property<int>("LoginAttempts")
                         .HasColumnType("int");
