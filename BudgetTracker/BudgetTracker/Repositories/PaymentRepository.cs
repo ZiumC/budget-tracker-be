@@ -22,7 +22,7 @@ namespace BudgetTracker.Repositories
             {
                 { DbOrderTypes.DateUpdated.ToLower(), p => p.DateUpdated },
                 { DbOrderTypes.Price.ToLower(), p => p.Price },
-                { DbOrderTypes.Refund.ToLower(), p => p.Refund },
+                { DbOrderTypes.Refund.ToLower(), p => p.Split },
                 { DbOrderTypes.PaidFirst.ToLower(), p => p.IsPaid }
             };
 
@@ -30,7 +30,7 @@ namespace BudgetTracker.Repositories
             {
                 { DbOrderTypes.DateUpdated.ToLower(), p => p.DateUpdated },
                 { DbOrderTypes.Estimated.ToLower(), p => p.Estimated },
-                { DbOrderTypes.RealPrice.ToLower(), p => p.RealPrice },
+                { DbOrderTypes.RealPrice.ToLower(), p => p.Actual },
                 { DbOrderTypes.PaidFirst.ToLower(), p => p.IsPaid }
             };
         }

@@ -244,7 +244,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
-                Wage = 1,
+                Income = 1,
                 Savings = 3,
                 IsSurplus = false,
                 ForSavings = false,
@@ -279,7 +279,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
-                Wage = 1,
+                Income = 1,
                 Savings = 0,
                 IsSurplus = false,
                 ForSavings = true,
@@ -314,7 +314,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
-                Wage = 1,
+                Income = 1,
                 IsSurplus = true,
                 ForSavings = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
@@ -349,7 +349,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
-                Wage = 1,
+                Income = 1,
                 IsSurplus = false,
                 IdIncomeCategory = Guid.NewGuid(),
                 AssignmentComment = ""
@@ -382,7 +382,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
-                Wage = 1,
+                Income = 1,
                 IsSurplus = false
             };
 
@@ -473,9 +473,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "aaatest",
                 Price = 1,
-                Refund = 1,
+                Split = 1,
                 IsPaid = false,
-                Comment = "aaa",
+                AssignmentComment = "aaa",
                 IdPaymentCategory = DbSeed.PaymentCategory.Savings
             };
 
@@ -507,9 +507,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "aaatest",
                 Price = 1,
-                Refund = 1,
+                Split = 1,
                 IsPaid = false,
-                Comment = "aaa",
+                AssignmentComment = "aaa",
                 IdPaymentCategory = Guid.NewGuid()
             };
 
@@ -542,9 +542,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "Test",
                 Estimated = 10m,
-                RealPrice = 10m,
+                Actual = 10m,
                 IsPaid = false,
-                Comment = "",
+                AssignmentComment = "",
                 IdPaymentCategory = DbSeed.PaymentCategory.Vet
             };
 
@@ -577,9 +577,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "Test",
                 Estimated = 10m,
-                RealPrice = 10m,
+                Actual = 10m,
                 IsPaid = false,
-                Comment = "",
+                AssignmentComment = "",
                 IdPaymentCategory = DbSeed.PaymentCategoryAssignment.DogsFood
             };
 
@@ -611,9 +611,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "Test",
                 Estimated = 10m,
-                RealPrice = 10m,
+                Actual = 10m,
                 IsPaid = false,
-                Comment = "",
+                AssignmentComment = "",
                 IdPaymentCategory = Guid.NewGuid()
             };
 
@@ -645,9 +645,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "aaatest",
                 Price = 1,
-                Refund = 1,
+                Split = 1,
                 IsPaid = false,
-                Comment = "aaa",
+                AssignmentComment = "aaa",
                 IdPaymentCategory = DbSeed.PaymentCategory.Food
             };
 

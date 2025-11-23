@@ -125,7 +125,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             result.Should().NotBeNull();
             result?.Name.Should().NotBeNullOrEmpty();
             result?.Price.Should().Be(180.00m);
-            result?.Refund.Should().Be(95.00m);
+            result?.Split.Should().Be(95.00m);
             result?.DateUpdated.Should().NotBe(null);
             result?.IsPaid.Should().BeFalse();
             result?.IdBudget.Should().NotBeEmpty();
@@ -220,7 +220,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             {
                 Name = "test",
                 Price = 2m,
-                Refund = 0m,
+                Split = 0m,
                 DateUpdated = DateTime.Now,
                 IsPaid = false,
                 IdBudget = janBudgetGuid
@@ -250,7 +250,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             {
                 Name = "test",
                 Price = 2m,
-                Refund = 0m,
+                Split = 0m,
                 DateUpdated = DateTime.Now,
                 IsPaid = false,
                 IdBudget = janBudgetGuid
@@ -280,7 +280,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             {
                 Name = "aaaaaa",
                 Price = 2m,
-                Refund = 0m,
+                Split = 0m,
                 DateUpdated = DateTime.Now,
                 IsPaid = false,
             };
@@ -310,7 +310,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             {
                 Name = "aaaaaa",
                 Price = 2m,
-                Refund = 0m,
+                Split = 0m,
                 DateUpdated = DateTime.Now,
                 IsPaid = false,
             };
@@ -370,7 +370,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             {
                 Name = "aaaaaa",
                 Price = 2m,
-                Refund = 0m,
+                Split = 0m,
                 DateUpdated = DateTime.Now,
                 IsPaid = false,
             };
@@ -599,7 +599,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             {
                 Name = "test",
                 Estimated = 212m,
-                RealPrice = 0,
+                Actual = 0,
                 DateUpdated = DateTime.Now,
                 IsPaid = false,
                 IdBudget = janBudgetGuid
@@ -629,7 +629,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             {
                 Name = "test",
                 Estimated = 212m,
-                RealPrice = 0,
+                Actual = 0,
                 DateUpdated = DateTime.Now,
                 IsPaid = false,
                 IdBudget = janBudgetGuid
@@ -660,7 +660,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             {
                 Name = "test",
                 Estimated = 212m,
-                RealPrice = 0,
+                Actual = 0,
                 DateUpdated = DateTime.Now,
                 IsPaid = true,
             };
@@ -724,7 +724,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             {
                 Name = "test",
                 Estimated = 212m,
-                RealPrice = 0,
+                Actual = 0,
                 DateUpdated = DateTime.Now,
                 IsPaid = true,
             };

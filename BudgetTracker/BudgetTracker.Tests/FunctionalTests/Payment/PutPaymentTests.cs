@@ -24,7 +24,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             {
                 Name = "Nelka",
                 Price = 133.00m,
-                Refund = 20.00m,
+                Split = 20.00m,
                 IsPaid = true,
                 IdPaymentCategory = DbSeed.PaymentCategory.Vet,
                 AssignmentComment = "Psie puchy"
@@ -48,7 +48,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             {
                 Name = "Nelka",
                 Price = 180.00m,
-                Refund = 95.00m,
+                Split = 95.00m,
                 IsPaid = false,
                 AssignmentComment = "",
                 IdPaymentCategory = DbSeed.PaymentCategory.Food
@@ -72,7 +72,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             {
                 Name = "Nelka",
                 Price = 133.00m,
-                Refund = 20.00m,
+                Split = 20.00m,
                 IsPaid = true,
                 IdPaymentCategory = DbSeed.PaymentCategory.Savings,
                 AssignmentComment = "piesek"
@@ -97,7 +97,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             {
                 Name = "aaaaaaaaaa",
                 Price = 133.00m,
-                Refund = 20.00m,
+                Split = 20.00m,
                 IsPaid = false
             };
 
@@ -125,7 +125,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             {
                 Name = "Nelka",
                 Price = 133.00m,
-                Refund = 20.00m,
+                Split = 20.00m,
                 IsPaid = true,
                 IdPaymentCategory = Guid.NewGuid(),
                 AssignmentComment = "piesek"
@@ -156,7 +156,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             {
                 Name = "",
                 Price = -133.00m,
-                Refund = 20.00m,
+                Split = 20.00m,
                 IsPaid = false
             };
 

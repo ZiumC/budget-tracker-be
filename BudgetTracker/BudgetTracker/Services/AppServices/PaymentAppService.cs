@@ -205,7 +205,7 @@ namespace BudgetTracker.Services.AppServices
             if (isPlanned && isPaidDto)
             {
                 var plannedPaymentEntity = (PlannedPaymentModel)paymentEntity;
-                if (plannedPaymentEntity.RealPrice <= 0)
+                if (plannedPaymentEntity.Actual <= 0)
                 {
                     return new ServiceStatus<bool>
                     {
@@ -244,7 +244,7 @@ namespace BudgetTracker.Services.AppServices
             PutPlannedPaymentDto putPaymentDto)
         {
             var mappedDto = _mapper.Map<PutPlannedPaymentDto>(putPaymentDto);
-            if (mappedDto.IsPaid && mappedDto.RealPrice <= 0)
+            if (mappedDto.IsPaid && mappedDto.Actual <= 0)
             {
                 return new ServiceStatus<bool>
                 {

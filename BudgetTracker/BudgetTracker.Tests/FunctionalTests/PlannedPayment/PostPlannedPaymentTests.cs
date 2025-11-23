@@ -25,8 +25,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "test",
                 Estimated = 120m,
-                RealPrice = 11.22m,
-                Comment = "",
+                Actual = 11.22m,
                 IsPaid = false,
                 IdPaymentCategory = DbSeed.PaymentCategory.Savings
             };
@@ -53,8 +52,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "test",
                 Estimated = 120m,
-                RealPrice = 11.22m,
-                Comment = "",
+                Actual = 11.22m,
+                AssignmentComment = "",
                 IsPaid = false
             };
 
@@ -82,8 +81,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "test",
                 Estimated = 120m,
-                RealPrice = 11.22m,
-                Comment = "",
+                Actual = 11.22m,
                 IsPaid = false
             };
 
@@ -111,8 +109,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "",
                 Estimated = -120m,
-                RealPrice = -11.22m,
-                Comment = "",
+                Actual = -11.22m,
+                AssignmentComment = "",
                 IsPaid = false
             };
 

@@ -8,7 +8,6 @@ namespace BudgetTracker.Models.DatabaseModels.MainDb.Payment
         public required string Name { get; set; }
         public DateTime DateUpdated { get; set; }
         public bool IsPaid { get; set; }
-        public string? Comment { get; set; }
 
         public Guid IdBudget { get; set; }
         [ForeignKey(nameof(IdBudget))]
@@ -18,12 +17,12 @@ namespace BudgetTracker.Models.DatabaseModels.MainDb.Payment
     public class RegularPaymentModel : PaymentBase
     {
         public decimal Price { get; set; }
-        public decimal Refund { get; set; }
+        public decimal Split { get; set; }
     }
 
     public class PlannedPaymentModel : PaymentBase
     {
         public decimal Estimated { get; set; }
-        public decimal RealPrice { get; set; }
+        public decimal Actual { get; set; }
     }
 }

@@ -126,7 +126,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             result.Should().NotBeNull();
             result?.IdBudget.Should().NotBeEmpty();
             result?.Name.Should().NotBeNullOrEmpty();
-            result?.Wage.Should().Be(121.22m);
+            result?.Income.Should().Be(121.22m);
             result?.DateUpdated.Should().NotBe(null);
             result?.IsSurplus.Should().BeTrue();
         }
@@ -220,7 +220,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             {
                 Name = "test",
                 DateUpdated = DateTime.Now,
-                Wage = 2,
+                Income = 2,
                 IsSurplus = false,
                 IdBudget = janBudgetGuid
             };
@@ -246,7 +246,7 @@ namespace BudgetTracker.Tests.UnitTests.Repositories.AppRepositories
             var incomeEntity = new IncomeModel
             {
                 Name = "aaaaaaaaaa",
-                Wage = 133.00m,
+                Income = 133.00m,
                 IsSurplus = false
             };
 

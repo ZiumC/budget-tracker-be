@@ -27,13 +27,13 @@ namespace BudgetTracker.Infrastructure.Statistics
 
             decimal realPriceSum = payments
                 .OfType<PlannedPaymentModel>()
-                .Select(x => x.RealPrice)
+                .Select(x => x.Actual)
                 .Sum();
 
             decimal paidSum = payments
                 .OfType<PlannedPaymentModel>()
                 .Where(x => x.IsPaid)
-                .Select(x => x.RealPrice)
+                .Select(x => x.Actual)
                 .Sum();
 
             return new GetStatisticsSumDto.PlannedSum
@@ -65,13 +65,13 @@ namespace BudgetTracker.Infrastructure.Statistics
 
             decimal refundSum = payments
                 .OfType<RegularPaymentModel>()
-                .Select(x => x.Refund)
+                .Select(x => x.Split)
                 .Sum();
 
             decimal paidSum = payments
                 .OfType<RegularPaymentModel>()
                 .Where(x => x.IsPaid)
-                .Select(x => x.Price - x.Refund)
+                .Select(x => x.Price - x.Split)
                 .Sum();
 
             decimal paidRefundSurplus = 0;
@@ -110,7 +110,7 @@ namespace BudgetTracker.Infrastructure.Statistics
 
             decimal wageSum = incomes
                 .Where(x => !x.IsSurplus)
-                .Select(x => x.Wage)
+                .Select(x => x.Income)
                 .Sum();
 
             decimal savingsSum = incomes
@@ -125,7 +125,7 @@ namespace BudgetTracker.Infrastructure.Statistics
 
             decimal budgetSurplusSum = incomes
                 .Where(x => x.IsSurplus && !x.ForSavings)
-                .Select(x => x.Wage)
+                .Select(x => x.Income)
                 .Sum();
 
             decimal savingsSurplusSum = incomes
@@ -152,7 +152,7 @@ namespace BudgetTracker.Infrastructure.Statistics
             return payments
                 .Select(x => x.Payment)
                 .OfType<PlannedPaymentModel>()
-                .Select(x => x.RealPrice)
+                .Select(x => x.Actual)
                 .Sum();
         }
 
@@ -169,7 +169,7 @@ namespace BudgetTracker.Infrastructure.Statistics
             decimal reguralPriceSum = regularPayments
                 .Select(x => x.Price).Sum();
             decimal reguralRefundSum = regularPayments
-                .Select(x => x.Refund).Sum();
+                .Select(x => x.Split).Sum();
 
             decimal result = reguralPriceSum - reguralRefundSum;
 

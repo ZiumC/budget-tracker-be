@@ -25,7 +25,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "aaaaaaaaaa",
                 Estimated = 133.00m,
-                RealPrice = 20.00m,
+                Actual = 20.00m,
                 IsPaid = false,
                 IdPaymentCategory = DbSeed.PaymentCategory.Health,
                 AssignmentComment = "Wizyta"
@@ -49,7 +49,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "Lekarz",
                 Estimated = 600.00m,
-                RealPrice = 200.00m,
+                Actual = 200.00m,
                 IsPaid = false,
                 IdPaymentCategory = DbSeed.PaymentCategory.Motorization,
                 AssignmentComment = ""
@@ -73,7 +73,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "Lekarz",
                 Estimated = 400.00m,
-                RealPrice = 500.00m,
+                Actual = 500.00m,
                 IsPaid = true,
                 IdPaymentCategory = DbSeed.PaymentCategory.Health,
                 AssignmentComment = "Stomatolog"
@@ -98,7 +98,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "aaaaaaaaaa",
                 Estimated = 133.00m,
-                RealPrice = 20.00m,
+                Actual = 20.00m,
                 IsPaid = false
             };
 
@@ -126,7 +126,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "",
                 Price = -133.00m,
-                Refund = 20.00m,
+                Split = 20.00m,
                 IsPaid = false
             };
 
@@ -155,7 +155,7 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "aaaaaaaaaa",
                 Estimated = 133.00m,
-                RealPrice = 20.00m,
+                Actual = 20.00m,
                 IsPaid = false
             };
 
