@@ -24,7 +24,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             var incomeDto = new PostIncomeDto
             {
                 Name = "testIncome",
-                Wage = 20m,
+                Income = 20m,
                 IsSurplus = false,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
                 AssignmentComment = ""
@@ -51,7 +51,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             var incomeDto = new PostIncomeDto
             {
                 Name = "",
-                Wage = -2,
+                Income = -2,
                 IsSurplus = false
             };
 
@@ -78,7 +78,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             var incomeDto = new PostIncomeDto
             {
                 Name = "testtest",
-                Wage = 2m,
+                Income = 2m,
                 IsSurplus = false
             };
 
@@ -105,7 +105,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             var incomeDto = new PostIncomeDto
             {
                 Name = "testIncome",
-                Wage = 20m,
+                Income = 20m,
                 IsSurplus = false,
                 IdIncomeCategory = Guid.NewGuid(),
                 AssignmentComment = ""

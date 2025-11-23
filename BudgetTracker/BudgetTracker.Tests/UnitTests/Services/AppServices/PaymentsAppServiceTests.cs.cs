@@ -51,7 +51,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             result.Status.Should().Be(Status.SUCCESS);
             result.Result!.Name.Should().NotBeNullOrEmpty();
             result.Result!.Price.Should().Be(180.00m);
-            result.Result!.Refund.Should().Be(95.00m);
+            result.Result!.Split.Should().Be(95.00m);
             result.Result!.DateUpdated.Should().NotBe(null);
         }
 
@@ -112,9 +112,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "testrest",
                 Price = 1,
-                Refund = 0,
+                Split = 0,
                 IsPaid = false,
-                Comment = "",
                 IdPaymentCategory = DbSeed.PaymentCategory.Vet,
                 AssignmentComment = ""
             };
@@ -145,9 +144,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "testrest",
                 Price = 1,
-                Refund = 0,
+                Split = 0,
                 IsPaid = false,
-                Comment = ""
+                AssignmentComment = ""
             };
 
             //Act
@@ -449,9 +448,9 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "testrest",
                 Estimated = 1,
-                RealPrice = 0,
+                Actual = 0,
                 IsPaid = false,
-                Comment = ""
+                AssignmentComment = ""
             };
 
             //Act
@@ -480,9 +479,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "testrest",
                 Estimated = 1,
-                RealPrice = 0,
+                Actual = 0,
                 IsPaid = false,
-                Comment = "",
                 IdPaymentCategory = DbSeed.PaymentCategory.Savings,
                 AssignmentComment = "AAAAAAAAAA"
             };
@@ -513,9 +511,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "testrest",
                 Price = 1,
-                Refund = 0,
+                Split = 0,
                 IsPaid = false,
-                Comment = "",
                 IdPaymentCategory = DbSeed.PaymentCategory.Health,
                 AssignmentComment = "AAAAAAAAAA"
             };
@@ -546,9 +543,8 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             {
                 Name = "testrest",
                 Estimated = 1,
-                RealPrice = 1,
+                Actual = 1,
                 IsPaid = false,
-                Comment = "",
                 IdPaymentCategory = DbSeed.PaymentCategory.Motorization,
                 AssignmentComment = "AAAAAAAAAA"
             };

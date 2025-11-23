@@ -49,7 +49,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             var putBody = new PostIncomeDto
             {
                 Name = "Nadwyżka",
-                Wage = 121.22m,
+                Income = 121.22m,
                 Savings = 0,
                 IsSurplus = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
@@ -157,9 +157,8 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             {
                 Name = "Leki",
                 IsPaid = false,
-                Comment = "",
                 Price = 285.22m,
-                Refund = 56.02m,
+                Split = 56.02m,
                 IdPaymentCategory = DbSeed.PaymentCategory.Health,
                 AssignmentComment = ""
             };
@@ -272,8 +271,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             {
                 Name = "Benzyna",
                 IsPaid = false,
-                Comment = "",
-                RealPrice = 123m,
+                Actual = 123m,
                 Estimated = 123m,
                 IdPaymentCategory = DbSeed.PaymentCategory.Motorization,
                 AssignmentComment = ""
@@ -385,7 +383,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 Name = "Income with savings",
                 IsSurplus = false,
                 ForSavings = false,
-                Wage = 100,
+                Income = 100,
                 Savings = 10,
                 IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
             };
@@ -395,7 +393,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 Name = "Surplus income with savings for budget",
                 IsSurplus = true,
                 ForSavings = false,
-                Wage = 100,
+                Income = 100,
                 Savings = 10,
                 IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
             };
@@ -480,7 +478,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             var postIncomeDto = new PostIncomeDto
             {
                 Name = "test",
-                Wage = 1332m,
+                Income = 1332m,
                 Savings = 500m,
                 IsSurplus = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
@@ -512,7 +510,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             {
                 Name = "test",
                 Price = 420m,
-                Refund = 100m,
+                Split = 100m,
                 IsPaid = true,
                 IdPaymentCategory = DbSeed.PaymentCategory.Motorization,
                 AssignmentComment = ""
@@ -543,7 +541,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             {
                 Name = "test",
                 Price = 420m,
-                Refund = 120m,
+                Split = 120m,
                 IsPaid = true,
                 IdPaymentCategory = DbSeed.PaymentCategory.Savings,
                 AssignmentComment = ""
@@ -616,7 +614,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             var postIncomeDto = new PostIncomeDto
             {
                 Name = "test",
-                Wage = 1332m,
+                Income = 1332m,
                 Savings = 500m,
                 IsSurplus = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
@@ -651,7 +649,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             {
                 Name = "test",
                 Price = 420m,
-                Refund = 100m,
+                Split = 100m,
                 IsPaid = true,
                 IdPaymentCategory = DbSeed.PaymentCategory.Motorization,
                 AssignmentComment = ""
@@ -685,7 +683,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             {
                 Name = "test",
                 Price = 420m,
-                Refund = 120m,
+                Split = 120m,
                 IsPaid = true,
                 IdPaymentCategory = DbSeed.PaymentCategory.Savings,
                 AssignmentComment = ""
@@ -785,7 +783,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 Name = "Income with savings",
                 IsSurplus = false,
                 ForSavings = false,
-                Wage = 100,
+                Income = 100,
                 Savings = 10,
                 IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
             };
@@ -795,7 +793,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 Name = "Surplus income with savings for budget",
                 IsSurplus = true,
                 ForSavings = false,
-                Wage = 100,
+                Income = 100,
                 Savings = 10,
                 IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
             };

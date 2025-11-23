@@ -25,9 +25,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             {
                 Name = "testtest",
                 Price = 133.00m,
-                Refund = 60.00m,
+                Split = 60.00m,
                 IsPaid = false,
-                Comment = "AAAAAAAAAAAAAAA",
+                AssignmentComment = "abc",
                 IdPaymentCategory = DbSeed.PaymentCategory.Savings
             };
 
@@ -53,7 +53,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             {
                 Name = "",
                 Price = 133.00m,
-                Refund = -20.00m,
+                Split = -20.00m,
                 IsPaid = false,
                 IdPaymentCategory = DbSeed.PaymentCategory.Health
             };
@@ -82,9 +82,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             {
                 Name = "testtest",
                 Price = 133.00m,
-                Refund = 60.00m,
+                Split = 60.00m,
                 IsPaid = false,
-                Comment = "AAAAAAAAAAAAAAA",
+                AssignmentComment = "AAAAAAAAAAAAAAA",
                 IdPaymentCategory = Guid.NewGuid()
             };
 
@@ -111,7 +111,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             var incomeDto = new PostIncomeDto
             {
                 Name = "testtest",
-                Wage = 2m,
+                Income = 2m,
                 IsSurplus = false
             };
 

@@ -7,11 +7,11 @@ namespace BudgetTracker.Models.Dtos
         [Required(ErrorMessage = "Field is required.")]
         [MinLength(3, ErrorMessage = "Minimum length is {1}.")]
         [MaxLength(150, ErrorMessage = "Maximum length is {1}.")]
-        public string Name { get; set; }
+        public required string Name { get; set; }
 
         [Required(ErrorMessage = "Field is required.")]
         [Range(0.0, Double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
-        public decimal Wage { get; set; }
+        public decimal Income { get; set; }
 
         [Range(0.0, Double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
         public decimal Savings { get; set; }

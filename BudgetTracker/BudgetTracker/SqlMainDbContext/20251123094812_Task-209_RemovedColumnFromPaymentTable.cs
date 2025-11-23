@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace BudgetTracker.Migrations.SqlMainDbContext
+namespace BudgetTracker.SqlMainDbContext
 {
     /// <inheritdoc />
-    public partial class Task209UsingCollationOnLoginCol : Migration
+    public partial class Task209_RemovedColumnFromPaymentTable : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -76,7 +76,7 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                 {
                     Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
-                    Wage = table.Column<decimal>(type: "money", nullable: false),
+                    Income = table.Column<decimal>(type: "money", nullable: false),
                     Savings = table.Column<decimal>(type: "money", nullable: false),
                     DateUpdated = table.Column<DateTime>(type: "datetime2", nullable: false),
                     IsSurplus = table.Column<bool>(type: "bit", nullable: false),
@@ -103,13 +103,12 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     Name = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     DateUpdated = table.Column<DateTime>(type: "datetime2", nullable: false),
                     IsPaid = table.Column<bool>(type: "bit", nullable: false),
-                    Comment = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true),
                     IdBudget = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     Discriminator = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
                     Estimated = table.Column<decimal>(type: "money", nullable: true),
-                    RealPrice = table.Column<decimal>(type: "money", nullable: true),
+                    Actual = table.Column<decimal>(type: "money", nullable: true),
                     Price = table.Column<decimal>(type: "money", nullable: true),
-                    Refund = table.Column<decimal>(type: "money", nullable: true),
+                    Split = table.Column<decimal>(type: "money", nullable: true),
                     OwnerId = table.Column<Guid>(type: "uniqueidentifier", nullable: false)
                 },
                 constraints: table =>
@@ -231,33 +230,33 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
 
             migrationBuilder.InsertData(
                 table: "Income",
-                columns: new[] { "Id", "DateUpdated", "ForSavings", "IdBudget", "IsSurplus", "Name", "OwnerId", "Savings", "Wage" },
+                columns: new[] { "Id", "DateUpdated", "ForSavings", "IdBudget", "Income", "IsSurplus", "Name", "OwnerId", "Savings" },
                 values: new object[,]
                 {
-                    { new Guid("034526ce-d933-4397-819e-dab678286a59"), new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), false, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Oszczednosci", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 0.00m, 2055m },
-                    { new Guid("8676499e-db07-4586-a469-f7983b527d9f"), new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified), true, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), true, "Nadwyżka", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 0.00m, 121.22m },
-                    { new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"), new DateTime(2025, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified), false, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Wypłata", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 123m, 2355m }
+                    { new Guid("034526ce-d933-4397-819e-dab678286a59"), new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified), false, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), 2055m, false, "Oszczednosci", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 0.00m },
+                    { new Guid("8676499e-db07-4586-a469-f7983b527d9f"), new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified), true, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), 121.22m, true, "Nadwyżka", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 0.00m },
+                    { new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"), new DateTime(2025, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified), false, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), 2355m, false, "Wypłata", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 123m }
                 });
 
             migrationBuilder.InsertData(
                 table: "Payment",
-                columns: new[] { "Id", "Comment", "DateUpdated", "Discriminator", "Estimated", "IdBudget", "IsPaid", "Name", "OwnerId", "RealPrice" },
+                columns: new[] { "Id", "Actual", "DateUpdated", "Discriminator", "Estimated", "IdBudget", "IsPaid", "Name", "OwnerId" },
                 values: new object[,]
                 {
-                    { new Guid("0873b71e-9d58-4b14-94af-4e819b431031"), null, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "PlannedPaymentModel", 254.01m, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Serwis motocykla", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 300.01m },
-                    { new Guid("10ba844d-0cc5-4eec-9412-7a9b8b16623d"), null, new DateTime(2025, 1, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "PlannedPaymentModel", 400.00m, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), true, "Weterynarz", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 339.00m },
-                    { new Guid("304e0db6-a457-47b2-b025-7c54dc31e563"), null, new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified), "PlannedPaymentModel", 600.00m, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Lekarz", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 200.00m },
-                    { new Guid("3ad072ae-2245-4531-bcee-b7a60713d607"), null, new DateTime(2025, 1, 4, 0, 0, 0, 0, DateTimeKind.Unspecified), "PlannedPaymentModel", 123.00m, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), true, "Klawiatura", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 123.00m }
+                    { new Guid("0873b71e-9d58-4b14-94af-4e819b431031"), 300.01m, new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), "PlannedPaymentModel", 254.01m, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Serwis motocykla", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17") },
+                    { new Guid("10ba844d-0cc5-4eec-9412-7a9b8b16623d"), 339.00m, new DateTime(2025, 1, 3, 0, 0, 0, 0, DateTimeKind.Unspecified), "PlannedPaymentModel", 400.00m, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), true, "Weterynarz", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17") },
+                    { new Guid("304e0db6-a457-47b2-b025-7c54dc31e563"), 200.00m, new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified), "PlannedPaymentModel", 600.00m, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Lekarz", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17") },
+                    { new Guid("3ad072ae-2245-4531-bcee-b7a60713d607"), 123.00m, new DateTime(2025, 1, 4, 0, 0, 0, 0, DateTimeKind.Unspecified), "PlannedPaymentModel", 123.00m, new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), true, "Klawiatura", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17") }
                 });
 
             migrationBuilder.InsertData(
                 table: "Payment",
-                columns: new[] { "Id", "Comment", "DateUpdated", "Discriminator", "IdBudget", "IsPaid", "Name", "OwnerId", "Price", "Refund" },
+                columns: new[] { "Id", "DateUpdated", "Discriminator", "IdBudget", "IsPaid", "Name", "OwnerId", "Price", "Split" },
                 values: new object[,]
                 {
-                    { new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb"), null, new DateTime(2025, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified), "RegularPaymentModel", new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), true, "Jedzenie", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 210.00m, 0.00m },
-                    { new Guid("b739ef8a-1b55-4f54-9ba6-0146c3bd3c2e"), null, new DateTime(2025, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "RegularPaymentModel", new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Leki", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 285.22m, 56.02m },
-                    { new Guid("c0d3e2cb-ed22-44b9-92d8-1b14998de4c2"), null, new DateTime(2025, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), "RegularPaymentModel", new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Nelka", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 180.00m, 95.00m }
+                    { new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb"), new DateTime(2025, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified), "RegularPaymentModel", new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), true, "Jedzenie", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 210.00m, 0.00m },
+                    { new Guid("b739ef8a-1b55-4f54-9ba6-0146c3bd3c2e"), new DateTime(2025, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified), "RegularPaymentModel", new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Leki", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 285.22m, 56.02m },
+                    { new Guid("c0d3e2cb-ed22-44b9-92d8-1b14998de4c2"), new DateTime(2025, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified), "RegularPaymentModel", new Guid("704d278f-cde1-4602-824f-c609ae29da3b"), false, "Nelka", new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"), 180.00m, 95.00m }
                 });
 
             migrationBuilder.InsertData(

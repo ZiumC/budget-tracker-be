@@ -129,9 +129,8 @@ namespace BudgetTracker.Tests.FunctionalTests.PlannedPayment
             {
                 Name = "aaaa",
                 IsPaid = false,
-                Comment = "",
                 Estimated = 10m,
-                RealPrice = 0m,
+                Actual = 0m,
                 IdPaymentCategory = DbSeed.PaymentCategory.Vet,
                 AssignmentComment = ""
             };

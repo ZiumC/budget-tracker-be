@@ -6,12 +6,12 @@ namespace BudgetTracker.DbContexts
 {
     public class AuthorizationDbContext : DbContext
     {
-        public AuthorizationDbContext(DbContextOptions<AuthorizationDbContext> options) : base(options)
+        private readonly IConfiguration _config;
+        public AuthorizationDbContext(
+            DbContextOptions<AuthorizationDbContext> options,
+            IConfiguration config) : base(options)
         {
-        }
-
-        public AuthorizationDbContext()
-        {
+            _config = config;
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -56,7 +56,9 @@ namespace BudgetTracker.DbContexts
                 c.Property(t => t.ChallangePassword).IsRequired().HasMaxLength(15);
             });
 
-            modelBuilder.Entity<ChallangeEmailModel>(c =>
+            if (_config.GetValue<bool>("Application:IsDev"))
+            {
+                modelBuilder.Entity<ChallangeEmailModel>(c =>
             {
                 c.HasData(new ChallangeEmailModel
                 {
@@ -79,33 +81,33 @@ namespace BudgetTracker.DbContexts
                 });
             });
 
-            modelBuilder.Entity<ChallangePasswordModel>(c =>
-            {
-                c.HasData(new ChallangePasswordModel
+                modelBuilder.Entity<ChallangePasswordModel>(c =>
                 {
-                    Id = DbSeed.ChallangePassword.NotExpired.Id,
-                    Login = DbSeed.ChallangePassword.NotExpired.Login,
-                    Email = DbSeed.ChallangePassword.NotExpired.Email,
-                    LockDate = DbSeed.ChallangePassword.NotExpired.LockDate,
-                    HashedPassword = DbSeed.ChallangePassword.NotExpired.HashedPassword,
-                    PasswordSalt = DbSeed.ChallangePassword.NotExpired.PasswordSalt,
-                    ExpiriationDate = DbSeed.ChallangePassword.NotExpired.ExpiriationDate,
-                    ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
-                });
+                    c.HasData(new ChallangePasswordModel
+                    {
+                        Id = DbSeed.ChallangePassword.NotExpired.Id,
+                        Login = DbSeed.ChallangePassword.NotExpired.Login,
+                        Email = DbSeed.ChallangePassword.NotExpired.Email,
+                        LockDate = DbSeed.ChallangePassword.NotExpired.LockDate,
+                        HashedPassword = DbSeed.ChallangePassword.NotExpired.HashedPassword,
+                        PasswordSalt = DbSeed.ChallangePassword.NotExpired.PasswordSalt,
+                        ExpiriationDate = DbSeed.ChallangePassword.NotExpired.ExpiriationDate,
+                        ChallangePassword = DbSeed.ChallangePassword.NotExpired.ChallangePassword
+                    });
 
-                c.HasData(new ChallangePasswordModel
-                {
-                    Id = DbSeed.ChallangePassword.Expired.Id,
-                    Login = DbSeed.ChallangePassword.Expired.Login,
-                    Email = DbSeed.ChallangePassword.Expired.Email,
-                    LockDate = DbSeed.ChallangePassword.Expired.LockDate,
-                    PasswordSalt = DbSeed.ChallangePassword.Expired.PasswordSalt,
-                    HashedPassword = DbSeed.ChallangePassword.Expired.HashedPassword,
-                    ExpiriationDate = DbSeed.ChallangePassword.Expired.ExpiriationDate,
-                    ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
+                    c.HasData(new ChallangePasswordModel
+                    {
+                        Id = DbSeed.ChallangePassword.Expired.Id,
+                        Login = DbSeed.ChallangePassword.Expired.Login,
+                        Email = DbSeed.ChallangePassword.Expired.Email,
+                        LockDate = DbSeed.ChallangePassword.Expired.LockDate,
+                        PasswordSalt = DbSeed.ChallangePassword.Expired.PasswordSalt,
+                        HashedPassword = DbSeed.ChallangePassword.Expired.HashedPassword,
+                        ExpiriationDate = DbSeed.ChallangePassword.Expired.ExpiriationDate,
+                        ChallangePassword = DbSeed.ChallangePassword.Expired.ChallangePassword
+                    });
                 });
-            });
-
+            }
         }
 
         public DbSet<BlackListTokenModel> BlackListToken { get; set; }

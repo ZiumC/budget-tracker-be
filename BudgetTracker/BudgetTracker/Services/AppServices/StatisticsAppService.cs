@@ -46,7 +46,7 @@ namespace BudgetTracker.Services.AppServices
                 .Select(x => new IncomeStatisticsSum
                 {
                     CategoryName = x.Key,
-                    IncomeSum = x.Sum(x => x.Income.Wage),
+                    IncomeSum = x.Sum(x => x.Income.Income),
                     SavingsSum = x.Sum(x => x.Income.Savings)
                 })
                 .OrderByDescending(x => x.IncomeSum)
@@ -96,7 +96,7 @@ namespace BudgetTracker.Services.AppServices
                 {
                     CategoryName = x.Key,
                     PriceSum = x.Sum(x => x.Payment.Price),
-                    RefundSum = x.Sum(x => x.Payment.Refund)
+                    RefundSum = x.Sum(x => x.Payment.Split)
                 })
                 .OrderByDescending(x => x.PriceSum)
                 .ToList();
@@ -145,7 +145,7 @@ namespace BudgetTracker.Services.AppServices
                 .Select(x => new PlannedPaymentStatisticsSum
                 {
                     CategoryName = x.Key,
-                    PriceSum = x.Sum(x => x.Payment.RealPrice),
+                    PriceSum = x.Sum(x => x.Payment.Actual),
                     EstimatedSum = x.Sum(x => x.Payment.Estimated)
                 })
                 .OrderByDescending(x => x.PriceSum)

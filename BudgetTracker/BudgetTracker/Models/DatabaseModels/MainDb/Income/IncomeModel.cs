@@ -6,7 +6,7 @@ namespace BudgetTracker.Models.DatabaseModels.MainDb.Income
     {
         public Guid Id { get; set; }
         public required string Name { get; set; }
-        public decimal Wage { get; set; }
+        public decimal Income { get; set; }
         public decimal Savings { get; set; }
         public DateTime DateUpdated { get; set; }
         public bool IsSurplus { get; set; }
