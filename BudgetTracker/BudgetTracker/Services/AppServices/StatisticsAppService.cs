@@ -46,7 +46,7 @@ namespace BudgetTracker.Services.AppServices
                 .Select(x => new IncomeStatisticsSum
                 {
                     CategoryName = x.Key,
-                    IncomeSum = x.Sum(x => x.Income.Income),
+                    IncomeSum = x.Sum(x => x.Income.Earnings),
                     SavingsSum = x.Sum(x => x.Income.Savings)
                 })
                 .OrderByDescending(x => x.IncomeSum)

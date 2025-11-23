@@ -19,7 +19,7 @@ namespace BudgetTracker.Repositories
             _orderIncomeSelectors = new Dictionary<string, Expression<Func<IncomeModel, object>>>
              {
                  { DbOrderTypes.DateUpdated.ToLower(), i => i.DateUpdated },
-                 { DbOrderTypes.Wage.ToLower(), i => i.Income },
+                 { DbOrderTypes.Wage.ToLower(), i => i.Earnings },
                  { DbOrderTypes.SurplusFirst.ToLower(), i => i.IsSurplus }
              };
         }

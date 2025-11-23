@@ -9,6 +9,7 @@ namespace BudgetTracker.Infrastructure.MapperProfiles.Incomes
         public IncomeAssignmentProfile()
         {
             CreateMap<IncomeCategoryAssignmentModel, GetIncomeAssignmentDto>();
+
             CreateMap<PutIncomeDto, IncomeCategoryAssignmentModel>()
                 .ForMember(dest => dest.Id, act => act.Ignore())
                 .ForMember(dest => dest.DateUpdated, act => act.MapFrom(src => DateTime.Now))

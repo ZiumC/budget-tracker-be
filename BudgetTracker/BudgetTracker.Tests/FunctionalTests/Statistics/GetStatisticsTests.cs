@@ -49,7 +49,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             var putBody = new PostIncomeDto
             {
                 Name = "Nadwyżka",
-                Income = 121.22m,
+                Earnings = 121.22m,
                 Savings = 0,
                 IsSurplus = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
@@ -383,7 +383,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 Name = "Income with savings",
                 IsSurplus = false,
                 ForSavings = false,
-                Income = 100,
+                Earnings = 100,
                 Savings = 10,
                 IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
             };
@@ -393,7 +393,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 Name = "Surplus income with savings for budget",
                 IsSurplus = true,
                 ForSavings = false,
-                Income = 100,
+                Earnings = 100,
                 Savings = 10,
                 IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
             };
@@ -478,7 +478,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             var postIncomeDto = new PostIncomeDto
             {
                 Name = "test",
-                Income = 1332m,
+                Earnings = 1332m,
                 Savings = 500m,
                 IsSurplus = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
@@ -614,7 +614,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
             var postIncomeDto = new PostIncomeDto
             {
                 Name = "test",
-                Income = 1332m,
+                Earnings = 1332m,
                 Savings = 500m,
                 IsSurplus = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
@@ -783,7 +783,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 Name = "Income with savings",
                 IsSurplus = false,
                 ForSavings = false,
-                Income = 100,
+                Earnings = 100,
                 Savings = 10,
                 IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
             };
@@ -793,7 +793,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Statistics
                 Name = "Surplus income with savings for budget",
                 IsSurplus = true,
                 ForSavings = false,
-                Income = 100,
+                Earnings = 100,
                 Savings = 10,
                 IdIncomeCategory = DbSeed.IncomeCategory.Paycheck
             };

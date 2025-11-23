@@ -71,7 +71,7 @@ namespace BudgetTracker.DbContexts
             {
                 i.HasKey(e => e.Id);
                 i.Property(e => e.Name).IsRequired().HasMaxLength(150);
-                i.Property(e => e.Income).IsRequired().HasColumnType("money");
+                i.Property(e => e.Earnings).IsRequired().HasColumnType("money");
                 i.Property(e => e.Savings).IsRequired().HasColumnType("money");
                 i.Property(e => e.DateUpdated).IsRequired();
                 i.Property(e => e.IsSurplus).IsRequired().HasColumnType("bit");
@@ -346,7 +346,7 @@ namespace BudgetTracker.DbContexts
                     {
                         Id = DbSeed.Income.Surplus,
                         Name = "Nadwyżka",
-                        Income = 121.22m,
+                        Earnings = 121.22m,
                         Savings = 0.00m,
                         DateUpdated = DateTime.Parse("29/12/2024"),
                         IsSurplus = true,
@@ -358,7 +358,7 @@ namespace BudgetTracker.DbContexts
                     {
                         Id = DbSeed.Income.Paycheck,
                         Name = "Wypłata",
-                        Income = 2355m,
+                        Earnings = 2355m,
                         Savings = 123m,
                         DateUpdated = DateTime.Parse("11/01/2025"),
                         IsSurplus = false,
@@ -370,7 +370,7 @@ namespace BudgetTracker.DbContexts
                     {
                         Id = DbSeed.Income.Savings,
                         Name = "Oszczednosci",
-                        Income = 2055m,
+                        Earnings = 2055m,
                         Savings = 0.00m,
                         DateUpdated = DateTime.Parse("10/01/2025"),
                         IsSurplus = false,

@@ -110,7 +110,7 @@ namespace BudgetTracker.Infrastructure.Statistics
 
             decimal wageSum = incomes
                 .Where(x => !x.IsSurplus)
-                .Select(x => x.Income)
+                .Select(x => x.Earnings)
                 .Sum();
 
             decimal savingsSum = incomes
@@ -125,7 +125,7 @@ namespace BudgetTracker.Infrastructure.Statistics
 
             decimal budgetSurplusSum = incomes
                 .Where(x => x.IsSurplus && !x.ForSavings)
-                .Select(x => x.Income)
+                .Select(x => x.Earnings)
                 .Sum();
 
             decimal savingsSurplusSum = incomes

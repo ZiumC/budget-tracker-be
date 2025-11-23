@@ -244,7 +244,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
-                Income = 1,
+                Earnings = 1,
                 Savings = 3,
                 IsSurplus = false,
                 ForSavings = false,
@@ -279,7 +279,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
-                Income = 1,
+                Earnings = 1,
                 Savings = 0,
                 IsSurplus = false,
                 ForSavings = true,
@@ -314,7 +314,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
-                Income = 1,
+                Earnings = 1,
                 IsSurplus = true,
                 ForSavings = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
@@ -349,7 +349,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
-                Income = 1,
+                Earnings = 1,
                 IsSurplus = false,
                 IdIncomeCategory = Guid.NewGuid(),
                 AssignmentComment = ""
@@ -382,7 +382,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PostIncomeDto
             {
                 Name = "aaatest",
-                Income = 1,
+                Earnings = 1,
                 IsSurplus = false
             };
 
