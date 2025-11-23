@@ -4,16 +4,19 @@ using BudgetTracker.DbContexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace BudgetTracker.SqlMainDbContext
+namespace BudgetTracker.Migrations.SqlMainDbContext
 {
     [DbContext(typeof(MainDbContext))]
-    partial class MainDbContextModelSnapshot : ModelSnapshot
+    [Migration("20251123105306_Task-209_RemovedColumnFromPaymentTable")]
+    partial class Task209_RemovedColumnFromPaymentTable
     {
-        protected override void BuildModel(ModelBuilder modelBuilder)
+        /// <inheritdoc />
+        protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -166,14 +169,14 @@ namespace BudgetTracker.SqlMainDbContext
                     b.Property<DateTime>("DateUpdated")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal>("Earnings")
+                        .HasColumnType("money");
+
                     b.Property<bool>("ForSavings")
                         .HasColumnType("bit");
 
                     b.Property<Guid>("IdBudget")
                         .HasColumnType("uniqueidentifier");
-
-                    b.Property<decimal>("Income")
-                        .HasColumnType("money");
 
                     b.Property<bool>("IsSurplus")
                         .HasColumnType("bit");
@@ -200,9 +203,9 @@ namespace BudgetTracker.SqlMainDbContext
                         {
                             Id = new Guid("8676499e-db07-4586-a469-f7983b527d9f"),
                             DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Earnings = 121.22m,
                             ForSavings = true,
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            Income = 121.22m,
                             IsSurplus = true,
                             Name = "Nadwyżka",
                             OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
@@ -212,9 +215,9 @@ namespace BudgetTracker.SqlMainDbContext
                         {
                             Id = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"),
                             DateUpdated = new DateTime(2025, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Earnings = 2355m,
                             ForSavings = false,
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            Income = 2355m,
                             IsSurplus = false,
                             Name = "Wypłata",
                             OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
@@ -224,9 +227,9 @@ namespace BudgetTracker.SqlMainDbContext
                         {
                             Id = new Guid("034526ce-d933-4397-819e-dab678286a59"),
                             DateUpdated = new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Earnings = 2055m,
                             ForSavings = false,
                             IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            Income = 2055m,
                             IsSurplus = false,
                             Name = "Oszczednosci",
                             OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),

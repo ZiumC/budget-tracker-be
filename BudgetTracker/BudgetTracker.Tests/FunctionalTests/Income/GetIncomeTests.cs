@@ -310,9 +310,9 @@ namespace BudgetTracker.Tests.FunctionalTests.Income
             var budgetsResponse = await response.GetIncomesDtoAsync();
             budgetsResponse.Should().NotBeNull();
             budgetsResponse?.Count().Should().BeGreaterThan(2);
-            budgetsResponse?.ElementAt(0).Income.Should().Be(2355);
-            budgetsResponse?.ElementAt(1).Income.Should().Be(2055);
-            budgetsResponse?.ElementAt(2).Income.Should().BeLessThan(1000);
+            budgetsResponse?.ElementAt(0).Earnings.Should().Be(2355);
+            budgetsResponse?.ElementAt(1).Earnings.Should().Be(2055);
+            budgetsResponse?.ElementAt(2).Earnings.Should().BeLessThan(1000);
         }
 
         [Fact]

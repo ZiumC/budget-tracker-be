@@ -11,7 +11,7 @@ namespace BudgetTracker.Models.Dtos
 
         [Required(ErrorMessage = "Field is required.")]
         [Range(0.0, Double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
-        public decimal Income { get; set; }
+        public decimal Earnings { get; set; }
 
         [Range(0.0, Double.MaxValue, ErrorMessage = "Must be greater than {1}.")]
         public decimal Savings { get; set; }

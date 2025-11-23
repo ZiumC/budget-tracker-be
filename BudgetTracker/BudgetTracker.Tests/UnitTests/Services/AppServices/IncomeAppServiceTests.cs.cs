@@ -49,7 +49,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             //Assert
             result.Status.Should().Be(Status.SUCCESS);
             result.Result!.Name.Should().NotBeNullOrEmpty();
-            result.Result!.Income.Should().Be(121.22m);
+            result.Result!.Earnings.Should().Be(121.22m);
             result.Result!.DateUpdated.Should().NotBe(null);
             result.Result!.IsSurplus.Should().BeTrue();
         }
@@ -88,7 +88,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PutIncomeDto
             {
                 Name = "testrest",
-                Income = 2,
+                Earnings = 2,
                 IsSurplus = true,
                 ForSavings = false
             };
@@ -116,7 +116,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PutIncomeDto
             {
                 Name = "testrest",
-                Income = 2,
+                Earnings = 2,
                 IsSurplus = true,
                 ForSavings = true,
                 IdIncomeCategory = DbSeed.IncomeCategory.Savings,
@@ -146,7 +146,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PutIncomeDto
             {
                 Name = "testrest",
-                Income = 2,
+                Earnings = 2,
                 Savings = 3,
                 IsSurplus = false,
                 ForSavings = false,
@@ -176,7 +176,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PutIncomeDto
             {
                 Name = "testrest",
-                Income = 2,
+                Earnings = 2,
                 Savings = 3,
                 IsSurplus = false,
                 ForSavings = true,
@@ -207,7 +207,7 @@ namespace BudgetTracker.Tests.UnitTests.Services.AppServices
             var incomeDto = new PutIncomeDto
             {
                 Name = "testrest",
-                Income = 2,
+                Earnings = 2,
                 IsSurplus = true,
                 IdIncomeCategory = DbSeed.PaymentCategory.Savings,
                 AssignmentComment = ""

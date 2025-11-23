@@ -111,7 +111,7 @@ namespace BudgetTracker.Tests.FunctionalTests.Payment
             var incomeDto = new PostIncomeDto
             {
                 Name = "testtest",
-                Income = 2m,
+                Earnings = 2m,
                 IsSurplus = false
             };
 
