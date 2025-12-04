@@ -3,12 +3,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
-
 namespace BudgetTracker.Migrations.SqlAuthDbContext
 {
     /// <inheritdoc />
-    public partial class Task197AlteredTableChallangePasswordModel : Migration
+    public partial class Deployment : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -60,24 +58,6 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ChallangePassword", x => x.Id);
-                });
-
-            migrationBuilder.InsertData(
-                table: "ChallangeEmail",
-                columns: new[] { "Id", "ChallangeCode", "Email", "ExpiriationDate", "LockDate", "Login", "NewEmail" },
-                values: new object[,]
-                {
-                    { new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"), "000000002", "Test@user112.pl", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser112", null },
-                    { new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"), "000000001", "Test@user111.pl", new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser111", null }
-                });
-
-            migrationBuilder.InsertData(
-                table: "ChallangePassword",
-                columns: new[] { "Id", "ChallangePassword", "Email", "ExpiriationDate", "HashedPassword", "LockDate", "Login", "PasswordSalt" },
-                values: new object[,]
-                {
-                    { new Guid("4648f576-cd01-4342-ba8c-f96400769179"), "AGtFgfGfuorTafG", "Test114@ww.pl", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "F284F057D3EA9F56030C00EDF8F608D804DA585C83180766A9E40081C0A8DB4E", new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser114", "aaaa" },
-                    { new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"), "AGtFppGfuorTafQ", "Test113@ww.pl", new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), "3909A3DA7323639383A06D8D4021E706BEC9E14AE72CABE7C65019B1CB95CF2A", new DateTime(2030, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified), "TestUser113", "bbbb" }
                 });
 
             migrationBuilder.CreateIndex(

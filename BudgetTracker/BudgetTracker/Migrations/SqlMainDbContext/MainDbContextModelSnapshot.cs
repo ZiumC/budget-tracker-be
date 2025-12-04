@@ -45,32 +45,6 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     b.HasKey("Id");
 
                     b.ToTable("Budget");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            DateEnd = new DateTime(2025, 1, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DateStart = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Name = "January",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17")
-                        },
-                        new
-                        {
-                            Id = new Guid("11d270ff-d7af-4c73-a333-8266bc930f2f"),
-                            DateEnd = new DateTime(2025, 2, 28, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DateStart = new DateTime(2025, 2, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Name = "February",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17")
-                        },
-                        new
-                        {
-                            Id = new Guid("25b65146-47b7-4441-a7e6-86444a847884"),
-                            DateEnd = new DateTime(2025, 3, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            DateStart = new DateTime(2025, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Name = "March",
-                            OwnerId = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a")
-                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.CategoryModel", b =>
@@ -137,24 +111,6 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .HasFilter("[IdIncome] IS NOT NULL");
 
                     b.ToTable("IncomeCategoryAssignments");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("6e24a82f-6d8a-47dc-b8bf-777ca6a1a15f"),
-                            Comment = "Savings",
-                            DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdCategory = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"),
-                            IdIncome = new Guid("034526ce-d933-4397-819e-dab678286a59")
-                        },
-                        new
-                        {
-                            Id = new Guid("65ae9c8b-59c2-4192-8cb9-b0885d38ee97"),
-                            Comment = "",
-                            DateUpdated = new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdCategory = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"),
-                            IdIncome = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18")
-                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeModel", b =>
@@ -194,44 +150,6 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     b.HasIndex("IdBudget");
 
                     b.ToTable("Income");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("8676499e-db07-4586-a469-f7983b527d9f"),
-                            DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Earnings = 121.22m,
-                            ForSavings = true,
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsSurplus = true,
-                            Name = "Nadwyżka",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Savings = 0.00m
-                        },
-                        new
-                        {
-                            Id = new Guid("b92de00d-e308-41b1-877a-6febabe8cf18"),
-                            DateUpdated = new DateTime(2025, 1, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Earnings = 2355m,
-                            ForSavings = false,
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsSurplus = false,
-                            Name = "Wypłata",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Savings = 123m
-                        },
-                        new
-                        {
-                            Id = new Guid("034526ce-d933-4397-819e-dab678286a59"),
-                            DateUpdated = new DateTime(2025, 1, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Earnings = 2055m,
-                            ForSavings = false,
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsSurplus = false,
-                            Name = "Oszczednosci",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Savings = 0.00m
-                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentBase", b =>
@@ -301,48 +219,6 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .HasFilter("[IdPayment] IS NOT NULL");
 
                     b.ToTable("PaymentCategoryAssignments");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("0f761e4a-4322-41fe-90b8-b7db8f83b722"),
-                            Comment = "Serwis",
-                            DateUpdated = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdCategory = new Guid("2d3a97d3-71da-40a7-ade3-a318493bdc8a"),
-                            IdPayment = new Guid("0873b71e-9d58-4b14-94af-4e819b431031")
-                        },
-                        new
-                        {
-                            Id = new Guid("3accf8d4-b37b-4178-b418-b424d05757c5"),
-                            Comment = "Wizyta",
-                            DateUpdated = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdCategory = new Guid("62b08de2-80a2-4a26-a007-5677e7dfa169"),
-                            IdPayment = new Guid("304e0db6-a457-47b2-b025-7c54dc31e563")
-                        },
-                        new
-                        {
-                            Id = new Guid("56c2544e-a4b7-43ad-bb4b-c7b57a87a29a"),
-                            Comment = "Wizyta u psiego ortopedy",
-                            DateUpdated = new DateTime(2025, 1, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdCategory = new Guid("97630417-7450-45be-bcbd-a7f8ee11ec93"),
-                            IdPayment = new Guid("10ba844d-0cc5-4eec-9412-7a9b8b16623d")
-                        },
-                        new
-                        {
-                            Id = new Guid("00038589-86f5-4a5a-9ec7-7ae2fce2d906"),
-                            Comment = "Psie puchy",
-                            DateUpdated = new DateTime(2025, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdCategory = new Guid("97630417-7450-45be-bcbd-a7f8ee11ec93"),
-                            IdPayment = new Guid("c0d3e2cb-ed22-44b9-92d8-1b14998de4c2")
-                        },
-                        new
-                        {
-                            Id = new Guid("4adeffbe-cf25-4318-8c61-0820a94ad25d"),
-                            Comment = "",
-                            DateUpdated = new DateTime(2025, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdCategory = new Guid("879edba8-a5c1-425b-975e-18e852ba5688"),
-                            IdPayment = new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb")
-                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.UserModel", b =>
@@ -407,213 +283,6 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .IsUnique();
 
                     b.ToTable("User");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            ChangeAttempts = 0,
-                            Email = "te1@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test1",
-                            LoginAttempts = 0,
-                            Password = "5B4E949D957E607B71BAEA878554496F3F541A5287991FED468B3FEB3FC09744",
-                            PasswordSalt = "aaaa"
-                        },
-                        new
-                        {
-                            Id = new Guid("1fc47163-f62a-4a08-b5dd-c0709225e91a"),
-                            ChangeAttempts = 0,
-                            Email = "te2@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test2",
-                            LoginAttempts = 0,
-                            Password = "649B02BE2FF8E93C851D4B3644833A8B24058413DE1168A24239125EC3656AE7",
-                            PasswordSalt = "bbbb"
-                        },
-                        new
-                        {
-                            Id = new Guid("c7cf928c-ac53-4258-854e-aab7ac879a85"),
-                            ChangeAttempts = 0,
-                            Email = "te3@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test3",
-                            LoginAttempts = 0,
-                            Password = "C7BF980291AAD15D9AB7973A73FB23408F484A6CAD7E9ADB1951EC27ED8367B4",
-                            PasswordSalt = "ffff"
-                        },
-                        new
-                        {
-                            Id = new Guid("bd605856-83ce-4535-bc4d-14b08376dc2e"),
-                            ChangeAttempts = 0,
-                            Email = "te4@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test4",
-                            LoginAttempts = 0,
-                            Password = "test",
-                            PasswordSalt = "dddd",
-                            SuspendedDate = new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified)
-                        },
-                        new
-                        {
-                            Id = new Guid("248aa68b-c11c-4294-9891-30d9844b4070"),
-                            ChangeAttempts = 0,
-                            Email = "te5@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test5",
-                            LoginAttempts = 0,
-                            Password = "CB99E38FAA01E6BD45B3743FD9054EB895CDAA6E3735A481F6AEC5DA06AC3D78",
-                            PasswordSalt = "eeee"
-                        },
-                        new
-                        {
-                            Id = new Guid("63c36efe-9632-4e61-a189-d242947b380d"),
-                            ChangeAttempts = 0,
-                            Email = "te6@test.pl",
-                            IsEmailConfirmed = false,
-                            IsEnabled2Fa = false,
-                            Login = "Test6",
-                            LoginAttempts = 0,
-                            Password = "test",
-                            PasswordSalt = "gggg"
-                        },
-                        new
-                        {
-                            Id = new Guid("7a521951-07c7-413f-8803-972a0e11acd1"),
-                            ChangeAttempts = 0,
-                            Email = "te7@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test7",
-                            LoginAttempts = 0,
-                            Password = "1458B1BDF085F90B0319D5561DC05FBB87252B015EEEEFD1AB46EE8D63FC47C4",
-                            PasswordSalt = "hhhh"
-                        },
-                        new
-                        {
-                            Id = new Guid("b792fd12-dafe-4aba-9d19-0b6e1327f163"),
-                            ChangeAttempts = 0,
-                            Email = "te8@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test8",
-                            LoginAttempts = 0,
-                            Password = "190DCF1E981FED8FB0EC865ED2447EE7F318932E38C6E539115288748C8E8BCE",
-                            PasswordSalt = "iiii"
-                        },
-                        new
-                        {
-                            Id = new Guid("232e0cc7-3864-43e9-bb7b-ae62d7a0e65b"),
-                            ChangeAttempts = 0,
-                            Email = "te9@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test9",
-                            LoginAttempts = 0,
-                            Password = "08B3B233AC578DC5FA9998C1E3986B0970EB0C8F3374410A376182113AF626ED",
-                            PasswordSalt = "jjjj"
-                        },
-                        new
-                        {
-                            Id = new Guid("5ff677bd-94ed-4d26-aeca-2ab4ebd576e9"),
-                            ChangeAttempts = 0,
-                            Email = "te10@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test10",
-                            LoginAttempts = 0,
-                            Password = "528E35715C9FEC9B92A35D5707BECD330FAB0354EC283C58A8A0C19B489103D8",
-                            PasswordSalt = "kkkk"
-                        },
-                        new
-                        {
-                            Id = new Guid("2226d242-0ec0-4aae-8f59-9bcbd3de30e0"),
-                            ChangeAttempts = 0,
-                            Email = "te11@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test11",
-                            LoginAttempts = 0,
-                            Password = "44CC3BAB705CA7326CD8933854C496C78C636B887D279353779E29EFEC3951B3",
-                            PasswordSalt = "llll"
-                        },
-                        new
-                        {
-                            Id = new Guid("d6d14d5b-dec1-4a1d-bc0a-0078facc9b82"),
-                            ChangeAttempts = 0,
-                            Email = "te12@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test12",
-                            LoginAttempts = 0,
-                            Password = "C42367128ACEC1D90517CDDD665FBC2A546755E2547E806B9D8D08BCB484BC73",
-                            PasswordSalt = "mmmm"
-                        },
-                        new
-                        {
-                            Id = new Guid("1f2e081a-7809-4edb-a56c-25ebad0f2698"),
-                            ChangeAttempts = 3,
-                            Email = "te13@test.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "Test13",
-                            LoginAttempts = 0,
-                            Password = "D8F132ADF79B047337E3EDD939A589FE10FA990C35C222F939C5583735205CE2",
-                            PasswordSalt = "oooo"
-                        },
-                        new
-                        {
-                            Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
-                            ChangeAttempts = 0,
-                            Email = "Test@user111.pl",
-                            IsEmailConfirmed = false,
-                            IsEnabled2Fa = false,
-                            Login = "TestUser111",
-                            LoginAttempts = 0,
-                            Password = "test",
-                            PasswordSalt = "test"
-                        },
-                        new
-                        {
-                            Id = new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"),
-                            ChangeAttempts = 0,
-                            Email = "Test@user112.pl",
-                            IsEmailConfirmed = false,
-                            IsEnabled2Fa = false,
-                            Login = "TestUser112",
-                            LoginAttempts = 0,
-                            Password = "test",
-                            PasswordSalt = "test"
-                        },
-                        new
-                        {
-                            Id = new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"),
-                            ChangeAttempts = 0,
-                            Email = "Test113@ww.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "TestUser113",
-                            LoginAttempts = 0,
-                            Password = "",
-                            PasswordSalt = ""
-                        },
-                        new
-                        {
-                            Id = new Guid("4648f576-cd01-4342-ba8c-f96400769179"),
-                            ChangeAttempts = 0,
-                            Email = "Test114@ww.pl",
-                            IsEmailConfirmed = true,
-                            IsEnabled2Fa = false,
-                            Login = "TestUser114",
-                            LoginAttempts = 0,
-                            Password = "",
-                            PasswordSalt = ""
-                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryModel", b =>
@@ -621,24 +290,6 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                     b.HasBaseType("BudgetTracker.Models.DatabaseModels.MainDb.CategoryModel");
 
                     b.HasDiscriminator().HasValue("IncomeCategoryModel");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("fe52f683-244f-4831-ac0c-c8e22f6a19a7"),
-                            DateUpdated = new DateTime(2024, 12, 29, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "",
-                            Name = "Wypłata",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17")
-                        },
-                        new
-                        {
-                            Id = new Guid("24c9d853-ae67-47a9-abbd-4a2a177e6781"),
-                            DateUpdated = new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "cos tam",
-                            Name = "Oszczędności",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17")
-                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PaymentCategoryModel", b =>
@@ -655,63 +306,6 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .HasColumnType("bit");
 
                     b.HasDiscriminator().HasValue("PaymentCategoryModel");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("2d3a97d3-71da-40a7-ade3-a318493bdc8a"),
-                            DateUpdated = new DateTime(2024, 3, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Np: akumulator, płyny do felg, serwis, chemikalia, wycieraczki itp.",
-                            Name = "Motoryzacja",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            IsNeeds = false,
-                            IsSavings = false,
-                            IsWants = true
-                        },
-                        new
-                        {
-                            Id = new Guid("62b08de2-80a2-4a26-a007-5677e7dfa169"),
-                            DateUpdated = new DateTime(2024, 3, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Np: prywatne wizyty u lekarza, zdrowie psychiczne/fizyczne.",
-                            Name = "Zdrowie",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            IsNeeds = true,
-                            IsSavings = false,
-                            IsWants = false
-                        },
-                        new
-                        {
-                            Id = new Guid("97630417-7450-45be-bcbd-a7f8ee11ec93"),
-                            DateUpdated = new DateTime(2024, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Np: wizyty u weterynarza, operacje, leki dla zwierząt, jedzenie.",
-                            Name = "Weterynarz",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            IsNeeds = true,
-                            IsSavings = false,
-                            IsWants = false
-                        },
-                        new
-                        {
-                            Id = new Guid("879edba8-a5c1-425b-975e-18e852ba5688"),
-                            DateUpdated = new DateTime(2024, 3, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Np: jedzenie.",
-                            Name = "Jedzenie",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            IsNeeds = true,
-                            IsSavings = false,
-                            IsWants = false
-                        },
-                        new
-                        {
-                            Id = new Guid("58e9abad-a47f-4720-bd11-2c2e8c029074"),
-                            DateUpdated = new DateTime(2024, 2, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Description = "Np: reguralne oszczędzanie, dedykowane przelewy.",
-                            Name = "Oszczędzanie",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            IsNeeds = false,
-                            IsSavings = true,
-                            IsWants = false
-                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.PlannedPaymentModel", b =>
@@ -725,52 +319,6 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .HasColumnType("money");
 
                     b.HasDiscriminator().HasValue("PlannedPaymentModel");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("0873b71e-9d58-4b14-94af-4e819b431031"),
-                            DateUpdated = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsPaid = false,
-                            Name = "Serwis motocykla",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Actual = 300.01m,
-                            Estimated = 254.01m
-                        },
-                        new
-                        {
-                            Id = new Guid("304e0db6-a457-47b2-b025-7c54dc31e563"),
-                            DateUpdated = new DateTime(2025, 1, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsPaid = false,
-                            Name = "Lekarz",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Actual = 200.00m,
-                            Estimated = 600.00m
-                        },
-                        new
-                        {
-                            Id = new Guid("10ba844d-0cc5-4eec-9412-7a9b8b16623d"),
-                            DateUpdated = new DateTime(2025, 1, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsPaid = true,
-                            Name = "Weterynarz",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Actual = 339.00m,
-                            Estimated = 400.00m
-                        },
-                        new
-                        {
-                            Id = new Guid("3ad072ae-2245-4531-bcee-b7a60713d607"),
-                            DateUpdated = new DateTime(2025, 1, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsPaid = true,
-                            Name = "Klawiatura",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Actual = 123.00m,
-                            Estimated = 123.00m
-                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Payment.RegularPaymentModel", b =>
@@ -784,41 +332,6 @@ namespace BudgetTracker.Migrations.SqlMainDbContext
                         .HasColumnType("money");
 
                     b.HasDiscriminator().HasValue("RegularPaymentModel");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("c0d3e2cb-ed22-44b9-92d8-1b14998de4c2"),
-                            DateUpdated = new DateTime(2025, 1, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsPaid = false,
-                            Name = "Nelka",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Price = 180.00m,
-                            Split = 95.00m
-                        },
-                        new
-                        {
-                            Id = new Guid("a3376dca-a904-44c7-bdc5-f13b5ad3d1cb"),
-                            DateUpdated = new DateTime(2025, 1, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsPaid = true,
-                            Name = "Jedzenie",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Price = 210.00m,
-                            Split = 0.00m
-                        },
-                        new
-                        {
-                            Id = new Guid("b739ef8a-1b55-4f54-9ba6-0146c3bd3c2e"),
-                            DateUpdated = new DateTime(2025, 1, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            IdBudget = new Guid("704d278f-cde1-4602-824f-c609ae29da3b"),
-                            IsPaid = false,
-                            Name = "Leki",
-                            OwnerId = new Guid("0fe57977-39df-466a-b38d-2cff7708dc17"),
-                            Price = 285.22m,
-                            Split = 56.02m
-                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.MainDb.Income.IncomeCategoryAssignmentModel", b =>
