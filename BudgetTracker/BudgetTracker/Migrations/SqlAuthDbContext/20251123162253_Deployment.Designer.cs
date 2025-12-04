@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BudgetTracker.Migrations.SqlAuthDbContext
 {
     [DbContext(typeof(AuthorizationDbContext))]
-    [Migration("20251115195151_Task-197-AlteredTableChallangePasswordModel")]
-    partial class Task197AlteredTableChallangePasswordModel
+    [Migration("20251123162253_Deployment")]
+    partial class Deployment
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -85,26 +85,6 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                         .IsUnique();
 
                     b.ToTable("ChallangeEmail");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("717c0392-2cc1-48d4-8a4d-358599edeb67"),
-                            ChallangeCode = "000000001",
-                            Email = "Test@user111.pl",
-                            ExpiriationDate = new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            LockDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Login = "TestUser111"
-                        },
-                        new
-                        {
-                            Id = new Guid("3afc095b-e8f1-4131-b340-6facd43e2f21"),
-                            ChallangeCode = "000000002",
-                            Email = "Test@user112.pl",
-                            ExpiriationDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            LockDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Login = "TestUser112"
-                        });
                 });
 
             modelBuilder.Entity("BudgetTracker.Models.DatabaseModels.AuthorizationDb.ChallangePasswordModel", b =>
@@ -150,30 +130,6 @@ namespace BudgetTracker.Migrations.SqlAuthDbContext
                         .IsUnique();
 
                     b.ToTable("ChallangePassword");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = new Guid("fe5b894a-b2d7-454c-9c0a-825d0f81e550"),
-                            ChallangePassword = "AGtFppGfuorTafQ",
-                            Email = "Test113@ww.pl",
-                            ExpiriationDate = new DateTime(2030, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            HashedPassword = "3909A3DA7323639383A06D8D4021E706BEC9E14AE72CABE7C65019B1CB95CF2A",
-                            LockDate = new DateTime(2030, 10, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Login = "TestUser113",
-                            PasswordSalt = "bbbb"
-                        },
-                        new
-                        {
-                            Id = new Guid("4648f576-cd01-4342-ba8c-f96400769179"),
-                            ChallangePassword = "AGtFgfGfuorTafG",
-                            Email = "Test114@ww.pl",
-                            ExpiriationDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            HashedPassword = "F284F057D3EA9F56030C00EDF8F608D804DA585C83180766A9E40081C0A8DB4E",
-                            LockDate = new DateTime(2024, 10, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
-                            Login = "TestUser114",
-                            PasswordSalt = "aaaa"
-                        });
                 });
 #pragma warning restore 612, 618
         }

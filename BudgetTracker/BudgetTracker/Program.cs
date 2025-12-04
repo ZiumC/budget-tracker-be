@@ -33,34 +33,37 @@ var config = new ConfigurationBuilder()
     .AddEnvironmentVariables()
     .Build();
 
-var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
-var caCert = new X509Certificate2(config["ElasticSearch:CaPath"]!);
+if (!config.GetValue<bool>("Application:IsDev"))
+{
+    var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+    var caCert = new X509Certificate2(config["ElasticSearch:CaPath"]!);
 
-// Build logger
-Log.Logger = new LoggerConfiguration()
-    .Enrich.FromLogContext()
-    .Enrich.WithMachineName()
-    .Enrich.WithThreadId()
-    .WriteTo.Console()
-    .WriteTo.Elasticsearch(new ElasticsearchSinkOptions(new Uri(config["ElasticSearch:Uri"]!))
-    {
-        ModifyConnectionSettings = x => x
-            .ServerCertificateValidationCallback((sender, cert, chain, errors) =>
+    // Build logger
+    Log.Logger = new LoggerConfiguration()
+        .Enrich.FromLogContext()
+        .Enrich.WithMachineName()
+        .Enrich.WithThreadId()
+        .WriteTo.Console()
+        .WriteTo.Elasticsearch(new ElasticsearchSinkOptions(new Uri(config["ElasticSearch:Uri"]!))
+        {
+            ModifyConnectionSettings = x => x
+                .ServerCertificateValidationCallback((sender, cert, chain, errors) =>
                 {
                     return cert != null && cert.Issuer == caCert.Issuer;
                 })
-            .BasicAuthentication(
-                config["ElasticSearch:Username"],
-                config["ElasticSearch:Password"]),
-        AutoRegisterTemplate = true,
-        IndexFormat = $"budget-tracker-be-{environment?.ToLower()}-{DateTime.UtcNow:yyyy-MM}",
-        NumberOfReplicas = 1,
-        NumberOfShards = 2
-    })
-    .ReadFrom.Configuration(builder.Configuration)
-    .CreateLogger();
+                .BasicAuthentication(
+                    config["ElasticSearch:Username"],
+                    config["ElasticSearch:Password"]),
+            AutoRegisterTemplate = true,
+            IndexFormat = $"budget-tracker-be-{environment?.ToLower()}-{DateTime.UtcNow:yyyy-MM}",
+            NumberOfReplicas = 1,
+            NumberOfShards = 2
+        })
+        .ReadFrom.Configuration(builder.Configuration)
+        .CreateLogger();
 
-builder.Host.UseSerilog();
+    builder.Host.UseSerilog();
+}
 
 // Add services to the container.
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
